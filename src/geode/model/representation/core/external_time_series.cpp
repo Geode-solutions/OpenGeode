@@ -30,9 +30,11 @@
 #include <vector>
 
 #include <absl/algorithm/container.h>
+#include <absl/strings/str_cat.h>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/bitsery_archive.hpp>
+#include <geode/basic/logger.hpp>
 #include <geode/basic/mapping.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 #include <geode/basic/range.hpp>
@@ -139,29 +141,20 @@ namespace
             } );
     }
 
-    // Each point is matched with the closest element, elements without
-    // point (e.g. outside of the simulated domain) are not matched.
-    // Matching is rejected when ambiguous: several points matched with the
-    // same element, or a point within the tolerance of several elements.
-    // Returns the point matched with each element, NO_ID if none.
-    std::vector< geode::index_t > match_points(
-        const geode::PointSet3D& point_set,
+    // Each point is matched with the closest element. Matching is rejected
+    // when a point is within the tolerance of several elements. Several
+    // points matched with the same element (e.g. a vertex written with
+    // slightly different coordinates by several datasets) are accepted with
+    // a warning: the closest one is kept, the first one on a tie.
+    void match_closest_points( const geode::PointSet3D& point_set,
         std::string_view point_set_name,
-        std::vector< geode::Point3D > element_points )
+        const geode::NNSearch3D& search,
+        std::vector< geode::index_t >& matches )
     {
-        std::vector< geode::index_t > matches(
-            element_points.size(), geode::NO_ID );
-        if( point_set.nb_vertices() == 0 )
-        {
-            return matches;
-        }
-        geode::OpenGeodeModelException::check_exception(
-            !element_points.empty(), nullptr,
-            geode::OpenGeodeException::TYPE::data,
-            "[ExternalTimeSeries::apply_to] No Block element to match the ",
-            point_set_name, " with" );
         const auto tolerance = matching_tolerance( point_set );
-        const geode::NNSearch3D search{ std::move( element_points ) };
+        std::vector< double > distances( matches.size() );
+        std::vector< bool > shared( matches.size(), false );
+        geode::index_t nb_shared{ 0 };
         for( const auto vertex : geode::Range{ point_set.nb_vertices() } )
         {
             const auto& point = point_set.point( vertex );
@@ -187,16 +180,163 @@ namespace
                 point_set_name, " [", point.string(),
                 "] is within the tolerance ", tolerance,
                 " of several Block elements" );
+            if( matches[element] == geode::NO_ID )
+            {
+                matches[element] = vertex;
+                distances[element] = distance;
+                continue;
+            }
+            if( !shared[element] )
+            {
+                shared[element] = true;
+                nb_shared++;
+            }
+            if( distance < distances[element] )
+            {
+                matches[element] = vertex;
+                distances[element] = distance;
+            }
+        }
+        if( nb_shared > 0 )
+        {
+            geode::Logger::error( "[ExternalTimeSeries::apply_to] ", nb_shared,
+                " Block elements are matched with several points "
+                "of the ",
+                point_set_name, ": the closest point is kept" );
+        }
+    }
+
+    // Returns the point matched with each element, NO_ID if none
+    std::vector< geode::index_t > match_points(
+        const geode::PointSet3D& point_set,
+        std::string_view point_set_name,
+        std::string_view element_name,
+        std::vector< geode::Point3D > element_points )
+    {
+        std::vector< geode::index_t > matches(
+            element_points.size(), geode::NO_ID );
+        if( element_points.empty() )
+        {
             geode::OpenGeodeModelException::check_exception(
-                matches[element] == geode::NO_ID, nullptr,
+                point_set.nb_vertices() == 0, nullptr,
                 geode::OpenGeodeException::TYPE::data,
-                "[ExternalTimeSeries::apply_to] Points ", matches[element],
-                " and ", vertex, " of the ", point_set_name,
-                " are matched with the same Block element [",
-                search.point( element ).string(), "]" );
-            matches[element] = vertex;
+                "[ExternalTimeSeries::apply_to] No ", element_name,
+                " to match the ", point_set_name, " with" );
+            return matches;
+        }
+        const geode::NNSearch3D search{ std::move( element_points ) };
+        if( point_set.nb_vertices() != 0 )
+        {
+            match_closest_points( point_set, point_set_name, search, matches );
         }
         return matches;
+    }
+
+    // Point matched with each element of each Block (NO_ID if none) and
+    // whether each Block is represented in the point set
+    struct BlocksMatches
+    {
+        BlocksIndices matches;
+        std::vector< bool > represented;
+    };
+
+    // Names used by the error messages
+    struct MatchNames
+    {
+        std::string_view point_set;
+        std::string_view element;
+    };
+
+    // Required elements of a Block matched with no point
+    template < typename IsRequired >
+    std::vector< geode::index_t > unmatched_elements(
+        absl::Span< const geode::index_t > block_matches,
+        const IsRequired& is_required )
+    {
+        std::vector< geode::index_t > unmatched;
+        for( const auto element : geode::Indices{ block_matches } )
+        {
+            if( block_matches[element] == geode::NO_ID
+                && is_required( element ) )
+            {
+                unmatched.push_back( element );
+            }
+        }
+        return unmatched;
+    }
+
+    // A simulation may cover only some Blocks (e.g. some GEOS regions). A
+    // Block represented in the point set must have all its elements matched
+    // (the mapping between its elements and their points is then
+    // bijective). The matches of the other Blocks are removed: they are
+    // left untouched.
+    template < typename IsRequired >
+    void check_represented_blocks( const geode::BRep& model,
+        const MatchNames& names,
+        const IsRequired& is_required,
+        BlocksMatches& blocks_matches )
+    {
+        geode::index_t nb_unmatched{ 0 };
+        std::string first_unmatched;
+        geode::index_t block_index{ 0 };
+        for( const auto& block : model.blocks() )
+        {
+            auto& block_matches = blocks_matches.matches[block_index];
+            if( !blocks_matches.represented[block_index] )
+            {
+                absl::c_fill( block_matches, geode::NO_ID );
+                block_index++;
+                continue;
+            }
+            const auto unmatched = unmatched_elements( block_matches,
+                [&is_required, block_index]( geode::index_t element ) {
+                    return is_required( block_index, element );
+                } );
+            if( nb_unmatched == 0 && !unmatched.empty() )
+            {
+                first_unmatched = absl::StrCat( unmatched.front(), " of Block ",
+                    block.name().value_or( "" ), " (", block.id().string(),
+                    ")" );
+            }
+            nb_unmatched += static_cast< geode::index_t >( unmatched.size() );
+            block_index++;
+        }
+        geode::OpenGeodeModelException::check_exception( nb_unmatched == 0,
+            nullptr, geode::OpenGeodeException::TYPE::data,
+            "[ExternalTimeSeries::apply_to] ", nb_unmatched,
+            " elements of the Blocks represented in the ", names.point_set,
+            " are matched with no point (e.g. ", names.element, " ",
+            first_unmatched, ")" );
+    }
+
+    bool belongs_to_block_only( const geode::BRep& model,
+        geode::index_t unique_vertex,
+        const geode::uuid& block_id )
+    {
+        return absl::c_all_of( model.component_mesh_vertices( unique_vertex ),
+            [&block_id]( const geode::ComponentMeshVertex& vertex ) {
+                return vertex.component_id.type
+                           != geode::Block3D::component_type_static()
+                       || vertex.component_id.id == block_id;
+            } );
+    }
+
+    // One of the matched vertices belongs to no other Block
+    bool is_represented_by_vertices( const geode::BRep& model,
+        const geode::uuid& block_id,
+        absl::Span< const geode::index_t > unique_vertices,
+        absl::Span< const geode::index_t > block_matches )
+    {
+        for( const auto vertex : geode::Indices{ block_matches } )
+        {
+            if( block_matches[vertex] != geode::NO_ID
+                && belongs_to_block_only(
+                    model, unique_vertices[vertex], block_id ) )
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Unique vertex of each Block vertex, NO_ID if none
@@ -244,8 +384,8 @@ namespace
                 model_unique_vertices.push_back( unique_vertex );
             }
         }
-        const auto point_matches = match_points(
-            unique_vertices, "unique vertices", std::move( points ) );
+        const auto point_matches = match_points( unique_vertices,
+            "unique vertices", "model unique vertices", std::move( points ) );
         std::vector< geode::index_t > matches(
             model.nb_unique_vertices(), geode::NO_ID );
         for( const auto index : geode::Indices{ model_unique_vertices } )
@@ -256,32 +396,53 @@ namespace
     }
 
     // Matching is done on the model unique vertices so that the colocated
-    // vertices of several Blocks get the same values.
+    // vertices of several Blocks get the same values. A Block is represented
+    // in the unique vertices when one of its matched vertices belongs to no
+    // other Block: the vertices shared with a simulated Block do not
+    // represent the Blocks around it.
     // Returns the point matched with each Block vertex, NO_ID if none.
     BlocksIndices match_block_vertices(
         const geode::BRep& model, const geode::PointSet3D& unique_vertices )
     {
-        auto matches = block_unique_vertices( model );
+        const auto block_vertices = block_unique_vertices( model );
         const auto unique_matches =
-            match_unique_vertices( model, matches, unique_vertices );
-        for( auto& block_matches : matches )
+            match_unique_vertices( model, block_vertices, unique_vertices );
+        BlocksMatches blocks_matches;
+        blocks_matches.matches.reserve( model.nb_blocks() );
+        blocks_matches.represented.reserve( model.nb_blocks() );
+        geode::index_t block_index{ 0 };
+        for( const auto& block : model.blocks() )
         {
-            for( auto& match : block_matches )
+            const auto& vertices = block_vertices[block_index++];
+            auto& block_matches = blocks_matches.matches.emplace_back(
+                vertices.size(), geode::NO_ID );
+            for( const auto vertex : geode::Indices{ vertices } )
             {
-                if( match != geode::NO_ID )
+                if( vertices[vertex] != geode::NO_ID )
                 {
-                    match = unique_matches[match];
+                    block_matches[vertex] = unique_matches[vertices[vertex]];
                 }
             }
+            blocks_matches.represented.push_back( is_represented_by_vertices(
+                model, block.id(), vertices, block_matches ) );
         }
-        return matches;
+        check_represented_blocks(
+            model, { "unique vertices", "vertex" },
+            [&block_vertices]( geode::index_t block, geode::index_t vertex ) {
+                return block_vertices[block][vertex] != geode::NO_ID;
+            },
+            blocks_matches );
+        return std::move( blocks_matches.matches );
     }
 
+    // A Block is represented in the cell barycenters when one of its
+    // polyhedra is matched.
     // Returns the point matched with each Block polyhedron, NO_ID if none
     BlocksIndices match_block_polyhedra(
         const geode::BRep& model, const geode::PointSet3D& cell_barycenters )
     {
-        BlocksIndices matches;
+        BlocksMatches blocks_matches;
+        auto& matches = blocks_matches.matches;
         matches.reserve( model.nb_blocks() );
         std::vector< geode::Point3D > barycenters;
         std::vector< BlockPolyhedron > polyhedra;
@@ -298,15 +459,29 @@ namespace
                 polyhedra.push_back( { block_index, polyhedron } );
             }
         }
-        const auto point_matches = match_points(
-            cell_barycenters, "cell barycenters", std::move( barycenters ) );
+        const auto point_matches = match_points( cell_barycenters,
+            "cell barycenters", "Block polyhedra", std::move( barycenters ) );
         for( const auto index : geode::Indices{ polyhedra } )
         {
             const auto& block_polyhedron = polyhedra[index];
             matches[block_polyhedron.block][block_polyhedron.polyhedron] =
                 point_matches[index];
         }
-        return matches;
+        blocks_matches.represented.reserve( model.nb_blocks() );
+        for( const auto& block_matches : matches )
+        {
+            blocks_matches.represented.push_back(
+                absl::c_any_of( block_matches, []( geode::index_t point ) {
+                    return point != geode::NO_ID;
+                } ) );
+        }
+        check_represented_blocks(
+            model, { "cell barycenters", "polyhedron" },
+            []( geode::index_t /*block*/, geode::index_t /*polyhedron*/ ) {
+                return true;
+            },
+            blocks_matches );
+        return std::move( matches );
     }
 
     // Element filled by each point, std::nullopt if a point fills several
@@ -402,32 +577,40 @@ namespace geode
             cell_barycenters_ = std::move( barycenters );
         }
 
+        // Both point sets are matched before writing any value: a rejected
+        // matching leaves the model unchanged
         void apply_to( const BRep& model ) const
         {
+            std::optional< BlocksIndices > vertex_matches;
             if( has_transferable_attribute( *unique_vertices_ ) )
             {
-                const auto vertex_matches =
+                vertex_matches =
                     match_block_vertices( model, *unique_vertices_ );
-                index_t block_index{ 0 };
-                for( const auto& block : model.blocks() )
-                {
-                    apply_matches( unique_vertices_->vertex_attribute_manager(),
-                        vertex_matches[block_index++],
-                        block.mesh().vertex_attribute_manager() );
-                }
             }
+            std::optional< BlocksIndices > polyhedron_matches;
             if( has_transferable_attribute( *cell_barycenters_ ) )
             {
-                const auto polyhedron_matches =
+                polyhedron_matches =
                     match_block_polyhedra( model, *cell_barycenters_ );
-                index_t block_index{ 0 };
-                for( const auto& block : model.blocks() )
+            }
+            index_t block_index{ 0 };
+            for( const auto& block : model.blocks() )
+            {
+                const auto& mesh = block.mesh();
+                if( vertex_matches )
+                {
+                    apply_matches( unique_vertices_->vertex_attribute_manager(),
+                        vertex_matches.value()[block_index],
+                        mesh.vertex_attribute_manager() );
+                }
+                if( polyhedron_matches )
                 {
                     apply_matches(
                         cell_barycenters_->vertex_attribute_manager(),
-                        polyhedron_matches[block_index++],
-                        block.mesh().polyhedron_attribute_manager() );
+                        polyhedron_matches.value()[block_index],
+                        mesh.polyhedron_attribute_manager() );
                 }
+                block_index++;
             }
         }
 

@@ -26,6 +26,7 @@
 #include <string_view>
 #include <vector>
 
+#include <absl/container/flat_hash_set.h>
 #include <absl/strings/str_cat.h>
 
 #include <geode/basic/assert.hpp>
@@ -79,6 +80,7 @@ namespace
         return unique_vertex + time;
     }
 
+    // Polyhedra are numbered over all the Blocks, in model.blocks() order
     std::array< double, 3 > velocity( geode::index_t polyhedron )
     {
         return { static_cast< double >( polyhedron ), 1., 2. };
@@ -141,41 +143,54 @@ namespace
         return vertices;
     }
 
-    // Barycenters of a single Block: the other Blocks get no velocity
+    // One point per Block polyhedron, Blocks in model.blocks() order
     std::unique_ptr< geode::PointSet3D > create_cell_barycenters(
-        const geode::BRep& model,
-        const geode::uuid& block_id,
-        const geode::Vector3D& translation )
+        const geode::BRep& model, const geode::Vector3D& translation )
     {
         auto barycenters = geode::PointSet3D::create();
         auto builder = geode::PointSetBuilder3D::create( *barycenters );
-        const auto& mesh = model.block( block_id ).mesh();
         auto attribute = create_time_step< std::array< double, 3 > >(
             barycenters->vertex_attribute_manager(), VELOCITY, TIMES[1] );
-        for( const auto polyhedron : geode::Range{ mesh.nb_polyhedra() } )
+        for( const auto& block : model.blocks() )
         {
-            const auto point = builder->create_point(
-                mesh.polyhedron_barycenter( polyhedron ) + translation );
-            attribute->set_value( point, velocity( polyhedron ) );
+            const auto& mesh = block.mesh();
+            for( const auto polyhedron : geode::Range{ mesh.nb_polyhedra() } )
+            {
+                const auto point = builder->create_point(
+                    mesh.polyhedron_barycenter( polyhedron ) + translation );
+                attribute->set_value( point, velocity( point ) );
+            }
         }
         return barycenters;
     }
 
-    geode::ExternalTimeSeries create_time_series( const geode::BRep& model,
-        const geode::uuid& block_id,
-        const geode::Vector3D& translation )
+    std::unique_ptr< geode::PointSet3D > create_cell_barycenters(
+        const geode::BRep& model )
+    {
+        return create_cell_barycenters( model, geode::Vector3D{} );
+    }
+
+    geode::ExternalTimeSeries create_time_series(
+        const geode::BRep& model, const geode::Vector3D& translation )
     {
         geode::ExternalTimeSeries time_series;
         time_series.set_unique_vertices( create_unique_vertices( model ) );
         time_series.set_cell_barycenters(
-            create_cell_barycenters( model, block_id, translation ) );
+            create_cell_barycenters( model, translation ) );
         return time_series;
     }
 
-    geode::ExternalTimeSeries create_time_series(
-        const geode::BRep& model, const geode::uuid& block_id )
+    geode::ExternalTimeSeries create_time_series( const geode::BRep& model )
     {
-        return create_time_series( model, block_id, geode::Vector3D{} );
+        return create_time_series( model, geode::Vector3D{} );
+    }
+
+    geode::BRep load_model()
+    {
+        const auto model_filename =
+            absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
+        return geode::load_one(
+            geode::load_brep( model_filename ), model_filename );
     }
 
     void check_pressures( const geode::BRep& model )
@@ -209,36 +224,61 @@ namespace
         }
     }
 
-    void check_velocities(
-        const geode::BRep& model, const geode::uuid& block_id )
+    void check_velocities( const geode::BRep& model )
     {
-        const auto& mesh = model.block( block_id ).mesh();
-        const geode::AttributeTimeSeries< std::array< double, 3 > > series{
-            mesh.polyhedron_attribute_manager(), VELOCITY
-        };
-        geode::OpenGeodeModelException::test(
-            series.nb_time_steps() == 1 && series.time( 0 ) == TIMES[1],
-            "[Test] Wrong velocity time steps" );
-        for( const auto polyhedron : geode::Range{ mesh.nb_polyhedra() } )
-        {
-            geode::OpenGeodeModelException::test(
-                series.value( 0, polyhedron ) == velocity( polyhedron ),
-                "[Test] Wrong velocity on polyhedron ", polyhedron );
-        }
+        geode::index_t model_polyhedron{ 0 };
         for( const auto& block : model.blocks() )
         {
-            if( block.id() == block_id )
-            {
-                continue;
-            }
+            const auto& mesh = block.mesh();
+            const geode::AttributeTimeSeries< std::array< double, 3 > > series{
+                mesh.polyhedron_attribute_manager(), VELOCITY
+            };
             geode::OpenGeodeModelException::test(
-                block.mesh()
-                    .polyhedron_attribute_manager()
-                    .time_steps( VELOCITY )
-                    .empty(),
-                "[Test] Block ", block.id().string(),
-                " should have no velocity" );
+                series.nb_time_steps() == 1 && series.time( 0 ) == TIMES[1],
+                "[Test] Wrong velocity time steps on Block ",
+                block.id().string() );
+            for( const auto polyhedron : geode::Range{ mesh.nb_polyhedra() } )
+            {
+                geode::OpenGeodeModelException::test(
+                    series.value( 0, polyhedron )
+                        == velocity( model_polyhedron++ ),
+                    "[Test] Wrong velocity on polyhedron ", polyhedron,
+                    " of Block ", block.id().string() );
+            }
         }
+    }
+
+    // A rejected matching leaves the model unchanged
+    void check_no_values( const geode::BRep& model )
+    {
+        for( const auto& block : model.blocks() )
+        {
+            const auto& mesh = block.mesh();
+            geode::OpenGeodeModelException::test(
+                mesh.vertex_attribute_manager().time_steps( PRESSURE ).empty()
+                    && mesh.polyhedron_attribute_manager()
+                        .time_steps( VELOCITY )
+                        .empty(),
+                "[Test] Block ", block.id().string(),
+                " should have no value after a rejected matching" );
+        }
+    }
+
+    void check_apply_throws( const geode::ExternalTimeSeries& time_series,
+        geode::BRep& model,
+        std::string_view message )
+    {
+        bool thrown{ false };
+        try
+        {
+            time_series.apply_to( model );
+        }
+        catch( const geode::OpenGeodeException& )
+        {
+            thrown = true;
+        }
+        geode::OpenGeodeModelException::test( thrown, "[Test] ", message );
+        check_no_values( model );
     }
 
     void check_other_model( const geode::ExternalTimeSeries& time_series )
@@ -263,18 +303,15 @@ namespace
     // Translated barycenters are matched only with a large enough tolerance
     // Barycenters translated below the tolerance are matched, beyond it
     // they are rejected
-    void check_tolerance( const geode::uuid& block_id )
+    void check_tolerance()
     {
-        const auto model_filename =
-            absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
-        auto model = geode::load_one(
-            geode::load_brep( model_filename ), model_filename );
+        auto model = load_model();
         create_time_series(
-            model, block_id, geode::Vector3D{ { ROUNDING_TRANSLATION, 0, 0 } } )
+            model, geode::Vector3D{ { ROUNDING_TRANSLATION, 0, 0 } } )
             .apply_to( model );
-        check_velocities( model, block_id );
+        check_velocities( model );
         const auto wrong_time_series = create_time_series(
-            model, block_id, geode::Vector3D{ { WRONG_TRANSLATION, 0, 0 } } );
+            model, geode::Vector3D{ { WRONG_TRANSLATION, 0, 0 } } );
         bool thrown{ false };
         try
         {
@@ -289,30 +326,211 @@ namespace
             "should throw" );
     }
 
-    // Values of colocated points cannot be told apart
-    void check_colocated_points( const geode::uuid& block_id )
+    template < typename T >
+    void set_values( geode::PointSet3D& point_set,
+        std::string_view name,
+        geode::index_t point,
+        const T& value )
     {
-        const auto model_filename =
-            absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
-        auto model = geode::load_one(
-            geode::load_brep( model_filename ), model_filename );
-        auto barycenters =
-            create_cell_barycenters( model, block_id, geode::Vector3D{} );
-        geode::PointSetBuilder3D::create( *barycenters )
-            ->create_point( barycenters->point( 0 ) );
+        auto& manager = point_set.vertex_attribute_manager();
+        for( const auto& step : manager.time_steps( name ) )
+        {
+            manager
+                .find_attribute< geode::VariableAttribute, T >(
+                    step.attribute_id )
+                ->set_value( point, value );
+        }
+    }
+
+    // A point is written twice by the simulator with coordinates too far
+    // apart to be merged, but both are within the tolerance of the same
+    // element: the closest one is kept, the first one on a tie
+    void check_shared_polyhedra()
+    {
+        auto model = load_model();
+        auto barycenters = create_cell_barycenters( model );
+        auto builder = geode::PointSetBuilder3D::create( *barycenters );
+        const auto barycenter0 = barycenters->point( 0 );
+        builder->set_point( 0,
+            barycenter0 + geode::Vector3D{ { ROUNDING_TRANSLATION, 0, 0 } } );
+        set_values( *barycenters, VELOCITY, 0, std::array{ -1., -1., -1. } );
+        const auto closest = builder->create_point( barycenter0 );
+        set_values( *barycenters, VELOCITY, closest, velocity( 0 ) );
+        const auto tie = builder->create_point( barycenters->point( 1 ) );
+        set_values( *barycenters, VELOCITY, tie, std::array{ -1., -1., -1. } );
         geode::ExternalTimeSeries time_series;
         time_series.set_cell_barycenters( std::move( barycenters ) );
-        bool thrown{ false };
-        try
+        time_series.apply_to( model );
+        check_velocities( model );
+    }
+
+    void check_shared_vertices()
+    {
+        auto model = load_model();
+        auto vertices = create_unique_vertices( model );
+        auto builder = geode::PointSetBuilder3D::create( *vertices );
+        const auto vertex0 = vertices->point( 0 );
+        auto& manager = vertices->vertex_attribute_manager();
+        std::vector< double > values;
+        for( const auto& step : manager.time_steps( PRESSURE ) )
         {
-            time_series.apply_to( model );
+            values.push_back( manager
+                    .find_attribute< geode::VariableAttribute, double >(
+                        step.attribute_id )
+                    ->value( 0 ) );
         }
-        catch( const geode::OpenGeodeException& )
+        builder->set_point(
+            0, vertex0 + geode::Vector3D{ { ROUNDING_TRANSLATION, 0, 0 } } );
+        set_values( *vertices, PRESSURE, 0, -1. );
+        const auto closest = builder->create_point( vertex0 );
+        geode::index_t step_index{ 0 };
+        for( const auto& step : manager.time_steps( PRESSURE ) )
         {
-            thrown = true;
+            manager
+                .find_attribute< geode::VariableAttribute, double >(
+                    step.attribute_id )
+                ->set_value( closest, values[step_index++] );
         }
-        geode::OpenGeodeModelException::test(
-            thrown, "[Test] Applying colocated barycenters should throw" );
+        geode::ExternalTimeSeries time_series;
+        time_series.set_unique_vertices( std::move( vertices ) );
+        time_series.apply_to( model );
+        check_pressures( model );
+    }
+
+    void delete_points_from(
+        geode::PointSet3D& point_set, geode::index_t first )
+    {
+        std::vector< bool > to_delete( point_set.nb_vertices(), false );
+        for( const auto point : geode::Range{ first, point_set.nb_vertices() } )
+        {
+            to_delete[point] = true;
+        }
+        geode::PointSetBuilder3D::create( point_set )
+            ->delete_vertices( to_delete );
+    }
+
+    // The vertex values are matched but not written
+    void check_unmatched_polyhedron()
+    {
+        auto model = load_model();
+        auto barycenters = create_cell_barycenters( model );
+        delete_points_from( *barycenters, barycenters->nb_vertices() - 1 );
+        geode::ExternalTimeSeries time_series;
+        time_series.set_unique_vertices( create_unique_vertices( model ) );
+        time_series.set_cell_barycenters( std::move( barycenters ) );
+        check_apply_throws( time_series, model,
+            "Applying with a polyhedron matched with no barycenter should "
+            "throw" );
+    }
+
+    void check_unmatched_vertex()
+    {
+        auto model = load_model();
+        auto vertices = create_unique_vertices( model );
+        delete_points_from( *vertices, vertices->nb_vertices() - 1 );
+        geode::ExternalTimeSeries time_series;
+        time_series.set_unique_vertices( std::move( vertices ) );
+        time_series.set_cell_barycenters( create_cell_barycenters( model ) );
+        check_apply_throws( time_series, model,
+            "Applying with a unique vertex matched with no point should "
+            "throw" );
+    }
+
+    // Values of the first Block only (e.g. a simulation of some regions):
+    // its unique vertices, including the ones shared with the other Block,
+    // and its polyhedra
+    geode::ExternalTimeSeries create_first_block_time_series(
+        const geode::BRep& model, geode::index_t nb_missing_polyhedra )
+    {
+        const auto& first_block = *model.blocks().begin();
+        const auto& first_mesh = first_block.mesh();
+        absl::flat_hash_set< geode::index_t > first_unique_vertices;
+        for( const auto vertex : geode::Range{ first_mesh.nb_vertices() } )
+        {
+            first_unique_vertices.insert(
+                model.unique_vertex( { first_block.component_id(), vertex } ) );
+        }
+        // create_unique_vertices lists the first Block vertices first
+        auto vertices = create_unique_vertices( model );
+        delete_points_from( *vertices,
+            static_cast< geode::index_t >( first_unique_vertices.size() ) );
+        auto barycenters = create_cell_barycenters( model );
+        delete_points_from(
+            *barycenters, first_mesh.nb_polyhedra() - nb_missing_polyhedra );
+        geode::ExternalTimeSeries time_series;
+        time_series.set_unique_vertices( std::move( vertices ) );
+        time_series.set_cell_barycenters( std::move( barycenters ) );
+        return time_series;
+    }
+
+    void check_first_block_values( const geode::BRep& model )
+    {
+        bool first{ true };
+        for( const auto& block : model.blocks() )
+        {
+            const auto& mesh = block.mesh();
+            const auto& vertex_manager = mesh.vertex_attribute_manager();
+            const auto& polyhedron_manager =
+                mesh.polyhedron_attribute_manager();
+            if( !first )
+            {
+                geode::OpenGeodeModelException::test(
+                    vertex_manager.time_steps( PRESSURE ).empty()
+                        && polyhedron_manager.time_steps( VELOCITY ).empty(),
+                    "[Test] A Block absent from the simulation should be left "
+                    "untouched" );
+                continue;
+            }
+            first = false;
+            const geode::AttributeTimeSeries< double > pressures{
+                vertex_manager, PRESSURE
+            };
+            geode::OpenGeodeModelException::test(
+                pressures.nb_time_steps() == TIMES.size(),
+                "[Test] Wrong number of pressure time steps on the first "
+                "Block" );
+            for( const auto vertex : geode::Range{ mesh.nb_vertices() } )
+            {
+                const auto unique_vertex =
+                    model.unique_vertex( { block.component_id(), vertex } );
+                geode::OpenGeodeModelException::test(
+                    pressures.value( 1, vertex )
+                        == pressure( unique_vertex, TIMES[1] ),
+                    "[Test] Wrong pressure on vertex ", vertex,
+                    " of the first Block" );
+            }
+            const geode::AttributeTimeSeries< std::array< double, 3 > >
+                velocities{ polyhedron_manager, VELOCITY };
+            geode::OpenGeodeModelException::test(
+                velocities.nb_time_steps() == 1,
+                "[Test] Wrong velocity time steps on the first Block" );
+            for( const auto polyhedron : geode::Range{ mesh.nb_polyhedra() } )
+            {
+                geode::OpenGeodeModelException::test(
+                    velocities.value( 0, polyhedron ) == velocity( polyhedron ),
+                    "[Test] Wrong velocity on polyhedron ", polyhedron,
+                    " of the first Block" );
+            }
+        }
+    }
+
+    // The other Block is left untouched, even if it shares vertices with
+    // the first one
+    void check_single_block()
+    {
+        auto model = load_model();
+        create_first_block_time_series( model, 0 ).apply_to( model );
+        check_first_block_values( model );
+    }
+
+    // A Block represented in the simulation must have all its elements
+    // matched
+    void check_single_block_unmatched()
+    {
+        auto model = load_model();
+        check_apply_throws( create_first_block_time_series( model, 1 ), model,
+            "Applying the first Block values without one of its polyhedra "
+            "should throw" );
     }
 
     // Simulators often write single precision coordinates
@@ -342,30 +560,23 @@ namespace
 
     // Unique vertices without values are not matched, even when they
     // could not be
-    void check_unattributed_vertices( const geode::uuid& block_id )
+    void check_unattributed_vertices()
     {
-        const auto model_filename =
-            absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
-        auto model = geode::load_one(
-            geode::load_brep( model_filename ), model_filename );
+        auto model = load_model();
         std::vector< geode::index_t > unique_vertices;
         auto vertices = create_unique_vertex_points( model, unique_vertices );
         geode::PointSetBuilder3D::create( *vertices )
             ->create_point( vertices->point( 0 ) );
         geode::ExternalTimeSeries time_series;
         time_series.set_unique_vertices( std::move( vertices ) );
-        time_series.set_cell_barycenters(
-            create_cell_barycenters( model, block_id, geode::Vector3D{} ) );
+        time_series.set_cell_barycenters( create_cell_barycenters( model ) );
         time_series.apply_to( model );
-        check_velocities( model, block_id );
+        check_velocities( model );
     }
 
     geode::BRep load_georeferenced_model()
     {
-        const auto model_filename =
-            absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
-        auto model = geode::load_one(
-            geode::load_brep( model_filename ), model_filename );
+        auto model = load_model();
         geode::BRepBuilder model_builder{ model };
         for( const auto& block : model.blocks() )
         {
@@ -382,7 +593,7 @@ namespace
 
     // Georeferenced model with only cell values written in single
     // precision: the unique vertices carry no value
-    void check_georeferenced_cell_values( const geode::uuid& block_id )
+    void check_georeferenced_cell_values()
     {
         auto model = load_georeferenced_model();
         std::vector< geode::index_t > unique_vertices;
@@ -390,36 +601,36 @@ namespace
             create_unique_vertex_points( model, unique_vertices );
         geode::ExternalTimeSeries time_series;
         time_series.set_unique_vertices( round_to_float( *vertices ) );
-        time_series.set_cell_barycenters( round_to_float(
-            *create_cell_barycenters( model, block_id, geode::Vector3D{} ) ) );
+        time_series.set_cell_barycenters(
+            round_to_float( *create_cell_barycenters( model ) ) );
         time_series.apply_to( model );
-        check_velocities( model, block_id );
+        check_velocities( model );
     }
 
     // Georeferenced model with vertex and cell values written in single
     // precision
-    void check_georeferenced_values( const geode::uuid& block_id )
+    void check_georeferenced_values()
     {
         auto model = load_georeferenced_model();
         geode::ExternalTimeSeries time_series;
         time_series.set_unique_vertices(
             round_to_float( *create_unique_vertices( model ) ) );
-        time_series.set_cell_barycenters( round_to_float(
-            *create_cell_barycenters( model, block_id, geode::Vector3D{} ) ) );
+        time_series.set_cell_barycenters(
+            round_to_float( *create_cell_barycenters( model ) ) );
         time_series.apply_to( model );
         check_pressures( model );
-        check_velocities( model, block_id );
+        check_velocities( model );
     }
 
     // Points translated beyond the single precision rounding of UTM
     // coordinates are rejected
-    void check_georeferenced_tolerance( const geode::uuid& block_id )
+    void check_georeferenced_tolerance()
     {
         auto model = load_georeferenced_model();
         geode::ExternalTimeSeries time_series;
         time_series.set_cell_barycenters(
-            round_to_float( *create_cell_barycenters( model, block_id,
-                geode::Vector3D{ { 0, UTM_WRONG_TRANSLATION, 0 } } ) ) );
+            round_to_float( *create_cell_barycenters(
+                model, geode::Vector3D{ { 0, UTM_WRONG_TRANSLATION, 0 } } ) ) );
         bool thrown{ false };
         try
         {
@@ -470,40 +681,37 @@ namespace
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
-    const auto model_filename =
-        absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
-    auto model =
-        geode::load_one( geode::load_brep( model_filename ), model_filename );
+    auto model = load_model();
     geode::OpenGeodeModelException::test(
-        model.nb_blocks() > 0, "[Test] Model has no Block" );
-    const auto block_id = ( *model.blocks().begin() ).id();
+        model.nb_blocks() > 1, "[Test] Model should have several Blocks" );
     const auto filename = absl::StrCat( "test_external_time_series.",
         geode::ExternalTimeSeries::native_extension_static() );
-    geode::save_external_time_series(
-        create_time_series( model, block_id ), filename );
+    geode::save_external_time_series( create_time_series( model ), filename );
     const auto time_series = geode::load_external_time_series( filename );
 
     time_series.apply_to( model );
     check_pressures( model );
-    check_velocities( model, block_id );
-    create_time_series( model, block_id ).apply_to( model );
+    check_velocities( model );
+    create_time_series( model ).apply_to( model );
     check_pressures( model );
-    check_velocities( model, block_id );
+    check_velocities( model );
 
-    const auto reloaded_model_filename =
-        absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
-    auto reloaded_model = geode::load_one(
-        geode::load_brep( reloaded_model_filename ), reloaded_model_filename );
+    auto reloaded_model = load_model();
     geode::load_brep_time_series( reloaded_model, filename );
     check_pressures( reloaded_model );
-    check_velocities( reloaded_model, block_id );
+    check_velocities( reloaded_model );
     check_other_model( time_series );
-    check_tolerance( block_id );
-    check_colocated_points( block_id );
-    check_unattributed_vertices( block_id );
-    check_georeferenced_cell_values( block_id );
-    check_georeferenced_values( block_id );
-    check_georeferenced_tolerance( block_id );
+    check_tolerance();
+    check_shared_polyhedra();
+    check_shared_vertices();
+    check_unmatched_polyhedron();
+    check_unmatched_vertex();
+    check_single_block();
+    check_single_block_unmatched();
+    check_unattributed_vertices();
+    check_georeferenced_cell_values();
+    check_georeferenced_values();
+    check_georeferenced_tolerance();
     check_null_point_set();
     check_wrong_extension( time_series );
 }
