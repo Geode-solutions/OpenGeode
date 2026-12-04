@@ -25,21 +25,106 @@
 
 #include <geode/basic/percentage.hpp>
 
+namespace
+{
+    template < typename Compare >
+    void define_comparison( pybind11::class_< geode::Percentage >& percentage,
+        const char* name,
+        Compare compare,
+        const char* doc )
+    {
+        percentage
+            .def(
+                name,
+                [compare]( const geode::Percentage& self,
+                    const geode::Percentage& other ) {
+                    return compare( self.value(), other.value() );
+                },
+                pybind11::arg( "other" ), pybind11::is_operator(), doc )
+            .def(
+                name,
+                [compare]( const geode::Percentage& self, double other ) {
+                    return compare( self.value(), other );
+                },
+                pybind11::arg( "other" ), pybind11::is_operator(), doc );
+    }
+} // namespace
+
 namespace geode
 {
     void define_percentage( pybind11::module& module )
     {
-        define_string_representation(
-            pybind11::class_< Percentage >( module, "Percentage",
-                "Ratio between 0 and 1 (e.g. how well a file can be loaded)" ),
-            []( const Percentage& percentage ) {
+        pybind11::class_< Percentage > percentage( module, "Percentage",
+            "Ratio between 0 and 1 (e.g. how well a file can be loaded). "
+            "A Percentage is falsy at 0 and truthy above (if "
+            "is_brep_loadable(filename): ...), converts to float and compares "
+            "by value with another Percentage or a number. It is mutable "
+            "(set_value), hence unhashable" );
+        define_string_representation( percentage,
+            []( const Percentage& self ) {
                 return python_call_repr(
-                    "Percentage", { python_repr( percentage.value() ) } );
+                    "Percentage", { python_repr( self.value() ) } );
             } )
             .def( pybind11::init< double >(), pybind11::arg( "value" ),
-                "Build a percentage from a value in [0, 1]" )
+                "Build a percentage from a value in [0, 1] (raise an "
+                "OpenGeodeDataError outside)" )
             .def( "value", &Percentage::value, "Return the value in [0, 1]" )
             .def( "set_value", &Percentage::set_value, pybind11::arg( "value" ),
-                "Set the value, in [0, 1]" );
+                "Set the value, in [0, 1] (raise an OpenGeodeDataError "
+                "outside, keeping the previous value)" )
+            .def(
+                "__bool__",
+                []( const Percentage& self ) {
+                    return self.value() > 0;
+                },
+                "Return True if the value is above 0" )
+            .def(
+                "__float__",
+                []( const Percentage& self ) {
+                    return self.value();
+                },
+                "Return the value in [0, 1]" );
+        define_comparison(
+            percentage, "__eq__",
+            []( double lhs, double rhs ) {
+                return lhs == rhs;
+            },
+            "Return True if the values are equal (False for an object that "
+            "does not convert to float)" );
+        define_comparison(
+            percentage, "__ne__",
+            []( double lhs, double rhs ) {
+                return lhs != rhs;
+            },
+            "Return True if the values differ (True for an object that does "
+            "not convert to float)" );
+        define_comparison(
+            percentage, "__lt__",
+            []( double lhs, double rhs ) {
+                return lhs < rhs;
+            },
+            "Compare the values (TypeError for an object that does not convert "
+            "to float, or an int too large for a float)" );
+        define_comparison(
+            percentage, "__le__",
+            []( double lhs, double rhs ) {
+                return lhs <= rhs;
+            },
+            "Compare the values (TypeError for an object that does not convert "
+            "to float, or an int too large for a float)" );
+        define_comparison(
+            percentage, "__gt__",
+            []( double lhs, double rhs ) {
+                return lhs > rhs;
+            },
+            "Compare the values (TypeError for an object that does not convert "
+            "to float, or an int too large for a float)" );
+        define_comparison(
+            percentage, "__ge__",
+            []( double lhs, double rhs ) {
+                return lhs >= rhs;
+            },
+            "Compare the values (TypeError for an object that does not convert "
+            "to float, or an int too large for a float)" );
     }
 } // namespace geode

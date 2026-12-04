@@ -376,7 +376,7 @@ def save(obj: object, filename: str) -> "list[str]":
 
 def is_loadable(cls: type, filename: str) -> Percentage:
     """Return a Percentage of how well the file can be loaded as a cls object,
-    0 if it cannot. Raise a TypeError if cls has no registered is_loadable."""
+    0 (falsy) if it cannot. Raise a TypeError if cls has no registered is_loadable."""
     return _class_operation(cls, "is_loadable")(filename)
 
 
