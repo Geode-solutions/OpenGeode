@@ -54,7 +54,9 @@ is_saveable(obj, filename) tell what can be written:
 load(cls, filename) returns the cls object of the file (an OpenGeodeDataError
 if the file does not hold exactly one: use load_all, which returns the list).
 is_loadable(cls, filename) gives a Percentage of how well the file can be
-loaded as a cls, input_extensions(cls) lists the readers:
+loaded as a cls (falsy at 0: `if is_loadable(cls, filename):` means a reader
+may load it; it compares with numbers), input_extensions(cls) lists the
+readers:
 
     >>> loaded = opengeode.load(opengeode.TriangulatedSurface3D, filename)
     >>> loaded.nb_polygons()
@@ -63,6 +65,13 @@ loaded as a cls, input_extensions(cls) lists the readers:
     1.0
     >>> opengeode.input_extensions(opengeode.TriangulatedSurface3D)
     ['og_tsf3d']
+    >>> bool(opengeode.is_loadable(opengeode.TriangulatedSurface3D, filename))
+    True
+    >>> unknown = os.path.join(directory, "surface.unknown")
+    >>> bool(opengeode.is_loadable(opengeode.TriangulatedSurface3D, unknown))
+    False
+    >>> opengeode.is_loadable(opengeode.TriangulatedSurface3D, filename) == 1
+    True
 
 Other formats (obj, vtk, msh...) are added by the OpenGeode-IO package once it
 is imported (`import opengeode_io`): load and save then handle them.
