@@ -59,11 +59,21 @@ namespace geode
                 "Write the transferable attributes on the Block meshes of the "
                 "BRep: each unique vertex on the closest BRep unique vertex "
                 "(on all its Block vertices), each cell barycenter on the "
-                "Block polyhedron with the closest barycenter. Raise an error "
-                "if a point is farther than the tolerance (GLOBAL_EPSILON "
-                "relative to the largest coordinate when larger than 1) from "
-                "its closest Block element, if several points match the same "
-                "Block element, or if a point is within the tolerance of "
-                "several Block elements" );
+                "Block polyhedron with the closest barycenter. The "
+                "simulation may cover only some Blocks: a Block is "
+                "represented in the cell barycenters when one of its "
+                "polyhedra is matched, in the unique vertices when one of its "
+                "matched vertices belongs to no other Block. Every element of "
+                "a represented Block must be matched with a point, the other "
+                "Blocks are left untouched. Several points matched with the "
+                "same element are accepted with an error log (the closest one "
+                "is kept). A point set without transferable attribute is not "
+                "matched. The tolerance bounds the single precision rounding "
+                "of the largest absolute coordinates of the points (as "
+                "simulators often store them). Raise an error, leaving the "
+                "model unchanged, if a point is farther than the tolerance "
+                "from its closest Block element, if a point is within the "
+                "tolerance of several Block elements, or if an element of a "
+                "represented Block is matched with no point" );
     }
 } // namespace geode

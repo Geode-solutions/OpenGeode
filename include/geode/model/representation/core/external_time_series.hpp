@@ -94,18 +94,28 @@ namespace geode
          * Write the transferable attributes on the Block meshes of the model:
          * each unique vertex on the closest model unique vertex (on all its
          * Block vertices), each cell barycenter on the Block polyhedron with
-         * the closest barycenter. Block elements matched with no point keep
-         * no value, Blocks matched with no point are left untouched.
+         * the closest barycenter. The simulation may cover only some Blocks:
+         * a Block is represented in the cell barycenters when one of its
+         * polyhedra is matched, in the unique vertices when one of its
+         * matched vertices belongs to no other Block. Every element of a
+         * represented Block must be matched with a point, the other Blocks
+         * are left untouched. Several points matched with the same element
+         * are accepted with an error log: the closest one is kept. Both
+         * point sets are matched before any value is written.
          * Attribute ids and properties (time steps included) are kept. A
          * Block time step with the same name and time as an applied one is
          * replaced.
-         * The matching tolerance is GLOBAL_EPSILON relative to the largest
-         * absolute coordinate of the points (when larger than 1), to accept
-         * points rounded by the simulator (e.g. stored in single precision).
+         * A point set without transferable attribute is not matched.
+         * The matching tolerance bounds the rounding of the points to single
+         * precision (as simulators often store them), computed from their
+         * largest absolute coordinates. Points computed in double precision
+         * from rounded coordinates (e.g. barycenters) are accepted, points
+         * rounded twice may not be.
          * @exception OpenGeodeException if a point is farther than the
-         * tolerance from its closest Block element, if several points are
-         * matched with the same Block element, or if a point is within the
-         * tolerance of several Block elements
+         * tolerance from its closest Block element, if a point is within the
+         * tolerance of several Block elements, or if an element of a
+         * represented Block is matched with no point. The model is then
+         * unchanged.
          */
         void apply_to( BRep& model ) const;
 
