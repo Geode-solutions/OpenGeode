@@ -30,7 +30,9 @@
 namespace geode
 {
     FORWARD_DECLARATION_DIMENSION_CLASS( EdgedCurve );
+    FORWARD_DECLARATION_DIMENSION_CLASS( Point );
     ALIAS_3D( EdgedCurve );
+    ALIAS_3D( Point );
     class Wire;
 } // namespace geode
 
@@ -71,4 +73,52 @@ namespace geode
     [[nodiscard]] Wire opengeode_model_api convert_curve_into_wire(
         const EdgedCurve3D& curve,
         absl::Span< const double > corner_abscissas );
+
+    /*!
+     * Same as convert_curve_into_wire( curve, corner_vertices ), but the
+     * abscissa of each curve vertex is given (e.g. the measured depth of a
+     * well trajectory) instead of the cumulated 3D length.
+     * @param[in] vertex_abscissas Abscissa of each curve vertex, indexed by
+     * curve vertex, strictly increasing along the chain from its end holding
+     * the lowest vertex index.
+     * @exception OpenGeodeException if the curve is not a linear chain, if
+     * vertex_abscissas does not hold one value per curve vertex or if its
+     * values do not strictly increase along the chain.
+     */
+    [[nodiscard]] Wire opengeode_model_api convert_curve_into_wire(
+        const EdgedCurve3D& curve,
+        absl::Span< const index_t > corner_vertices,
+        absl::Span< const double > vertex_abscissas );
+
+    /*!
+     * Same as convert_curve_into_wire( curve, corner_abscissas ), but the
+     * abscissa of each curve vertex is given (e.g. the measured depth of a
+     * well trajectory) instead of the cumulated 3D length. An inserted vertex
+     * is linearly interpolated in abscissa between the two curve vertices
+     * around it: its 3D position and its double attributes.
+     * @param[in] corner_abscissas Abscissas where a Corner is created (any
+     * order, duplicates and chain ends are ignored).
+     * @param[in] vertex_abscissas Abscissa of each curve vertex, indexed by
+     * curve vertex, strictly increasing along the chain from its end holding
+     * the lowest vertex index.
+     * @exception OpenGeodeException if the curve is not a linear chain, if
+     * vertex_abscissas does not hold one value per curve vertex, if its
+     * values do not strictly increase along the chain or if a Corner
+     * abscissa is outside [first vertex abscissa, last vertex abscissa].
+     */
+    [[nodiscard]] Wire opengeode_model_api convert_curve_into_wire(
+        const EdgedCurve3D& curve,
+        absl::Span< const double > corner_abscissas,
+        absl::Span< const double > vertex_abscissas );
+
+    /*!
+     * Return the 3D point of a Wire at the given abscissa (native 1D
+     * coordinate), linearly interpolated in abscissa in the 3D CRS
+     * "trajectory" of the Line (or Corner) holding it, as created by
+     * convert_curve_into_wire.
+     * @exception OpenGeodeException if the abscissa is outside the Wire or if
+     * the component holding it has no "trajectory" CRS.
+     */
+    [[nodiscard]] Point3D opengeode_model_api wire_trajectory_point(
+        const Wire& wire, double abscissa );
 } // namespace geode

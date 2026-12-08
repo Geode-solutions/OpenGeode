@@ -1571,6 +1571,8 @@ def test_convert_curve_into_wire():
     check(model.convert_curve_into_wire_at_abscissas(curve=curve, corner_abscissas=[1]).nb_corners() == 3, "convert_curve_into_wire(corner_abscissas=[int])")
     check_raises(lambda: model.convert_curve_into_wire(curve=curve, corner_vertices=[0.5]), TypeError, "corner_vertices takes integers")
     check_raises(lambda: model.convert_curve_into_wire_at_abscissas(curve=curve, corner_abscissas=["a"]), TypeError, "corner_abscissas takes numbers")
+    point = model.wire_trajectory_point(wire=by_abscissas, abscissa=2.0)
+    check(point.inexact_equal(geometry.Point3D([1.0, 1.0, 0.0])), "wire_trajectory_point keywords")
 
 
 def test_model_vertex_identifier_and_registry():

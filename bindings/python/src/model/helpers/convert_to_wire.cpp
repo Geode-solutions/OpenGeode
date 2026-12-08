@@ -86,5 +86,13 @@ namespace geode
             "interpolated, the other attributes take their default value "
             "unless flagged interpolable. Raise an error if the curve is not "
             "a linear chain or if an abscissa is outside [0, chain length]" );
+        module.def( "wire_trajectory_point", &wire_trajectory_point,
+            pybind11::arg( "wire" ), pybind11::arg( "abscissa" ),
+            "Return the 3D point (Point3D) of the Wire at the given abscissa "
+            "(native 1D coordinate), linearly interpolated in abscissa in the "
+            "3D coordinate reference system \"trajectory\" of the Line (or "
+            "Corner) holding it, as created by convert_curve_into_wire. Raise "
+            "an error if the abscissa is outside the Wire or if the component "
+            "holding it has no \"trajectory\" coordinate reference system" );
     }
 } // namespace geode

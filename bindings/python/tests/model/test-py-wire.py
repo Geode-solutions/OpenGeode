@@ -564,6 +564,40 @@ def test_convert_curve_attributes():
     )
 
 
+def test_wire_trajectory_point():
+    curve, _ = curve_chain(TRAJECTORY)
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [2.0])
+    for abscissa, coordinates in (
+        (0.0, [0.0, 0.0, 0.0]),
+        (2.0, [1.0, 1.0, 0.0]),
+        (0.5, [0.5, 0.0, 0.0]),
+        (4.5, [1.0, 2.0, 1.5]),
+        (6, [1.0, 2.0, 3.0]),
+    ):
+        point = model.wire_trajectory_point(wire, abscissa)
+        check(
+            point.inexact_equal(geom.Point3D(coordinates)),
+            f"trajectory point at abscissa {abscissa}",
+        )
+    point = model.wire_trajectory_point(wire=wire, abscissa=1.5)
+    check(point.inexact_equal(geom.Point3D([1.0, 0.5, 0.0])), "keyword arguments")
+    for abscissa in (-0.5, 6.5):
+        check_raises(
+            lambda: model.wire_trajectory_point(wire, abscissa),
+            basic.OpenGeodeDataError,
+            "an abscissa outside the Wire",
+        )
+    corner_only = model.Wire()
+    builder = model.WireBuilder(corner_only)
+    corner = corner_only.corner(builder.add_corner())
+    builder.corner_mesh_builder(corner).create_point(geom.Point1D([1.0]))
+    check_raises(
+        lambda: model.wire_trajectory_point(corner_only, 1.0),
+        basic.OpenGeodeDataError,
+        "a Wire without trajectory CRS",
+    )
+
+
 def test_convert_curve_errors():
     curve, curve_builder = curve_chain(TRAJECTORY)
     curve_builder.create_point(geom.Point3D([9.0, 9.0, 9.0]))
@@ -634,5 +668,6 @@ if __name__ == "__main__":
     test_convert_curve_abscissas()
     test_convert_curve_attributes()
     test_convert_curve_errors()
+    test_wire_trajectory_point()
     test_builder_lifetime()
     test_repr()

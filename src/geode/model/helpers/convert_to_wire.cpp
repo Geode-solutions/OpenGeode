@@ -24,6 +24,7 @@
 #include <geode/model/helpers/convert_to_wire.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <vector>
 
@@ -41,6 +42,7 @@
 #include <geode/mesh/builder/point_set_builder.hpp>
 #include <geode/mesh/builder/vertex_set_builder.hpp>
 #include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/edged_curve.hpp>
 #include <geode/mesh/core/point_set.hpp>
@@ -54,6 +56,21 @@
 namespace
 {
     constexpr auto TRAJECTORY_CRS_NAME = "trajectory";
+
+    template < typename Mesh >
+    [[nodiscard]] const geode::CoordinateReferenceSystem3D& trajectory_crs(
+        const Mesh& mesh )
+    {
+        const auto& crs_manager = mesh.coordinate_reference_system_manager3D();
+        geode::OpenGeodeModelException::check_exception(
+            crs_manager.coordinate_reference_system_exists(
+                TRAJECTORY_CRS_NAME ),
+            nullptr, geode::OpenGeodeException::TYPE::data,
+            "[wire_trajectory_point] The Wire component has no 3D CRS \"",
+            TRAJECTORY_CRS_NAME, "\"" );
+        return crs_manager.find_coordinate_reference_system(
+            TRAJECTORY_CRS_NAME );
+    }
 
     /*!
      * A vertex of the chain: either a vertex of the curve or a vertex
@@ -84,9 +101,27 @@ namespace
             order_vertices();
         }
 
-        [[nodiscard]] double length() const
+        void set_vertex_abscissas( absl::Span< const double > vertex_abscissas )
         {
-            return abscissas_.back();
+            geode::OpenGeodeModelException::check_exception(
+                vertex_abscissas.size() == ordered_.size(), nullptr,
+                geode::OpenGeodeException::TYPE::data,
+                "[convert_curve_into_wire] ", vertex_abscissas.size(),
+                " vertex abscissas given for ", ordered_.size(),
+                " curve vertices" );
+            for( const auto position : geode::Range{ ordered_.size() } )
+            {
+                const auto abscissa = vertex_abscissas[ordered_[position]];
+                geode::OpenGeodeModelException::check_exception(
+                    std::isfinite( abscissa )
+                        && ( position == 0
+                             || abscissa > abscissas_[position - 1] ),
+                    nullptr, geode::OpenGeodeException::TYPE::data,
+                    "[convert_curve_into_wire] The vertex abscissas do not "
+                    "strictly increase along the chain at curve vertex ",
+                    ordered_[position], " (abscissa ", abscissa, ")" );
+                abscissas_[position] = abscissa;
+            }
         }
 
         [[nodiscard]] geode::Wire convert_vertices(
@@ -187,17 +222,18 @@ namespace
 
         void build_chain( absl::Span< const double > corner_abscissas )
         {
-            const auto total = length();
+            const auto first = abscissas_.front();
+            const auto last = abscissas_.back();
             std::vector< double > sorted;
             sorted.reserve( corner_abscissas.size() );
             for( const auto abscissa : corner_abscissas )
             {
                 geode::OpenGeodeModelException::check_exception(
-                    abscissa >= -geode::GLOBAL_EPSILON
-                        && abscissa <= total + geode::GLOBAL_EPSILON,
+                    abscissa >= first - geode::GLOBAL_EPSILON
+                        && abscissa <= last + geode::GLOBAL_EPSILON,
                     nullptr, geode::OpenGeodeException::TYPE::data,
                     "[convert_curve_into_wire] Corner abscissa ", abscissa,
-                    " is outside the curve [0, ", total, "]" );
+                    " is outside the curve [", first, ", ", last, "]" );
                 sorted.push_back( abscissa );
             }
             absl::c_sort( sorted );
@@ -478,5 +514,67 @@ namespace geode
     {
         ChainConverter converter{ curve };
         return converter.convert_abscissas( corner_abscissas );
+    }
+
+    Wire convert_curve_into_wire( const EdgedCurve3D& curve,
+        absl::Span< const index_t > corner_vertices,
+        absl::Span< const double > vertex_abscissas )
+    {
+        ChainConverter converter{ curve };
+        converter.set_vertex_abscissas( vertex_abscissas );
+        return converter.convert_vertices( corner_vertices );
+    }
+
+    Wire convert_curve_into_wire( const EdgedCurve3D& curve,
+        absl::Span< const double > corner_abscissas,
+        absl::Span< const double > vertex_abscissas )
+    {
+        ChainConverter converter{ curve };
+        converter.set_vertex_abscissas( vertex_abscissas );
+        return converter.convert_abscissas( corner_abscissas );
+    }
+
+    Point3D wire_trajectory_point( const Wire& wire, double abscissa )
+    {
+        for( const auto& line : wire.lines() )
+        {
+            const auto& mesh = line.mesh();
+            for( const auto edge : Range{ mesh.nb_edges() } )
+            {
+                const auto vertex0 = mesh.edge_vertex( { edge, 0 } );
+                const auto vertex1 = mesh.edge_vertex( { edge, 1 } );
+                const auto abscissa0 = mesh.point( vertex0 ).value( 0 );
+                const auto abscissa1 = mesh.point( vertex1 ).value( 0 );
+                if( abscissa < std::min( abscissa0, abscissa1 ) - GLOBAL_EPSILON
+                    || abscissa
+                           > std::max( abscissa0, abscissa1 ) + GLOBAL_EPSILON )
+                {
+                    continue;
+                }
+                const auto& crs = trajectory_crs( mesh );
+                const auto edge_length = abscissa1 - abscissa0;
+                if( std::fabs( edge_length ) <= GLOBAL_EPSILON )
+                {
+                    return crs.point( vertex0 );
+                }
+                const auto lambda = std::clamp(
+                    ( abscissa - abscissa0 ) / edge_length, 0., 1. );
+                return crs.point( vertex0 ) * ( 1. - lambda )
+                       + crs.point( vertex1 ) * lambda;
+            }
+        }
+        for( const auto& corner : wire.corners() )
+        {
+            const auto& mesh = corner.mesh();
+            if( mesh.nb_vertices() > 0
+                && std::fabs( mesh.point( 0 ).value( 0 ) - abscissa )
+                       <= GLOBAL_EPSILON )
+            {
+                return trajectory_crs( mesh ).point( 0 );
+            }
+        }
+        throw OpenGeodeModelException{ nullptr, OpenGeodeException::TYPE::data,
+            "[wire_trajectory_point] Abscissa ", abscissa,
+            " is outside the Wire" };
     }
 } // namespace geode

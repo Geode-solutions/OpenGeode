@@ -436,6 +436,138 @@ namespace
         } ),
             "A closed curve should be rejected" );
     }
+
+    // Measured depths of the vertices of polyline(), longer than the 3D
+    // length as on a curved hole
+    constexpr std::array< double, 5 > MEASURED_DEPTHS{ 10., 14., 20., 35.,
+        40. };
+
+    // Same chain as create_curve(), but the curve vertices 1 and 2 are
+    // swapped so that vertex indices differ from chain positions.
+    std::unique_ptr< geode::EdgedCurve3D > create_swapped_curve()
+    {
+        auto curve = geode::EdgedCurve3D::create();
+        auto builder = geode::EdgedCurveBuilder3D::create( *curve );
+        for( const auto vertex : { 0, 2, 1, 3, 4 } )
+        {
+            builder->create_point( polyline()[vertex] );
+        }
+        builder->create_edge( 0, 2 );
+        builder->create_edge( 2, 1 );
+        builder->create_edge( 1, 3 );
+        builder->create_edge( 3, 4 );
+        return curve;
+    }
+
+    void check_trajectory_point(
+        const geode::Wire& wire, double abscissa, const geode::Point3D& answer )
+    {
+        geode::OpenGeodeModelException::test(
+            geode::wire_trajectory_point( wire, abscissa )
+                .inexact_equal( answer ),
+            "Wrong trajectory point at abscissa ", abscissa );
+    }
+
+    void test_vertex_abscissas()
+    {
+        const auto curve = create_curve();
+        // split at 17: middle of edge (1, 2) in measured depth
+        const std::array< double, 1 > corner_abscissas{ 17. };
+        const auto wire = geode::convert_curve_into_wire(
+            *curve, corner_abscissas, MEASURED_DEPTHS );
+        geode::OpenGeodeModelException::test(
+            wire.nb_corners() == 3 && wire.nb_lines() == 2,
+            "Wrong number of components with vertex abscissas" );
+        check_topology( wire, 6 );
+        const auto lines = sorted_lines( wire );
+        const geode::Point3D middle{ { 3., 2., 0. } };
+        check_vertex( lines[0]->mesh(), 0, 10., polyline()[0], 0., 100 );
+        check_vertex( lines[0]->mesh(), 1, 14., polyline()[1], 10., 101 );
+        check_vertex( lines[0]->mesh(), 2, 17., middle, 15., -1 );
+        check_vertex( lines[1]->mesh(), 0, 17., middle, 15., -1 );
+        for( const auto vertex : geode::Range{ 2, 5 } )
+        {
+            check_vertex( lines[1]->mesh(), vertex - 1, MEASURED_DEPTHS[vertex],
+                polyline()[vertex], 10. * vertex,
+                100 + static_cast< int >( vertex ) );
+        }
+        const auto corners = sorted_corners( wire );
+        check_vertex( corners[1]->mesh(), 0, 17., middle, 15., -1 );
+
+        check_trajectory_point( wire, 17., middle );
+        check_trajectory_point( wire, 10., polyline()[0] );
+        check_trajectory_point( wire, 40., polyline()[4] );
+        check_trajectory_point(
+            wire, 37.5, geode::Point3D{ { 4.5, 4., 12. } } );
+        check_trajectory_point( wire, 27.5, geode::Point3D{ { 3., 4., 6. } } );
+
+        const std::array< geode::index_t, 1 > corner_vertices{ 2 };
+        const auto by_vertex = geode::convert_curve_into_wire(
+            *curve, corner_vertices, MEASURED_DEPTHS );
+        const auto vertex_corners = sorted_corners( by_vertex );
+        geode::OpenGeodeModelException::test( vertex_corners.size() == 3,
+            "Wrong number of Corners with vertex abscissas" );
+        check_vertex(
+            vertex_corners[1]->mesh(), 0, 20., polyline()[2], 20., 102 );
+
+        // vertex abscissas are indexed by curve vertex, not by chain position
+        const auto swapped = create_swapped_curve();
+        const std::array< double, 5 > swapped_depths{ 10., 20., 14., 35., 40. };
+        const auto swapped_wire = geode::convert_curve_into_wire(
+            *swapped, corner_abscissas, swapped_depths );
+        check_trajectory_point( swapped_wire, 17., middle );
+        check_trajectory_point( swapped_wire, 14., polyline()[1] );
+    }
+
+    void test_vertex_abscissas_errors()
+    {
+        const auto curve = create_curve();
+        const std::array< double, 4 > wrong_size{ 0., 1., 2., 3. };
+        geode::OpenGeodeModelException::test( throws( [&] {
+            std::ignore = geode::convert_curve_into_wire(
+                *curve, absl::Span< const double >{}, wrong_size );
+        } ),
+            "Vertex abscissas of a wrong size should be rejected" );
+        const std::array< double, 5 > not_increasing{ 10., 14., 14., 35., 40. };
+        geode::OpenGeodeModelException::test( throws( [&] {
+            std::ignore = geode::convert_curve_into_wire(
+                *curve, absl::Span< const double >{}, not_increasing );
+        } ),
+            "Non-increasing vertex abscissas should be rejected" );
+        const std::array< double, 5 > decreasing{ 40., 35., 20., 14., 10. };
+        geode::OpenGeodeModelException::test( throws( [&] {
+            std::ignore = geode::convert_curve_into_wire(
+                *curve, absl::Span< const geode::index_t >{}, decreasing );
+        } ),
+            "Decreasing vertex abscissas should be rejected" );
+        const std::array< double, 1 > before_start{ 5. };
+        geode::OpenGeodeModelException::test( throws( [&] {
+            std::ignore = geode::convert_curve_into_wire(
+                *curve, before_start, MEASURED_DEPTHS );
+        } ),
+            "A Corner abscissa before the first vertex abscissa should be "
+            "rejected" );
+
+        const auto wire = geode::convert_curve_into_wire(
+            *curve, absl::Span< const double >{}, MEASURED_DEPTHS );
+        geode::OpenGeodeModelException::test( throws( [&] {
+            std::ignore = geode::wire_trajectory_point( wire, 9. );
+        } ),
+            "An abscissa before the Wire should be rejected" );
+        geode::OpenGeodeModelException::test( throws( [&] {
+            std::ignore = geode::wire_trajectory_point( wire, 41. );
+        } ),
+            "An abscissa after the Wire should be rejected" );
+    }
+
+    void test_trajectory_point_polyline_length()
+    {
+        const auto curve = create_curve();
+        const auto wire = geode::convert_curve_into_wire(
+            *curve, absl::Span< const double >{} );
+        check_trajectory_point( wire, 5., geode::Point3D{ { 3., 2., 0. } } );
+        check_trajectory_point( wire, 22., polyline()[4] );
+    }
 } // namespace
 
 void test()
@@ -445,6 +577,9 @@ void test()
     test_corner_abscissas();
     test_several_abscissas_in_one_edge();
     test_errors();
+    test_vertex_abscissas();
+    test_vertex_abscissas_errors();
+    test_trajectory_point_polyline_length();
 }
 
 OPENGEODE_TEST( "convert-to-wire" )
