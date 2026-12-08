@@ -266,6 +266,24 @@ namespace geode
             .def( "add_surface_in_surface_collection",
                 &SectionBuilder::add_surface_in_surface_collection,
                 pybind11::arg( "surface" ), pybind11::arg( "collection" ),
-                "Add the Surface to the SurfaceCollection" );
+                "Add the Surface to the SurfaceCollection" )
+            .def(
+                "set_point",
+                []( const TypedObject< SectionBuilder >& self,
+                    index_t unique_vertex_id, const Point2D& point ) {
+                    if( pybind11::hasattr( self, "_model" ) )
+                    {
+                        check_model_unique_vertex( "set_point",
+                            self.attr( "_model" ), unique_vertex_id );
+                    }
+                    self.cast< SectionBuilder& >().set_point(
+                        unique_vertex_id, point );
+                },
+                pybind11::arg( "unique_vertex_id" ), pybind11::arg( "point" ),
+                "Move every component mesh vertex of the unique vertex to the "
+                "point (nothing to move if the unique vertex has no component "
+                "mesh vertex); raise an IndexError if the unique vertex does "
+                "not exist (not checked for a builder of a derived class "
+                "that is not built by the SectionBuilder constructor)" );
     }
 } // namespace geode

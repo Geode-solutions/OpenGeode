@@ -42,6 +42,7 @@ namespace geode
 {
     FORWARD_DECLARATION_DIMENSION_CLASS( BoundingBox );
     FORWARD_DECLARATION_DIMENSION_CLASS( Component );
+    FORWARD_DECLARATION_DIMENSION_CLASS( Point );
     ALIAS_2D( BoundingBox );
     ALIAS_2D( Component );
     ALIAS_2D( Corner );
@@ -49,6 +50,7 @@ namespace geode
     ALIAS_2D( Line );
     ALIAS_2D( LineCollection );
     ALIAS_2D( ModelBoundary );
+    ALIAS_2D( Point );
     ALIAS_2D( Surface );
     ALIAS_2D( SurfaceCollection );
     class SectionBuilder;
@@ -408,6 +410,18 @@ namespace geode
         [[nodiscard]] BoundingBox2D bounding_box() const;
 
         [[nodiscard]] BoundingBox2D active_components_bounding_box() const;
+
+        /*!
+         * Return the point of a unique vertex, i.e. the point of its first
+         * component mesh vertex in the active coordinate reference system of
+         * its mesh.
+         * @param[in] unique_vertex Index of the unique vertex.
+         * @pre unique_vertex < nb_unique_vertices(). This is only checked by an
+         * assertion (debug builds): otherwise the behavior is undefined.
+         * @exception OpenGeodeException of type data if the unique vertex has
+         * no component mesh vertex.
+         */
+        [[nodiscard]] const Point2D& point( index_t unique_vertex ) const;
 
         [[nodiscard]] static std::string_view native_extension_static()
         {
