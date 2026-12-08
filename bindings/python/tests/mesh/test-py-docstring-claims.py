@@ -1311,7 +1311,7 @@ def test_model_wire():
         check(model.save_wire(wire, filename) == [filename] and len(model.load_wire(filename)) == 1, "wire io")
         check(model.is_wire_saveable(wire, filename) and str(model.is_wire_loadable(filename)) == "100%", "wire io checks")
         check_raises(lambda: model.load_wire(filename + ".unknown"), basic.OpenGeodeDataError, "loading an unknown Wire format raises")
-    # convert_curve_into_wire: a list of integers is read as vertices, floats as abscissas
+    # convert_curve_into_wire: vertices by index, abscissas by convert_curve_into_wire_at_abscissas
     curve = mesh.EdgedCurve3D.create()
     curve_builder = mesh.EdgedCurveBuilder3D.create(curve)
     for coordinates in ([0, 0, 0], [3, 0, 0], [3, 4, 0]):
@@ -1319,12 +1319,14 @@ def test_model_wire():
     curve_builder.create_edge_with_vertices(0, 1)
     curve_builder.create_edge_with_vertices(1, 2)
     by_vertex = model.convert_curve_into_wire(curve, [1])
-    by_abscissa = model.convert_curve_into_wire(curve, [5.5])
+    by_abscissa = model.convert_curve_into_wire_at_abscissas(curve, [5.5])
     check((by_vertex.nb_corners(), by_vertex.nb_lines()) == (3, 2), "an integer is a curve vertex")
     check(by_vertex.bounding_box().max().value(0) == 7.0, "the abscissa is the 3D length along the curve")
     check(by_abscissa.nb_corners() == 3 and sorted(line.mesh().nb_vertices() for line in by_abscissa.lines()) == [2, 3], "a float is an abscissa, a vertex is inserted")
     check_raises(lambda: model.convert_curve_into_wire(curve, [3]), IndexError, "a Corner vertex out of the curve raises")
-    check_raises(lambda: model.convert_curve_into_wire(curve, [8.0]), basic.OpenGeodeDataError, "an abscissa outside the curve raises")
+    check_raises(lambda: model.convert_curve_into_wire(curve, [-1]), IndexError, "a negative Corner vertex raises")
+    check_raises(lambda: model.convert_curve_into_wire(curve, [1.0]), TypeError, "a float Corner vertex raises")
+    check_raises(lambda: model.convert_curve_into_wire_at_abscissas(curve, [8.0]), basic.OpenGeodeDataError, "an abscissa outside the curve raises")
 
 
 def test_model():

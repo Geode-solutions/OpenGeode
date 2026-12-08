@@ -35,48 +35,56 @@ namespace geode
         module.def(
             "convert_curve_into_wire",
             []( const EdgedCurve3D& curve,
-                const std::vector< index_t >& corner_vertices ) {
+                const std::vector< int64_t >& corner_vertices ) {
+                std::vector< index_t > vertices;
+                vertices.reserve( corner_vertices.size() );
                 for( const auto vertex : corner_vertices )
                 {
+                    if( vertex < 0 )
+                    {
+                        throw pybind11::index_error( absl::StrCat(
+                            "[convert_curve_into_wire] curve vertex ", vertex,
+                            " is negative" ) );
+                    }
                     check_index( "convert_curve_into_wire", "curve vertex",
-                        vertex, curve.nb_vertices() );
+                        static_cast< index_t >( vertex ), curve.nb_vertices() );
+                    vertices.push_back( static_cast< index_t >( vertex ) );
                 }
-                return convert_curve_into_wire( curve, corner_vertices );
+                pybind11::gil_scoped_release release;
+                return convert_curve_into_wire( curve, vertices );
             },
             pybind11::arg( "curve" ), pybind11::arg( "corner_vertices" ),
-            pybind11::call_guard< pybind11::gil_scoped_release >(),
             "Return a Wire built from a 3D trajectory curve, which must be a "
             "single linear chain (connected, no branching). The abscissa "
             "starts at 0 on the chain end holding the lowest vertex index and "
             "is the cumulated 3D length along the chain. Corners are created "
             "at both chain ends and at the curve vertices listed in "
-            "corner_vertices (vertex indices, in any order; duplicates and "
-            "chain ends are ignored), and one Line between each pair of "
-            "consecutive Corners. The native coordinate of each Corner and "
-            "Line vertex is its abscissa and its 3D position is stored in the "
-            "active 3D coordinate reference system named \"trajectory\" of "
-            "its mesh; the vertex attributes of the curve are copied onto the "
-            "Corner and Line meshes. Raise an IndexError if an index is not "
-            "a vertex of the curve and an error if the curve is not a linear "
-            "chain. A list of integers always selects this overload: to give "
-            "whole-number abscissas, use the keyword corner_abscissas" );
+            "corner_vertices (integer vertex indices, in any order; "
+            "duplicates and chain ends are ignored), and one Line between "
+            "each pair of consecutive Corners. The native coordinate of each "
+            "Corner and Line vertex is its abscissa and its 3D position is "
+            "stored in the active 3D coordinate reference system named "
+            "\"trajectory\" of its mesh; the vertex attributes of the curve "
+            "are copied onto the Corner and Line meshes. Raise an IndexError "
+            "if an index is negative or not a vertex of the curve, a "
+            "TypeError if a value is not an integer, and an error if the "
+            "curve is not a linear chain. To place Corners at abscissas, use "
+            "convert_curve_into_wire_at_abscissas" );
         module.def(
-            "convert_curve_into_wire",
+            "convert_curve_into_wire_at_abscissas",
             []( const EdgedCurve3D& curve,
                 const std::vector< double >& corner_abscissas ) {
+                pybind11::gil_scoped_release release;
                 return convert_curve_into_wire( curve, corner_abscissas );
             },
             pybind11::arg( "curve" ), pybind11::arg( "corner_abscissas" ),
-            pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Same as the overload taking vertex indices, but the Corners are "
-            "placed at the given abscissas (a list of floats, in any order; "
-            "use "
-            "the keyword corner_abscissas to pass whole numbers; "
-            "duplicates and chain ends are ignored), inserting a vertex when "
-            "no curve vertex lies within the global epsilon. The double "
-            "attributes of an inserted vertex are linearly interpolated, the "
-            "other attributes take their default value unless flagged "
-            "interpolable. Raise an error if the curve is not a linear chain "
-            "or if an abscissa is outside [0, chain length]" );
+            "Same as convert_curve_into_wire, but the Corners are placed at "
+            "the given abscissas (integers or floats, converted to float, in "
+            "any order; duplicates and chain ends are ignored), inserting a "
+            "vertex when no curve vertex lies within the global epsilon. The "
+            "double attributes of an inserted vertex are linearly "
+            "interpolated, the other attributes take their default value "
+            "unless flagged interpolable. Raise an error if the curve is not "
+            "a linear chain or if an abscissa is outside [0, chain length]" );
     }
 } // namespace geode

@@ -25,6 +25,8 @@ import math
 import os
 import tempfile
 
+import numpy as np
+
 import opengeode_py_basic as basic
 import opengeode_py_geometry as geom
 import opengeode_py_mesh as mesh
@@ -441,8 +443,25 @@ def test_convert_curve_vertices():
     )
     check_raises(
         lambda: model.convert_curve_into_wire(curve, [-1]),
-        basic.OpenGeodeDataError,
-        "a negative integer is read as an abscissa, outside the curve",
+        IndexError,
+        "a negative Corner vertex",
+    )
+    for wrong in ([1.0], [0.5], np.array([1.0])):
+        check_raises(
+            lambda: model.convert_curve_into_wire(curve, wrong),
+            TypeError,
+            "a non-integer Corner vertex",
+        )
+    for vertices in (np.array([1, 2], dtype=np.int64), np.array([1], dtype=np.int32)):
+        wire = model.convert_curve_into_wire(curve, vertices)
+        check(
+            wire.nb_corners() == len(vertices) + 2 - (1 if 3 in vertices else 0),
+            "an integer numpy array lists vertices",
+        )
+    check(
+        corner_abscissas(model.convert_curve_into_wire(curve, np.array([1], dtype=np.int64)))
+        == [0.0, 1.0, 6.0],
+        "numpy int64 vertices",
     )
     # The 3D positions are in the active CRS "trajectory"
     for line in wire.lines():
@@ -460,43 +479,52 @@ def test_convert_curve_vertices():
 
 def test_convert_curve_abscissas():
     curve, _ = curve_chain(TRAJECTORY)
-    # Floats select the abscissas overload, even when they hit a vertex
-    wire = model.convert_curve_into_wire(curve, [1.0])
+    # Floats are abscissas, even when they hit a vertex
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [1.0])
     check(corner_abscissas(wire) == [0.0, 1.0, 6.0], "float on a vertex")
     check(line_vertices(wire) == [2, 3], "no vertex inserted on a vertex")
-    wire = model.convert_curve_into_wire(curve, [0.5, 4.0])
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [0.5, 4.0])
     check(
         corner_abscissas(wire) == [0.0, 0.5, 4.0, 6.0],
         "Corners at inserted vertices",
     )
     check(line_vertices(wire) == [2, 2, 4], "vertices inserted by abscissa")
-    # Whole-number abscissas through the keyword
-    wire = model.convert_curve_into_wire(curve, corner_abscissas=[1, 5])
+    # Whole numbers are abscissas too, positionally or by keyword
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [1, 5])
+    check(corner_abscissas(wire) == [0.0, 1.0, 5.0, 6.0], "integer abscissas")
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [2])
+    check(corner_abscissas(wire) == [0.0, 2.0, 6.0], "an integer is not a vertex")
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [3])
+    check(corner_abscissas(wire) == [0.0, 3.0, 6.0], "an integer past the last vertex index")
+    wire = model.convert_curve_into_wire_at_abscissas(curve, corner_abscissas=[1, 5])
     check(corner_abscissas(wire) == [0.0, 1.0, 5.0, 6.0], "integer abscissas by keyword")
-    wire = model.convert_curve_into_wire(curve, corner_abscissas=[])
+    for values in (np.array([2], dtype=np.int64), np.array([2.0], dtype=np.float64)):
+        wire = model.convert_curve_into_wire_at_abscissas(curve, values)
+        check(corner_abscissas(wire) == [0.0, 2.0, 6.0], "numpy abscissas")
+    wire = model.convert_curve_into_wire_at_abscissas(curve, corner_abscissas=[])
     check(wire.nb_corners() == 2, "empty abscissas")
-    # Mixed numbers are abscissas (an int is accepted as a float)
-    wire = model.convert_curve_into_wire(curve, [1, 2.5])
+    # Mixed numbers are abscissas
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [1, 2.5])
     check(
         corner_abscissas(wire) == [0.0, 1.0, 2.5, 6.0], "mixed list is read as abscissas"
     )
     check_raises(
-        lambda: model.convert_curve_into_wire(curve, [7.0]),
+        lambda: model.convert_curve_into_wire_at_abscissas(curve, [7.0]),
         basic.OpenGeodeDataError,
         "an abscissa after the end of the curve",
     )
     check_raises(
-        lambda: model.convert_curve_into_wire(curve, [-0.5]),
+        lambda: model.convert_curve_into_wire_at_abscissas(curve, [-0.5]),
         basic.OpenGeodeDataError,
         "a negative abscissa",
     )
     check_raises(
-        lambda: model.convert_curve_into_wire(curve, ["a"]),
+        lambda: model.convert_curve_into_wire_at_abscissas(curve, ["a"]),
         TypeError,
         "a list of strings",
     )
     check_raises(
-        lambda: model.convert_curve_into_wire(curve),
+        lambda: model.convert_curve_into_wire_at_abscissas(curve),
         TypeError,
         "no corners argument",
     )
@@ -517,14 +545,14 @@ def test_convert_curve_attributes():
     )
     for vertex, value in enumerate([0.0, 10.0, 30.0, 60.0]):
         attribute.set_value(vertex, value)
-    wire = model.convert_curve_into_wire(curve, [3.0])
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [3.0])
     values = {}
     for line in wire.lines():
         log = read_log(line.mesh())
         for vertex in range(line.mesh().nb_vertices()):
             values[line.mesh().point(vertex).value(0)] = log.value(vertex)
     check(values[3.0] == 30.0 and values[1.0] == 10.0, "attributes copied on vertices")
-    wire = model.convert_curve_into_wire(curve, [2.0])
+    wire = model.convert_curve_into_wire_at_abscissas(curve, [2.0])
     values = {}
     for line in wire.lines():
         log = read_log(line.mesh())
@@ -541,9 +569,12 @@ def test_convert_curve_errors():
     curve_builder.create_point(geom.Point3D([9.0, 9.0, 9.0]))
     curve_builder.create_point(geom.Point3D([9.0, 9.0, 10.0]))
     curve_builder.create_edge_with_vertices(4, 5)
-    for argument in ([], [0.5]):
+    for convert, argument in (
+        (model.convert_curve_into_wire, []),
+        (model.convert_curve_into_wire_at_abscissas, [0.5]),
+    ):
         check_raises(
-            lambda: model.convert_curve_into_wire(curve, argument),
+            lambda: convert(curve, argument),
             basic.OpenGeodeDataError,
             "a disconnected curve is not a chain",
         )

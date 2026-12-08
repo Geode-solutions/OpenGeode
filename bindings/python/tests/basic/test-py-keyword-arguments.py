@@ -1566,11 +1566,11 @@ def test_convert_curve_into_wire():
     curve_builder.create_edge_with_vertices(0, 1)
     curve_builder.create_edge_with_vertices(1, 2)
     by_vertices = model.convert_curve_into_wire(curve=curve, corner_vertices=[1])
-    by_abscissas = model.convert_curve_into_wire(curve=curve, corner_abscissas=[1.0])
+    by_abscissas = model.convert_curve_into_wire_at_abscissas(curve=curve, corner_abscissas=[1.0])
     check(by_vertices.nb_corners() == 3 and by_abscissas.nb_corners() == 3, "convert_curve_into_wire keywords")
-    check(model.convert_curve_into_wire(curve=curve, corner_abscissas=[1]).nb_corners() == 3, "convert_curve_into_wire(corner_abscissas=[int])")
+    check(model.convert_curve_into_wire_at_abscissas(curve=curve, corner_abscissas=[1]).nb_corners() == 3, "convert_curve_into_wire(corner_abscissas=[int])")
     check_raises(lambda: model.convert_curve_into_wire(curve=curve, corner_vertices=[0.5]), TypeError, "corner_vertices takes integers")
-    check_raises(lambda: model.convert_curve_into_wire(curve=curve, corner_abscissas=["a"]), TypeError, "corner_abscissas takes numbers")
+    check_raises(lambda: model.convert_curve_into_wire_at_abscissas(curve=curve, corner_abscissas=["a"]), TypeError, "corner_abscissas takes numbers")
 
 
 def test_model_vertex_identifier_and_registry():
