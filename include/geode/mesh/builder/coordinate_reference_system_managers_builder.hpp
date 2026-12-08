@@ -69,6 +69,7 @@ namespace geode
          */
         void set_point( index_t vertex, Point< dimension > point );
 
+    protected:
         /*!
          * Copy the 1D, 2D and 3D CRS managers: every CRS, its name, its points
          * and the active CRS of each manager. A CRS already registered with the
@@ -76,7 +77,8 @@ namespace geode
          * copied managers is deleted. A copied CRS stores its points in the
          * given vertex attribute manager: in the attribute with the same id if
          * it exists (a transferable attribute already copied), otherwise in a
-         * new attribute with the same name.
+         * new attribute with the same name. Each copied CRS keeps its dynamic
+         * type (see AttributeCoordinateReferenceSystem::clone).
          * @param[in] crs_managers The CRS managers to copy, of a mesh with the
          * same number of vertices.
          * @param[in] vertex_attribute_manager The vertex attribute manager of

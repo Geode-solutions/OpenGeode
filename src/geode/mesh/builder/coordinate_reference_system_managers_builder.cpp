@@ -31,6 +31,7 @@
 #include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/coordinate_reference_system_managers.hpp>
+#include <geode/mesh/core/internal/points_impl.hpp>
 
 namespace
 {
@@ -49,16 +50,16 @@ namespace
             "[CoordinateReferenceSystemManagersBuilder::copy_coordinate_"
             "reference_systems] Cannot copy CRS \"",
             name, "\" of type ", crs.type_name().get() );
-        if( vertex_attribute_manager.attribute_exists(
-                attribute_crs->attribute_id() ) )
+        auto attribute_id = attribute_crs->attribute_id();
+        if( !vertex_attribute_manager.attribute_exists( attribute_id ) )
         {
-            return std::make_shared<
-                geode::AttributeCoordinateReferenceSystem< dimension > >(
-                vertex_attribute_manager, attribute_crs->attribute_id() );
+            attribute_id =
+                geode::internal::PointsImpl< dimension >{
+                    vertex_attribute_manager, attribute_crs->attribute_name()
+                }
+                    .attribute_id();
         }
-        return std::make_shared<
-            geode::AttributeCoordinateReferenceSystem< dimension > >(
-            vertex_attribute_manager, attribute_crs->attribute_name() );
+        return attribute_crs->clone( vertex_attribute_manager, attribute_id );
     }
 
     template < geode::index_t dimension >

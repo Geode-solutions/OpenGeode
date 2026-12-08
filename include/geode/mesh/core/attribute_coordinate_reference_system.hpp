@@ -69,6 +69,18 @@ namespace geode
 
         [[nodiscard]] uuid attribute_id() const;
 
+        /*!
+         * Create a copy of this CRS, of the same dynamic type, storing its
+         * points in the given attribute of the given manager. Points are not
+         * copied.
+         * @param[in] manager The AttributeManager holding the attribute.
+         * @param[in] attribute_id The id of an existing Point attribute of
+         * the manager.
+         */
+        [[nodiscard]] virtual std::unique_ptr<
+            AttributeCoordinateReferenceSystem< dimension > >
+            clone( AttributeManager& manager, const uuid& attribute_id ) const;
+
     protected:
         AttributeCoordinateReferenceSystem();
 
