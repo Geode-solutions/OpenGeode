@@ -28,6 +28,7 @@
 #include <absl/strings/str_cat.h>
 
 #include <geode/basic/assert.hpp>
+#include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/detail/count_range_elements.hpp>
 #include <geode/basic/range.hpp>
 #include <geode/basic/uuid.hpp>
@@ -35,8 +36,11 @@
 #include <geode/geometry/bounding_box.hpp>
 #include <geode/geometry/point.hpp>
 
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/edged_curve_builder.hpp>
 #include <geode/mesh/builder/point_set_builder.hpp>
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/edged_curve.hpp>
 #include <geode/mesh/core/geode/geode_edged_curve.hpp>
 #include <geode/mesh/core/geode/geode_point_set.hpp>
@@ -50,6 +54,8 @@
 #include <geode/model/representation/builder/wire_builder.hpp>
 #include <geode/model/representation/core/detail/clone.hpp>
 #include <geode/model/representation/core/wire.hpp>
+#include <geode/model/representation/io/wire_input.hpp>
+#include <geode/model/representation/io/wire_output.hpp>
 
 #include <geode/tests/common.hpp>
 
@@ -575,6 +581,175 @@ namespace
         }
     }
 
+    constexpr auto CRS_NAME = "trajectory";
+
+    geode::Point3D trajectory_point( geode::index_t vertex )
+    {
+        const auto value = static_cast< double >( vertex );
+        return geode::Point3D{ { 1. + value, 2. * value, -3. * value } };
+    }
+
+    // Add a 3D "trajectory" CRS to the first Line of the Wire
+    void add_trajectory( const geode::Wire& wire,
+        geode::WireBuilder& builder,
+        const WireUuids& uuids )
+    {
+        const auto& line = wire.line( uuids.lines[0] );
+        auto line_builder = builder.line_mesh_builder( line );
+        auto crs_builder =
+            line_builder->coordinate_reference_system_manager_builder3D();
+        crs_builder.register_coordinate_reference_system( CRS_NAME,
+            std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+                line.mesh().vertex_attribute_manager(), CRS_NAME ) );
+        auto& crs = crs_builder.coordinate_reference_system( CRS_NAME );
+        for( const auto vertex : geode::Range{ line.mesh().nb_vertices() } )
+        {
+            crs.set_point( vertex, trajectory_point( vertex ) );
+        }
+        crs_builder.set_active_coordinate_reference_system( CRS_NAME );
+    }
+
+    void test_io_equal( const geode::Wire& wire,
+        const geode::Wire& other,
+        const WireUuids& uuids )
+    {
+        test_equal( wire, other );
+        geode::OpenGeodeModelException::test(
+            wire.id() == other.id(), "Wire identifier should be kept" );
+        for( const auto corner : geode::Range{ NB_CORNERS } )
+        {
+            geode::OpenGeodeModelException::test(
+                other.corner( uuids.corners[corner] ).mesh().point( 0 )
+                    == wire.corner( uuids.corners[corner] ).mesh().point( 0 ),
+                "Corner point lost in the roundtrip" );
+        }
+        for( const auto line : geode::Range{ NB_LINES } )
+        {
+            const auto& other_line = other.line( uuids.lines[line] );
+            geode::OpenGeodeModelException::test(
+                other_line.mesh().nb_edges() == 1
+                    && other_line.mesh().point( 0 )
+                           == geode::Point1D{ { wire.line( uuids.lines[line] )
+                                   .mesh()
+                                   .point( 0 )
+                                   .value( 0 ) } },
+                "Line mesh lost in the roundtrip" );
+            geode::OpenGeodeModelException::test(
+                other.is_boundary(
+                    other.corner( uuids.corners[line] ), other_line )
+                    && other.is_boundary(
+                        other.corner( uuids.corners[line + 1] ), other_line ),
+                "Line boundaries lost in the roundtrip" );
+        }
+        for( const auto idx : geode::Range{ 2 } )
+        {
+            const auto& boundary =
+                other.model_boundary( uuids.model_boundaries[idx] );
+            geode::OpenGeodeModelException::test(
+                boundary.name() == absl::StrCat( "boundary", idx + 1 ),
+                "ModelBoundary name lost in the roundtrip" );
+            geode::OpenGeodeModelException::test(
+                other.is_model_boundary_item(
+                    other.line( uuids.lines[idx] ), boundary ),
+                "ModelBoundary item lost in the roundtrip" );
+            geode::OpenGeodeModelException::test(
+                other.corner_collection( uuids.corner_collections[idx] ).name()
+                    == absl::StrCat( "collection", idx + 1 ),
+                "CornerCollection name lost in the roundtrip" );
+            geode::OpenGeodeModelException::test(
+                other.line_collection( uuids.line_collections[idx] ).name()
+                    == absl::StrCat( "collection", idx + 1 ),
+                "LineCollection name lost in the roundtrip" );
+        }
+        const auto& corner_collection =
+            other.corner_collection( uuids.corner_collections[0] );
+        geode::OpenGeodeModelException::test(
+            geode::detail::count_range_elements(
+                other.corner_collection_items( corner_collection ) )
+                    == 2
+                && other.is_corner_collection_item(
+                    other.corner( uuids.corners[2] ), corner_collection )
+                && !other.is_corner_collection_item(
+                    other.corner( uuids.corners[1] ), corner_collection ),
+            "CornerCollection items lost in the roundtrip" );
+        const auto& line_collection =
+            other.line_collection( uuids.line_collections[0] );
+        geode::OpenGeodeModelException::test(
+            geode::detail::count_range_elements(
+                other.line_collection_items( line_collection ) )
+                    == 2
+                && other.is_line_collection_item(
+                    other.line( uuids.lines[1] ), line_collection ),
+            "LineCollection items lost in the roundtrip" );
+
+        const auto& mesh = other.line( uuids.lines[0] ).mesh();
+        const auto& manager = mesh.coordinate_reference_system_manager3D();
+        geode::OpenGeodeModelException::test(
+            manager.coordinate_reference_system_exists( CRS_NAME )
+                && manager.active_coordinate_reference_system_name()
+                       == CRS_NAME,
+            "Extra 3D CRS lost in the roundtrip" );
+        const auto& crs = manager.active_coordinate_reference_system();
+        for( const auto vertex : geode::Range{ mesh.nb_vertices() } )
+        {
+            geode::OpenGeodeModelException::test(
+                crs.point( vertex ).inexact_equal( trajectory_point( vertex ) ),
+                "Wrong 3D CRS point after the roundtrip" );
+        }
+        geode::OpenGeodeModelException::test(
+            !other.line( uuids.lines[1] )
+                .mesh()
+                .coordinate_reference_system_manager3D()
+                .coordinate_reference_system_exists( CRS_NAME ),
+            "The second Line should not have a 3D CRS" );
+    }
+
+    void test_io( const geode::Wire& wire, const WireUuids& uuids )
+    {
+        geode::OpenGeodeModelException::test(
+            geode::is_wire_saveable( wire, "wire.og_wire" )
+                && !geode::is_wire_saveable( wire, "wire.og_brep" ),
+            "Wire should be saveable only in og_wire" );
+        const auto filename =
+            absl::StrCat( "test_wire.", wire.native_extension() );
+        geode::save_wire( wire, filename );
+        geode::OpenGeodeModelException::test(
+            geode::is_wire_loadable( filename ).value() == 1.,
+            "Saved Wire should be loadable" );
+        geode::OpenGeodeModelException::test(
+            geode::wire_additional_files( filename ).mandatory_files.empty(),
+            "Wire should not need additional files" );
+        const auto reloaded =
+            geode::load_one( geode::load_wire( filename ), filename );
+        test_io_equal( wire, reloaded, uuids );
+
+        const auto filename2 =
+            absl::StrCat( "test_wire2.", wire.native_extension() );
+        geode::save_wire( reloaded, filename2 );
+        const auto reloaded2 =
+            geode::load_one( geode::load_wire( filename2 ), filename2 );
+        test_io_equal( wire, reloaded2, uuids );
+
+        // wire.og_wire in tests/data was generated by this test
+        const auto reference = absl::StrCat( geode::DATA_PATH, "wire.og_wire" );
+        const auto loaded =
+            geode::load_one( geode::load_wire( reference ), reference );
+        geode::OpenGeodeModelException::test(
+            loaded.nb_corners() == NB_CORNERS && loaded.nb_lines() == NB_LINES
+                && loaded.nb_model_boundaries() == 2
+                && loaded.nb_corner_collections() == 2
+                && loaded.nb_line_collections() == 2,
+            "Wrong components in the reference Wire file" );
+        geode::OpenGeodeModelException::test(
+            loaded.bounding_box().max() == geode::Point1D{ { 12. } },
+            "Wrong geometry in the reference Wire file" );
+        for( const auto& line : loaded.lines() )
+        {
+            geode::OpenGeodeModelException::test( line.mesh().nb_edges() == 1,
+                "Wrong Line mesh in the reference Wire file" );
+        }
+    }
+
     void test_clone( const geode::Wire& wire )
     {
         const auto clone = wire.clone();
@@ -658,6 +833,8 @@ namespace
         test_component( wire, uuids );
         test_bounding_box( wire );
         test_set_point( wire, builder, uuids );
+        add_trajectory( wire, builder, uuids );
+        test_io( wire, uuids );
         test_clone( wire );
         test_copy( wire );
         test_move( wire );
