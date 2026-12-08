@@ -497,38 +497,49 @@ _update_builder_doc()
 # Attributes by name
 # ---------------------------------------------------------------------------
 
-# Suffix of the typed AttributeManager functions (find_attribute_variable_double...)
-# and of the attribute classes (VariableAttributeDouble...), by value type.
-_ATTRIBUTE_SUFFIXES = {
-    "bool": ("Bool", True),
-    "int": ("Int", 0),
-    "uint": ("UInt", 0),
-    "float": ("Float", 0.0),
-    "double": ("Double", 0.0),
-    "arraydouble2": ("ArrayDouble2", [0.0, 0.0]),
-    "arraydouble3": ("ArrayDouble3", [0.0, 0.0, 0.0]),
-}
+def _register_attribute_type(
+    suffix: str, class_suffix: str, probe_value: object, namespace: "dict[str, type]"
+) -> None:
+    """Make find_attribute return the typed classes of a value type.
 
-
-def _attribute_type_names() -> "dict[str, tuple[str, str]]":
-    # attribute_type() is the C++ typeid name, which depends on the compiler
-    # (e.g. "d" or "double"): learn it from one attribute of each value type
+    suffix is the one of the typed AttributeManager functions
+    (find_attribute_variable_<suffix>...), class_suffix the one of the
+    attribute classes (VariableAttribute<class_suffix>...), looked up in
+    namespace (the globals() of the module exporting them). attribute_type() is
+    the C++ typeid name, which depends on the compiler (e.g. "d" or "double"):
+    it is learnt from a probe attribute of default value probe_value.
+    """
+    classes = {
+        kind: namespace[f"{kind.capitalize()}Attribute{class_suffix}"]
+        for kind in ("constant", "variable", "sparse")
+    }
     manager = AttributeManager()
-    names = {}
-    for suffix, (class_suffix, value) in _ATTRIBUTE_SUFFIXES.items():
-        attribute_id = getattr(manager, f"create_attribute_constant_{suffix}")(
-            "probe_" + suffix, value
-        )
-        names[manager.attribute_type(attribute_id)] = (suffix, class_suffix)
-    return names
+    attribute_id = getattr(manager, f"create_attribute_constant_{suffix}")(
+        "probe_" + suffix, probe_value
+    )
+    _registry.attribute_types[manager.attribute_type(attribute_id)] = (
+        suffix,
+        classes,
+    )
 
 
-_registry.attribute_types = _attribute_type_names()
+for _suffix, _class_suffix, _probe_value in [
+    ("bool", "Bool", True),
+    ("int", "Int", 0),
+    ("uint", "UInt", 0),
+    ("float", "Float", 0.0),
+    ("double", "Double", 0.0),
+    ("arraydouble2", "ArrayDouble2", [0.0, 0.0]),
+    ("arraydouble3", "ArrayDouble3", [0.0, 0.0, 0.0]),
+]:
+    _register_attribute_type(_suffix, _class_suffix, _probe_value, globals())
+del _suffix, _class_suffix, _probe_value
 
 
 def find_attribute(manager: AttributeManager, name: str) -> AttributeBase:
     """Return the attribute called name of the manager, as its typed class
-    (e.g. VariableAttributeDouble, SparseAttributeArrayDouble3).
+    (e.g. VariableAttributeDouble, SparseAttributeArrayDouble3, and
+    VariableAttributeVector3D once the geometry module is imported).
 
     The value type is given by manager.attribute_type and the kind (constant,
     variable or sparse) by the attribute itself; the attribute is then found
@@ -551,9 +562,8 @@ def find_attribute(manager: AttributeManager, name: str) -> AttributeBase:
     names = _registry.attribute_types.get(manager.attribute_type(attribute_id))
     if names is None:
         return attribute
-    suffix, class_suffix = names
-    for kind in ("constant", "variable", "sparse"):
-        attribute_class = globals()[f"{kind.capitalize()}Attribute{class_suffix}"]
+    suffix, classes = names
+    for kind, attribute_class in classes.items():
         if isinstance(attribute, attribute_class):
             return getattr(manager, f"find_attribute_{kind}_{suffix}")(attribute_id)
     return getattr(manager, f"find_read_only_attribute_{suffix}")(attribute_id)

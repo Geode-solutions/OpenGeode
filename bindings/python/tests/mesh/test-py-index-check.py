@@ -640,6 +640,17 @@ def test_time_series():
     check_index_error(
         lambda: series.value(2, 0), "[value] step 2 out of range [0, 2)", "time series step"
     )
+    for step in [2, 10**7]:
+        check_index_error(
+            lambda: series.time(step),
+            "[time] step %d out of range [0, 2)" % step,
+            "time series time",
+        )
+        check_index_error(
+            lambda: series.step_attribute(step),
+            "[step_attribute] step %d out of range [0, 2)" % step,
+            "time series step_attribute",
+        )
 
 
 def grids():

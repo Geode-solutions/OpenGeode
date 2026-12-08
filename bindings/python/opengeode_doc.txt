@@ -92,6 +92,14 @@ typed class (VariableAttributeDouble...) whatever its value type and kind:
     >>> attribute.values_array().tolist()
     [1.0, 2.0, 3.0, 4.0]
 
+Vector2D and Vector3D attributes (create_attribute_variable_vector3D...) are
+read and written as numpy arrays of shape (n, 2) or (n, 3):
+
+    >>> _ = manager.create_attribute_variable_vector3D(
+    ...     "normal", opengeode.Vector3D([0.0, 0.0, 1.0]))
+    >>> opengeode.find_attribute(manager, "normal").values_array().shape
+    (4, 3)
+
 Attributes are saved with the mesh in the native formats.
 
 5. Numpy bulk access
