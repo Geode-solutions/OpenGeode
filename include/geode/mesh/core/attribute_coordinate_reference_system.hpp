@@ -72,7 +72,9 @@ namespace geode
         /*!
          * Create a copy of this CRS, of the same dynamic type, storing its
          * points in the given attribute of the given manager. Points are not
-         * copied.
+         * copied. A class deriving from AttributeCoordinateReferenceSystem
+         * must override it to return an instance of its own type, otherwise
+         * a copied mesh gets a plain AttributeCoordinateReferenceSystem.
          * @param[in] manager The AttributeManager holding the attribute.
          * @param[in] attribute_id The id of an existing Point attribute of
          * the manager.

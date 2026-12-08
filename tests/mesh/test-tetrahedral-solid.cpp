@@ -1019,10 +1019,10 @@ void test_clone_keeps_coordinate_reference_systems()
         std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
             solid->vertex_attribute_manager(), SHIFTED_CRS_NAME ) );
     auto& shifted = crs_builder.coordinate_reference_system( SHIFTED_CRS_NAME );
-    for( const auto v : geode::Range{ solid->nb_vertices() } )
+    for( const auto vertex : geode::Range{ solid->nb_vertices() } )
     {
         shifted.set_point(
-            v, solid->point( v ) + geode::Point3D{ { 5, 5, 5 } } );
+            vertex, solid->point( vertex ) + geode::Point3D{ { 5, 5, 5 } } );
     }
 
     const auto clone = solid->clone();
@@ -1038,13 +1038,13 @@ void test_clone_keeps_coordinate_reference_systems()
         "Clone should keep the active CRS" );
     const auto& clone_shifted =
         clone_manager.find_coordinate_reference_system( SHIFTED_CRS_NAME );
-    for( const auto v : geode::Range{ solid->nb_vertices() } )
+    for( const auto vertex : geode::Range{ solid->nb_vertices() } )
     {
         geode::OpenGeodeMeshException::test(
-            clone_shifted.point( v ) == shifted.point( v ),
+            clone_shifted.point( vertex ) == shifted.point( vertex ),
             "Wrong clone point in the extra CRS" );
         geode::OpenGeodeMeshException::test(
-            clone->point( v ) == solid->point( v ),
+            clone->point( vertex ) == solid->point( vertex ),
             "Wrong clone point in the active CRS" );
     }
     shifted.set_point( 0, geode::Point3D{ { -1, -1, -1 } } );

@@ -24,6 +24,7 @@
 #include <geode/mesh/builder/coordinate_reference_system_managers_builder.hpp>
 
 #include <geode/basic/attribute_manager.hpp>
+#include <geode/basic/logger.hpp>
 
 #include <geode/geometry/point.hpp>
 
@@ -37,29 +38,21 @@ namespace
 {
     template < geode::index_t dimension >
     std::shared_ptr< geode::CoordinateReferenceSystem< dimension > >
-        create_crs_copy( std::string_view name,
-            const geode::CoordinateReferenceSystem< dimension >& crs,
+        create_crs_copy(
+            const geode::AttributeCoordinateReferenceSystem< dimension >&
+                attribute_crs,
             geode::AttributeManager& vertex_attribute_manager )
     {
-        const auto* attribute_crs = dynamic_cast<
-            const geode::AttributeCoordinateReferenceSystem< dimension >* >(
-            &crs );
-        geode::OpenGeodeMeshException::check_exception(
-            attribute_crs != nullptr, nullptr,
-            geode::OpenGeodeException::TYPE::data,
-            "[CoordinateReferenceSystemManagersBuilder::copy_coordinate_"
-            "reference_systems] Cannot copy CRS \"",
-            name, "\" of type ", crs.type_name().get() );
-        auto attribute_id = attribute_crs->attribute_id();
+        auto attribute_id = attribute_crs.attribute_id();
         if( !vertex_attribute_manager.attribute_exists( attribute_id ) )
         {
             attribute_id =
                 geode::internal::PointsImpl< dimension >{
-                    vertex_attribute_manager, attribute_crs->attribute_name()
+                    vertex_attribute_manager, attribute_crs.attribute_name()
                 }
                     .attribute_id();
         }
-        return attribute_crs->clone( vertex_attribute_manager, attribute_id );
+        return attribute_crs.clone( vertex_attribute_manager, attribute_id );
     }
 
     template < geode::index_t dimension >
@@ -82,8 +75,22 @@ namespace
             const auto& crs = from.find_coordinate_reference_system( name );
             if( !to.coordinate_reference_system_exists( name ) )
             {
-                builder.register_coordinate_reference_system( name,
-                    create_crs_copy( name, crs, vertex_attribute_manager ) );
+                const auto* attribute_crs = dynamic_cast< const geode::
+                        AttributeCoordinateReferenceSystem< dimension >* >(
+                    &crs );
+                if( attribute_crs == nullptr )
+                {
+                    geode::Logger::warning(
+                        "[CoordinateReferenceSystemManagersBuilder::copy_"
+                        "coordinate_reference_systems] CRS \"",
+                        name, "\" of type ", crs.type_name().get(),
+                        " is not an AttributeCoordinateReferenceSystem: it "
+                        "is not copied" );
+                    continue;
+                }
+                builder.register_coordinate_reference_system(
+                    name, create_crs_copy(
+                              *attribute_crs, vertex_attribute_manager ) );
             }
             auto& crs_copy = builder.coordinate_reference_system( name );
             for( const auto vertex : geode::Range{ nb_vertices } )
@@ -92,7 +99,8 @@ namespace
             }
         }
         const auto active_name = from.active_coordinate_reference_system_name();
-        if( !active_name.empty() )
+        if( !active_name.empty()
+            && to.coordinate_reference_system_exists( active_name ) )
         {
             builder.set_active_coordinate_reference_system( active_name );
         }

@@ -78,13 +78,14 @@ namespace geode
          * given vertex attribute manager: in the attribute with the same id if
          * it exists (a transferable attribute already copied), otherwise in a
          * new attribute with the same name. Each copied CRS keeps its dynamic
-         * type (see AttributeCoordinateReferenceSystem::clone).
+         * type (see AttributeCoordinateReferenceSystem::clone). A CRS to
+         * copy that is not an AttributeCoordinateReferenceSystem (and not
+         * already registered with the same name) is skipped with a warning,
+         * and is not made active.
          * @param[in] crs_managers The CRS managers to copy, of a mesh with the
          * same number of vertices.
          * @param[in] vertex_attribute_manager The vertex attribute manager of
          * the mesh being built.
-         * @exception OpenGeodeException if a CRS to copy is not an
-         * AttributeCoordinateReferenceSystem.
          */
         void copy_coordinate_reference_systems(
             const CoordinateReferenceSystemManagers< dimension >& crs_managers,

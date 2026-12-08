@@ -821,12 +821,12 @@ void test_clone_keeps_coordinate_reference_systems()
             surface->vertex_attribute_manager(), MAP_CRS_NAME ) );
     crs_builder2d.set_active_coordinate_reference_system( MAP_CRS_NAME );
     auto& map = crs_builder2d.coordinate_reference_system( MAP_CRS_NAME );
-    for( const auto v : geode::Range{ surface->nb_vertices() } )
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
     {
-        const auto& point = surface->point( v );
-        shifted.set_point( v, point + geode::Point3D{ { 10, 10, 10 } } );
+        const auto& point = surface->point( vertex );
+        shifted.set_point( vertex, point + geode::Point3D{ { 10, 10, 10 } } );
         map.set_point(
-            v, geode::Point2D{ { point.value( 0 ), point.value( 1 ) } } );
+            vertex, geode::Point2D{ { point.value( 0 ), point.value( 1 ) } } );
     }
     crs_builder3d.set_active_coordinate_reference_system( SHIFTED_CRS_NAME );
 
@@ -846,23 +846,23 @@ void test_clone_keeps_coordinate_reference_systems()
         clone_manager2d.active_coordinate_reference_system_name()
             == MAP_CRS_NAME,
         "Clone should keep the active 2D CRS" );
-    for( const auto v : geode::Range{ surface->nb_vertices() } )
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
     {
         geode::OpenGeodeMeshException::test(
-            clone->point( v ) == surface->point( v ),
+            clone->point( vertex ) == surface->point( vertex ),
             "Wrong clone point in the active CRS" );
         geode::OpenGeodeMeshException::test(
             clone_manager3d.find_coordinate_reference_system( DEFAULT_CRS_NAME )
-                    .point( v )
+                    .point( vertex )
                 == surface->main_coordinate_reference_system_manager()
                     .find_coordinate_reference_system( DEFAULT_CRS_NAME )
-                    .point( v ),
+                    .point( vertex ),
             "Wrong clone point in the default CRS" );
         geode::OpenGeodeMeshException::test(
-            clone_manager2d.active_coordinate_reference_system().point( v )
+            clone_manager2d.active_coordinate_reference_system().point( vertex )
                 == surface->coordinate_reference_system_manager2D()
                     .active_coordinate_reference_system()
-                    .point( v ),
+                    .point( vertex ),
             "Wrong clone point in the 2D CRS" );
     }
     shifted.set_point( 0, geode::Point3D{ { -1, -1, -1 } } );
