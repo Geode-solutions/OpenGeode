@@ -30,8 +30,11 @@
 
 #include <geode/geometry/point.hpp>
 
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/geode/geode_triangulated_surface_builder.hpp>
 #include <geode/mesh/builder/surface_edges_builder.hpp>
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/geode/geode_triangulated_surface.hpp>
 #include <geode/mesh/core/surface_edges.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
@@ -792,6 +795,82 @@ void test_invalid_polygon_operations()
     check_intact( "short delete flags, none to delete" );
 }
 
+void test_clone_keeps_coordinate_reference_systems()
+{
+    static constexpr auto SHIFTED_CRS_NAME = "shifted";
+    static constexpr auto MAP_CRS_NAME = "map";
+    static constexpr auto DEFAULT_CRS_NAME = "points";
+    auto surface = geode::TriangulatedSurface3D::create(
+        geode::OpenGeodeTriangulatedSurface3D::impl_name_static() );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    builder->create_point( geode::Point3D{ { 0, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 1, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 0, 1, 0 } } );
+    builder->create_triangle( { 0, 1, 2 } );
+    auto crs_builder3d =
+        builder->main_coordinate_reference_system_manager_builder();
+    crs_builder3d.register_coordinate_reference_system( SHIFTED_CRS_NAME,
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            surface->vertex_attribute_manager(), SHIFTED_CRS_NAME ) );
+    auto& shifted =
+        crs_builder3d.coordinate_reference_system( SHIFTED_CRS_NAME );
+    auto crs_builder2d =
+        builder->coordinate_reference_system_manager_builder2D();
+    crs_builder2d.register_coordinate_reference_system( MAP_CRS_NAME,
+        std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+            surface->vertex_attribute_manager(), MAP_CRS_NAME ) );
+    crs_builder2d.set_active_coordinate_reference_system( MAP_CRS_NAME );
+    auto& map = crs_builder2d.coordinate_reference_system( MAP_CRS_NAME );
+    for( const auto v : geode::Range{ surface->nb_vertices() } )
+    {
+        const auto& point = surface->point( v );
+        shifted.set_point( v, point + geode::Point3D{ { 10, 10, 10 } } );
+        map.set_point(
+            v, geode::Point2D{ { point.value( 0 ), point.value( 1 ) } } );
+    }
+    crs_builder3d.set_active_coordinate_reference_system( SHIFTED_CRS_NAME );
+
+    const auto clone = surface->clone();
+    const auto& clone_manager3d =
+        clone->main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        clone_manager3d.nb_coordinate_reference_systems() == 2,
+        "Clone should have the default and the extra 3D CRS" );
+    geode::OpenGeodeMeshException::test(
+        clone_manager3d.active_coordinate_reference_system_name()
+            == SHIFTED_CRS_NAME,
+        "Clone should keep the active 3D CRS" );
+    const auto& clone_manager2d =
+        clone->coordinate_reference_system_manager2D();
+    geode::OpenGeodeMeshException::test(
+        clone_manager2d.active_coordinate_reference_system_name()
+            == MAP_CRS_NAME,
+        "Clone should keep the active 2D CRS" );
+    for( const auto v : geode::Range{ surface->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            clone->point( v ) == surface->point( v ),
+            "Wrong clone point in the active CRS" );
+        geode::OpenGeodeMeshException::test(
+            clone_manager3d.find_coordinate_reference_system( DEFAULT_CRS_NAME )
+                    .point( v )
+                == surface->main_coordinate_reference_system_manager()
+                    .find_coordinate_reference_system( DEFAULT_CRS_NAME )
+                    .point( v ),
+            "Wrong clone point in the default CRS" );
+        geode::OpenGeodeMeshException::test(
+            clone_manager2d.active_coordinate_reference_system().point( v )
+                == surface->coordinate_reference_system_manager2D()
+                    .active_coordinate_reference_system()
+                    .point( v ),
+            "Wrong clone point in the 2D CRS" );
+    }
+    shifted.set_point( 0, geode::Point3D{ { -1, -1, -1 } } );
+    geode::OpenGeodeMeshException::test(
+        clone->point( 0 ) == geode::Point3D{ { 10, 10, 10 } },
+        "Clone CRS should not read the source attribute" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -813,6 +892,7 @@ void test()
     test_permutation( *surface, *builder );
     test_delete_polygon( *surface, *builder );
     test_clone( *surface );
+    test_clone_keeps_coordinate_reference_systems();
     test_set_polygon_vertex_keeps_old_vertex_link();
     test_create_polygon_invalid_size();
     test_large_fan_around_vertex();

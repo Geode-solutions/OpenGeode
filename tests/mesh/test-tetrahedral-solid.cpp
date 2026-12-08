@@ -35,9 +35,12 @@
 #include <geode/geometry/mensuration.hpp>
 #include <geode/geometry/point.hpp>
 
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/geode/geode_tetrahedral_solid_builder.hpp>
 #include <geode/mesh/builder/solid_edges_builder.hpp>
 #include <geode/mesh/builder/solid_facets_builder.hpp>
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/geode/geode_tetrahedral_solid.hpp>
 #include <geode/mesh/core/solid_edges.hpp>
 #include <geode/mesh/core/solid_facets.hpp>
@@ -999,6 +1002,57 @@ void test_invalid_polyhedron_operations()
     check_intact( "short delete flags, none to delete" );
 }
 
+void test_clone_keeps_coordinate_reference_systems()
+{
+    static constexpr auto SHIFTED_CRS_NAME = "shifted";
+    auto solid = geode::TetrahedralSolid3D::create(
+        geode::OpenGeodeTetrahedralSolid3D::impl_name_static() );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_point( geode::Point3D{ { 0, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 1, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 0, 1, 0 } } );
+    builder->create_point( geode::Point3D{ { 0, 0, 1 } } );
+    builder->create_tetrahedron( { 0, 1, 2, 3 } );
+    auto crs_builder =
+        builder->main_coordinate_reference_system_manager_builder();
+    crs_builder.register_coordinate_reference_system( SHIFTED_CRS_NAME,
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            solid->vertex_attribute_manager(), SHIFTED_CRS_NAME ) );
+    auto& shifted = crs_builder.coordinate_reference_system( SHIFTED_CRS_NAME );
+    for( const auto v : geode::Range{ solid->nb_vertices() } )
+    {
+        shifted.set_point(
+            v, solid->point( v ) + geode::Point3D{ { 5, 5, 5 } } );
+    }
+
+    const auto clone = solid->clone();
+    const auto& clone_manager =
+        clone->main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        clone_manager.coordinate_reference_system_exists( SHIFTED_CRS_NAME ),
+        "Clone should keep the extra 3D CRS" );
+    geode::OpenGeodeMeshException::test(
+        clone_manager.active_coordinate_reference_system_name()
+            == solid->main_coordinate_reference_system_manager()
+                .active_coordinate_reference_system_name(),
+        "Clone should keep the active CRS" );
+    const auto& clone_shifted =
+        clone_manager.find_coordinate_reference_system( SHIFTED_CRS_NAME );
+    for( const auto v : geode::Range{ solid->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            clone_shifted.point( v ) == shifted.point( v ),
+            "Wrong clone point in the extra CRS" );
+        geode::OpenGeodeMeshException::test(
+            clone->point( v ) == solid->point( v ),
+            "Wrong clone point in the active CRS" );
+    }
+    shifted.set_point( 0, geode::Point3D{ { -1, -1, -1 } } );
+    geode::OpenGeodeMeshException::test(
+        clone_shifted.point( 0 ) == geode::Point3D{ { 5, 5, 5 } },
+        "Clone CRS should not read the source attribute" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -1022,6 +1076,7 @@ void test()
     test_permutation( *solid, *builder );
     test_delete_polyhedron( *solid, *builder );
     test_clone( *solid );
+    test_clone_keeps_coordinate_reference_systems();
     test_delete_all( *solid, *builder );
     test_set_polyhedron_vertex_relink();
     test_non_manifold_facet_adjacencies();

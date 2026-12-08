@@ -23,10 +23,80 @@
 
 #include <geode/mesh/builder/coordinate_reference_system_managers_builder.hpp>
 
+#include <geode/basic/attribute_manager.hpp>
+
 #include <geode/geometry/point.hpp>
 
 #include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/coordinate_reference_system_managers.hpp>
+
+namespace
+{
+    template < geode::index_t dimension >
+    std::shared_ptr< geode::CoordinateReferenceSystem< dimension > >
+        create_crs_copy( std::string_view name,
+            const geode::CoordinateReferenceSystem< dimension >& crs,
+            geode::AttributeManager& vertex_attribute_manager )
+    {
+        const auto* attribute_crs = dynamic_cast<
+            const geode::AttributeCoordinateReferenceSystem< dimension >* >(
+            &crs );
+        geode::OpenGeodeMeshException::check_exception(
+            attribute_crs != nullptr, nullptr,
+            geode::OpenGeodeException::TYPE::data,
+            "[CoordinateReferenceSystemManagersBuilder::copy_coordinate_"
+            "reference_systems] Cannot copy CRS \"",
+            name, "\" of type ", crs.type_name().get() );
+        if( vertex_attribute_manager.attribute_exists(
+                attribute_crs->attribute_id() ) )
+        {
+            return std::make_shared<
+                geode::AttributeCoordinateReferenceSystem< dimension > >(
+                vertex_attribute_manager, attribute_crs->attribute_id() );
+        }
+        return std::make_shared<
+            geode::AttributeCoordinateReferenceSystem< dimension > >(
+            vertex_attribute_manager, attribute_crs->attribute_name() );
+    }
+
+    template < geode::index_t dimension >
+    void copy_crs_manager(
+        const geode::CoordinateReferenceSystemManager< dimension >& from,
+        const geode::CoordinateReferenceSystemManager< dimension >& to,
+        geode::CoordinateReferenceSystemManagerBuilder< dimension > builder,
+        geode::AttributeManager& vertex_attribute_manager )
+    {
+        for( const auto& name : to.coordinate_reference_system_names() )
+        {
+            if( !from.coordinate_reference_system_exists( name ) )
+            {
+                builder.delete_coordinate_reference_system( name );
+            }
+        }
+        const auto nb_vertices = vertex_attribute_manager.nb_elements();
+        for( const auto& name : from.coordinate_reference_system_names() )
+        {
+            const auto& crs = from.find_coordinate_reference_system( name );
+            if( !to.coordinate_reference_system_exists( name ) )
+            {
+                builder.register_coordinate_reference_system( name,
+                    create_crs_copy( name, crs, vertex_attribute_manager ) );
+            }
+            auto& crs_copy = builder.coordinate_reference_system( name );
+            for( const auto vertex : geode::Range{ nb_vertices } )
+            {
+                crs_copy.set_point( vertex, crs.point( vertex ) );
+            }
+        }
+        const auto active_name = from.active_coordinate_reference_system_name();
+        if( !active_name.empty() )
+        {
+            builder.set_active_coordinate_reference_system( active_name );
+        }
+    }
+} // namespace
 
 namespace geode
 {
@@ -85,6 +155,27 @@ namespace geode
         crs_managers_.set_point( vertex, std::move( point ),
             typename CoordinateReferenceSystemManagers<
                 dimension >::CRSManagersKey{} );
+    }
+
+    template < index_t dimension >
+    void CoordinateReferenceSystemManagersBuilder< dimension >::
+        copy_coordinate_reference_systems(
+            const CoordinateReferenceSystemManagers< dimension >& crs_managers,
+            AttributeManager& vertex_attribute_manager )
+    {
+        const auto& managers = std::as_const( crs_managers_ );
+        copy_crs_manager( crs_managers.coordinate_reference_system_manager1D(),
+            managers.coordinate_reference_system_manager1D(),
+            coordinate_reference_system_manager_builder1D(),
+            vertex_attribute_manager );
+        copy_crs_manager( crs_managers.coordinate_reference_system_manager2D(),
+            managers.coordinate_reference_system_manager2D(),
+            coordinate_reference_system_manager_builder2D(),
+            vertex_attribute_manager );
+        copy_crs_manager( crs_managers.coordinate_reference_system_manager3D(),
+            managers.coordinate_reference_system_manager3D(),
+            coordinate_reference_system_manager_builder3D(),
+            vertex_attribute_manager );
     }
 
     template class opengeode_mesh_api

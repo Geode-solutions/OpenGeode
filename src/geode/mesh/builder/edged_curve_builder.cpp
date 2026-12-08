@@ -67,10 +67,8 @@ namespace geode
             "[EdgedCurveBuilder::copy] Cannot copy a mesh into an already "
             "initialized mesh." );
         GraphBuilder::copy( edged_curve );
-        for( const auto p : Range{ edged_curve.nb_vertices() } )
-        {
-            this->set_point( p, edged_curve.point( p ) );
-        }
+        this->copy_coordinate_reference_systems(
+            edged_curve, edged_curve_.vertex_attribute_manager() );
     }
 
     template class opengeode_mesh_api EdgedCurveBuilder< 1 >;
