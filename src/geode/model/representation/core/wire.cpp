@@ -199,6 +199,12 @@ namespace geode
     }
 
     Wire::ItemCornerRange::ItemCornerRange(
+        const Wire& wire, const ModelBoundary1D& boundary )
+        : Relationships::ItemRangeIterator( wire, boundary.id() ), wire_( wire )
+    {
+    }
+
+    Wire::ItemCornerRange::ItemCornerRange(
         const Wire& wire, const CornerCollection1D& collection )
         : Relationships::ItemRangeIterator( wire, collection.id() ),
           wire_( wire )
@@ -225,12 +231,6 @@ namespace geode
     const Corner1D& Wire::ItemCornerRange::operator*() const
     {
         return wire_.corner( Relationships::ItemRangeIterator::operator*().id );
-    }
-
-    Wire::ItemLineRange::ItemLineRange(
-        const Wire& wire, const ModelBoundary1D& boundary )
-        : Relationships::ItemRangeIterator( wire, boundary.id() ), wire_( wire )
-    {
     }
 
     Wire::ItemLineRange::ItemLineRange(
@@ -308,7 +308,7 @@ namespace geode
         return detail::model_component( *this, id );
     }
 
-    Wire::ItemLineRange Wire::model_boundary_items(
+    Wire::ItemCornerRange Wire::model_boundary_items(
         const ModelBoundary1D& boundary ) const
     {
         return { *this, boundary };
@@ -347,9 +347,9 @@ namespace geode
     }
 
     bool Wire::is_model_boundary_item(
-        const Line1D& line, const ModelBoundary1D& boundary ) const
+        const Corner1D& corner, const ModelBoundary1D& boundary ) const
     {
-        return Relationships::is_item( line.id(), boundary.id() );
+        return Relationships::is_item( corner.id(), boundary.id() );
     }
 
     bool Wire::is_corner_collection_item(

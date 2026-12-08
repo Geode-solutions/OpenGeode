@@ -289,10 +289,11 @@ namespace geode
         add_internal_relation( corner.component_id(), line.component_id() );
     }
 
-    void WireBuilder::add_line_in_model_boundary(
-        const Line1D& line, const ModelBoundary1D& boundary )
+    void WireBuilder::add_corner_in_model_boundary(
+        const Corner1D& corner, const ModelBoundary1D& boundary )
     {
-        add_item_in_collection( line.component_id(), boundary.component_id() );
+        add_item_in_collection(
+            corner.component_id(), boundary.component_id() );
     }
 
     void WireBuilder::add_corner_in_corner_collection(

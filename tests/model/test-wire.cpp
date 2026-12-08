@@ -77,34 +77,34 @@ namespace
         const geode::Wire& wire, geode::WireBuilder& builder )
     {
         WireUuids uuids;
-        for( const auto c : geode::Range{ NB_CORNERS } )
+        for( const auto corner : geode::Range{ NB_CORNERS } )
         {
-            uuids.corners[c] = builder.add_corner();
+            uuids.corners[corner] = builder.add_corner();
         }
         const auto& temp_corner = wire.corner( builder.add_corner(
             geode::OpenGeodePointSet1D::impl_name_static() ) );
         builder.remove_corner( temp_corner );
-        for( const auto l : geode::Range{ NB_LINES } )
+        for( const auto line : geode::Range{ NB_LINES } )
         {
-            uuids.lines[l] = builder.add_line();
+            uuids.lines[line] = builder.add_line();
         }
         const auto& temp_line = wire.line( builder.add_line(
             geode::OpenGeodeEdgedCurve1D::impl_name_static() ) );
         builder.remove_line( temp_line );
-        for( const auto i : geode::Range{ 2 } )
+        for( const auto idx : geode::Range{ 2 } )
         {
-            uuids.model_boundaries[i] = builder.add_model_boundary();
+            uuids.model_boundaries[idx] = builder.add_model_boundary();
             builder.set_model_boundary_name(
-                wire.model_boundary( uuids.model_boundaries[i] ),
-                absl::StrCat( "boundary", i + 1 ) );
-            uuids.corner_collections[i] = builder.add_corner_collection();
+                wire.model_boundary( uuids.model_boundaries[idx] ),
+                absl::StrCat( "boundary", idx + 1 ) );
+            uuids.corner_collections[idx] = builder.add_corner_collection();
             builder.set_corner_collection_name(
-                wire.corner_collection( uuids.corner_collections[i] ),
-                absl::StrCat( "collection", i + 1 ) );
-            uuids.line_collections[i] = builder.add_line_collection();
+                wire.corner_collection( uuids.corner_collections[idx] ),
+                absl::StrCat( "collection", idx + 1 ) );
+            uuids.line_collections[idx] = builder.add_line_collection();
             builder.set_line_collection_name(
-                wire.line_collection( uuids.line_collections[i] ),
-                absl::StrCat( "collection", i + 1 ) );
+                wire.line_collection( uuids.line_collections[idx] ),
+                absl::StrCat( "collection", idx + 1 ) );
         }
         const auto& temp_boundary =
             wire.model_boundary( builder.add_model_boundary() );
@@ -172,31 +172,34 @@ namespace
         const WireUuids& uuids )
     {
         const std::array< double, NB_CORNERS > abscissa{ 0., 5., 12. };
-        for( const auto c : geode::Range{ NB_CORNERS } )
+        for( const auto corner : geode::Range{ NB_CORNERS } )
         {
-            builder.corner_mesh_builder( wire.corner( uuids.corners[c] ) )
-                ->create_point( geode::Point1D{ { abscissa[c] } } );
+            builder.corner_mesh_builder( wire.corner( uuids.corners[corner] ) )
+                ->create_point( geode::Point1D{ { abscissa[corner] } } );
         }
-        for( const auto l : geode::Range{ NB_LINES } )
+        for( const auto line : geode::Range{ NB_LINES } )
         {
             auto line_builder =
-                builder.line_mesh_builder( wire.line( uuids.lines[l] ) );
-            line_builder->create_point( geode::Point1D{ { abscissa[l] } } );
-            line_builder->create_point( geode::Point1D{ { abscissa[l + 1] } } );
+                builder.line_mesh_builder( wire.line( uuids.lines[line] ) );
+            line_builder->create_point( geode::Point1D{ { abscissa[line] } } );
+            line_builder->create_point(
+                geode::Point1D{ { abscissa[line + 1] } } );
             line_builder->create_edge( 0, 1 );
         }
         builder.create_unique_vertices( NB_CORNERS );
-        for( const auto c : geode::Range{ NB_CORNERS } )
+        for( const auto corner : geode::Range{ NB_CORNERS } )
         {
             builder.set_unique_vertex(
-                { wire.corner( uuids.corners[c] ).component_id(), 0 }, c );
+                { wire.corner( uuids.corners[corner] ).component_id(), 0 },
+                corner );
         }
-        for( const auto l : geode::Range{ NB_LINES } )
+        for( const auto line : geode::Range{ NB_LINES } )
         {
             builder.set_unique_vertex(
-                { wire.line( uuids.lines[l] ).component_id(), 0 }, l );
+                { wire.line( uuids.lines[line] ).component_id(), 0 }, line );
             builder.set_unique_vertex(
-                { wire.line( uuids.lines[l] ).component_id(), 1 }, l + 1 );
+                { wire.line( uuids.lines[line] ).component_id(), 1 },
+                line + 1 );
         }
     }
 
@@ -204,17 +207,19 @@ namespace
         geode::WireBuilder& builder,
         const WireUuids& uuids )
     {
-        for( const auto l : geode::Range{ NB_LINES } )
+        for( const auto line : geode::Range{ NB_LINES } )
         {
             builder.add_corner_line_boundary_relationship(
-                wire.corner( uuids.corners[l] ), wire.line( uuids.lines[l] ) );
+                wire.corner( uuids.corners[line] ),
+                wire.line( uuids.lines[line] ) );
             builder.add_corner_line_boundary_relationship(
-                wire.corner( uuids.corners[l + 1] ),
-                wire.line( uuids.lines[l] ) );
+                wire.corner( uuids.corners[line + 1] ),
+                wire.line( uuids.lines[line] ) );
         }
-        builder.add_line_in_model_boundary( wire.line( uuids.lines[0] ),
+        builder.add_corner_in_model_boundary( wire.corner( uuids.corners[0] ),
             wire.model_boundary( uuids.model_boundaries[0] ) );
-        builder.add_line_in_model_boundary( wire.line( uuids.lines[1] ),
+        builder.add_corner_in_model_boundary(
+            wire.corner( uuids.corners[NB_CORNERS - 1] ),
             wire.model_boundary( uuids.model_boundaries[1] ) );
         builder.add_corner_in_corner_collection(
             wire.corner( uuids.corners[0] ),
@@ -274,31 +279,37 @@ namespace
             !wire.is_boundary( wire.corner( uuids.corners[0] ), line1 ),
             "The first Corner should not be boundary of the last Line" );
 
-        // model boundaries
-        for( const auto b : geode::Range{ 2 } )
+        // model boundaries: the end Corners of the chain
+        const std::array< geode::uuid, 2 > boundary_corners{ uuids.corners[0],
+            uuids.corners[NB_CORNERS - 1] };
+        for( const auto boundary_id : geode::Range{ 2 } )
         {
             const auto& boundary =
-                wire.model_boundary( uuids.model_boundaries[b] );
+                wire.model_boundary( uuids.model_boundaries[boundary_id] );
             geode::index_t nb_items{ 0 };
             for( const auto& item : wire.model_boundary_items( boundary ) )
             {
                 geode::OpenGeodeModelException::test(
-                    item.id() == uuids.lines[b], "Wrong ModelBoundary item" );
+                    item.id() == boundary_corners[boundary_id],
+                    "Wrong ModelBoundary item" );
                 geode::OpenGeodeModelException::test(
                     wire.is_model_boundary_item( item, boundary ),
-                    "Line should be a ModelBoundary item" );
+                    "Corner should be a ModelBoundary item" );
                 nb_items++;
             }
             geode::OpenGeodeModelException::test(
-                nb_items == 1, "ModelBoundary should have 1 Line" );
+                nb_items == 1, "ModelBoundary should have 1 Corner" );
         }
         geode::OpenGeodeModelException::test(
             !wire.is_model_boundary_item(
-                line1, wire.model_boundary( uuids.model_boundaries[0] ) ),
-            "Line 1 should not be in the first ModelBoundary" );
+                middle, wire.model_boundary( uuids.model_boundaries[0] ) ),
+            "The middle Corner should not be in the first ModelBoundary" );
         geode::OpenGeodeModelException::test(
-            wire.nb_collections( uuids.lines[0] ) == 2,
-            "Line 0 should be in a ModelBoundary and a LineCollection" );
+            wire.nb_collections( uuids.corners[0] ) == 2,
+            "Corner 0 should be in a ModelBoundary and a CornerCollection" );
+        geode::OpenGeodeModelException::test(
+            wire.nb_collections( uuids.lines[0] ) == 1,
+            "Line 0 should only be in a LineCollection" );
 
         // corner collections
         const auto& collection0 =
@@ -505,7 +516,7 @@ namespace
             geode::OpenGeodeModelException::test(
                 boundary.name() == new_boundary.name(),
                 "ModelBoundary names differ" );
-            test_items( line_map, wire.model_boundary_items( boundary ),
+            test_items( corner_map, wire.model_boundary_items( boundary ),
                 other.model_boundary_items( new_boundary ),
                 "ModelBoundary items differ" );
         }
@@ -571,9 +582,10 @@ namespace
                 wire.nb_collections( line.id() )
                     == other.nb_collections( line.id() ),
                 "Line collections differ" );
-            for( const auto v : geode::Range{ line.mesh().nb_vertices() } )
+            for( const auto vertex : geode::Range{ line.mesh().nb_vertices() } )
             {
-                const geode::ComponentMeshVertex cmv{ line.component_id(), v };
+                const geode::ComponentMeshVertex cmv{ line.component_id(),
+                    vertex };
                 geode::OpenGeodeModelException::test(
                     wire.unique_vertex( cmv ) == other.unique_vertex( cmv ),
                     "Line unique vertices differ" );
@@ -650,7 +662,8 @@ namespace
                 "ModelBoundary name lost in the roundtrip" );
             geode::OpenGeodeModelException::test(
                 other.is_model_boundary_item(
-                    other.line( uuids.lines[idx] ), boundary ),
+                    other.corner( uuids.corners[idx * ( NB_CORNERS - 1 )] ),
+                    boundary ),
                 "ModelBoundary item lost in the roundtrip" );
             geode::OpenGeodeModelException::test(
                 other.corner_collection( uuids.corner_collections[idx] ).name()
@@ -747,6 +760,16 @@ namespace
         {
             geode::OpenGeodeModelException::test( line.mesh().nb_edges() == 1,
                 "Wrong Line mesh in the reference Wire file" );
+        }
+        for( const auto& boundary : loaded.model_boundaries() )
+        {
+            for( const auto& corner : loaded.model_boundary_items( boundary ) )
+            {
+                geode::OpenGeodeModelException::test(
+                    loaded.nb_incidences( corner.id() ) == 1,
+                    "ModelBoundary items of the reference Wire file should be "
+                    "its end Corners" );
+            }
         }
     }
 

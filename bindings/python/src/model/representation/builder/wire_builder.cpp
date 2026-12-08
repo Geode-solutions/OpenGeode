@@ -180,10 +180,10 @@ namespace geode
                 &WireBuilder::add_corner_line_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
                 "Make the Corner internal to the Line" )
-            .def( "add_line_in_model_boundary",
-                &WireBuilder::add_line_in_model_boundary,
-                pybind11::arg( "line" ), pybind11::arg( "boundary" ),
-                "Add the Line to the ModelBoundary" )
+            .def( "add_corner_in_model_boundary",
+                &WireBuilder::add_corner_in_model_boundary,
+                pybind11::arg( "corner" ), pybind11::arg( "boundary" ),
+                "Add the Corner to the ModelBoundary" )
             .def( "add_corner_in_corner_collection",
                 &WireBuilder::add_corner_in_corner_collection,
                 pybind11::arg( "corner" ), pybind11::arg( "collection" ),

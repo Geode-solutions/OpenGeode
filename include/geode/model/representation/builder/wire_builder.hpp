@@ -156,8 +156,8 @@ namespace geode
         void add_corner_line_internal_relationship(
             const Corner1D& corner, const Line1D& line );
 
-        void add_line_in_model_boundary(
-            const Line1D& line, const ModelBoundary1D& boundary );
+        void add_corner_in_model_boundary(
+            const Corner1D& corner, const ModelBoundary1D& boundary );
 
         void add_corner_in_corner_collection(
             const Corner1D& corner, const CornerCollection1D& collection );

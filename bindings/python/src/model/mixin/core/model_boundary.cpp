@@ -31,7 +31,8 @@
     pybind11::class_< ModelBoundary##dimension##D, Component##dimension##D,    \
         pybind11::smart_holder >( module, name##dimension.c_str(),             \
         "Collection component grouping the components (Surfaces in a BRep, "   \
-        "Lines in a Section or a Wire) that form a boundary of the model; "    \
+        "Lines in a Section, Corners in a Wire) that form a boundary of the "  \
+        "model; "                                                              \
         "its items "                                                           \
         "are given by model_boundary_items()" )                                \
         .def( "component_id", &ModelBoundary##dimension##D::component_id,      \

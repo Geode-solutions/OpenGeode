@@ -120,7 +120,7 @@ namespace geode
             .def(
                 "model_boundary_items",
                 []( const Wire& wire, const ModelBoundary1D& boundary ) {
-                    std::vector< const Line1D* > components;
+                    std::vector< const Corner1D* > components;
                     for( const auto& component :
                         wire.model_boundary_items( boundary ) )
                     {
@@ -130,7 +130,7 @@ namespace geode
                 },
                 pybind11::arg( "boundary" ),
                 pybind11::return_value_policy::reference_internal,
-                "Return the Lines belonging to the ModelBoundary" )
+                "Return the Corners belonging to the ModelBoundary" )
             .def(
                 "corner_collection_items",
                 []( const Wire& wire, const CornerCollection1D& collection ) {
@@ -166,8 +166,8 @@ namespace geode
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
                 "Return True if the Corner is internal to the Line" )
             .def( "is_model_boundary_item", &Wire::is_model_boundary_item,
-                pybind11::arg( "line" ), pybind11::arg( "boundary" ),
-                "Return True if the Line belongs to the ModelBoundary" )
+                pybind11::arg( "corner" ), pybind11::arg( "boundary" ),
+                "Return True if the Corner belongs to the ModelBoundary" )
             .def( "is_corner_collection_item", &Wire::is_corner_collection_item,
                 pybind11::arg( "corner" ), pybind11::arg( "corner_collection" ),
                 "Return True if the Corner belongs to the CornerCollection" )

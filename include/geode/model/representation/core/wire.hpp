@@ -57,6 +57,7 @@ namespace geode
      * The linearity of the chain (no branching, connected) is not enforced
      * by the WireBuilder: it is meant to be checked afterwards (by the
      * Inspector).
+     * The items of its ModelBoundaries are Corners (the ends of the chain).
      * This class provides classes for range-based iteration on Component
      * boundaries and incidences.
      * @extends Corners
@@ -162,6 +163,8 @@ namespace geode
         {
         public:
             ItemCornerRange(
+                const Wire& wire, const ModelBoundary1D& boundary );
+            ItemCornerRange(
                 const Wire& wire, const CornerCollection1D& collection );
             ItemCornerRange( const ItemCornerRange& range );
             ~ItemCornerRange();
@@ -180,7 +183,6 @@ namespace geode
             : public Relationships::ItemRangeIterator
         {
         public:
-            ItemLineRange( const Wire& wire, const ModelBoundary1D& boundary );
             ItemLineRange(
                 const Wire& wire, const LineCollection1D& collection );
             ItemLineRange( const ItemLineRange& range );
@@ -224,7 +226,7 @@ namespace geode
         [[nodiscard]] EmbeddingLineRange embedding_lines(
             const Corner1D& corner ) const;
 
-        [[nodiscard]] ItemLineRange model_boundary_items(
+        [[nodiscard]] ItemCornerRange model_boundary_items(
             const ModelBoundary1D& boundary ) const;
 
         [[nodiscard]] ItemCornerRange corner_collection_items(
@@ -240,7 +242,7 @@ namespace geode
             const Corner1D& corner, const Line1D& line ) const;
 
         [[nodiscard]] bool is_model_boundary_item(
-            const Line1D& line, const ModelBoundary1D& boundary ) const;
+            const Corner1D& corner, const ModelBoundary1D& boundary ) const;
 
         [[nodiscard]] bool is_corner_collection_item( const Corner1D& corner,
             const CornerCollection1D& collection ) const;

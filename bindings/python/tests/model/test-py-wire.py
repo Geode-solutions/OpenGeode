@@ -179,8 +179,8 @@ def test_collections():
         and isinstance(wire.line_collection(line_collection), model.LineCollection1D),
         "collections are 1D",
     )
-    builder.add_line_in_model_boundary(
-        wire.line(lines[0]), wire.model_boundary(boundary)
+    builder.add_corner_in_model_boundary(
+        wire.corner(corners[0]), wire.model_boundary(boundary)
     )
     builder.add_corner_in_corner_collection(
         wire.corner(corners[1]), wire.corner_collection(corner_collection)
@@ -193,7 +193,7 @@ def test_collections():
     )
     check(
         ids(wire.model_boundary_items(wire.model_boundary(boundary)))
-        == [lines[0].string()],
+        == [corners[0].string()],
         "model_boundary_items",
     )
     check(
@@ -207,9 +207,11 @@ def test_collections():
         "line_collection_items",
     )
     check(
-        wire.is_model_boundary_item(wire.line(lines[0]), wire.model_boundary(boundary))
+        wire.is_model_boundary_item(
+            wire.corner(corners[0]), wire.model_boundary(boundary)
+        )
         and not wire.is_model_boundary_item(
-            wire.line(lines[1]), wire.model_boundary(boundary)
+            wire.corner(corners[1]), wire.model_boundary(boundary)
         ),
         "is_model_boundary_item",
     )
@@ -231,7 +233,7 @@ def test_collections():
         ),
         "is_line_collection_item",
     )
-    check(wire.nb_collections(lines[0]) == 1, "a Line is in one collection")
+    check(wire.nb_collections(corners[0]) == 1, "a Corner is in one collection")
     builder.remove_corner_collection(wire.corner_collection(corner_collection))
     builder.remove_line_collection(wire.line_collection(line_collection))
     builder.remove_model_boundary(wire.model_boundary(boundary))
