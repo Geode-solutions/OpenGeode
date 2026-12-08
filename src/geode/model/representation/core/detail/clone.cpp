@@ -34,6 +34,7 @@
 #include <geode/model/mixin/core/surface_collection.hpp>
 #include <geode/model/representation/core/brep.hpp>
 #include <geode/model/representation/core/section.hpp>
+#include <geode/model/representation/core/wire.hpp>
 
 namespace
 {
@@ -195,6 +196,22 @@ namespace geode
         ModelCopyMapping section_clone_mapping( const Section& section )
         {
             return model_clone_mappings( section );
+        }
+
+        ModelCopyMapping wire_clone_mapping( const Wire& wire )
+        {
+            ModelCopyMapping clone_mapping;
+            clone_mapping.emplace( Corner1D::component_type_static(),
+                clone_corner_mapping( wire ) );
+            clone_mapping.emplace( CornerCollection1D::component_type_static(),
+                clone_corner_collection_mapping( wire ) );
+            clone_mapping.emplace(
+                Line1D::component_type_static(), clone_line_mapping( wire ) );
+            clone_mapping.emplace( LineCollection1D::component_type_static(),
+                clone_line_collection_mapping( wire ) );
+            clone_mapping.emplace( ModelBoundary1D::component_type_static(),
+                clone_model_boundary_mapping( wire ) );
+            return clone_mapping;
         }
 
         ModelCopyMapping brep_clone_mapping( const BRep& brep )
