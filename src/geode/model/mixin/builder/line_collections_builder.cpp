@@ -100,6 +100,7 @@ namespace geode
                             dimension >::LineCollectionsBuilderKey{} );
     }
 
+    template class opengeode_model_api LineCollectionsBuilder< 1 >;
     template class opengeode_model_api LineCollectionsBuilder< 2 >;
     template class opengeode_model_api LineCollectionsBuilder< 3 >;
 } // namespace geode

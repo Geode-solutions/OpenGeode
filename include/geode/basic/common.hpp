@@ -63,6 +63,10 @@ public:                                                                        \
     static_assert(                                                             \
         ( type ) == 2 || ( type ) == 3, #type " template should be 2 or 3" )
 
+#define OPENGEODE_TEMPLATE_ASSERT_1D_OR_2D_OR_3D( type )                       \
+    static_assert( ( type ) == 1 || ( type ) == 2 || ( type ) == 3,            \
+        #type " template should be 1, 2 or 3" )
+
 #define OPENGEODE_TEMPLATE_ASSERT_2D( type )                                   \
     static_assert( ( type ) == 2, #type " template should be 2" )
 

@@ -39,13 +39,13 @@ namespace geode
     FORWARD_DECLARATION_DIMENSION_CLASS( SurfaceCollection );
     FORWARD_DECLARATION_DIMENSION_CLASS( BlockCollection );
     FORWARD_DECLARATION_DIMENSION_CLASS( Block );
-    ALIAS_2D_AND_3D( Component );
-    ALIAS_2D_AND_3D( Corner );
-    ALIAS_2D_AND_3D( Line );
+    ALIAS_1D_AND_2D_AND_3D( Component );
+    ALIAS_1D_AND_2D_AND_3D( Corner );
+    ALIAS_1D_AND_2D_AND_3D( Line );
     ALIAS_2D_AND_3D( Surface );
-    ALIAS_2D_AND_3D( ModelBoundary );
-    ALIAS_2D_AND_3D( CornerCollection );
-    ALIAS_2D_AND_3D( LineCollection );
+    ALIAS_1D_AND_2D_AND_3D( ModelBoundary );
+    ALIAS_1D_AND_2D_AND_3D( CornerCollection );
+    ALIAS_1D_AND_2D_AND_3D( LineCollection );
     ALIAS_2D_AND_3D( SurfaceCollection );
     ALIAS_2D_AND_3D( BlockCollection );
     ALIAS_3D( Block );
@@ -94,5 +94,11 @@ namespace bitsery
         BITSERY_CLASS_NAME( geode::SurfaceCollection3D, "SurfaceCollection3D" );
         BITSERY_CLASS_NAME( geode::BlockCollection3D, "BlockCollection3D" );
         BITSERY_CLASS_NAME( geode::Block3D, "Block3D" );
+        BITSERY_CLASS_NAME( geode::Component1D, "Component1D" );
+        BITSERY_CLASS_NAME( geode::Corner1D, "Corner1D" );
+        BITSERY_CLASS_NAME( geode::Line1D, "Line1D" );
+        BITSERY_CLASS_NAME( geode::ModelBoundary1D, "ModelBoundary1D" );
+        BITSERY_CLASS_NAME( geode::CornerCollection1D, "CornerCollection1D" );
+        BITSERY_CLASS_NAME( geode::LineCollection1D, "LineCollection1D" );
     } // namespace ext
 } // namespace bitsery

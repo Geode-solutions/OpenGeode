@@ -99,6 +99,7 @@ namespace geode
                             dimension >::ModelBoundariesBuilderKey{} );
     }
 
+    template class opengeode_model_api ModelBoundariesBuilder< 1 >;
     template class opengeode_model_api ModelBoundariesBuilder< 2 >;
     template class opengeode_model_api ModelBoundariesBuilder< 3 >;
 } // namespace geode

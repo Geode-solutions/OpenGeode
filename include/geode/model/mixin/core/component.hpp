@@ -43,7 +43,7 @@ namespace geode
     class Component : public Identifier
     {
         OPENGEODE_DISABLE_COPY( Component );
-        OPENGEODE_TEMPLATE_ASSERT_2D_OR_3D( dimension );
+        OPENGEODE_TEMPLATE_ASSERT_1D_OR_2D_OR_3D( dimension );
         friend class bitsery::Access;
 
     public:
@@ -68,5 +68,5 @@ namespace geode
     private:
         IMPLEMENTATION_MEMBER( impl_ );
     };
-    ALIAS_2D_AND_3D( Component );
+    ALIAS_1D_AND_2D_AND_3D( Component );
 } // namespace geode

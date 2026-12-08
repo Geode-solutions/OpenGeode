@@ -172,9 +172,11 @@ namespace geode
         return impl_->steal_mesh();
     }
 
+    template class opengeode_model_api Line< 1 >;
     template class opengeode_model_api Line< 2 >;
     template class opengeode_model_api Line< 3 >;
 
+    SERIALIZE_BITSERY_ARCHIVE( opengeode_model_api, Line< 1 > );
     SERIALIZE_BITSERY_ARCHIVE( opengeode_model_api, Line< 2 > );
     SERIALIZE_BITSERY_ARCHIVE( opengeode_model_api, Line< 3 > );
 } // namespace geode

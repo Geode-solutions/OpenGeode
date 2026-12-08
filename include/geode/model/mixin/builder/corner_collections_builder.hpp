@@ -75,5 +75,5 @@ namespace geode
     private:
         CornerCollections< dimension >& corner_collections_;
     };
-    ALIAS_2D_AND_3D( CornerCollectionsBuilder );
+    ALIAS_1D_AND_2D_AND_3D( CornerCollectionsBuilder );
 } // namespace geode

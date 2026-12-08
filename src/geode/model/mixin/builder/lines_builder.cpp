@@ -150,6 +150,7 @@ namespace geode
             .steal_mesh( typename Line< dimension >::LinesBuilderKey{} );
     }
 
+    template class opengeode_model_api LinesBuilder< 1 >;
     template class opengeode_model_api LinesBuilder< 2 >;
     template class opengeode_model_api LinesBuilder< 3 >;
 } // namespace geode

@@ -40,9 +40,11 @@ namespace geode
                 } } } );
     }
 
+    template class opengeode_model_api LineCollection< 1 >;
     template class opengeode_model_api LineCollection< 2 >;
     template class opengeode_model_api LineCollection< 3 >;
 
+    SERIALIZE_BITSERY_ARCHIVE( opengeode_model_api, LineCollection< 1 > );
     SERIALIZE_BITSERY_ARCHIVE( opengeode_model_api, LineCollection< 2 > );
     SERIALIZE_BITSERY_ARCHIVE( opengeode_model_api, LineCollection< 3 > );
 } // namespace geode
