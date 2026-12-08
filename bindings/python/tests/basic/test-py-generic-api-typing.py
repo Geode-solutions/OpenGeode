@@ -69,6 +69,8 @@ reveal_type(surface)
 reveal_type(og.load_all(og.BRep, "model.og_brep"))
 reveal_type(og.load(og.RasterImage2D, "image.og_img2d"))
 reveal_type(og.load_one(og.load_section("model.og_sctn"), "model.og_sctn"))
+reveal_type(og.load_one(og.load_wire("model.og_wire"), "model.og_wire"))
+reveal_type(og.builder(og.Wire()))
 reveal_type(og.builder(surface))
 reveal_type(og.builder(og.BRep()))
 reveal_type(og.builder(og.Graph.create()))
@@ -108,6 +110,8 @@ EXPECTED = [
     "list[opengeode_py_model.BRep]",
     "opengeode_py_image.RasterImage2D",
     "opengeode_py_model.Section",
+    "opengeode_py_model.Wire",
+    "opengeode_py_model.WireBuilder",
     "opengeode_py_mesh.TriangulatedSurfaceBuilder3D",
     "opengeode_py_model.BRepBuilder",
     "opengeode_py_mesh.GraphBuilder",
@@ -133,6 +137,8 @@ WRONG = [
     # Registrations are checked against the registered class
     'og.register_type(og.BRep, load=og.load_section)',
     'og.register_type(og.BRep, save=og.save_section)',
+    'og.register_type(og.Wire, load=og.load_section)',
+    'og.extend_type(og.Wire, load=og.load_brep)',
     'og.register_type(og.BRep, is_saveable=og.is_section_saveable)',
     'og.extend_type(og.Section, load=og.load_brep)',
     'og.extend_type(og.Section, replace="yes")',

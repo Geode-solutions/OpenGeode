@@ -102,6 +102,50 @@ def test_point():
     )
 
 
+def test_meshes_1d():
+    point_set = mesh.PointSet1D.create()
+    point_builder = mesh.PointSetBuilder1D.create(point_set)
+    point_builder.create_point(geom.Point1D([2]))
+    check(point_set.point(0).value(0) == 2, "Valid 1D point should be unchanged")
+    check_index_error(
+        lambda: point_set.point(5),
+        "[point] vertex 5 out of range [0, 1)",
+        "PointSet1D point",
+    )
+    check_index_error(
+        lambda: point_builder.set_point(5, geom.Point1D([0])),
+        "[set_point] vertex 5 out of range [0, 1)",
+        "PointSetBuilder1D set_point",
+    )
+    crs = point_set.main_coordinate_reference_system_manager().active_coordinate_reference_system()
+    check_index_error(
+        lambda: crs.point(5),
+        "[point] point 5 out of range [0, 1)",
+        "1D crs point",
+    )
+    curve = mesh.EdgedCurve1D.create()
+    curve_builder = mesh.EdgedCurveBuilder1D.create(curve)
+    curve_builder.create_point(geom.Point1D([0]))
+    curve_builder.create_point(geom.Point1D([3]))
+    curve_builder.create_edge_with_vertices(0, 1)
+    check(curve.segment(0).length() == 3, "Valid 1D segment")
+    check_index_error(
+        lambda: curve.segment(1),
+        "[segment] edge 1 out of range [0, 1)",
+        "EdgedCurve1D segment",
+    )
+    check_index_error(
+        lambda: curve.edge_vertex(mesh.EdgeVertex(3, 0)),
+        "[edge_vertex] edge 3 out of range [0, 1)",
+        "EdgedCurve1D edge_vertex",
+    )
+    check_index_error(
+        lambda: curve_builder.set_edge_vertex(mesh.EdgeVertex(0, 0), 5),
+        "[set_edge_vertex] vertex 5 out of range [0, 2)",
+        "EdgedCurveBuilder1D set_edge_vertex",
+    )
+
+
 def test_surface():
     surface, builder = create_triangle()
     check(surface.polygon_vertex(mesh.PolygonVertex(0, 2)) == 2, "Valid polygon_vertex")
@@ -995,6 +1039,7 @@ def test_mapping_keys():
 if __name__ == "__main__":
     mesh.OpenGeodeMeshLibrary.initialize()
     test_point()
+    test_meshes_1d()
     test_surface()
     test_solid()
     test_graph()

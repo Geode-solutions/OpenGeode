@@ -56,6 +56,7 @@ namespace geode
 {
     void define_lines_builder( pybind11::module& module )
     {
+        PYTHON_LINES_BUILDER( 1 );
         PYTHON_LINES_BUILDER( 2 );
         PYTHON_LINES_BUILDER( 3 );
     }

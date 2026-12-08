@@ -125,6 +125,9 @@ def test_geometry_value_objects():
     p2 = [geometry.Point2D([0, 0]), geometry.Point2D([1, 2])]
     p3 = [geometry.Point3D([0, 0, 0]), geometry.Point3D([1, 0, 0]),
           geometry.Point3D([0, 1, 0]), geometry.Point3D([0, 0, 1])]
+    s1 = geometry.Segment1D(geometry.Point1D([0]), geometry.Point1D([2]))
+    check_repr(s1, "Segment1D(Point1D([0.0]), Point1D([2.0]))")
+    check(repr(eval(repr(s1), NAMESPACE)) == repr(s1), "Segment1D rebuilds")
     s2 = geometry.Segment2D(*p2)
     check_repr(s2, "Segment2D(Point2D([0.0, 0.0]), Point2D([1.0, 2.0]))")
     s3 = geometry.Segment3D(p3[0], p3[1])
@@ -371,11 +374,12 @@ def test_meshes():
     clone = surface.clone()
     check(clone.id() == surface.id() and repr(clone) == repr(surface), "clone repr")
 
+    check_mesh(mesh.PointSet1D.create(), "PointSet1D", ", nb_vertices=0")
     check_mesh(mesh.PointSet2D.create(), "PointSet2D", ", nb_vertices=0")
     check_mesh(mesh.PointSet3D.create(), "PointSet3D", ", nb_vertices=0")
     check_mesh(mesh.VertexSet.create(), "VertexSet", ", nb_vertices=0")
     check_mesh(mesh.Graph.create(), "Graph", ", nb_vertices=0, nb_edges=0")
-    for dimension, curve_class in ((2, mesh.EdgedCurve2D), (3, mesh.EdgedCurve3D)):
+    for dimension, curve_class in ((1, mesh.EdgedCurve1D), (2, mesh.EdgedCurve2D), (3, mesh.EdgedCurve3D)):
         check_mesh(curve_class.create(), f"EdgedCurve{dimension}D", ", nb_vertices=0, nb_edges=0")
     for dimension in (2, 3):
         for kind in ("PolygonalSurface", "TriangulatedSurface"):
@@ -427,6 +431,16 @@ def test_models():
     check_repr(
         section,
         f"Section(id='{section.id().string()}', nb_corners=1, nb_lines=0, nb_surfaces=0)",
+    )
+    wire = model.Wire()
+    check_repr(
+        wire,
+        f"Wire(id='{wire.id().string()}', nb_corners=0, nb_lines=0)",
+    )
+    model.WireBuilder(wire).add_corner()
+    check_repr(
+        wire,
+        f"Wire(id='{wire.id().string()}', nb_corners=1, nb_lines=0)",
     )
     check(len(repr(brep)) < 200, "repr of a model is short")
     # the mesh of a component is named after its real type, not its static one

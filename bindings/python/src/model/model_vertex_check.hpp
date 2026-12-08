@@ -38,6 +38,7 @@
 #include <geode/model/mixin/core/vertex_identifier.hpp>
 #include <geode/model/representation/core/brep.hpp>
 #include <geode/model/representation/core/section.hpp>
+#include <geode/model/representation/core/wire.hpp>
 
 namespace geode
 {
@@ -66,11 +67,14 @@ namespace geode
                            ? model.line( id ).mesh().nb_vertices()
                            : NO_ID;
             }
-            if( type == Surface< dimension >::component_type_static() )
+            if constexpr( dimension >= 2 )
             {
-                return model.has_surface( id )
-                           ? model.surface( id ).mesh().nb_vertices()
-                           : NO_ID;
+                if( type == Surface< dimension >::component_type_static() )
+                {
+                    return model.has_surface( id )
+                               ? model.surface( id ).mesh().nb_vertices()
+                               : NO_ID;
+                }
             }
             if constexpr( dimension == 3 )
             {
@@ -118,8 +122,8 @@ namespace geode
     /*!
      * Check that the component of the vertex is a mesh component of the model
      * (OpenGeodeDataError otherwise) and that the vertex is in its mesh
-     * (IndexError otherwise). Nothing is checked if @a model is not a BRep or
-     * a Section, as a VertexIdentifier alone does not know the meshes.
+     * (IndexError otherwise). Nothing is checked if @a model is not a BRep, a
+     * Section or a Wire, as a VertexIdentifier alone does not know the meshes.
      */
     inline void check_model_component_vertex( std::string_view name,
         const pybind11::handle& model,
@@ -128,8 +132,12 @@ namespace geode
         if( !detail::check_model_vertex< BRep >(
                 name, model, component_vertex ) )
         {
-            detail::check_model_vertex< Section >(
-                name, model, component_vertex );
+            if( !detail::check_model_vertex< Section >(
+                    name, model, component_vertex ) )
+            {
+                detail::check_model_vertex< Wire >(
+                    name, model, component_vertex );
+            }
         }
     }
 

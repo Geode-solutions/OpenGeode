@@ -65,6 +65,7 @@ namespace geode
 {
     void define_line_collections( pybind11::module& module )
     {
+        PYTHON_LINE_COLLECTIONS( 1 );
         PYTHON_LINE_COLLECTIONS( 2 );
         PYTHON_LINE_COLLECTIONS( 3 );
     }

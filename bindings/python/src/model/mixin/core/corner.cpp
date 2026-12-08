@@ -47,6 +47,7 @@ namespace geode
 {
     void define_corner( pybind11::module& module )
     {
+        PYTHON_CORNER( 1 );
         PYTHON_CORNER( 2 );
         PYTHON_CORNER( 3 );
     }

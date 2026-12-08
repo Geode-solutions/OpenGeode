@@ -20,7 +20,7 @@
 # SOFTWARE.
 
 
-"""The has_<component> lookups of the models (BRep, Section) and the
+"""The has_<component> lookups of the models (BRep, Section, Wire) and the
 unique vertex lookups of the VertexIdentifier: they answer from a uuid or an
 index, so that the code removing components never needs a component handle."""
 
@@ -63,6 +63,13 @@ SECTION_KINDS = [
     "corner_collection",
     "line_collection",
     "surface_collection",
+]
+WIRE_KINDS = [
+    "corner",
+    "line",
+    "model_boundary",
+    "corner_collection",
+    "line_collection",
 ]
 
 
@@ -146,9 +153,13 @@ if __name__ == "__main__":
     check_has("BRep", brep, model.BRepBuilder(brep), BREP_KINDS)
     section = model.Section()
     check_has("Section", section, model.SectionBuilder(section), SECTION_KINDS)
+    wire = model.Wire()
+    check_has("Wire", wire, model.WireBuilder(wire), WIRE_KINDS)
     brep = model.BRep()
     check_vertex_identifier("BRep", brep, model.BRepBuilder(brep), geometry.Point3D([1, 2, 3]))
     section = model.Section()
     check_vertex_identifier(
         "Section", section, model.SectionBuilder(section), geometry.Point2D([1, 2])
     )
+    wire = model.Wire()
+    check_vertex_identifier("Wire", wire, model.WireBuilder(wire), geometry.Point1D([1]))

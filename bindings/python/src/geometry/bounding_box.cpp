@@ -94,6 +94,7 @@ namespace geode
 {
     void define_bounding_box( pybind11::module& module )
     {
+        PYTHON_BOUNDING_BOX( 1 );
         PYTHON_BOUNDING_BOX( 2 );
         PYTHON_BOUNDING_BOX( 3 );
     }

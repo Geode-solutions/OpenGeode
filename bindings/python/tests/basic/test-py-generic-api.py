@@ -58,6 +58,8 @@ def expect_raises(error_type, function, *args, contains=None, **kwargs):
 
 
 def point(dimension, coordinates):
+    if dimension == 1:
+        return og.Point1D(coordinates[:1])
     return og.Point2D(coordinates[:2]) if dimension == 2 else og.Point3D(coordinates)
 
 
@@ -183,6 +185,14 @@ def make_section():
     return section
 
 
+def make_wire():
+    wire = og.Wire()
+    builder = og.builder(wire)
+    builder.add_corner()
+    builder.add_corner()
+    return wire
+
+
 def nb_vertices(mesh):
     return mesh.nb_vertices()
 
@@ -199,8 +209,10 @@ def nb_corners(model):
 TYPES = {
     og.VertexSet: ("og_vts", make_vertex_set, nb_vertices, og.VertexSetBuilder),
     og.Graph: ("og_grp", make_graph, nb_vertices, og.GraphBuilder),
+    og.PointSet1D: ("og_pts1d", make_point_set(og.PointSet1D, 1), nb_vertices, og.PointSetBuilder1D),
     og.PointSet2D: ("og_pts2d", make_point_set(og.PointSet2D, 2), nb_vertices, og.PointSetBuilder2D),
     og.PointSet3D: ("og_pts3d", make_point_set(og.PointSet3D, 3), nb_vertices, og.PointSetBuilder3D),
+    og.EdgedCurve1D: ("og_edc1d", make_edged_curve(og.EdgedCurve1D, 1), nb_vertices, og.EdgedCurveBuilder1D),
     og.EdgedCurve2D: ("og_edc2d", make_edged_curve(og.EdgedCurve2D, 2), nb_vertices, og.EdgedCurveBuilder2D),
     og.EdgedCurve3D: ("og_edc3d", make_edged_curve(og.EdgedCurve3D, 3), nb_vertices, og.EdgedCurveBuilder3D),
     og.PolygonalSurface2D: ("og_psf2d", make_polygonal_surface(og.PolygonalSurface2D, 2), nb_vertices, og.PolygonalSurfaceBuilder2D),
@@ -219,6 +231,7 @@ TYPES = {
     og.RasterImage3D: ("og_img3d", make_raster_image(og.RasterImage3D, 3), nb_cells, None),
     og.BRep: ("og_brep", make_brep, nb_corners, og.BRepBuilder),
     og.Section: ("og_sctn", make_section, nb_corners, og.SectionBuilder),
+    og.Wire: ("og_wire", make_wire, nb_corners, og.WireBuilder),
 }
 
 
@@ -616,10 +629,15 @@ def check_component_meshes(directory, model, components):
 def check_base_typed_meshes(directory):
     brep = og.load(og.BRep, os.path.join(DATA, "box_brep.og_brep"))
     section = og.load(og.Section, os.path.join(DATA, "quad.og_sctn"))
+    wire = og.load(og.Wire, os.path.join(DATA, "wire.og_wire"))
     checked = set()
     for model in [brep, section]:
         for components in [model.corners(), model.lines(), model.surfaces()]:
             checked |= check_component_meshes(directory, model, components)
+    for components in [wire.corners(), wire.lines()]:
+        if not components:
+            raise ValueError("[Test] wire.og_wire should have Corners and Lines")
+        checked |= check_component_meshes(directory, wire, components)
     checked |= check_component_meshes(directory, brep, brep.blocks())
     # The component meshes are typed by their base class: the case resolved
     for base in [og.SurfaceMesh3D, og.SolidMesh3D, og.SurfaceMesh2D]:

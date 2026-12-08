@@ -51,6 +51,17 @@ _register_type(
     additional_files=section_additional_files,
     builder=SectionBuilder,
 )
+_register_type(
+    Wire,
+    load=load_wire,
+    save=save_wire,
+    is_loadable=is_wire_loadable,
+    is_saveable=is_wire_saveable,
+    input_extensions=WireInputFactory.list_creators,
+    output_extensions=WireOutputFactory.list_creators,
+    additional_files=wire_additional_files,
+    builder=WireBuilder,
+)
 
 
 def _load_external_time_series(filename: str) -> "list[ExternalTimeSeries]":

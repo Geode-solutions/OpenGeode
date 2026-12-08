@@ -52,6 +52,10 @@ def _register_mesh(cls: type, name: str, dimension: str, builder: "type | None")
 
 _register_mesh(VertexSet, "vertex_set", "", VertexSetBuilder)
 _register_mesh(Graph, "graph", "", GraphBuilder)
+for _name, _class in (("point_set", "PointSet"), ("edged_curve", "EdgedCurve")):
+    _register_mesh(
+        globals()[_class + "1D"], _name, "1D", globals()[_class + "Builder1D"]
+    )
 for _dimension in ("2D", "3D"):
     _module = globals()
     for _name, _class in (

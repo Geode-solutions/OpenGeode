@@ -186,7 +186,8 @@ namespace geode
                 pybind11::arg( "unique_vertex_id" ),
                 "Identify the component vertex with the unique vertex, after "
                 "detaching it from the unique vertex it was identified with, "
-                "if any. For the builder of a BRep or a Section, raise an "
+                "if any. For the builder of a BRep, a Section or a Wire, raise "
+                "an "
                 "OpenGeodeDataError if the component is not a mesh component "
                 "of the model and an IndexError if the vertex is not in its "
                 "mesh or the unique vertex does not exist; a "

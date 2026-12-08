@@ -73,20 +73,24 @@ namespace geode
     void define_brep( pybind11::module& );
     void define_external_time_series( pybind11::module& );
     void define_section( pybind11::module& );
+    void define_wire( pybind11::module& );
     void define_copy_mapping( pybind11::module& );
     void define_model_generic_mapping( pybind11::module& );
     void define_model_mappings( pybind11::module& );
 
     void define_brep_builder( pybind11::module& );
     void define_section_builder( pybind11::module& );
+    void define_wire_builder( pybind11::module& );
 
     void define_brep_io( pybind11::module& );
     void define_external_time_series_io( pybind11::module& );
     void define_section_io( pybind11::module& );
+    void define_wire_io( pybind11::module& );
 
     void define_convert_brep_section( pybind11::module& );
     void define_convert_model_meshes( pybind11::module& );
     void define_convert_to_mesh( pybind11::module& );
+    void define_convert_to_wire( pybind11::module& );
     void define_component_mensurations( pybind11::module& );
     void define_geometrical_operations_on_model( pybind11::module& );
     void define_component_mesh_polygons( pybind11::module& );
@@ -104,14 +108,17 @@ PYBIND11_MODULE( opengeode_py_model, module )
     geode::import_binding_dependency( module, "opengeode_py_mesh" );
     pybind11::add_ostream_redirect( module );
     module.doc() =
-        "Models of OpenGeode: BRep (3D) and Section (2D), the boundary "
+        "Models of OpenGeode: BRep (3D), Section (2D) and Wire (1D), the "
+        "boundary "
         "representations made of Corners, Lines, Surfaces and Blocks, with "
         "their ModelBoundaries and collections, the relationships between "
         "components (boundary/incidence, internal/embedding, "
         "item/collection) and the unique vertices identifying the vertices "
         "of the component meshes. A model is modified only through its "
-        "builder (BRepBuilder, SectionBuilder). The module also provides the "
-        "functions loading and saving models (load_brep, save_section...), "
+        "builder (BRepBuilder, SectionBuilder, WireBuilder). The module also "
+        "provides the "
+        "functions loading and saving models (load_brep, save_section, "
+        "load_wire...), "
         "converting them (convert_brep_into_section, convert_brep_into_solid, "
         "...), measuring components (block_volume, surface_area3D...), "
         "moving models (translate_brep, rescale_section, transform_brep...), "
@@ -167,20 +174,24 @@ PYBIND11_MODULE( opengeode_py_model, module )
     geode::define_brep( module );
     geode::define_external_time_series( module );
     geode::define_section( module );
+    geode::define_wire( module );
     geode::define_copy_mapping( module );
     geode::define_model_generic_mapping( module );
     geode::define_model_mappings( module );
 
     geode::define_brep_builder( module );
     geode::define_section_builder( module );
+    geode::define_wire_builder( module );
 
     geode::define_brep_io( module );
     geode::define_external_time_series_io( module );
     geode::define_section_io( module );
+    geode::define_wire_io( module );
 
     geode::define_convert_brep_section( module );
     geode::define_convert_model_meshes( module );
     geode::define_convert_to_mesh( module );
+    geode::define_convert_to_wire( module );
     geode::define_component_mensurations( module );
     geode::define_geometrical_operations_on_model( module );
     geode::define_component_mesh_polygons( module );

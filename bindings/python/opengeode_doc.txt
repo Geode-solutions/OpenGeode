@@ -3,7 +3,7 @@ OpenGeode: load, inspect, build and save geometric models.
 The package gathers the bindings of the C++ OpenGeode library: basic tools
 (attributes, uuid, logger), geometry (Point3D, Segment3D, ...), meshes
 (PointSet, EdgedCurve, TriangulatedSurface, TetrahedralSolid, RegularGrid, ...),
-rasters and boundary representations (BRep, Section). Everything is imported
+rasters and models (BRep, Section, and the 1D Wire). Everything is imported
 at the top level: `import opengeode` is all that is needed.
 
 The examples below are executed by the tests of the package. They assume:
@@ -126,7 +126,7 @@ create_edges_with_vertices (edged curves and graphs). The arrays are copies: lat
 changes of the mesh do not modify them. Each docstring states the exact
 dtypes and errors (help(opengeode.TriangulatedSurface3D.triangles_array)).
 
-Boundary representations (BRep, Section) follow the same pattern, their
+Models (BRep, Section, Wire) follow the same pattern, their
 builder creating components and relations:
 
     >>> brep = opengeode.BRep()
@@ -140,7 +140,7 @@ builder creating components and relations:
 Generic functions
 =================
 The functions taking a class work for every registered type (meshes, BRep,
-Section, raster images, ...): load, load_all, save, is_loadable, is_saveable,
+Section, Wire, raster images, ...): load, load_all, save, is_loadable, is_saveable,
 input_extensions, output_extensions, additional_files, builder, builder_type,
 find_attribute. registered_types() lists the types handled. A downstream
 package registers its own with register_type(cls, load=..., save=...,

@@ -43,6 +43,7 @@ namespace geode
 {
     void define_line_collections_builder( pybind11::module& module )
     {
+        PYTHON_LINE_COLLECTIONS_BUILDER( 1 );
         PYTHON_LINE_COLLECTIONS_BUILDER( 2 );
         PYTHON_LINE_COLLECTIONS_BUILDER( 3 );
     }

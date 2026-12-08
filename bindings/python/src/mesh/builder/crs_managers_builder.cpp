@@ -88,6 +88,7 @@ namespace geode
 {
     void define_crs_managers_builder( pybind11::module& module )
     {
+        PYTHON_CRS_MANAGERS_BUILDER( 1 );
         PYTHON_CRS_MANAGERS_BUILDER( 2 );
         PYTHON_CRS_MANAGERS_BUILDER( 3 );
     }

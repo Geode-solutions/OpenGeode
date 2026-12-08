@@ -43,6 +43,7 @@ namespace geode
 {
     void define_model_boundaries_builder( pybind11::module& module )
     {
+        PYTHON_MODEL_BOUNDARIES_BUILDER( 1 );
         PYTHON_MODEL_BOUNDARIES_BUILDER( 2 );
         PYTHON_MODEL_BOUNDARIES_BUILDER( 3 );
     }

@@ -27,6 +27,7 @@ add_geode_python_binding(
         "helpers/convert_brep_section.cpp"
         "helpers/convert_model_meshes.cpp"
         "helpers/convert_to_mesh.cpp"
+        "helpers/convert_to_wire.cpp"
         "helpers/geometrical_operations_on_model.cpp"
         "helpers/model_component_filter.cpp"
         "helpers/model_concatener.cpp"
@@ -75,13 +76,16 @@ add_geode_python_binding(
         "mixin/core/vertex_identifier.cpp"
         "representation/builder/brep_builder.cpp"
         "representation/builder/section_builder.cpp"
+        "representation/builder/wire_builder.cpp"
         "representation/core/brep.cpp"
         "representation/core/external_time_series.cpp"
         "representation/core/mapping.cpp"
         "representation/core/section.cpp"
+        "representation/core/wire.cpp"
         "representation/io/brep.cpp"
         "representation/io/external_time_series.cpp"
         "representation/io/section.cpp"
+        "representation/io/wire.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::model
 )
