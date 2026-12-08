@@ -49,7 +49,10 @@ namespace geode
      * 3D position is stored in the 3D CRS "trajectory" (set active) of the
      * mesh. The curve vertex attributes are copied onto the Corner and Line
      * meshes (double attributes are interpolated on the vertices inserted by
-     * the abscissa overload).
+     * the abscissa overload), except the Point3D attributes storing the
+     * curve's 3D CRSs (its coordinates), which are not carried: the 3D
+     * position is only in the "trajectory" CRS. Every carried double
+     * attribute is flagged interpolable on the Wire meshes.
      * @param[in] curve The trajectory.
      * @param[in] corner_vertices Curve vertices where a Corner is created
      * (any order, duplicates and chain ends are ignored).

@@ -24,6 +24,7 @@
 #include <geode/model/helpers/convert_to_wire.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <vector>
@@ -84,7 +85,7 @@ namespace
         // curve vertex, or NO_ID for an inserted vertex.
         geode::index_t position;
         // For an inserted vertex: interpolation coefficient between the
-        // previous and the next vertex of the chain.
+        // curve vertices at positions edge_start and edge_start + 1.
         double lambda;
         // For an inserted vertex: position of the curve vertex starting the
         // edge holding it (the edge ends at edge_start + 1).
@@ -449,8 +450,11 @@ namespace
                 auto mesh_builder = builder.corner_mesh_builder( corner );
                 mesh_builder->create_point(
                     geode::Point1D{ { chain_[chain_vertex].abscissa } } );
+                const std::array< geode::index_t, 1 > corner_chain_vertex{
+                    chain_vertex
+                };
                 set_trajectory( corner.mesh(), *mesh_builder, *chain_set,
-                    { &chain_vertex, 1 }, chain_ );
+                    corner_chain_vertex, chain_ );
                 builder.set_unique_vertex( { corner.component_id(), 0 },
                     unique_vertex0 + chain_vertex );
             }

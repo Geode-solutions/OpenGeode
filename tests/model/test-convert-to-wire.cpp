@@ -95,13 +95,12 @@ namespace
         builder->create_edge( 2, 3 );
         builder->create_edge( 1, 2 );
         auto& manager = curve->vertex_attribute_manager();
-        geode::AttributeProperties properties;
-        properties.interpolable = true;
         geode::AttributeValues< double > gamma_values;
         gamma_values.default_value = 0.;
+        // not interpolable on the curve: convert_curve_into_wire flags it
         const auto gamma_id =
             manager.create_attribute< geode::VariableAttribute, double >(
-                "gamma", gamma_values, properties );
+                "gamma", gamma_values, {} );
         geode::AttributeValues< int > code_values;
         code_values.default_value = -1;
         const auto code_id =
@@ -157,9 +156,13 @@ namespace
                 .inexact_equal( point ),
             "Wrong trajectory point" );
         auto& manager = mesh.vertex_attribute_manager();
+        const auto gamma_attribute =
+            attribute_by_name< double >( manager, "gamma" );
         check_near(
-            attribute_by_name< double >( manager, "gamma" )->value( vertex ),
-            gamma, "interpolated attribute" );
+            gamma_attribute->value( vertex ), gamma, "interpolated attribute" );
+        geode::OpenGeodeModelException::test(
+            gamma_attribute->properties().interpolable,
+            "A double attribute should be interpolable on the Wire meshes" );
         geode::OpenGeodeModelException::test(
             attribute_by_name< int >( manager, "code" )->value( vertex )
                 == code,
@@ -203,29 +206,32 @@ namespace
         geode::OpenGeodeModelException::test(
             corners.size() == lines.size() + 1,
             "A chain has one more Corner than Lines" );
-        for( const auto i : geode::Range{ lines.size() } )
+        for( const auto line_id : geode::Range{ lines.size() } )
         {
-            const auto& mesh = lines[i]->mesh();
+            const auto& mesh = lines[line_id]->mesh();
             const auto last = mesh.nb_vertices() - 1;
             geode::OpenGeodeModelException::test(
                 mesh.nb_edges() == last, "Wrong number of line edges" );
             absl::flat_hash_set< geode::uuid > boundaries;
-            for( const auto& corner : wire.boundaries( *lines[i] ) )
+            for( const auto& corner : wire.boundaries( *lines[line_id] ) )
             {
                 boundaries.insert( corner.id() );
             }
             geode::OpenGeodeModelException::test(
                 boundaries.size() == 2
-                    && boundaries.contains( corners[i]->id() )
-                    && boundaries.contains( corners[i + 1]->id() ),
+                    && boundaries.contains( corners[line_id]->id() )
+                    && boundaries.contains( corners[line_id + 1]->id() ),
                 "Wrong Line boundaries" );
             geode::OpenGeodeModelException::test(
-                wire.unique_vertex( { corners[i]->component_id(), 0 } )
-                    == wire.unique_vertex( { lines[i]->component_id(), 0 } ),
+                wire.unique_vertex( { corners[line_id]->component_id(), 0 } )
+                    == wire.unique_vertex(
+                        { lines[line_id]->component_id(), 0 } ),
                 "Wrong first unique vertex of a Line" );
             geode::OpenGeodeModelException::test(
-                wire.unique_vertex( { corners[i + 1]->component_id(), 0 } )
-                    == wire.unique_vertex( { lines[i]->component_id(), last } ),
+                wire.unique_vertex(
+                    { corners[line_id + 1]->component_id(), 0 } )
+                    == wire.unique_vertex(
+                        { lines[line_id]->component_id(), last } ),
                 "Wrong last unique vertex of a Line" );
         }
         geode::OpenGeodeModelException::test(
@@ -280,10 +286,10 @@ namespace
         check_topology( wire, 5 );
 
         const auto corners = sorted_corners( wire );
-        for( const auto i : geode::Range{ 3 } )
+        for( const auto corner_id : geode::Range{ 3 } )
         {
-            const auto vertex = 2 * i;
-            check_vertex( corners[i]->mesh(), 0, ABSCISSAS[vertex],
+            const auto vertex = 2 * corner_id;
+            check_vertex( corners[corner_id]->mesh(), 0, ABSCISSAS[vertex],
                 polyline()[vertex], 10. * vertex, 100 + vertex );
         }
         const auto lines = sorted_lines( wire );
@@ -299,16 +305,16 @@ namespace
         }
         geode::OpenGeodeModelException::test( nb_point3d == 1,
             "Only the trajectory should hold 3D points on a Line" );
-        for( const auto i : geode::Range{ 2 } )
+        for( const auto line_id : geode::Range{ 2 } )
         {
-            const auto& mesh = lines[i]->mesh();
+            const auto& mesh = lines[line_id]->mesh();
             geode::OpenGeodeModelException::test(
                 mesh.nb_vertices() == 3, "Wrong line size" );
-            for( const auto v : geode::Range{ 3 } )
+            for( const auto line_vertex : geode::Range{ 3 } )
             {
-                const auto vertex = 2 * i + v;
-                check_vertex( mesh, v, ABSCISSAS[vertex], polyline()[vertex],
-                    10. * vertex, 100 + vertex );
+                const auto vertex = 2 * line_id + line_vertex;
+                check_vertex( mesh, line_vertex, ABSCISSAS[vertex],
+                    polyline()[vertex], 10. * vertex, 100 + vertex );
             }
         }
     }
@@ -329,10 +335,10 @@ namespace
 
         const auto lines = sorted_lines( wire );
         const std::array< geode::index_t, 4 > nb_vertices{ 2, 2, 3, 2 };
-        for( const auto i : geode::Range{ 4 } )
+        for( const auto line_id : geode::Range{ 4 } )
         {
             geode::OpenGeodeModelException::test(
-                lines[i]->mesh().nb_vertices() == nb_vertices[i],
+                lines[line_id]->mesh().nb_vertices() == nb_vertices[line_id],
                 "Wrong line size" );
         }
         // Vertex inserted in the middle of edge (1, 2)
@@ -376,17 +382,17 @@ namespace
     {
         const auto curve = create_curve();
         const std::array< double, 1 > too_far{ 22.5 };
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&curve, &too_far] {
             std::ignore = geode::convert_curve_into_wire( *curve, too_far );
         } ),
             "An abscissa after the end should be rejected" );
         const std::array< double, 1 > negative{ -1. };
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&curve, &negative] {
             std::ignore = geode::convert_curve_into_wire( *curve, negative );
         } ),
             "A negative abscissa should be rejected" );
         const std::array< geode::index_t, 1 > unknown{ 5 };
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&curve, &unknown] {
             std::ignore = geode::convert_curve_into_wire( *curve, unknown );
         } ),
             "An unknown vertex should be rejected" );
@@ -396,7 +402,7 @@ namespace
         auto builder = geode::EdgedCurveBuilder3D::create( *branching );
         builder->create_point( geode::Point3D{ { 0., 4., 0. } } );
         builder->create_edge( 2, 5 );
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&branching] {
             std::ignore = geode::convert_curve_into_wire(
                 *branching, absl::Span< const double >{} );
         } ),
@@ -413,7 +419,7 @@ namespace
         }
         disconnected_builder->create_edge( 0, 1 );
         disconnected_builder->create_edge( 2, 3 );
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&disconnected] {
             std::ignore = geode::convert_curve_into_wire(
                 *disconnected, absl::Span< const double >{} );
         } ),
@@ -430,7 +436,7 @@ namespace
         closed_builder->create_edge( 0, 1 );
         closed_builder->create_edge( 1, 2 );
         closed_builder->create_edge( 2, 0 );
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&closed] {
             std::ignore = geode::convert_curve_into_wire(
                 *closed, absl::Span< const double >{} );
         } ),
@@ -523,25 +529,26 @@ namespace
     {
         const auto curve = create_curve();
         const std::array< double, 4 > wrong_size{ 0., 1., 2., 3. };
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&curve, &wrong_size] {
             std::ignore = geode::convert_curve_into_wire(
                 *curve, absl::Span< const double >{}, wrong_size );
         } ),
             "Vertex abscissas of a wrong size should be rejected" );
         const std::array< double, 5 > not_increasing{ 10., 14., 14., 35., 40. };
-        geode::OpenGeodeModelException::test( throws( [&] {
-            std::ignore = geode::convert_curve_into_wire(
-                *curve, absl::Span< const double >{}, not_increasing );
-        } ),
+        geode::OpenGeodeModelException::test(
+            throws( [&curve, &not_increasing] {
+                std::ignore = geode::convert_curve_into_wire(
+                    *curve, absl::Span< const double >{}, not_increasing );
+            } ),
             "Non-increasing vertex abscissas should be rejected" );
         const std::array< double, 5 > decreasing{ 40., 35., 20., 14., 10. };
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&curve, &decreasing] {
             std::ignore = geode::convert_curve_into_wire(
                 *curve, absl::Span< const geode::index_t >{}, decreasing );
         } ),
             "Decreasing vertex abscissas should be rejected" );
         const std::array< double, 1 > before_start{ 5. };
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&curve, &before_start] {
             std::ignore = geode::convert_curve_into_wire(
                 *curve, before_start, MEASURED_DEPTHS );
         } ),
@@ -550,11 +557,11 @@ namespace
 
         const auto wire = geode::convert_curve_into_wire(
             *curve, absl::Span< const double >{}, MEASURED_DEPTHS );
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&wire] {
             std::ignore = geode::wire_trajectory_point( wire, 9. );
         } ),
             "An abscissa before the Wire should be rejected" );
-        geode::OpenGeodeModelException::test( throws( [&] {
+        geode::OpenGeodeModelException::test( throws( [&wire] {
             std::ignore = geode::wire_trajectory_point( wire, 41. );
         } ),
             "An abscissa after the Wire should be rejected" );
