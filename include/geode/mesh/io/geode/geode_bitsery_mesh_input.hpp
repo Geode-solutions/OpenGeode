@@ -113,7 +113,7 @@ public:                                                                        \
                                                                                \
         BITSERY_READ( Mesh< dimension > )                                      \
     };                                                                         \
-    ALIAS_2D_AND_3D( OpenGeode##Mesh##Input )
+    ALIAS_1D_AND_2D_AND_3D( OpenGeode##Mesh##Input )
 
 #define BITSERY_INPUT_MESH_NO_DIMENSION( Mesh )                                \
     class OpenGeode##Mesh##Input : public Mesh##Input                          \

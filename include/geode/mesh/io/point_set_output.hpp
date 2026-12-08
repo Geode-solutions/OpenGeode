@@ -58,7 +58,7 @@ namespace geode
         {
         }
     };
-    ALIAS_2D_AND_3D( PointSetOutput );
+    ALIAS_1D_AND_2D_AND_3D( PointSetOutput );
 
     template < index_t dimension >
     [[nodiscard]] bool is_point_set_saveable(
@@ -67,5 +67,5 @@ namespace geode
     template < index_t dimension >
     using PointSetOutputFactory =
         Factory< std::string, PointSetOutput< dimension >, std::string_view >;
-    ALIAS_2D_AND_3D( PointSetOutputFactory );
+    ALIAS_1D_AND_2D_AND_3D( PointSetOutputFactory );
 } // namespace geode

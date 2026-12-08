@@ -58,11 +58,19 @@
         geode::LightRegularGrid##dimension##D ::native_extension_static()      \
             .data() )
 
+#define BITSERY_INPUT_MESH_REGISTER_1D( Mesh )                                 \
+    BITSERY_INPUT_MESH_REGISTER_XD( Mesh, 1 )
+
 #define BITSERY_INPUT_MESH_REGISTER_2D( Mesh )                                 \
     BITSERY_INPUT_MESH_REGISTER_XD( Mesh, 2 )
 
 #define BITSERY_INPUT_MESH_REGISTER_3D( Mesh )                                 \
     BITSERY_INPUT_MESH_REGISTER_XD( Mesh, 3 )
+
+#define BITSERY_INPUT_MESH_REGISTER_1D_2D_3D( Mesh )                           \
+    BITSERY_INPUT_MESH_REGISTER_1D( Mesh );                                    \
+    BITSERY_INPUT_MESH_REGISTER_2D( Mesh );                                    \
+    BITSERY_INPUT_MESH_REGISTER_3D( Mesh )
 
 #define BITSERY_INPUT_MESH_REGISTER_2D_3D( Mesh )                              \
     BITSERY_INPUT_MESH_REGISTER_2D( Mesh );                                    \
@@ -77,8 +85,8 @@ namespace geode
         GraphInputFactory::register_creator< OpenGeodeGraphInput >(
             OpenGeodeGraph::native_extension_static().data() );
 
-        BITSERY_INPUT_MESH_REGISTER_2D_3D( EdgedCurve );
-        BITSERY_INPUT_MESH_REGISTER_2D_3D( PointSet );
+        BITSERY_INPUT_MESH_REGISTER_1D_2D_3D( EdgedCurve );
+        BITSERY_INPUT_MESH_REGISTER_1D_2D_3D( PointSet );
         BITSERY_INPUT_MESH_REGISTER_2D_3D( PolygonalSurface );
         BITSERY_INPUT_MESH_REGISTER_2D_3D( RegularGrid );
         BITSERY_INPUT_MESH_REGISTER_2D_3D( TriangulatedSurface );

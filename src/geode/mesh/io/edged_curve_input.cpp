@@ -101,28 +101,35 @@ namespace geode
         return input->object_priority();
     }
 
+    template std::vector< std::unique_ptr< EdgedCurve< 1 > > >
+        opengeode_mesh_api load_edged_curve(
+            const MeshImpl&, std::string_view );
     template std::vector< std::unique_ptr< EdgedCurve< 2 > > >
         opengeode_mesh_api load_edged_curve(
             const MeshImpl&, std::string_view );
     template std::vector< std::unique_ptr< EdgedCurve< 3 > > >
         opengeode_mesh_api load_edged_curve(
             const MeshImpl&, std::string_view );
-
+    template std::vector< std::unique_ptr< EdgedCurve< 1 > > >
+        opengeode_mesh_api load_edged_curve( std::string_view );
     template std::vector< std::unique_ptr< EdgedCurve< 2 > > >
         opengeode_mesh_api load_edged_curve( std::string_view );
     template std::vector< std::unique_ptr< EdgedCurve< 3 > > >
         opengeode_mesh_api load_edged_curve( std::string_view );
-
+    template AdditionalFiles opengeode_mesh_api
+        edged_curve_additional_files< 1 >( std::string_view );
     template AdditionalFiles opengeode_mesh_api
         edged_curve_additional_files< 2 >( std::string_view );
     template AdditionalFiles opengeode_mesh_api
         edged_curve_additional_files< 3 >( std::string_view );
-
+    template Percentage opengeode_mesh_api is_edged_curve_loadable< 1 >(
+        std::string_view );
     template Percentage opengeode_mesh_api is_edged_curve_loadable< 2 >(
         std::string_view );
     template Percentage opengeode_mesh_api is_edged_curve_loadable< 3 >(
         std::string_view );
-
+    template index_t opengeode_mesh_api edged_curve_object_priority< 1 >(
+        std::string_view );
     template index_t opengeode_mesh_api edged_curve_object_priority< 2 >(
         std::string_view );
     template index_t opengeode_mesh_api edged_curve_object_priority< 3 >(

@@ -58,7 +58,7 @@ namespace geode
         {
         }
     };
-    ALIAS_2D_AND_3D( EdgedCurveOutput );
+    ALIAS_1D_AND_2D_AND_3D( EdgedCurveOutput );
 
     template < index_t dimension >
     [[nodiscard]] bool is_edged_curve_saveable(
@@ -67,5 +67,5 @@ namespace geode
     template < index_t dimension >
     using EdgedCurveOutputFactory =
         Factory< std::string, EdgedCurveOutput< dimension >, std::string_view >;
-    ALIAS_2D_AND_3D( EdgedCurveOutputFactory );
+    ALIAS_1D_AND_2D_AND_3D( EdgedCurveOutputFactory );
 } // namespace geode

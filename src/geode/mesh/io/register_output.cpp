@@ -57,11 +57,19 @@
         geode::LightRegularGrid##dimension##D ::native_extension_static()      \
             .data() )
 
+#define BITSERY_OUTPUT_MESH_REGISTER_1D( Mesh )                                \
+    BITSERY_OUTPUT_MESH_REGISTER_XD( Mesh, 1 )
+
 #define BITSERY_OUTPUT_MESH_REGISTER_2D( Mesh )                                \
     BITSERY_OUTPUT_MESH_REGISTER_XD( Mesh, 2 )
 
 #define BITSERY_OUTPUT_MESH_REGISTER_3D( Mesh )                                \
     BITSERY_OUTPUT_MESH_REGISTER_XD( Mesh, 3 )
+
+#define BITSERY_OUTPUT_MESH_REGISTER_1D_2D_3D( Mesh )                          \
+    BITSERY_OUTPUT_MESH_REGISTER_1D( Mesh );                                   \
+    BITSERY_OUTPUT_MESH_REGISTER_2D( Mesh );                                   \
+    BITSERY_OUTPUT_MESH_REGISTER_3D( Mesh )
 
 #define BITSERY_OUTPUT_MESH_REGISTER_2D_3D( Mesh )                             \
     BITSERY_OUTPUT_MESH_REGISTER_2D( Mesh );                                   \
@@ -76,8 +84,8 @@ namespace geode
         GraphOutputFactory::register_creator< OpenGeodeGraphOutput >(
             OpenGeodeGraph::native_extension_static().data() );
 
-        BITSERY_OUTPUT_MESH_REGISTER_2D_3D( EdgedCurve );
-        BITSERY_OUTPUT_MESH_REGISTER_2D_3D( PointSet );
+        BITSERY_OUTPUT_MESH_REGISTER_1D_2D_3D( EdgedCurve );
+        BITSERY_OUTPUT_MESH_REGISTER_1D_2D_3D( PointSet );
         BITSERY_OUTPUT_MESH_REGISTER_2D_3D( PolygonalSurface );
         BITSERY_OUTPUT_MESH_REGISTER_2D_3D( RegularGrid );
         BITSERY_OUTPUT_MESH_REGISTER_2D_3D( TriangulatedSurface );
