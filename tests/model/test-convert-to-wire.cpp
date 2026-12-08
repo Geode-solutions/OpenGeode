@@ -195,7 +195,8 @@ namespace
         return corners;
     }
 
-    void check_topology( const geode::Wire& wire )
+    void check_topology(
+        const geode::Wire& wire, geode::index_t nb_chain_vertices )
     {
         const auto lines = sorted_lines( wire );
         const auto corners = sorted_corners( wire );
@@ -228,8 +229,41 @@ namespace
                 "Wrong last unique vertex of a Line" );
         }
         geode::OpenGeodeModelException::test(
-            wire.nb_unique_vertices() == corners.size(),
+            wire.nb_unique_vertices() == nb_chain_vertices,
             "Wrong number of unique vertices" );
+        for( const auto& corner : corners )
+        {
+            geode::OpenGeodeModelException::test(
+                wire.unique_vertex( { corner->component_id(), 0 } )
+                    != geode::NO_ID,
+                "A Corner vertex has no unique vertex" );
+        }
+        absl::flat_hash_set< geode::index_t > interior_unique_vertices;
+        for( const auto& line : lines )
+        {
+            for( const auto vertex :
+                geode::Range{ line->mesh().nb_vertices() } )
+            {
+                const auto unique_vertex =
+                    wire.unique_vertex( { line->component_id(), vertex } );
+                geode::OpenGeodeModelException::test(
+                    unique_vertex != geode::NO_ID,
+                    "A Line vertex has no unique vertex" );
+                const auto nb_links =
+                    wire.component_mesh_vertices( unique_vertex ).size();
+                if( vertex == 0 || vertex + 1 == line->mesh().nb_vertices() )
+                {
+                    geode::OpenGeodeModelException::test( nb_links >= 2,
+                        "A Line end should be linked to its Corner" );
+                    continue;
+                }
+                geode::OpenGeodeModelException::test(
+                    nb_links == 1, "An interior vertex should be linked once" );
+                geode::OpenGeodeModelException::test(
+                    interior_unique_vertices.insert( unique_vertex ).second,
+                    "Interior vertices should have distinct unique vertices" );
+            }
+        }
     }
 
     void test_corner_vertices()
@@ -243,7 +277,7 @@ namespace
             wire.nb_corners() == 3, "Wrong nb corners" );
         geode::OpenGeodeModelException::test(
             wire.nb_lines() == 2, "Wrong nb lines" );
-        check_topology( wire );
+        check_topology( wire, 5 );
 
         const auto corners = sorted_corners( wire );
         for( const auto i : geode::Range{ 3 } )
@@ -291,7 +325,7 @@ namespace
             wire.nb_corners() == 5, "Wrong nb corners" );
         geode::OpenGeodeModelException::test(
             wire.nb_lines() == 4, "Wrong nb lines" );
-        check_topology( wire );
+        check_topology( wire, 6 );
 
         const auto lines = sorted_lines( wire );
         const std::array< geode::index_t, 4 > nb_vertices{ 2, 2, 3, 2 };
@@ -321,7 +355,7 @@ namespace
         geode::OpenGeodeModelException::test(
             wire.nb_corners() == 4 && wire.nb_lines() == 3,
             "Wrong number of components" );
-        check_topology( wire );
+        check_topology( wire, 7 );
         const auto lines = sorted_lines( wire );
         // line 0: 0, 3, 4 ; line 1: 4, 6 ; line 2: 6, 7, 19, 22
         geode::OpenGeodeModelException::test(

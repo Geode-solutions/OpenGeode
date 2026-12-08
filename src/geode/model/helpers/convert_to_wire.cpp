@@ -402,7 +402,7 @@ namespace
             geode::Wire wire;
             geode::WireBuilder builder{ wire };
             const auto unique_vertex0 =
-                builder.create_unique_vertices( corner_chain_vertices.size() );
+                builder.create_unique_vertices( chain_.size() );
             std::vector< geode::ComponentID > corner_ids;
             for( const auto corner_index :
                 geode::Range{ corner_chain_vertices.size() } )
@@ -416,7 +416,7 @@ namespace
                 set_trajectory( corner.mesh(), *mesh_builder, *chain_set,
                     { &chain_vertex, 1 }, chain_ );
                 builder.set_unique_vertex( { corner.component_id(), 0 },
-                    unique_vertex0 + corner_index );
+                    unique_vertex0 + chain_vertex );
             }
             for( const auto line_index :
                 geode::Range{ corner_chain_vertices.size() - 1 } )
@@ -446,13 +446,11 @@ namespace
                 }
                 set_trajectory( line.mesh(), *mesh_builder, *chain_set,
                     line_chain_vertices, chain_ );
-                builder.set_unique_vertex(
-                    { line.component_id(), 0 }, unique_vertex0 + line_index );
-                builder.set_unique_vertex(
-                    { line.component_id(),
-                        static_cast< geode::index_t >(
-                            line_chain_vertices.size() - 1 ) },
-                    unique_vertex0 + line_index + 1 );
+                for( const auto vertex : geode::Indices{ line_chain_vertices } )
+                {
+                    builder.set_unique_vertex( { line.component_id(), vertex },
+                        unique_vertex0 + line_chain_vertices[vertex] );
+                }
             }
             return wire;
         }
