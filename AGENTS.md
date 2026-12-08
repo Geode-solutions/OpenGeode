@@ -179,7 +179,7 @@ Configure once. A fresh worktree is configured standalone (no superbuild), reusi
 the third-party installs of an existing checkout (`<third>` below, e.g.
 `<main checkout>/build/third_party`), with a venv providing pybind11:
 
-    python3 -m venv build/venv && build/venv/bin/pip install pybind11==3.0.4
+    python3 -m venv build/venv && build/venv/bin/pip install pybind11==3.1.0
     mkdir -p build/empty_install build/empty_pybind11
     cmake -S . -B build/opengeode -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DUSE_SUPERBUILD=OFF -DOPENGEODE_WITH_PYTHON=ON -DOPENGEODE_WITH_TESTS=ON \
