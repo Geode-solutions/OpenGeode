@@ -312,6 +312,32 @@ namespace
         check_vertex( corners[1]->mesh(), 0, 3., polyline()[1], 10., 101 );
     }
 
+    void test_several_abscissas_in_one_edge()
+    {
+        const auto curve = create_curve();
+        // edge (1, 2) spans abscissas 3 to 7: gamma 10 to 20
+        const std::array< double, 2 > abscissas{ 4., 6. };
+        const auto wire = geode::convert_curve_into_wire( *curve, abscissas );
+        geode::OpenGeodeModelException::test(
+            wire.nb_corners() == 4 && wire.nb_lines() == 3,
+            "Wrong number of components" );
+        check_topology( wire );
+        const auto lines = sorted_lines( wire );
+        // line 0: 0, 3, 4 ; line 1: 4, 6 ; line 2: 6, 7, 19, 22
+        geode::OpenGeodeModelException::test(
+            lines[0]->mesh().nb_vertices() == 3
+                && lines[1]->mesh().nb_vertices() == 2
+                && lines[2]->mesh().nb_vertices() == 4,
+            "Wrong line sizes" );
+        const geode::Point3D first{ { 3., 1., 0. } };
+        const geode::Point3D second{ { 3., 3., 0. } };
+        check_vertex( lines[0]->mesh(), 2, 4., first, 12.5, -1 );
+        check_vertex( lines[1]->mesh(), 0, 4., first, 12.5, -1 );
+        check_vertex( lines[1]->mesh(), 1, 6., second, 17.5, -1 );
+        check_vertex( lines[2]->mesh(), 0, 6., second, 17.5, -1 );
+        check_vertex( lines[2]->mesh(), 1, 7., polyline()[2], 20., 102 );
+    }
+
     void test_errors()
     {
         const auto curve = create_curve();
@@ -383,6 +409,7 @@ void test()
     geode::OpenGeodeModelLibrary::initialize();
     test_corner_vertices();
     test_corner_abscissas();
+    test_several_abscissas_in_one_edge();
     test_errors();
 }
 

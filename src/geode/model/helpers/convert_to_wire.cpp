@@ -69,6 +69,9 @@ namespace
         // For an inserted vertex: interpolation coefficient between the
         // previous and the next vertex of the chain.
         double lambda;
+        // For an inserted vertex: position of the curve vertex starting the
+        // edge holding it (the edge ends at edge_start + 1).
+        geode::index_t edge_start;
         bool is_corner;
     };
 
@@ -243,7 +246,7 @@ namespace
             geode::index_t position, bool corner ) const
         {
             return { curve_.point( ordered_[position] ), abscissas_[position],
-                position, 0., corner };
+                position, 0., geode::NO_ID, corner };
         }
 
         [[nodiscard]] ChainVertex inserted_vertex( geode::index_t previous,
@@ -255,7 +258,7 @@ namespace
             const auto& point0 = curve_.point( ordered_[previous] );
             const auto& point1 = curve_.point( ordered_[next] );
             return { point0 * ( 1. - lambda ) + point1 * lambda, abscissa,
-                geode::NO_ID, lambda, false };
+                geode::NO_ID, lambda, previous, false };
         }
 
         /*!
@@ -281,12 +284,22 @@ namespace
             manager.import( curve_.vertex_attribute_manager(), old2new );
             remove_coordinate_attributes( manager );
             flag_double_attributes_interpolable( manager );
+            std::vector< geode::index_t > chain_index( ordered_.size() );
+            for( const auto vertex : geode::Range{ chain_.size() } )
+            {
+                if( chain_[vertex].position != geode::NO_ID )
+                {
+                    chain_index[chain_[vertex].position] = vertex;
+                }
+            }
             for( const auto vertex : geode::Range{ chain_.size() } )
             {
                 if( chain_[vertex].position == geode::NO_ID )
                 {
-                    const std::array< geode::index_t, 2 > indices{ vertex - 1,
-                        vertex + 1 };
+                    const std::array< geode::index_t, 2 > indices{
+                        chain_index[chain_[vertex].edge_start],
+                        chain_index[chain_[vertex].edge_start + 1]
+                    };
                     const std::array< double, 2 > lambdas{
                         1. - chain_[vertex].lambda, chain_[vertex].lambda
                     };
