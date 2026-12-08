@@ -161,7 +161,7 @@ namespace
     }
 
     template < typename Model >
-    geode::ModelCopyMapping model_clone_mappings( const Model& model )
+    geode::ModelCopyMapping common_clone_mappings( const Model& model )
     {
         geode::ModelCopyMapping clone_mapping;
         clone_mapping.emplace(
@@ -177,14 +177,21 @@ namespace
             geode::LineCollection< Model::dim >::component_type_static(),
             clone_line_collection_mapping( model ) );
         clone_mapping.emplace(
+            geode::ModelBoundary< Model::dim >::component_type_static(),
+            clone_model_boundary_mapping( model ) );
+        return clone_mapping;
+    }
+
+    template < typename Model >
+    geode::ModelCopyMapping model_clone_mappings( const Model& model )
+    {
+        auto clone_mapping = common_clone_mappings( model );
+        clone_mapping.emplace(
             geode::Surface< Model::dim >::component_type_static(),
             clone_surface_mapping( model ) );
         clone_mapping.emplace(
             geode::SurfaceCollection< Model::dim >::component_type_static(),
             clone_surface_collection_mapping( model ) );
-        clone_mapping.emplace(
-            geode::ModelBoundary< Model::dim >::component_type_static(),
-            clone_model_boundary_mapping( model ) );
         return clone_mapping;
     }
 } // namespace
@@ -200,18 +207,7 @@ namespace geode
 
         ModelCopyMapping wire_clone_mapping( const Wire& wire )
         {
-            ModelCopyMapping clone_mapping;
-            clone_mapping.emplace( Corner1D::component_type_static(),
-                clone_corner_mapping( wire ) );
-            clone_mapping.emplace( CornerCollection1D::component_type_static(),
-                clone_corner_collection_mapping( wire ) );
-            clone_mapping.emplace(
-                Line1D::component_type_static(), clone_line_mapping( wire ) );
-            clone_mapping.emplace( LineCollection1D::component_type_static(),
-                clone_line_collection_mapping( wire ) );
-            clone_mapping.emplace( ModelBoundary1D::component_type_static(),
-                clone_model_boundary_mapping( wire ) );
-            return clone_mapping;
+            return common_clone_mappings( wire );
         }
 
         ModelCopyMapping brep_clone_mapping( const BRep& brep )

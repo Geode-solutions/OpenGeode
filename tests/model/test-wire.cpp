@@ -22,7 +22,9 @@
  */
 
 #include <array>
+#include <string>
 
+#include <absl/container/flat_hash_set.h>
 #include <absl/strings/str_cat.h>
 
 #include <geode/basic/assert.hpp>
@@ -46,6 +48,7 @@
 #include <geode/model/mixin/core/line_collection.hpp>
 #include <geode/model/mixin/core/model_boundary.hpp>
 #include <geode/model/representation/builder/wire_builder.hpp>
+#include <geode/model/representation/core/detail/clone.hpp>
 #include <geode/model/representation/core/wire.hpp>
 
 #include <geode/tests/common.hpp>
@@ -429,6 +432,103 @@ namespace
         builder.set_point( 1, geode::Point1D{ { 5. } } );
     }
 
+    template < typename Items >
+    void test_items( const geode::BijectiveMapping< geode::uuid >& item_mapping,
+        const Items& items,
+        const Items& other_items,
+        const std::string& message )
+    {
+        absl::flat_hash_set< geode::uuid > expected;
+        for( const auto& item : items )
+        {
+            expected.insert( item_mapping.in2out( item.id() ) );
+        }
+        geode::index_t nb_other{ 0 };
+        for( const auto& item : other_items )
+        {
+            geode::OpenGeodeModelException::test(
+                expected.contains( item.id() ), message );
+            nb_other++;
+        }
+        geode::OpenGeodeModelException::test(
+            nb_other == expected.size(), message );
+    }
+
+    void test_structure( const geode::Wire& wire,
+        const geode::Wire& other,
+        const geode::ModelCopyMapping& mappings )
+    {
+        const auto& corner_map =
+            mappings.at( geode::Corner1D::component_type_static() );
+        const auto& line_map =
+            mappings.at( geode::Line1D::component_type_static() );
+        for( const auto& corner : wire.corners() )
+        {
+            const auto& new_corner =
+                other.corner( corner_map.in2out( corner.id() ) );
+            geode::OpenGeodeModelException::test(
+                wire.nb_incidences( corner.id() )
+                    == other.nb_incidences( new_corner.id() ),
+                "Corner incidences differ" );
+            geode::OpenGeodeModelException::test(
+                wire.nb_collections( corner.id() )
+                    == other.nb_collections( new_corner.id() ),
+                "Corner collections differ" );
+            for( const auto& line : wire.lines() )
+            {
+                const auto& new_line =
+                    other.line( line_map.in2out( line.id() ) );
+                geode::OpenGeodeModelException::test(
+                    wire.is_boundary( corner, line )
+                        == other.is_boundary( new_corner, new_line ),
+                    "Corner/Line boundary relation differs" );
+            }
+        }
+        for( const auto& line : wire.lines() )
+        {
+            geode::OpenGeodeModelException::test(
+                wire.nb_collections( line.id() )
+                    == other.nb_collections( line_map.in2out( line.id() ) ),
+                "Line collections differ" );
+        }
+        for( const auto& boundary : wire.model_boundaries() )
+        {
+            const auto& new_boundary = other.model_boundary(
+                mappings.at( geode::ModelBoundary1D::component_type_static() )
+                    .in2out( boundary.id() ) );
+            geode::OpenGeodeModelException::test(
+                boundary.name() == new_boundary.name(),
+                "ModelBoundary names differ" );
+            test_items( line_map, wire.model_boundary_items( boundary ),
+                other.model_boundary_items( new_boundary ),
+                "ModelBoundary items differ" );
+        }
+        for( const auto& collection : wire.corner_collections() )
+        {
+            const auto& new_collection = other.corner_collection( mappings
+                    .at( geode::CornerCollection1D::component_type_static() )
+                    .in2out( collection.id() ) );
+            geode::OpenGeodeModelException::test(
+                collection.name() == new_collection.name(),
+                "CornerCollection names differ" );
+            test_items( corner_map, wire.corner_collection_items( collection ),
+                other.corner_collection_items( new_collection ),
+                "CornerCollection items differ" );
+        }
+        for( const auto& collection : wire.line_collections() )
+        {
+            const auto& new_collection = other.line_collection(
+                mappings.at( geode::LineCollection1D::component_type_static() )
+                    .in2out( collection.id() ) );
+            geode::OpenGeodeModelException::test(
+                collection.name() == new_collection.name(),
+                "LineCollection names differ" );
+            test_items( line_map, wire.line_collection_items( collection ),
+                other.line_collection_items( new_collection ),
+                "LineCollection items differ" );
+        }
+    }
+
     void test_equal( const geode::Wire& wire, const geode::Wire& other )
     {
         geode::OpenGeodeModelException::test(
@@ -479,6 +579,8 @@ namespace
     {
         const auto clone = wire.clone();
         test_equal( wire, clone );
+        test_structure(
+            wire, clone, geode::detail::wire_clone_mapping( wire ) );
         geode::OpenGeodeModelException::test(
             clone.id() == wire.id(), "Clone should keep the Wire identifier" );
     }
@@ -500,6 +602,7 @@ namespace
                 copy.nb_boundaries( new_line.id() ) == 2,
                 "Copied Line should have 2 boundaries" );
         }
+        test_structure( wire, copy, mappings );
         geode::OpenGeodeModelException::test(
             copy.nb_unique_vertices() == wire.nb_unique_vertices(),
             "Copy should have the same unique vertices" );
