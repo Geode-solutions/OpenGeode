@@ -23,7 +23,6 @@
 
 #include <geode/model/representation/io/geode/geode_brep_output.hpp>
 
-#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -39,11 +38,7 @@ namespace geode
     void OpenGeodeBRepOutput::archive_brep_files(
         const ZipFile& zip_writer ) const
     {
-        for( const auto& file :
-            std::filesystem::directory_iterator( zip_writer.directory() ) )
-        {
-            zip_writer.archive_file( file.path().string() );
-        }
+        zip_writer.archive_directory();
     }
 
     void OpenGeodeBRepOutput::save_brep_files(

@@ -44,6 +44,11 @@ namespace geode
 
         void archive_file( std::string_view file ) const;
 
+        /*!
+         * Archive all the files present in the ZipFile directory.
+         */
+        void archive_directory() const;
+
         [[nodiscard]] std::string directory() const;
 
         /*!

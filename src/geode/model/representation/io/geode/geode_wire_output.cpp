@@ -23,7 +23,6 @@
 
 #include <geode/model/representation/io/geode/geode_wire_output.hpp>
 
-#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -64,11 +63,7 @@ namespace geode
     void OpenGeodeWireOutput::archive_wire_files(
         const ZipFile& zip_writer ) const
     {
-        for( const auto& file :
-            std::filesystem::directory_iterator( zip_writer.directory() ) )
-        {
-            zip_writer.archive_file( file.path().string() );
-        }
+        zip_writer.archive_directory();
     }
 
     std::vector< std::string > OpenGeodeWireOutput::write(
