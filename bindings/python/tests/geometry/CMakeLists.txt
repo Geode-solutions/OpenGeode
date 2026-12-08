@@ -116,3 +116,10 @@ add_geode_python_test(
     DEPENDENCIES
         ${PROJECT_NAME}::py_geometry
 )
+add_geode_python_test(
+    SOURCE "test-py-vector-attribute.py"
+    DEPENDENCIES
+        ${PROJECT_NAME}::py_basic
+        ${PROJECT_NAME}::py_geometry
+        ${PROJECT_NAME}::py_mesh
+)

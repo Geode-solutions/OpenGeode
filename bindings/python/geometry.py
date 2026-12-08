@@ -20,3 +20,14 @@
 
 from opengeode_py_geometry import *
 OpenGeodeGeometryLibrary.initialize()
+
+# find_attribute (in basic: a sibling module in the wheel package, a top-level
+# module in the build tree) returns the typed Vector attribute classes
+try:
+    from .basic import _register_attribute_type
+except ImportError:
+    from basic import _register_attribute_type
+
+_register_attribute_type("vector2D", "Vector2D", Vector2D([0.0, 0.0]), globals())
+_register_attribute_type("vector3D", "Vector3D", Vector3D([0.0, 0.0, 0.0]), globals())
+del _register_attribute_type
