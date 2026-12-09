@@ -41,7 +41,11 @@ typeshed for the unhashable builtins. `modules` applies it.
 `modules` generates the stubs of the given modules, and of the extension modules
 without stubs that they import (e.g. the top-level modules of the upstream
 projects in a build tree: opengeode_py_geometry), so that mypy resolves their
-types; only the stubs of the given modules are checked.
+types; only the stubs of the given modules are checked. Every given module is
+imported before the stubs are generated, as stubtest and the wheel (whole
+package) do: a module adding methods to the classes of another one (e.g.
+opengeode_py_geometry adding the Vector attribute functions to
+AttributeManager of opengeode_py_basic) gives them to its stub.
 
 `stubs` fails if a stub contains
   - a parameter named arg0, arg1... (a binding without pybind11::arg),
@@ -285,24 +289,31 @@ def copy_stubs(source, destination):
 # Since Python 3.8, Windows does not search the PATH for the DLLs of an extension
 # module: in the Python tests, geode_test_env adds the DLL directories of the test
 # dependencies (GEODE_DLL_DIRECTORIES). The tools importing the modules run in
-# their own process, which imports geode_test_env first when it is available.
-RUN_MODULE = """import runpy, sys
+# their own process, which imports geode_test_env first when it is available,
+# then the modules to preload (comma-separated first argument).
+RUN_MODULE = """import importlib, runpy, sys
 try:
     import geode_test_env
 except ImportError:
     pass
-sys.argv[0] = sys.argv[1]
-del sys.argv[1]
+for name in filter(None, sys.argv[1].split(",")):
+    importlib.import_module(name)
+sys.argv[0] = sys.argv[2]
+del sys.argv[1:3]
 runpy.run_module(sys.argv[0], run_name="__main__", alter_sys=True)
 """
 
 
-def python_module_command(module, arguments):
-    return [sys.executable, "-c", RUN_MODULE, module] + arguments
+def python_module_command(module, arguments, preload=()):
+    return [sys.executable, "-c", RUN_MODULE, ",".join(preload), module] + arguments
 
 
 def run_stubtest(modules, extra_arguments):
-    command = python_module_command("mypy.stubtest", extra_arguments + modules)
+    # Preload the modules as generate_stubs does, so that the runtime checked
+    # is the one the stubs were generated from
+    command = python_module_command(
+        "mypy.stubtest", extra_arguments + modules, modules
+    )
     result = subprocess.run(
         command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
     )
@@ -340,9 +351,9 @@ def run_stubtest(modules, extra_arguments):
     return 1 if remaining else 0
 
 
-def generate_stubs(module, directory):
+def generate_stubs(module, directory, preload=()):
     command = python_module_command(
-        "pybind11_stubgen", ["--exit-code", "-o", directory, module]
+        "pybind11_stubgen", ["--exit-code", "-o", directory, module], preload
     )
     if subprocess.run(command).returncode:
         print("error: pybind11-stubgen failed on %s" % module)
@@ -379,7 +390,7 @@ def needs_generated_stubs(name):
     return not os.path.isfile(stub)
 
 
-def generate_dependency_stubs(directory, generated):
+def generate_dependency_stubs(directory, generated, preload):
     """Generate the stubs of the extension modules imported by the stubs of
     the directory (e.g. the top-level modules of the upstream projects in a
     build tree) until every one is resolved: they are put on the MYPYPATH
@@ -394,7 +405,7 @@ def generate_dependency_stubs(directory, generated):
             return True
         for name in sorted(missing):
             generated.add(name)
-            if not generate_stubs(name, directory):
+            if not generate_stubs(name, directory, preload):
                 return False
 
 
@@ -404,13 +415,13 @@ def run_modules(modules, allowed, config, stubtest):
         checked = os.path.join(directory, "checked")
         dependencies = os.path.join(directory, "dependencies")
         for module in modules:
-            if not generate_stubs(module, checked):
+            if not generate_stubs(module, checked, modules):
                 return 1
         fix_stubs([checked])
         generated = set(name.split(".")[0] for name in modules)
         os.makedirs(dependencies, exist_ok=True)
         copy_stubs(checked, dependencies)
-        if not generate_dependency_stubs(dependencies, generated):
+        if not generate_dependency_stubs(dependencies, generated, modules):
             return 1
         fix_stubs([dependencies])
         status = run_stubs([checked], allowed)

@@ -526,6 +526,9 @@ ATTRIBUTE_VALUES = {
     "double": (2.25, 4.5, "Double"),
     "arraydouble2": ([1.0, 2.0], [3.0, 4.0], "ArrayDouble2"),
     "arraydouble3": ([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], "ArrayDouble3"),
+    # Bound in the geometry module
+    "vector2D": (og.Vector2D([1.0, 2.0]), og.Vector2D([3.0, 4.0]), "Vector2D"),
+    "vector3D": (og.Vector3D([1.0, 2.0, 3.0]), og.Vector3D([4.0, 5.0, 6.0]), "Vector3D"),
 }
 
 

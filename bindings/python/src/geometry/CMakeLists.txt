@@ -43,6 +43,7 @@ add_geode_python_binding(
         "rotation.cpp"
         "sign.cpp"
         "vector.cpp"
+        "vector_attribute.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::geometry
 )
