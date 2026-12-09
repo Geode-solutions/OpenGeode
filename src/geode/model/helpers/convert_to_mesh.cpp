@@ -52,6 +52,7 @@
 #include <geode/mesh/core/tetrahedral_solid.hpp>
 #include <geode/mesh/core/triangulated_surface.hpp>
 #include <geode/mesh/helpers/detail/create_mesh.hpp>
+#include <geode/mesh/helpers/internal/copy.hpp>
 #include <geode/mesh/helpers/repair_polygon_orientations.hpp>
 
 #include <geode/model/helpers/component_mesh_edges.hpp>
@@ -109,6 +110,49 @@ namespace
     };
 
     /*!
+     * First component mesh vertex of each output mesh vertex, giving the
+     * values of the CRSs copied from the component meshes.
+     */
+    class MeshVertexOrigins
+    {
+    public:
+        void set_origin_if_unset( geode::index_t mesh_vertex,
+            geode::index_t component_mesh,
+            geode::index_t vertex )
+        {
+            if( mesh_vertex >= origins_.size() )
+            {
+                origins_.resize( mesh_vertex + 1 );
+            }
+            auto& origin = origins_[mesh_vertex];
+            if( origin.mesh == geode::NO_ID )
+            {
+                origin = { component_mesh, vertex };
+            }
+        }
+
+        /*!
+         * Copy the CRSs common to every component mesh into the output
+         * mesh: an output vertex takes the values of its first component
+         * mesh vertex.
+         */
+        template < typename ComponentMesh, typename Mesh, typename Builder >
+        void copy_coordinate_reference_systems(
+            absl::Span< const std::reference_wrapper< const ComponentMesh > >
+                component_meshes,
+            const Mesh& mesh,
+            Builder& builder )
+        {
+            origins_.resize( mesh.nb_vertices() );
+            geode::internal::copy_common_coordinate_reference_systems(
+                component_meshes, mesh, builder, origins_ );
+        }
+
+    private:
+        std::vector< geode::internal::MeshVertexOrigin > origins_;
+    };
+
+    /*!
      * Replace model unique vertices by their output mesh vertices.
      * Return false if one of them is not in the output mesh.
      */
@@ -130,36 +174,44 @@ namespace
     /*!
      * Return the output mesh vertex of a component mesh vertex, creating it
      * if needed. Component vertices not linked to a unique vertex are not
-     * merged with any other component vertex.
+     * merged with any other component vertex. The first component mesh
+     * vertex of each output mesh vertex is recorded in origins.
      */
     template < typename ComponentMesh, typename MeshBuilder >
     geode::index_t find_or_create_mesh_vertex(
         UniqueVertexToMeshVertex& uv2mesh,
         absl::FixedArray< geode::index_t >& unlinked_vertices,
+        MeshVertexOrigins& origins,
+        geode::index_t component_mesh_index,
         const ComponentMesh& component_mesh,
         geode::index_t vertex,
         geode::index_t unique_vertex,
         MeshBuilder& mesh_builder )
     {
+        auto mesh_vertex = geode::NO_ID;
         if( unique_vertex == geode::NO_ID )
         {
-            auto& mesh_vertex = unlinked_vertices[vertex];
+            auto& unlinked_vertex = unlinked_vertices[vertex];
+            if( unlinked_vertex == geode::NO_ID )
+            {
+                unlinked_vertex =
+                    mesh_builder.create_point( component_mesh.point( vertex ) );
+            }
+            mesh_vertex = unlinked_vertex;
+        }
+        else
+        {
+            mesh_vertex = uv2mesh.mesh_vertex( unique_vertex );
             if( mesh_vertex == geode::NO_ID )
             {
                 mesh_vertex =
                     mesh_builder.create_point( component_mesh.point( vertex ) );
+                uv2mesh.set_mesh_vertex( unique_vertex, mesh_vertex );
             }
-            return mesh_vertex;
         }
-        const auto mesh_vertex = uv2mesh.mesh_vertex( unique_vertex );
-        if( mesh_vertex != geode::NO_ID )
-        {
-            return mesh_vertex;
-        }
-        const auto new_vertex_index =
-            mesh_builder.create_point( component_mesh.point( vertex ) );
-        uv2mesh.set_mesh_vertex( unique_vertex, new_vertex_index );
-        return new_vertex_index;
+        origins.set_origin_if_unset(
+            mesh_vertex, component_mesh_index, vertex );
+        return mesh_vertex;
     }
 
     template < typename Model >
@@ -194,9 +246,11 @@ namespace
     template < typename Model >
     void build_edges_from_model( const Model& model,
         UniqueVertexToMeshVertex& uv2mesh,
+        MeshVertexOrigins& origins,
         geode::ModelToMeshMappings& model2mesh,
         geode::EdgedCurveBuilder< Model::dim >& mesh_builder )
     {
+        geode::index_t line_index{ 0 };
         for( const auto& line : model.lines() )
         {
             const auto& line_mesh = line.mesh();
@@ -211,15 +265,16 @@ namespace
                         line_mesh.edge_vertex( { edge_id, edge_vertex_id } );
                     const auto unique_vertex =
                         model.unique_vertex( { line.component_id(), vertex } );
-                    vertices[edge_vertex_id] =
-                        find_or_create_mesh_vertex( uv2mesh, unlinked_vertices,
-                            line_mesh, vertex, unique_vertex, mesh_builder );
+                    vertices[edge_vertex_id] = find_or_create_mesh_vertex(
+                        uv2mesh, unlinked_vertices, origins, line_index,
+                        line_mesh, vertex, unique_vertex, mesh_builder );
                 }
                 const auto edge_index =
                     mesh_builder.create_edge( vertices[0], vertices[1] );
                 model2mesh.line_edges_mapping.map(
                     { line.id(), edge_id }, edge_index );
             }
+            line_index++;
         }
     }
 
@@ -245,7 +300,11 @@ namespace
         auto mesh_builder =
             geode::EdgedCurveBuilder< Model::dim >::create( *mesh );
         UniqueVertexToMeshVertex uv2mesh{ model.nb_unique_vertices() };
-        build_edges_from_model( model, uv2mesh, model2mesh, *mesh_builder );
+        MeshVertexOrigins origins;
+        build_edges_from_model(
+            model, uv2mesh, origins, model2mesh, *mesh_builder );
+        origins.copy_coordinate_reference_systems<
+            geode::EdgedCurve< Model::dim > >( meshes, *mesh, *mesh_builder );
         map_corner_vertices( model, uv2mesh, model2mesh );
         uv2mesh.fill_mapping( model2mesh.unique_vertices_mapping );
         return result;
@@ -278,8 +337,10 @@ namespace
     void build_polygons_from_model( const Model& model,
         geode::SurfaceMeshBuilder< Model::dim >& mesh_builder,
         UniqueVertexToMeshVertex& uv2mesh,
+        MeshVertexOrigins& origins,
         geode::ModelToMeshMappings& model2mesh )
     {
+        geode::index_t surface_index{ 0 };
         for( const auto& surface : model.surfaces() )
         {
             const auto& surface_mesh = surface.mesh();
@@ -301,7 +362,8 @@ namespace
                         { surface.component_id(), vertex } );
                     polygon_vertices[polygon_vertex] =
                         find_or_create_mesh_vertex( uv2mesh, unlinked_vertices,
-                            surface_mesh, vertex, unique_vertex, mesh_builder );
+                            origins, surface_index, surface_mesh, vertex,
+                            unique_vertex, mesh_builder );
                 }
                 polygons[polygon_id] =
                     mesh_builder.create_polygon( polygon_vertices );
@@ -310,6 +372,7 @@ namespace
             }
             set_polygons_surface_adjacencies< Model::dim >(
                 polygons, surface_mesh, mesh_builder );
+            surface_index++;
         }
     }
 
@@ -373,7 +436,11 @@ namespace
         auto mesh_builder =
             geode::SurfaceMeshBuilder< Model::dim >::create( *mesh );
         UniqueVertexToMeshVertex uv2mesh{ model.nb_unique_vertices() };
-        build_polygons_from_model( model, *mesh_builder, uv2mesh, model2mesh );
+        MeshVertexOrigins origins;
+        build_polygons_from_model(
+            model, *mesh_builder, uv2mesh, origins, model2mesh );
+        origins.copy_coordinate_reference_systems<
+            geode::SurfaceMesh< Model::dim > >( meshes, *mesh, *mesh_builder );
         mesh_builder->compute_polygon_adjacencies();
         map_line_edges( model, uv2mesh, model2mesh, *mesh );
         map_corner_vertices( model, uv2mesh, model2mesh );
@@ -406,10 +473,12 @@ namespace
     void build_polyhedra_from_model( const geode::BRep& brep,
         geode::SolidMeshBuilder3D& mesh_builder,
         UniqueVertexToMeshVertex& uv2mesh,
+        MeshVertexOrigins& origins,
         geode::ModelToMeshMappings& brep2mesh )
     {
         absl::FixedArray< bool > is_point_set(
             brep.nb_unique_vertices(), false );
+        geode::index_t block_index{ 0 };
         for( const auto& block : brep.blocks() )
         {
             const auto& block_mesh = block.mesh();
@@ -431,7 +500,8 @@ namespace
                         brep.unique_vertex( { block.component_id(), vertex } );
                     polyhedron_vertices[polyhedron_vertex] =
                         find_or_create_mesh_vertex( uv2mesh, unlinked_vertices,
-                            block_mesh, vertex, unique_vertex, mesh_builder );
+                            origins, block_index, block_mesh, vertex,
+                            unique_vertex, mesh_builder );
                     if( unique_vertex != geode::NO_ID
                         && !is_point_set[unique_vertex] )
                     {
@@ -472,6 +542,7 @@ namespace
             }
             set_block_polyhedra_adjacencies(
                 polyhedra, block_mesh, mesh_builder );
+            block_index++;
         }
     }
 
@@ -574,7 +645,11 @@ namespace geode
             uv2mesh.set_mesh_vertex(
                 unique_vertex, first_vertex + unique_vertex );
         }
-        build_polyhedra_from_model( brep, *mesh_builder, uv2mesh, brep2mesh );
+        MeshVertexOrigins origins;
+        build_polyhedra_from_model(
+            brep, *mesh_builder, uv2mesh, origins, brep2mesh );
+        origins.copy_coordinate_reference_systems< SolidMesh3D >(
+            meshes, *mesh, *mesh_builder );
         uv2mesh.fill_mapping( brep2mesh.unique_vertices_mapping );
         if( mesh->nb_polyhedra() != 0 )
         {
@@ -596,9 +671,13 @@ namespace geode
         auto& [mesh, brep2mesh] = result;
         mesh = TriangulatedSurface3D::create();
         auto builder = TriangulatedSurfaceBuilder3D::create( *mesh );
+        std::vector< std::reference_wrapper< const SurfaceMesh3D > > meshes;
+        MeshVertexOrigins origins;
         for( const auto& surface : brep.boundaries( block ) )
         {
             const auto& surface_mesh = surface.mesh();
+            const auto surface_index = static_cast< index_t >( meshes.size() );
+            meshes.emplace_back( surface_mesh );
             for( const auto p : Range{ surface_mesh.nb_polygons() } )
             {
                 OpenGeodeModelException::check_exception(
@@ -621,6 +700,8 @@ namespace geode
                     }
                     triangle[v] = brep2mesh.unique_vertices_mapping.in2out(
                         unique_vertex );
+                    origins.set_origin_if_unset(
+                        triangle[v], surface_index, vertex );
                 }
                 brep2mesh.surface_polygons_mapping.map(
                     { surface.id(), p }, builder->create_triangle( triangle ) );
@@ -628,6 +709,8 @@ namespace geode
         }
         builder->compute_polygon_adjacencies();
         repair_polygon_orientations( *mesh, *builder );
+        origins.copy_coordinate_reference_systems< SurfaceMesh3D >(
+            meshes, *mesh, *builder );
         return result;
     }
 } // namespace geode

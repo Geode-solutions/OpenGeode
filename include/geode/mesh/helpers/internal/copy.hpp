@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -246,6 +247,178 @@ namespace geode
             std::vector< index_t > new_to_old( to.nb_vertices() );
             absl::c_iota( new_to_old, 0 );
             copy_coordinate_reference_systems( from, to, builder, new_to_old );
+        }
+
+        template < index_t dimension, typename Mesh >
+        const CoordinateReferenceSystemManager< dimension >&
+            coordinate_reference_system_manager( const Mesh& mesh )
+        {
+            if constexpr( dimension == 1 )
+            {
+                return mesh.coordinate_reference_system_manager1D();
+            }
+            else if constexpr( dimension == 2 )
+            {
+                return mesh.coordinate_reference_system_manager2D();
+            }
+            else
+            {
+                return mesh.coordinate_reference_system_manager3D();
+            }
+        }
+
+        template < index_t dimension, typename Builder >
+        CoordinateReferenceSystemManagerBuilder< dimension >
+            coordinate_reference_system_manager_builder( Builder& builder )
+        {
+            if constexpr( dimension == 1 )
+            {
+                return builder.coordinate_reference_system_manager_builder1D();
+            }
+            else if constexpr( dimension == 2 )
+            {
+                return builder.coordinate_reference_system_manager_builder2D();
+            }
+            else
+            {
+                return builder.coordinate_reference_system_manager_builder3D();
+            }
+        }
+
+        /*!
+         * Source of a vertex of a mesh built from several meshes: index of
+         * the source mesh and vertex in this mesh. A mesh index NO_ID means
+         * that the vertex has no source.
+         */
+        struct MeshVertexOrigin
+        {
+            index_t mesh{ NO_ID };
+            index_t vertex{ NO_ID };
+        };
+
+        /*!
+         * Copy the CRSs of one dimension common to several source meshes
+         * (see copy_common_coordinate_reference_systems).
+         */
+        template < index_t crs_dimension,
+            typename MeshFrom,
+            typename MeshTo,
+            typename BuilderTo >
+        void copy_common_coordinate_reference_system_manager(
+            absl::Span< const std::reference_wrapper< const MeshFrom > > from,
+            const MeshTo& to,
+            BuilderTo& builder,
+            absl::Span< const MeshVertexOrigin > new_to_old,
+            std::string_view kept_crs_name )
+        {
+            const auto& first_manager =
+                coordinate_reference_system_manager< crs_dimension >(
+                    from.front().get() );
+            std::vector< std::string > common_names;
+            for( const auto& name :
+                first_manager.coordinate_reference_system_names() )
+            {
+                if( name == kept_crs_name )
+                {
+                    continue;
+                }
+                if( absl::c_all_of( from, [&name]( const MeshFrom& mesh ) {
+                        return coordinate_reference_system_manager<
+                            crs_dimension >( mesh )
+                            .coordinate_reference_system_exists( name );
+                    } ) )
+                {
+                    common_names.push_back( name );
+                }
+            }
+            const auto& manager =
+                coordinate_reference_system_manager< crs_dimension >( to );
+            auto manager_builder =
+                coordinate_reference_system_manager_builder< crs_dimension >(
+                    builder );
+            register_coordinate_reference_system_copies( first_manager, manager,
+                manager_builder, to.vertex_attribute_manager(), common_names,
+                kept_crs_name );
+            std::vector< const CoordinateReferenceSystem< crs_dimension >* >
+                sources( from.size() );
+            for( const auto& name : common_names )
+            {
+                if( !manager.coordinate_reference_system_exists( name ) )
+                {
+                    continue;
+                }
+                for( const auto m : Indices{ from } )
+                {
+                    sources[m] =
+                        &coordinate_reference_system_manager< crs_dimension >(
+                            from[m].get() )
+                             .find_coordinate_reference_system( name );
+                }
+                auto& crs = manager_builder.coordinate_reference_system( name );
+                for( const auto v : Indices{ new_to_old } )
+                {
+                    const auto& origin = new_to_old[v];
+                    if( origin.mesh != NO_ID )
+                    {
+                        crs.set_point(
+                            v, sources[origin.mesh]->point( origin.vertex ) );
+                    }
+                }
+            }
+        }
+
+        /*!
+         * Copy the CRSs common to several source meshes (same name, same
+         * dimension) into a mesh built from these meshes, e.g. by merging
+         * them. A target vertex takes the CRS values of its given source
+         * vertex (e.g. its first source vertex). As in
+         * copy_coordinate_reference_systems, the active CRS of the target
+         * main CRS manager is never touched, and the active CRS of a non-main
+         * manager is the one of the first source mesh if it is copied.
+         * @param[in] from The source meshes. Nothing is copied if empty.
+         * @param[in] to The target mesh, with its vertices already created.
+         * @param[in] builder The builder of the target mesh.
+         * @param[in] new_to_old For each target vertex, its source mesh index
+         * in from and vertex in this mesh, or a mesh index NO_ID for a vertex
+         * without source: such a vertex keeps its value (the origin for a CRS
+         * registered here) and the caller fills it.
+         */
+        template < typename MeshFrom, typename MeshTo, typename BuilderTo >
+        void copy_common_coordinate_reference_systems(
+            absl::Span< const std::reference_wrapper< const MeshFrom > > from,
+            const MeshTo& to,
+            BuilderTo& builder,
+            absl::Span< const MeshVertexOrigin > new_to_old )
+        {
+            if( from.empty() )
+            {
+                return;
+            }
+            OpenGeodeMeshException::check_exception(
+                new_to_old.size() == to.nb_vertices(), nullptr,
+                OpenGeodeException::TYPE::data,
+                "[copy_common_coordinate_reference_systems] The vertex "
+                "mapping size (",
+                new_to_old.size(),
+                ") differs from the number of vertices of the target (",
+                to.nb_vertices(), ")" );
+            const std::string main_active_name{ to
+                    .main_coordinate_reference_system_manager()
+                    .active_coordinate_reference_system_name() };
+            const auto kept_crs_name =
+                [&main_active_name]( index_t dimension ) -> std::string_view {
+                if( dimension == MeshTo::dim )
+                {
+                    return main_active_name;
+                }
+                return {};
+            };
+            copy_common_coordinate_reference_system_manager< 1 >(
+                from, to, builder, new_to_old, kept_crs_name( 1 ) );
+            copy_common_coordinate_reference_system_manager< 2 >(
+                from, to, builder, new_to_old, kept_crs_name( 2 ) );
+            copy_common_coordinate_reference_system_manager< 3 >(
+                from, to, builder, new_to_old, kept_crs_name( 3 ) );
         }
     } // namespace internal
 } // namespace geode
