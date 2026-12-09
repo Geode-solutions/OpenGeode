@@ -58,12 +58,18 @@ namespace geode
      * its point.
      *
      * Hook: this manager re-applies the rule itself each time a CRS is
-     * registered or deleted, when the active CRS changes and after
-     * deserialization, whatever the caller (e.g. a
+     * registered or deleted, when the active CRS changes and each time it is
+     * serialized (on save as well as on load), whatever the caller (e.g. a
      * CoordinateReferenceSystemManagerBuilder built on this manager). The
      * owning CoordinateReferenceSystemManagers tells its main manager that
-     * it is main, at construction and after deserialization (this role is
-     * not serialized). Other CRS types are left untouched.
+     * it is main, at construction and each time it is serialized (on save
+     * and on load; this role is not stored in the file). Other CRS types are
+     * left untouched.
+     *
+     * The flag is a property of the vertex attribute storing the CRS, not of
+     * the manager: a CRS object (or two CRSs sharing one attribute)
+     * registered in two managers gets the flag of the manager that applied
+     * the rule last (last writer wins).
      */
     template < index_t dimension >
     class CoordinateReferenceSystemManager
@@ -134,4 +140,4 @@ namespace geode
         IMPLEMENTATION_MEMBER( impl_ );
     };
     ALIAS_1D_AND_2D_AND_3D( CoordinateReferenceSystemManager );
-} // namespace geode
+} // namespace geode

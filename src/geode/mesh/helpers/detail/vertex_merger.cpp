@@ -156,8 +156,8 @@ namespace geode
             /*!
              * Copy the CRSs common to every merged mesh (same name, same
              * dimension): a merged vertex takes the values of its first
-             * source vertex. The main active CRS (the merged points) is left
-             * untouched.
+             * source vertex. The main active CRS follows the rule documented
+             * on VertexMerger.
              */
             void copy_coordinate_reference_systems()
             {
