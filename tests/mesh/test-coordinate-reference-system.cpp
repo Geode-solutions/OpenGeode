@@ -23,6 +23,7 @@
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
+#include <geode/basic/variable_attribute.hpp>
 
 #include <geode/geometry/point.hpp>
 
@@ -86,6 +87,33 @@ void test_deleted_active_crs()
         thrown, "[Test] Accessing a deleted active CRS should throw" );
 }
 
+void test_attribute_crs_not_transferable()
+{
+    geode::AttributeManager manager;
+    manager.resize( 3 );
+    geode::AttributeValues< geode::Point3D > values;
+    values.default_value = geode::Point3D{};
+    values.no_value = geode::Point3D{};
+    const auto id = manager.create_attribute< geode::VariableAttribute,
+        geode::Point3D >( "external", values, geode::AttributeProperties{} );
+    geode::OpenGeodeMeshException::test(
+        manager.find_generic_attribute( id )->properties().transferable,
+        "[Test] External attribute should be transferable before CRS "
+        "creation" );
+    const geode::AttributeCoordinateReferenceSystem3D crs_by_uuid{ manager,
+        id };
+    geode::OpenGeodeMeshException::test(
+        !manager.find_generic_attribute( id )->properties().transferable,
+        "[Test] CRS attribute built from uuid should not be transferable" );
+    const geode::AttributeCoordinateReferenceSystem3D crs_by_name{ manager,
+        "by_name" };
+    geode::OpenGeodeMeshException::test(
+        !manager.find_generic_attribute( crs_by_name.attribute_id() )
+             ->properties()
+             .transferable,
+        "[Test] CRS attribute built from name should not be transferable" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -128,6 +156,7 @@ void test()
 
     test_names_stability();
     test_deleted_active_crs();
+    test_attribute_crs_not_transferable();
 }
 
 OPENGEODE_TEST( "coordinate-reference-manager" )
