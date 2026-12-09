@@ -43,8 +43,11 @@
 #include <geode/mesh/io/polygonal_surface_output.hpp>
 #include <geode/mesh/io/regular_grid_input.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
+#include <geode/mesh/io/triangulated_surface_output.hpp>
 
 #include <geode/mesh/helpers/convert_surface_mesh.hpp>
+
+#include "crs-conversion-checks.hpp"
 
 void convert_surface_dimension()
 {
@@ -311,6 +314,67 @@ void convert_surface_keeps_crss()
         result.vertex_attribute_manager(), manager3d, false );
 }
 
+template < typename Surface >
+std::unique_ptr< Surface > create_surface_with_crss()
+{
+    auto surface = Surface::create();
+    auto builder =
+        geode::SurfaceMeshBuilder< Surface::dim >::create( *surface );
+    for( const auto vertex :
+        geode::Range{ crs_conversion_checks::NB_VERTICES } )
+    {
+        builder->create_point(
+            crs_conversion_checks::source_point< Surface::dim >( vertex ) );
+    }
+    builder->create_polygon( { 0, 1, 2 } );
+    builder->create_polygon( { 0, 2, 3 } );
+    builder->compute_polygon_adjacencies();
+    crs_conversion_checks::add_crss( *surface, *builder );
+    return surface;
+}
+
+void convert_surface_dimension_keeps_crss()
+{
+    constexpr auto axis_coordinate = crs_conversion_checks::ADDED_COORDINATE;
+    const auto triangulated2d =
+        create_surface_with_crss< geode::TriangulatedSurface2D >();
+    const auto polygonal2d =
+        create_surface_with_crss< geode::PolygonalSurface2D >();
+    const auto triangulated3d =
+        create_surface_with_crss< geode::TriangulatedSurface3D >();
+    const auto polygonal3d =
+        create_surface_with_crss< geode::PolygonalSurface3D >();
+    const auto converted_triangulated3d =
+        geode::convert_triangulated_surface2d_into_3d(
+            *triangulated2d, 2, axis_coordinate );
+    crs_conversion_checks::check_converted(
+        *converted_triangulated3d, "TriangulatedSurface2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_polygonal_surface2d_into_3d(
+            *polygonal2d, 2, axis_coordinate ),
+        "PolygonalSurface2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_surface_mesh2d_into_3d(
+            *polygonal2d, 2, axis_coordinate ),
+        "SurfaceMesh2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_triangulated_surface3d_into_2d( *triangulated3d, 2 ),
+        "TriangulatedSurface3D into 2D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_polygonal_surface3d_into_2d( *polygonal3d, 2 ),
+        "PolygonalSurface3D into 2D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_surface_mesh3d_into_2d( *polygonal3d, 2 ),
+        "SurfaceMesh3D into 2D" );
+
+    const auto filename = "converted_crss.og_tsf3d";
+    geode::save_triangulated_surface( *converted_triangulated3d, filename );
+    crs_conversion_checks::check_converted(
+        *geode::load_one(
+            geode::load_triangulated_surface< 3 >( filename ), filename ),
+        "Reloaded TriangulatedSurface2D into 3D" );
+}
+
 void densify_grid_cells_validation()
 {
     geode::LightRegularGrid2D grid{ geode::Point2D{ { 0, 0 } }, { 3, 3 },
@@ -351,6 +415,7 @@ void test()
     triangulate_surface();
     triangulate_surface_keeps_polygon_attributes();
     convert_surface_keeps_crss();
+    convert_surface_dimension_keeps_crss();
     densify_grid_cells_validation();
 }
 

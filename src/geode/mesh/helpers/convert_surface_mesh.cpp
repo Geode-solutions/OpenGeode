@@ -538,6 +538,8 @@ namespace geode
             surface2d, *builder3d, axis_to_add, axis_coordinate );
         copy_polygons( surface2d, *builder3d );
         copy_surface_attributes( surface2d, *surface3d );
+        internal::copy_coordinate_reference_systems(
+            surface2d, *surface3d, *builder3d );
         return surface3d;
     }
 
@@ -551,6 +553,8 @@ namespace geode
             surface3d, *builder2d, axis_to_remove );
         copy_polygons( surface3d, *builder2d );
         copy_surface_attributes( surface3d, *surface2d );
+        internal::copy_coordinate_reference_systems(
+            surface3d, *surface2d, *builder2d );
         return surface2d;
     }
 
@@ -566,6 +570,8 @@ namespace geode
             surface2d, *builder3d, axis_to_add, axis_coordinate );
         copy_polygons( surface2d, *builder3d );
         copy_surface_attributes( surface2d, *surface3d );
+        internal::copy_coordinate_reference_systems(
+            surface2d, *surface3d, *builder3d );
         return surface3d;
     }
 
@@ -579,6 +585,8 @@ namespace geode
             surface3d, *builder2d, axis_to_remove );
         copy_polygons( surface3d, *builder2d );
         copy_surface_attributes( surface3d, *surface2d );
+        internal::copy_coordinate_reference_systems(
+            surface3d, *surface2d, *builder2d );
         return surface2d;
     }
 
@@ -595,6 +603,8 @@ namespace geode
         internal::copy_meta_info( surface2d, *builder3d );
         copy_polygons( surface2d, *builder3d );
         copy_surface_attributes( surface2d, *surface3d );
+        internal::copy_coordinate_reference_systems(
+            surface2d, *surface3d, *builder3d );
         return surface3d;
     }
 
@@ -611,6 +621,8 @@ namespace geode
         internal::copy_meta_info( surface3d, *builder2d );
         copy_polygons( surface3d, *builder2d );
         copy_surface_attributes( surface3d, *surface2d );
+        internal::copy_coordinate_reference_systems(
+            surface3d, *surface2d, *builder2d );
         return surface2d;
     }
 
