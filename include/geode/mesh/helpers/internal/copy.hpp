@@ -118,6 +118,12 @@ namespace geode
          * target is overwritten, and a target CRS absent from the source is
          * deleted. A CRS that is not an AttributeCoordinateReferenceSystem is
          * skipped with a warning.
+         * The new vertex attribute keeps the attribute name of the source CRS,
+         * unless the target already has an attribute of this name (e.g. the
+         * "points" attribute of the target main CRS when copying the CRS
+         * "points" of a mesh of another dimension): it is then named after
+         * the CRS name and dimension (e.g. "points_3D", with a numeric suffix
+         * if needed). The CRS name itself is unchanged.
          * @param[in] from The CRS manager to copy.
          * @param[in] to The CRS manager of the target mesh.
          * @param[in] builder The builder of the target CRS manager.

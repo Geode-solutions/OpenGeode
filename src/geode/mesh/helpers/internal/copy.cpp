@@ -23,12 +23,15 @@
 
 #include <geode/mesh/helpers/internal/copy.hpp>
 
+#include <string>
 #include <vector>
 
 #include <absl/algorithm/container.h>
+#include <absl/strings/str_cat.h>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
+#include <geode/basic/types.hpp>
 
 #include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
@@ -37,9 +40,44 @@
 
 namespace
 {
+    bool attribute_name_exists( const geode::AttributeManager& manager,
+        std::string_view attribute_name )
+    {
+        return manager.attribute_ids_matching_name( attribute_name )
+            .has_value();
+    }
+
+    /*!
+     * Name of the attribute storing a copied CRS: the attribute name of the
+     * source CRS if it is free in the target, otherwise a name derived from
+     * the CRS name and dimension (e.g. "points_3D" for a 3D CRS "points"
+     * copied into a 2D mesh, whose own coordinates are stored in "points"),
+     * so that a name lookup never finds two attributes.
+     */
+    template < geode::index_t dimension >
+    std::string copied_crs_attribute_name( std::string_view crs_name,
+        std::string_view source_attribute_name,
+        const geode::AttributeManager& vertex_attribute_manager )
+    {
+        if( !attribute_name_exists(
+                vertex_attribute_manager, source_attribute_name ) )
+        {
+            return geode::to_string( source_attribute_name );
+        }
+        const auto base_name = absl::StrCat( crs_name, "_", dimension, "D" );
+        auto attribute_name = base_name;
+        for( geode::index_t suffix = 1;
+            attribute_name_exists( vertex_attribute_manager, attribute_name );
+            suffix++ )
+        {
+            attribute_name = absl::StrCat( base_name, "_", suffix );
+        }
+        return attribute_name;
+    }
+
     template < geode::index_t dimension >
     std::shared_ptr< geode::CoordinateReferenceSystem< dimension > >
-        create_crs_copy(
+        create_crs_copy( std::string_view crs_name,
             const geode::AttributeCoordinateReferenceSystem< dimension >&
                 attribute_crs,
             geode::AttributeManager& vertex_attribute_manager )
@@ -49,7 +87,10 @@ namespace
         {
             attribute_id =
                 geode::internal::PointsImpl< dimension >{
-                    vertex_attribute_manager, attribute_crs.attribute_name()
+                    vertex_attribute_manager,
+                    copied_crs_attribute_name< dimension >( crs_name,
+                        attribute_crs.attribute_name(),
+                        vertex_attribute_manager )
                 }
                     .attribute_id();
         }
@@ -74,8 +115,8 @@ namespace
                 "copied" );
             return false;
         }
-        builder.register_coordinate_reference_system(
-            name, create_crs_copy( *attribute_crs, vertex_attribute_manager ) );
+        builder.register_coordinate_reference_system( name,
+            create_crs_copy( name, *attribute_crs, vertex_attribute_manager ) );
         return true;
     }
 } // namespace

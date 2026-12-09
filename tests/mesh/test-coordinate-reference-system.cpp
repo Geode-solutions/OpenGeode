@@ -427,6 +427,53 @@ void test_copy_crss_with_mapping_other_active_name()
     check_interpolable_flags( *point_set, "after mapped copy" );
 }
 
+void test_copy_crss_unique_attribute_name()
+{
+    const auto surface = create_surface_with_extra_crss();
+    auto point_set = geode::PointSet2D::create();
+    auto builder = geode::PointSetBuilder2D::create( *point_set );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        const auto& point = surface->point( vertex );
+        builder->create_point(
+            geode::Point2D{ { point.value( 0 ), point.value( 1 ) } } );
+    }
+    geode::internal::copy_coordinate_reference_systems(
+        *surface, *point_set, *builder );
+    const auto& attributes = point_set->vertex_attribute_manager();
+    const auto& manager3d = point_set->coordinate_reference_system_manager3D();
+    geode::OpenGeodeMeshException::test(
+        manager3d.coordinate_reference_system_exists( "points" )
+            && point_set->main_coordinate_reference_system_manager()
+                       .active_coordinate_reference_system_name()
+                   == "points",
+        "[Test] Copy into another dimension should keep both \"points\" "
+        "CRSs" );
+    const auto points_ids = attributes.attribute_ids_matching_name( "points" );
+    geode::OpenGeodeMeshException::test(
+        points_ids.has_value() && points_ids->size() == 1,
+        "[Test] Copy should not create a second attribute named "
+        "\"points\"" );
+    const auto& points3d =
+        dynamic_cast< const geode::AttributeCoordinateReferenceSystem3D& >(
+            manager3d.find_coordinate_reference_system( "points" ) );
+    geode::OpenGeodeMeshException::test(
+        points3d.attribute_name() != "points"
+            && attributes
+                       .attribute_ids_matching_name( points3d.attribute_name() )
+                       ->size()
+                   == 1,
+        "[Test] Copied CRS should be stored in an attribute of unique "
+        "name" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            points3d.point( vertex ) == surface->point( vertex ),
+            "[Test] Wrong copied 3D CRS value on vertex ", vertex );
+    }
+    check_interpolable_flags( *point_set, "after copy into 2D" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -475,6 +522,7 @@ void test()
     test_interpolable_flags_on_reload();
     test_copy_crss_with_mapping();
     test_copy_crss_with_mapping_other_active_name();
+    test_copy_crss_unique_attribute_name();
 }
 
 OPENGEODE_TEST( "coordinate-reference-manager" )
