@@ -140,4 +140,4 @@ namespace geode
         IMPLEMENTATION_MEMBER( impl_ );
     };
     ALIAS_1D_AND_2D_AND_3D( CoordinateReferenceSystemManager );
-} // namespace geode
+} // namespace geode
