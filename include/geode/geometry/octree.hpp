@@ -249,6 +249,7 @@ namespace geode
          * no tolerance): a root touching the box only on a face, an edge or
          * a corner is returned. The cost is proportional to the number of
          * returned roots, not to the total number of roots.
+         * @pre The box coordinates are finite (no NaN nor infinity).
          * @return Root cell indices in increasing order (row-major, axis 0
          * varying fastest). Empty if the box does not intersect
          * domain_bounding_box() or if the octree is empty.

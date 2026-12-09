@@ -159,6 +159,23 @@ def test_face_neighbors(dimension):
     check(octree.nb_cells() >= nb_cells, "full balance")
 
 
+def test_root_cells_intersecting(dimension):
+    cls = octree_class(dimension)
+    check(cls().root_cells_intersecting(box(dimension, 0, 1)) == [], "empty octree root cells")
+    domain_max = point(dimension, 2)
+    domain_max.set_value(0, 4)
+    domain = geom.BoundingBox2D() if dimension == 2 else geom.BoundingBox3D()
+    domain.add_point(point(dimension, 0))
+    domain.add_point(domain_max)
+    octree = cls(domain)
+    check(octree.nb_root_cells() == [2] + [1] * (dimension - 1), "two root cells")
+    octree.refine(0)
+    check(octree.root_cells_intersecting(box(dimension, 0.5, 1)) == [0], "inside one root")
+    check(octree.root_cells_intersecting(box(dimension, 1, 2)) == [0, 1], "touching a root face")
+    check(octree.root_cells_intersecting(box(dimension, -1, 5)) == [0, 1], "containing the domain")
+    check(octree.root_cells_intersecting(box(dimension, 5, 6)) == [], "outside the domain")
+
+
 def test_attributes(dimension):
     octree = octree_class(dimension)(box(dimension, 0, 2))
     manager = octree.cell_attribute_manager()
@@ -227,5 +244,6 @@ if __name__ == "__main__":
         test_refine(dimension)
         test_traverse(dimension)
         test_face_neighbors(dimension)
+        test_root_cells_intersecting(dimension)
         test_attributes(dimension)
     test_conversions()

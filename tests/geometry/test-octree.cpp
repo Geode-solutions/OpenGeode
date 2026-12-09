@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <fstream>
 #include <functional>
@@ -818,7 +819,7 @@ namespace
         geode::index_t nb_refinements,
         geode::local_index_t max_level )
     {
-        uint64_t state{ 42 };
+        std::uint64_t state{ 42 };
         for( const auto step : geode::Range{ nb_refinements } )
         {
             geode_unused( step );
@@ -1213,7 +1214,7 @@ namespace
     template < geode::index_t dimension >
     void check_random_root_cells( const geode::Octree< dimension >& octree )
     {
-        uint64_t state{ 7 };
+        std::uint64_t state{ 7 };
         const auto next = [&state] {
             state = state * 6364136223846793005ULL + 1442695040888963407ULL;
             return static_cast< double >( state >> 11 ) * 0x1.0p-53;
@@ -1288,8 +1289,9 @@ namespace
             cube, geode::BoundingBox< dimension >{}, RootCells{}, "empty box" );
         geode::Octree< dimension > grid{ non_cubic_box< dimension >() };
         refine_randomly( grid, 20, 3 );
+        // 3x2x1 roots in 3D, 2x1 in 2D: all of them, in index order
         check_root_cells( grid, uniform_box< dimension >( -1., 5. ),
-            brute_force_root_cells( grid, grid.domain_bounding_box() ),
+            dimension == 3 ? RootCells{ 0, 1, 2, 3, 4, 5 } : RootCells{ 0, 1 },
             "containing the domain" );
         check_random_root_cells( cube );
         check_random_root_cells( grid );
@@ -1313,6 +1315,7 @@ namespace
         test_balance< dimension >(
             geode::Octree< dimension >::BALANCE_TYPE::full );
     }
+
     void test_root_cells_intersecting_3d()
     {
         geode::Logger::info( "Test root cells intersecting non cubic 3D" );
