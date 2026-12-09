@@ -94,8 +94,9 @@ void test_attribute_crs_not_transferable()
     geode::AttributeValues< geode::Point3D > values;
     values.default_value = geode::Point3D{};
     values.no_value = geode::Point3D{};
-    const auto id = manager.create_attribute< geode::VariableAttribute,
-        geode::Point3D >( "external", values, geode::AttributeProperties{} );
+    const auto id =
+        manager.create_attribute< geode::VariableAttribute, geode::Point3D >(
+            "external", values, geode::AttributeProperties{} );
     geode::OpenGeodeMeshException::test(
         manager.find_generic_attribute( id )->properties().transferable,
         "[Test] External attribute should be transferable before CRS "
@@ -109,8 +110,8 @@ void test_attribute_crs_not_transferable()
         "by_name" };
     geode::OpenGeodeMeshException::test(
         !manager.find_generic_attribute( crs_by_name.attribute_id() )
-             ->properties()
-             .transferable,
+            ->properties()
+            .transferable,
         "[Test] CRS attribute built from name should not be transferable" );
 }
 
