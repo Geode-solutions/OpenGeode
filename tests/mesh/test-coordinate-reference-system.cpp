@@ -28,9 +28,13 @@
 #include <geode/geometry/point.hpp>
 
 #include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
+#include <geode/mesh/builder/geode/geode_triangulated_surface_builder.hpp>
 #include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system_manager.hpp>
+#include <geode/mesh/core/geode/geode_triangulated_surface.hpp>
+#include <geode/mesh/io/triangulated_surface_input.hpp>
+#include <geode/mesh/io/triangulated_surface_output.hpp>
 
 #include <geode/tests/common.hpp>
 
@@ -94,8 +98,9 @@ void test_attribute_crs_not_transferable()
     geode::AttributeValues< geode::Point3D > values;
     values.default_value = geode::Point3D{};
     values.no_value = geode::Point3D{};
-    const auto id = manager.create_attribute< geode::VariableAttribute,
-        geode::Point3D >( "external", values, geode::AttributeProperties{} );
+    const auto id =
+        manager.create_attribute< geode::VariableAttribute, geode::Point3D >(
+            "external", values, geode::AttributeProperties{} );
     geode::OpenGeodeMeshException::test(
         manager.find_generic_attribute( id )->properties().transferable,
         "[Test] External attribute should be transferable before CRS "
@@ -109,9 +114,217 @@ void test_attribute_crs_not_transferable()
         "by_name" };
     geode::OpenGeodeMeshException::test(
         !manager.find_generic_attribute( crs_by_name.attribute_id() )
-             ->properties()
-             .transferable,
+            ->properties()
+            .transferable,
         "[Test] CRS attribute built from name should not be transferable" );
+}
+
+template < geode::index_t dimension >
+bool is_interpolable( const geode::AttributeManager& manager,
+    const geode::CoordinateReferenceSystemManager< dimension >& crs_manager,
+    std::string_view name )
+{
+    const auto& crs = dynamic_cast<
+        const geode::AttributeCoordinateReferenceSystem< dimension >& >(
+        crs_manager.find_coordinate_reference_system( name ) );
+    return manager.find_generic_attribute( crs.attribute_id() )
+        ->properties()
+        .interpolable;
+}
+
+template < geode::index_t dimension >
+void check_manager_interpolable_flags( const geode::AttributeManager& manager,
+    const geode::CoordinateReferenceSystemManager< dimension >& crs_manager,
+    bool is_main,
+    std::string_view context )
+{
+    for( const auto& name : crs_manager.coordinate_reference_system_names() )
+    {
+        const auto* crs = dynamic_cast<
+            const geode::AttributeCoordinateReferenceSystem< dimension >* >(
+            &crs_manager.find_coordinate_reference_system( name ) );
+        if( crs == nullptr )
+        {
+            continue;
+        }
+        const auto properties =
+            manager.find_generic_attribute( crs->attribute_id() )->properties();
+        const auto expected =
+            !is_main
+            || name != crs_manager.active_coordinate_reference_system_name();
+        geode::OpenGeodeMeshException::test(
+            properties.interpolable == expected, "[Test] ", context, ": ",
+            dimension, "D CRS \"", name, "\" should ", expected ? "" : "not ",
+            "be interpolable" );
+        geode::OpenGeodeMeshException::test( !properties.transferable,
+            "[Test] ", context, ": ", dimension, "D CRS \"", name,
+            "\" should not be transferable" );
+    }
+}
+
+template < typename Mesh >
+void check_interpolable_flags( const Mesh& mesh, std::string_view context )
+{
+    const auto& manager = mesh.vertex_attribute_manager();
+    check_manager_interpolable_flags( manager,
+        mesh.coordinate_reference_system_manager1D(), Mesh::dim == 1, context );
+    check_manager_interpolable_flags( manager,
+        mesh.coordinate_reference_system_manager2D(), Mesh::dim == 2, context );
+    check_manager_interpolable_flags( manager,
+        mesh.coordinate_reference_system_manager3D(), Mesh::dim == 3, context );
+}
+
+std::unique_ptr< geode::TriangulatedSurface3D > create_surface_with_extra_crss()
+{
+    auto surface = geode::TriangulatedSurface3D::create(
+        geode::OpenGeodeTriangulatedSurface3D::impl_name_static() );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    builder->create_point( geode::Point3D{ { 0, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 1, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 0, 1, 0 } } );
+    builder->create_triangle( { 0, 1, 2 } );
+    check_interpolable_flags( *surface, "after create" );
+    auto crs_builder3d =
+        builder->main_coordinate_reference_system_manager_builder();
+    crs_builder3d.register_coordinate_reference_system( "shifted",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            surface->vertex_attribute_manager(), "shifted" ) );
+    check_interpolable_flags( *surface, "after register" );
+    auto& shifted = crs_builder3d.coordinate_reference_system( "shifted" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        shifted.set_point( vertex,
+            surface->point( vertex ) + geode::Point3D{ { 10, 10, 10 } } );
+    }
+    auto crs_builder2d =
+        builder->coordinate_reference_system_manager_builder2D();
+    crs_builder2d.register_coordinate_reference_system(
+        "map", std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+                   surface->vertex_attribute_manager(), "map" ) );
+    crs_builder2d.set_active_coordinate_reference_system( "map" );
+    auto& map = crs_builder2d.coordinate_reference_system( "map" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        const auto& point = surface->point( vertex );
+        map.set_point(
+            vertex, geode::Point2D{ { point.value( 0 ), point.value( 1 ) } } );
+    }
+    check_interpolable_flags( *surface, "after other dimension register" );
+    return surface;
+}
+
+void test_interpolable_flags_follow_active_crs()
+{
+    const auto surface = create_surface_with_extra_crss();
+    const auto& manager3d = surface->main_coordinate_reference_system_manager();
+    const auto& attributes = surface->vertex_attribute_manager();
+    geode::OpenGeodeMeshException::test(
+        !is_interpolable( attributes, manager3d, "points" )
+            && is_interpolable( attributes, manager3d, "shifted" ),
+        "[Test] Only the main active CRS should not be interpolable" );
+    geode::OpenGeodeMeshException::test(
+        is_interpolable( attributes,
+            surface->coordinate_reference_system_manager2D(), "map" ),
+        "[Test] Active CRS of another dimension should be interpolable" );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    auto crs_builder3d =
+        builder->main_coordinate_reference_system_manager_builder();
+    crs_builder3d.set_active_coordinate_reference_system( "shifted" );
+    check_interpolable_flags( *surface, "after switching active" );
+    geode::OpenGeodeMeshException::test(
+        is_interpolable( attributes, manager3d, "points" )
+            && !is_interpolable( attributes, manager3d, "shifted" ),
+        "[Test] Flags should follow the new active CRS" );
+    crs_builder3d.set_active_coordinate_reference_system( "points" );
+    check_interpolable_flags( *surface, "after switching back active" );
+
+    const geode::Point3D new_point{ { 0.25, 0.25, 0 } };
+    const auto vertex = builder->create_point( new_point );
+    surface->vertex_attribute_manager().interpolate_attribute_value(
+        { { 1, 2 }, { 0.5, 0.5 } }, vertex );
+    geode::OpenGeodeMeshException::test( surface->point( vertex ) == new_point,
+        "[Test] Interpolation should not change the main active CRS" );
+    geode::OpenGeodeMeshException::test(
+        manager3d.find_coordinate_reference_system( "shifted" ).point( vertex )
+            == geode::Point3D{ { 10.5, 10.5, 10 } },
+        "[Test] Interpolation should fill the other CRSs" );
+    geode::OpenGeodeMeshException::test(
+        surface->coordinate_reference_system_manager2D()
+                .active_coordinate_reference_system()
+                .point( vertex )
+            == geode::Point2D{ { 0.5, 0.5 } },
+        "[Test] Interpolation should fill the CRSs of other dimensions" );
+}
+
+void test_interpolable_flags_2d_mesh_with_3d_crs()
+{
+    auto surface = geode::TriangulatedSurface2D::create(
+        geode::OpenGeodeTriangulatedSurface2D::impl_name_static() );
+    auto builder = geode::TriangulatedSurfaceBuilder2D::create( *surface );
+    builder->create_point( geode::Point2D{ { 0, 0 } } );
+    builder->create_point( geode::Point2D{ { 1, 0 } } );
+    builder->create_point( geode::Point2D{ { 0, 1 } } );
+    builder->create_triangle( { 0, 1, 2 } );
+    auto crs_builder3d =
+        builder->coordinate_reference_system_manager_builder3D();
+    crs_builder3d.register_coordinate_reference_system( "elevation",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            surface->vertex_attribute_manager(), "elevation" ) );
+    crs_builder3d.set_active_coordinate_reference_system( "elevation" );
+    builder->main_coordinate_reference_system_manager_builder()
+        .register_coordinate_reference_system( "local",
+            std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+                surface->vertex_attribute_manager(), "local" ) );
+    check_interpolable_flags( *surface, "2D mesh with a 3D CRS" );
+    geode::OpenGeodeMeshException::test(
+        is_interpolable( surface->vertex_attribute_manager(),
+            surface->coordinate_reference_system_manager3D(), "elevation" ),
+        "[Test] Active 3D CRS of a 2D mesh should be interpolable" );
+    geode::OpenGeodeMeshException::test(
+        !is_interpolable( surface->vertex_attribute_manager(),
+            surface->main_coordinate_reference_system_manager(), "points" ),
+        "[Test] Active 2D CRS of a 2D mesh should not be interpolable" );
+
+    const auto clone = surface->clone();
+    geode::OpenGeodeMeshException::test(
+        clone->coordinate_reference_system_manager3D()
+                .active_coordinate_reference_system_name()
+            == "elevation",
+        "[Test] Clone should keep the active 3D CRS" );
+    check_interpolable_flags( *clone, "after clone" );
+}
+
+void test_interpolable_flags_on_reload()
+{
+    const auto old_filename =
+        absl::StrCat( geode::DATA_PATH, "3patches.og_tsf2d" );
+    check_interpolable_flags(
+        *geode::load_one( geode::load_triangulated_surface< 2 >( old_filename ),
+            old_filename ),
+        "after loading an existing file" );
+    const auto legacy_filename =
+        absl::StrCat( geode::DATA_PATH, "backward_io/v17/v17.og_tsf3d" );
+    check_interpolable_flags(
+        *geode::load_one(
+            geode::load_triangulated_surface< 3 >( legacy_filename ),
+            legacy_filename ),
+        "after loading a legacy file" );
+
+    const auto surface = create_surface_with_extra_crss();
+    auto& attributes = surface->vertex_attribute_manager();
+    for( const auto& id : attributes.attribute_ids() )
+    {
+        auto properties = attributes.find_generic_attribute( id )->properties();
+        properties.interpolable = false;
+        attributes.set_attribute_properties( id, properties );
+    }
+    const auto filename =
+        absl::StrCat( "interpolable_flags.", surface->native_extension() );
+    geode::save_triangulated_surface( *surface, filename );
+    check_interpolable_flags(
+        *geode::load_one(
+            geode::load_triangulated_surface< 3 >( filename ), filename ),
+        "after reloading a file with non-interpolable CRSs" );
 }
 
 void test()
@@ -157,6 +370,9 @@ void test()
     test_names_stability();
     test_deleted_active_crs();
     test_attribute_crs_not_transferable();
+    test_interpolable_flags_follow_active_crs();
+    test_interpolable_flags_2d_mesh_with_3d_crs();
+    test_interpolable_flags_on_reload();
 }
 
 OPENGEODE_TEST( "coordinate-reference-manager" )

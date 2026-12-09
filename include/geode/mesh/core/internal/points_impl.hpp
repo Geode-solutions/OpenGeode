@@ -105,6 +105,17 @@ namespace geode
                 return points_->id();
             }
 
+            void set_interpolable( bool interpolable )
+            {
+                if( !points_ )
+                {
+                    return;
+                }
+                auto properties = points_->properties();
+                properties.interpolable = interpolable;
+                points_->set_properties( std::move( properties ) );
+            }
+
         private:
             friend class bitsery::Access;
             template < typename Archive >

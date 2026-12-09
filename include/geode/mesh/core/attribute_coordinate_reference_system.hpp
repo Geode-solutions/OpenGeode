@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <geode/basic/passkey.hpp>
 #include <geode/basic/pimpl.hpp>
 
 #include <geode/mesh/common.hpp>
@@ -30,6 +31,7 @@
 
 namespace geode
 {
+    FORWARD_DECLARATION_DIMENSION_CLASS( CoordinateReferenceSystemManager );
     class AttributeManager;
 } // namespace geode
 
@@ -42,6 +44,9 @@ namespace geode
         friend class bitsery::Access;
 
     public:
+        PASSKEY( CoordinateReferenceSystemManager< dimension >,
+            CRSManagerKey /*key*/ );
+
         /*!
          * Wraps the existing attribute of the given uuid as a CRS.
          * The attribute transferable property is set to false: the attribute
@@ -88,6 +93,13 @@ namespace geode
         [[nodiscard]] virtual std::unique_ptr<
             AttributeCoordinateReferenceSystem< dimension > >
             clone( AttributeManager& manager, const uuid& attribute_id ) const;
+
+        /*!
+         * Set the interpolable property of the attribute storing the points.
+         * The CoordinateReferenceSystemManager owning this CRS keeps it
+         * up to date: see CoordinateReferenceSystemManager.
+         */
+        void set_interpolable( bool interpolable, CRSManagerKey /*key*/ );
 
     protected:
         AttributeCoordinateReferenceSystem();

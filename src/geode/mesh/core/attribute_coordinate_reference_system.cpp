@@ -130,6 +130,13 @@ namespace geode
     }
 
     template < index_t dimension >
+    void AttributeCoordinateReferenceSystem< dimension >::set_interpolable(
+        bool interpolable, CRSManagerKey /*key*/ )
+    {
+        impl_->set_interpolable( interpolable );
+    }
+
+    template < index_t dimension >
     template < typename Archive >
     void AttributeCoordinateReferenceSystem< dimension >::serialize(
         Archive& serializer )

@@ -25,6 +25,7 @@
 
 #include <geode/basic/pimpl_impl.hpp>
 
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system.hpp>
 #include <geode/mesh/core/internal/coordinate_reference_system_manager_impl.hpp>
 
@@ -37,6 +38,24 @@ namespace geode
     {
         friend class bitsery::Access;
 
+    public:
+        [[nodiscard]] bool is_main() const
+        {
+            return is_main_;
+        }
+
+        void set_main()
+        {
+            is_main_ = true;
+        }
+
+        template < typename Functor >
+        void for_each_crs( Functor&& functor )
+        {
+            this->for_each_coordinate_reference_system(
+                std::forward< Functor >( functor ) );
+        }
+
     private:
         template < typename Archive >
         void serialize( Archive& serializer )
@@ -47,6 +66,9 @@ namespace geode
                         impl.serialize_coordinate_reference_systems( archive );
                     } } } );
         }
+
+    private:
+        bool is_main_{ false };
     };
 
     template < index_t dimension >
@@ -113,6 +135,7 @@ namespace geode
             CRSManagerKey /*key*/ )
     {
         impl_->register_coordinate_reference_system( name, std::move( crs ) );
+        update_interpolable_properties();
     }
 
     template < index_t dimension >
@@ -121,6 +144,7 @@ namespace geode
         CRSManagerKey /*key*/ )
     {
         impl_->delete_coordinate_reference_system( name );
+        update_interpolable_properties();
     }
 
     template < index_t dimension >
@@ -129,6 +153,7 @@ namespace geode
             std::string_view name, CRSManagerKey /*key*/ )
     {
         impl_->set_active_coordinate_reference_system( name );
+        update_interpolable_properties();
     }
 
     template < index_t dimension >
@@ -150,6 +175,35 @@ namespace geode
     }
 
     template < index_t dimension >
+    void CoordinateReferenceSystemManager< dimension >::
+        set_main_coordinate_reference_system_manager( CRSManagersKey /*key*/ )
+    {
+        impl_->set_main();
+        update_interpolable_properties();
+    }
+
+    template < index_t dimension >
+    void CoordinateReferenceSystemManager<
+        dimension >::update_interpolable_properties()
+    {
+        const auto active_name =
+            impl_->active_coordinate_reference_system_name();
+        const auto is_main = impl_->is_main();
+        impl_->for_each_crs( [&active_name, is_main]( std::string_view name,
+                                 CoordinateReferenceSystem< dimension >& crs ) {
+            auto* attribute_crs = dynamic_cast<
+                AttributeCoordinateReferenceSystem< dimension >* >( &crs );
+            if( attribute_crs == nullptr )
+            {
+                return;
+            }
+            attribute_crs->set_interpolable( !is_main || name != active_name,
+                typename AttributeCoordinateReferenceSystem<
+                    dimension >::CRSManagerKey{} );
+        } );
+    }
+
+    template < index_t dimension >
     template < typename Archive >
     void CoordinateReferenceSystemManager< dimension >::serialize(
         Archive& serializer )
@@ -159,6 +213,7 @@ namespace geode
                        { []( Archive& archive,
                              CoordinateReferenceSystemManager& manager ) {
                            archive.object( manager.impl_ );
+                           manager.update_interpolable_properties();
                        } } } );
     }
 
