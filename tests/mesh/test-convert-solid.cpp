@@ -467,7 +467,7 @@ void test_conversions_keep_crss()
     const auto hybrid_solid =
         geode::convert_solid_mesh_into_hybrid_solid( *solid );
     geode::OpenGeodeMeshException::test(
-        hybrid_solid.has_value(), "[Test] Tetrahedra should be converted" );
+        hybrid_solid.has_value(), "[Test] Hybrid solid should be converted" );
     check_extra_crss( *solid, *hybrid_solid.value() );
 }
 
