@@ -523,6 +523,21 @@ namespace geode
             .def( "bounding_box", &BRep::bounding_box,
                 "Return the bounding box of the meshes of all the components, "
                 "active or not; raise an error if the model has no vertex" )
+            .def(
+                "point",
+                []( const BRep& model, index_t unique_vertex_id ) {
+                    check_index( "point", "unique vertex", unique_vertex_id,
+                        model.nb_unique_vertices() );
+                    return Point3D{ model.point( unique_vertex_id ) };
+                },
+                pybind11::arg( "unique_vertex_id" ),
+                "Return a copy of the point of the unique vertex, i.e. of the "
+                "point of its first component mesh vertex (the first one of "
+                "component_mesh_vertices) in the active coordinate reference "
+                "system of its mesh; raise an IndexError if "
+                "unique_vertex_id is not in [0, nb_unique_vertices) and an "
+                "OpenGeodeDataError if the unique vertex has no component "
+                "mesh vertex" )
             .def( "native_extension", &BRep::native_extension,
                 "Return the extension of the native file format of the class" )
             .def( "brep_component", &BRep::component,

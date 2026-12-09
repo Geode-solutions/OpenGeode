@@ -338,6 +338,24 @@ namespace geode
             .def( "add_block_in_block_collection",
                 &BRepBuilder::add_block_in_block_collection,
                 pybind11::arg( "block" ), pybind11::arg( "collection" ),
-                "Add the Block to the BlockCollection" );
+                "Add the Block to the BlockCollection" )
+            .def(
+                "set_point",
+                []( const TypedObject< BRepBuilder >& self,
+                    index_t unique_vertex_id, const Point3D& point ) {
+                    if( pybind11::hasattr( self, "_model" ) )
+                    {
+                        check_model_unique_vertex( "set_point",
+                            self.attr( "_model" ), unique_vertex_id );
+                    }
+                    self.cast< BRepBuilder& >().set_point(
+                        unique_vertex_id, point );
+                },
+                pybind11::arg( "unique_vertex_id" ), pybind11::arg( "point" ),
+                "Move every component mesh vertex of the unique vertex to the "
+                "point (nothing to move if the unique vertex has no component "
+                "mesh vertex); raise an IndexError if the unique vertex does "
+                "not exist (not checked for a builder of a derived class "
+                "that is not built by the BRepBuilder constructor)" );
     }
 } // namespace geode
