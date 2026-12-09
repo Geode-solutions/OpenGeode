@@ -42,6 +42,12 @@ namespace geode
         friend class bitsery::Access;
 
     public:
+        /*!
+         * Wraps the existing attribute of the given uuid as a CRS.
+         * The attribute transferable property is set to false: the attribute
+         * is no longer imported or transferred with the other attributes (it
+         * is not written as a plain VTK attribute for example).
+         */
         explicit AttributeCoordinateReferenceSystem(
             AttributeManager& manager, const uuid& uuid );
         AttributeCoordinateReferenceSystem(
