@@ -98,7 +98,7 @@ namespace
     }
 
     template < geode::index_t dimension >
-    bool register_crs_copy( std::string_view name,
+    void register_crs_copy( std::string_view name,
         const geode::CoordinateReferenceSystem< dimension >& crs,
         geode::CoordinateReferenceSystemManagerBuilder< dimension >& builder,
         geode::AttributeManager& vertex_attribute_manager )
@@ -113,11 +113,10 @@ namespace
                 "\" of type ", crs.type_name().get(),
                 " is not an AttributeCoordinateReferenceSystem: it is not "
                 "copied" );
-            return false;
+            return;
         }
         builder.register_coordinate_reference_system( name,
             create_crs_copy( name, *attribute_crs, vertex_attribute_manager ) );
-        return true;
     }
 } // namespace
 
@@ -125,6 +124,59 @@ namespace geode
 {
     namespace internal
     {
+        template < index_t dimension >
+        void register_coordinate_reference_system_copies(
+            const CoordinateReferenceSystemManager< dimension >& from,
+            const CoordinateReferenceSystemManager< dimension >& to,
+            CoordinateReferenceSystemManagerBuilder< dimension >& builder,
+            AttributeManager& to_vertex_attribute_manager,
+            absl::Span< const std::string > copied_crs_names,
+            std::string_view kept_crs_name )
+        {
+            for( const auto& name : to.coordinate_reference_system_names() )
+            {
+                if( name != kept_crs_name
+                    && absl::c_find( copied_crs_names, name )
+                           == copied_crs_names.end() )
+                {
+                    builder.delete_coordinate_reference_system( name );
+                }
+            }
+            for( const auto& name : copied_crs_names )
+            {
+                if( name == kept_crs_name )
+                {
+                    if( name != from.active_coordinate_reference_system_name() )
+                    {
+                        Logger::warning(
+                            "[copy_coordinate_reference_system_manager] CRS "
+                            "\"",
+                            name,
+                            "\" has the name of the target active CRS: it is "
+                            "not copied" );
+                    }
+                    continue;
+                }
+                if( !to.coordinate_reference_system_exists( name ) )
+                {
+                    register_crs_copy( name,
+                        from.find_coordinate_reference_system( name ), builder,
+                        to_vertex_attribute_manager );
+                }
+            }
+            if( !kept_crs_name.empty() )
+            {
+                return;
+            }
+            const auto active_name =
+                from.active_coordinate_reference_system_name();
+            if( !active_name.empty()
+                && to.coordinate_reference_system_exists( active_name ) )
+            {
+                builder.set_active_coordinate_reference_system( active_name );
+            }
+        }
+
         template < index_t dimension >
         void copy_coordinate_reference_system_manager(
             const CoordinateReferenceSystemManager< dimension >& from,
@@ -142,36 +194,17 @@ namespace geode
                 new_to_old.size(),
                 ") differs from the number of vertices of the target (",
                 to_vertex_attribute_manager.nb_elements(), ")" );
-            for( const auto& name : to.coordinate_reference_system_names() )
+            const auto names = from.coordinate_reference_system_names();
+            register_coordinate_reference_system_copies( from, to, builder,
+                to_vertex_attribute_manager, names, kept_crs_name );
+            for( const auto& name : names )
             {
-                if( name != kept_crs_name
-                    && !from.coordinate_reference_system_exists( name ) )
+                if( name == kept_crs_name
+                    || !to.coordinate_reference_system_exists( name ) )
                 {
-                    builder.delete_coordinate_reference_system( name );
-                }
-            }
-            for( const auto& name : from.coordinate_reference_system_names() )
-            {
-                if( name == kept_crs_name )
-                {
-                    if( name != from.active_coordinate_reference_system_name() )
-                    {
-                        Logger::warning(
-                            "[copy_coordinate_reference_system_manager] CRS "
-                            "\"",
-                            name,
-                            "\" has the name of the target active CRS: it is "
-                            "not copied" );
-                    }
                     continue;
                 }
                 const auto& crs = from.find_coordinate_reference_system( name );
-                if( !to.coordinate_reference_system_exists( name )
-                    && !register_crs_copy(
-                        name, crs, builder, to_vertex_attribute_manager ) )
-                {
-                    continue;
-                }
                 auto& crs_copy = builder.coordinate_reference_system( name );
                 for( const auto vertex : Indices{ new_to_old } )
                 {
@@ -181,17 +214,6 @@ namespace geode
                         crs_copy.set_point( vertex, crs.point( old_vertex ) );
                     }
                 }
-            }
-            if( !kept_crs_name.empty() )
-            {
-                return;
-            }
-            const auto active_name =
-                from.active_coordinate_reference_system_name();
-            if( !active_name.empty()
-                && to.coordinate_reference_system_exists( active_name ) )
-            {
-                builder.set_active_coordinate_reference_system( active_name );
             }
         }
 
@@ -228,6 +250,30 @@ namespace geode
                 CoordinateReferenceSystemManagerBuilder< 3 >,
                 AttributeManager&,
                 absl::Span< const index_t >,
+                std::string_view );
+        template opengeode_mesh_api void
+            register_coordinate_reference_system_copies< 1 >(
+                const CoordinateReferenceSystemManager< 1 >&,
+                const CoordinateReferenceSystemManager< 1 >&,
+                CoordinateReferenceSystemManagerBuilder< 1 >&,
+                AttributeManager&,
+                absl::Span< const std::string >,
+                std::string_view );
+        template opengeode_mesh_api void
+            register_coordinate_reference_system_copies< 2 >(
+                const CoordinateReferenceSystemManager< 2 >&,
+                const CoordinateReferenceSystemManager< 2 >&,
+                CoordinateReferenceSystemManagerBuilder< 2 >&,
+                AttributeManager&,
+                absl::Span< const std::string >,
+                std::string_view );
+        template opengeode_mesh_api void
+            register_coordinate_reference_system_copies< 3 >(
+                const CoordinateReferenceSystemManager< 3 >&,
+                const CoordinateReferenceSystemManager< 3 >&,
+                CoordinateReferenceSystemManagerBuilder< 3 >&,
+                AttributeManager&,
+                absl::Span< const std::string >,
                 std::string_view );
     } // namespace internal
 } // namespace geode

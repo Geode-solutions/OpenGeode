@@ -23,6 +23,7 @@
 
 #include <geode/mesh/helpers/detail/vertex_merger.hpp>
 
+#include <string>
 #include <vector>
 
 #include <geode/basic/pimpl_impl.hpp>
@@ -30,16 +31,58 @@
 #include <geode/geometry/nn_search.hpp>
 #include <geode/geometry/point.hpp>
 
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/edged_curve_builder.hpp>
 #include <geode/mesh/builder/point_set_builder.hpp>
 #include <geode/mesh/builder/solid_mesh_builder.hpp>
 #include <geode/mesh/builder/surface_mesh_builder.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/edged_curve.hpp>
 #include <geode/mesh/core/mesh_factory.hpp>
 #include <geode/mesh/core/point_set.hpp>
 #include <geode/mesh/core/solid_mesh.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
 #include <geode/mesh/helpers/detail/create_mesh.hpp>
+#include <geode/mesh/helpers/internal/copy.hpp>
+
+namespace
+{
+    template < geode::index_t dimension, typename Mesh >
+    const geode::CoordinateReferenceSystemManager< dimension >& crs_manager(
+        const Mesh& mesh )
+    {
+        if constexpr( dimension == 1 )
+        {
+            return mesh.coordinate_reference_system_manager1D();
+        }
+        else if constexpr( dimension == 2 )
+        {
+            return mesh.coordinate_reference_system_manager2D();
+        }
+        else
+        {
+            return mesh.coordinate_reference_system_manager3D();
+        }
+    }
+
+    template < geode::index_t dimension, typename Builder >
+    geode::CoordinateReferenceSystemManagerBuilder< dimension >
+        crs_manager_builder( Builder& builder )
+    {
+        if constexpr( dimension == 1 )
+        {
+            return builder.coordinate_reference_system_manager_builder1D();
+        }
+        else if constexpr( dimension == 2 )
+        {
+            return builder.coordinate_reference_system_manager_builder2D();
+        }
+        else
+        {
+            return builder.coordinate_reference_system_manager_builder3D();
+        }
+    }
+} // namespace
 
 namespace geode
 {
@@ -127,6 +170,7 @@ namespace geode
                             .emplace_back( m, v );
                     }
                 }
+                copy_coordinate_reference_systems();
             }
 
             void create_points( const Frame< dimension >& epsilon )
@@ -147,9 +191,82 @@ namespace geode
                             .emplace_back( m, v );
                     }
                 }
+                copy_coordinate_reference_systems();
             }
 
         private:
+            /*!
+             * Copy the CRSs common to every merged mesh (same name, same
+             * dimension): a merged vertex takes the values of its first
+             * source vertex. The main active CRS (the merged points) is left
+             * untouched.
+             */
+            void copy_coordinate_reference_systems()
+            {
+                const std::string main_active_name{ mesh_
+                        ->main_coordinate_reference_system_manager()
+                        .active_coordinate_reference_system_name() };
+                copy_coordinate_reference_system_manager< 1 >(
+                    dimension == 1 ? main_active_name : "" );
+                copy_coordinate_reference_system_manager< 2 >(
+                    dimension == 2 ? main_active_name : "" );
+                copy_coordinate_reference_system_manager< 3 >(
+                    dimension == 3 ? main_active_name : "" );
+            }
+
+            template < index_t crs_dimension >
+            void copy_coordinate_reference_system_manager(
+                std::string_view kept_crs_name )
+            {
+                const auto& first_manager =
+                    crs_manager< crs_dimension >( meshes_.front().get() );
+                std::vector< std::string > common_names;
+                for( const auto& name :
+                    first_manager.coordinate_reference_system_names() )
+                {
+                    if( name == kept_crs_name )
+                    {
+                        continue;
+                    }
+                    if( absl::c_all_of( meshes_, [&name]( const Mesh& mesh ) {
+                            return crs_manager< crs_dimension >( mesh )
+                                .coordinate_reference_system_exists( name );
+                        } ) )
+                    {
+                        common_names.push_back( name );
+                    }
+                }
+                const auto& manager = crs_manager< crs_dimension >( *mesh_ );
+                auto builder =
+                    crs_manager_builder< crs_dimension >( *builder_ );
+                internal::register_coordinate_reference_system_copies(
+                    first_manager, manager, builder,
+                    mesh_->vertex_attribute_manager(), common_names,
+                    kept_crs_name );
+                std::vector< const CoordinateReferenceSystem< crs_dimension >* >
+                    sources( meshes_.size() );
+                for( const auto& name : common_names )
+                {
+                    if( !manager.coordinate_reference_system_exists( name ) )
+                    {
+                        continue;
+                    }
+                    for( const auto m : Indices{ meshes_ } )
+                    {
+                        sources[m] =
+                            &crs_manager< crs_dimension >( meshes_[m].get() )
+                                 .find_coordinate_reference_system( name );
+                    }
+                    auto& crs = builder.coordinate_reference_system( name );
+                    for( const auto v : Range{ mesh_->nb_vertices() } )
+                    {
+                        const auto& origin = vertices_origins_[v].front();
+                        crs.set_point(
+                            v, sources[origin.mesh]->point( origin.vertex ) );
+                    }
+                }
+            }
+
             template < typename EpsilonType >
             ColocatedInfo create_colocated_index_mapping(
                 const EpsilonType& epsilon )

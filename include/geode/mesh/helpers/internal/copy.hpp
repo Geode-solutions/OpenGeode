@@ -109,6 +109,31 @@ namespace geode
             const AttributeManager& manager_in, AttributeManager& manager_out );
 
         /*!
+         * Make the CRSs of a CRS manager match some CRSs of the CRS manager
+         * of the same dimension of another mesh, without copying any point:
+         * each given CRS absent from the target is registered as in
+         * copy_coordinate_reference_system_manager, and every target CRS
+         * that is not given is deleted. Points are then written by the
+         * caller, e.g. from several source meshes when merging meshes.
+         * @param[in] from The CRS manager whose CRSs are registered.
+         * @param[in] to The CRS manager of the target mesh.
+         * @param[in] builder The builder of the target CRS manager.
+         * @param[in] to_vertex_attribute_manager The vertex attribute manager
+         * of the target mesh, storing the registered CRS points.
+         * @param[in] copied_crs_names Names of the CRSs of from to register.
+         * @param[in] kept_crs_name See
+         * copy_coordinate_reference_system_manager.
+         */
+        template < index_t dimension >
+        void register_coordinate_reference_system_copies(
+            const CoordinateReferenceSystemManager< dimension >& from,
+            const CoordinateReferenceSystemManager< dimension >& to,
+            CoordinateReferenceSystemManagerBuilder< dimension >& builder,
+            AttributeManager& to_vertex_attribute_manager,
+            absl::Span< const std::string > copied_crs_names,
+            std::string_view kept_crs_name );
+
+        /*!
          * Copy every CRS of a CRS manager into the CRS manager of the same
          * dimension of another mesh, following a vertex mapping.
          * Each copied CRS keeps its name and its dynamic type (see
