@@ -43,6 +43,7 @@ namespace geode
 {
     FORWARD_DECLARATION_DIMENSION_CLASS( BoundingBox );
     FORWARD_DECLARATION_DIMENSION_CLASS( Component );
+    FORWARD_DECLARATION_DIMENSION_CLASS( Point );
     ALIAS_3D( Block );
     ALIAS_3D( BlockCollection );
     ALIAS_3D( BoundingBox );
@@ -52,6 +53,7 @@ namespace geode
     ALIAS_3D( Line );
     ALIAS_3D( LineCollection );
     ALIAS_3D( ModelBoundary );
+    ALIAS_3D( Point );
     ALIAS_3D( Surface );
     ALIAS_3D( SurfaceCollection );
     class BRepBuilder;
@@ -572,6 +574,18 @@ namespace geode
         [[nodiscard]] BoundingBox3D bounding_box() const;
 
         [[nodiscard]] BoundingBox3D active_components_bounding_box() const;
+
+        /*!
+         * Return the point of a unique vertex, i.e. the point of its first
+         * component mesh vertex in the active coordinate reference system of
+         * its mesh.
+         * @param[in] unique_vertex Index of the unique vertex.
+         * @pre unique_vertex < nb_unique_vertices(). This is only checked by an
+         * assertion (debug builds): otherwise the behavior is undefined.
+         * @exception OpenGeodeException of type data if the unique vertex has
+         * no component mesh vertex.
+         */
+        [[nodiscard]] const Point3D& point( index_t unique_vertex ) const;
 
         [[nodiscard]] static std::string_view native_extension_static()
         {

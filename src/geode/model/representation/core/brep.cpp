@@ -26,6 +26,7 @@
 #include <geode/basic/detail/count_range_elements.hpp>
 
 #include <geode/geometry/bounding_box.hpp>
+#include <geode/geometry/point.hpp>
 #include <geode/geometry/vector.hpp>
 
 #include <geode/mesh/core/edged_curve.hpp>
@@ -1043,4 +1044,33 @@ namespace geode
         return bbox;
     }
 
+    const Point3D& BRep::point( index_t unique_vertex ) const
+    {
+        const auto& cmvs = component_mesh_vertices( unique_vertex );
+        OpenGeodeModelException::check_exception( !cmvs.empty(), nullptr,
+            OpenGeodeException::TYPE::data, "[BRep::point] Unique vertex ",
+            unique_vertex, " has no component mesh vertex." );
+        const auto& cmv = cmvs.front();
+        const auto& type = cmv.component_id.type;
+        if( type == Corner3D::component_type_static() )
+        {
+            return corner( cmv.component_id.id ).mesh().point( cmv.vertex );
+        }
+        if( type == Line3D::component_type_static() )
+        {
+            return line( cmv.component_id.id ).mesh().point( cmv.vertex );
+        }
+        if( type == Surface3D::component_type_static() )
+        {
+            return surface( cmv.component_id.id ).mesh().point( cmv.vertex );
+        }
+        if( type == Block3D::component_type_static() )
+        {
+            return block( cmv.component_id.id ).mesh().point( cmv.vertex );
+        }
+        throw OpenGeodeModelException{ cmv.component_id,
+            OpenGeodeException::TYPE::data, "[BRep::point] Unique vertex ",
+            unique_vertex, " refers to a component of unknown type ",
+            type.get() };
+    }
 } // namespace geode
