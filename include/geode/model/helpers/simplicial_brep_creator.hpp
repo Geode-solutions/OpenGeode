@@ -42,6 +42,12 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Create the components of a BRep from a list of unique points. The
+     * created component meshes only have their points (the active
+     * coordinate reference system (CRS) of their main CRS manager): no other
+     * CRS is defined.
+     */
     class opengeode_model_api SimplicialBRepCreator
     {
     public:
@@ -79,6 +85,11 @@ namespace geode
         IMPLEMENTATION_MEMBER( impl_ );
     };
 
+    /*!
+     * Create a BRep of one Block (without mesh) bounded by the six
+     * triangulated faces of a box. The component meshes only have their
+     * points (see SimplicialBRepCreator).
+     */
     BRep opengeode_model_api create_model_from_bounding_box(
         const BoundingBox3D& box );
 } // namespace geode
