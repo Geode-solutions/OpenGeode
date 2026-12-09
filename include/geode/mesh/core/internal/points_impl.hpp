@@ -76,6 +76,7 @@ namespace geode
             {
                 points_ = manager.template find_attribute< VariableAttribute,
                     Point< dimension > >( attribute_id );
+                make_non_transferable();
             }
 
             [[nodiscard]] const Point< dimension >& get_point(
@@ -118,17 +119,24 @@ namespace geode
                              {
                                  return;
                              }
-                             const auto& old_points_properties =
-                                 impl.points_->properties();
-                             impl.points_->set_properties(
-                                 { old_points_properties.assignable,
-                                     old_points_properties.interpolable,
-                                     false } );
+                             impl.make_non_transferable();
                          },
                             []( Archive& archive, PointsImpl& impl ) {
                                 archive.ext(
                                     impl.points_, bitsery::ext::StdSmartPtr{} );
+                                if( !impl.points_ )
+                                {
+                                    return;
+                                }
+                                impl.make_non_transferable();
                             } } } );
+            }
+
+            void make_non_transferable()
+            {
+                auto properties = points_->properties();
+                properties.transferable = false;
+                points_->set_properties( std::move( properties ) );
             }
 
         private:
