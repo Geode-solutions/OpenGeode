@@ -943,6 +943,8 @@ namespace geode
         auto builder = TetrahedralSolidBuilder3D::create( *tet_solid->get() );
         internal::copy_meta_info( solid, *builder );
         internal::copy_points( solid, *builder );
+        internal::copy_coordinate_reference_systems(
+            solid, *tet_solid->get(), *builder );
         builder->reserve_tetrahedra( solid.nb_polyhedra() );
         for( const auto p : Range{ solid.nb_polyhedra() } )
         {
@@ -1000,6 +1002,8 @@ namespace geode
         auto builder = HybridSolidBuilder3D::create( *hybrid_solid->get() );
         internal::copy_meta_info( solid, *builder );
         internal::copy_points( solid, *builder );
+        internal::copy_coordinate_reference_systems(
+            solid, *hybrid_solid->get(), *builder );
         for( const auto p : Range{ solid.nb_polyhedra() } )
         {
             const auto vertices = solid.polyhedron_vertices( p );

@@ -95,6 +95,8 @@ namespace
         geode::internal::copy_points( input, *builder );
         output.vertex_attribute_manager().copy(
             input.vertex_attribute_manager() );
+        geode::internal::copy_coordinate_reference_systems(
+            input, output, *builder );
         copy_polygons( input, *builder );
         output.polygon_attribute_manager().copy(
             input.polygon_attribute_manager() );
