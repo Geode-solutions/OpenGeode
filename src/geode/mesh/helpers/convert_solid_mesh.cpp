@@ -41,6 +41,7 @@
 #include <geode/mesh/helpers/detail/element_identifier.hpp>
 #include <geode/mesh/helpers/detail/solid_merger.hpp>
 #include <geode/mesh/helpers/internal/copy.hpp>
+#include <geode/mesh/helpers/internal/grid_coordinate_reference_systems.hpp>
 
 namespace
 {
@@ -586,6 +587,11 @@ namespace
         auto& solid_attribute_manager = solid.vertex_attribute_manager();
         geode::internal::copy_attributes(
             grid.grid_vertex_attribute_manager(), solid_attribute_manager );
+        // Registered before the vertices created by interpolation below
+        std::vector< geode::index_t > new_to_old( grid.nb_grid_vertices() );
+        absl::c_iota( new_to_old, 0 );
+        geode::internal::copy_grid_coordinate_reference_systems(
+            grid, solid, builder, new_to_old );
         DensificationInfo densification_info;
         for( const auto cell_id : cells_to_densify )
         {

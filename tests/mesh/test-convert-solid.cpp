@@ -46,6 +46,8 @@
 #include <geode/mesh/io/hybrid_solid_output.hpp>
 #include <geode/mesh/io/tetrahedral_solid_output.hpp>
 
+#include "grid-crs-checks.hpp"
+
 // NOLINTBEGIN(*-magic-numbers)
 
 void check_adjacencies_consistency(
@@ -500,6 +502,39 @@ void test_densify_grid_cells_validation()
         has_thrown, "Out of range cell to densify should throw" );
 }
 
+void test_grid_conversions_keep_crss()
+{
+    const std::array< geode::index_t, 3 > cells_to_densify{ 0, 5, 7 };
+    geode::LightRegularGrid3D light_grid{ geode::Point3D{ { 1, 2, 3 } },
+        { 3, 2, 2 }, { 1., 2., 0.5 } };
+    grid_crs_checks::add_rotated_crs( light_grid );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_tetrahedral_solid( light_grid ),
+        "LightRegularGrid into TetrahedralSolid" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_densified_tetrahedral_solid(
+            light_grid, cells_to_densify ),
+        "LightRegularGrid into densified TetrahedralSolid" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_hybrid_solid( light_grid ),
+        "LightRegularGrid into HybridSolid" );
+
+    auto grid = geode::RegularGrid3D::create();
+    auto builder = geode::RegularGridBuilder3D::create( *grid );
+    builder->initialize_grid( geode::Point3D{ { 1, 2, 3 } }, { 3, 2, 2 }, 1.5 );
+    grid_crs_checks::add_attribute_crss( *grid, *builder );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_tetrahedral_solid( *grid ),
+        "RegularGrid into TetrahedralSolid" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_densified_tetrahedral_solid(
+            *grid, cells_to_densify ),
+        "RegularGrid into densified TetrahedralSolid" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_hybrid_solid( *grid ),
+        "RegularGrid into HybridSolid" );
+}
+
 void test()
 {
     geode::Logger::set_level( geode::Logger::LEVEL::debug );
@@ -509,6 +544,7 @@ void test()
     test_tetrahedral_solid_adjacencies();
     test_conversions_keep_crss();
     test_densify_grid_cells_validation();
+    test_grid_conversions_keep_crss();
 }
 
 OPENGEODE_TEST( "convert-solid" )

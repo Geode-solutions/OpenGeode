@@ -137,6 +137,7 @@ add_geode_library(
         "helpers/detail/surface_mesh_validity_fix.cpp"
         "helpers/detail/vertex_merger.cpp"
         "helpers/internal/copy.cpp"
+        "helpers/internal/grid_coordinate_reference_systems.cpp"
         "helpers/internal/grid_shape_function.cpp"
         "io/edged_curve_input.cpp"
         "io/edged_curve_output.cpp"
@@ -344,6 +345,7 @@ add_geode_library(
         "core/internal/surface_mesh_impl.hpp"
         "core/internal/texture_impl.hpp"
         "helpers/internal/copy.hpp"
+        "helpers/internal/grid_coordinate_reference_systems.hpp"
         "helpers/internal/grid_shape_function.hpp"
     PUBLIC_DEPENDENCIES
         absl::flat_hash_map

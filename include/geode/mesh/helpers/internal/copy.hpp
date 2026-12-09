@@ -110,6 +110,20 @@ namespace geode
             const AttributeManager& manager_in, AttributeManager& manager_out );
 
         /*!
+         * Name of a new vertex attribute storing a CRS: the given attribute
+         * name if it is free in the vertex attribute manager, otherwise a
+         * name derived from the CRS name and dimension (e.g. "points_3D" for
+         * a 3D CRS "points" copied into a 2D mesh, whose own coordinates are
+         * stored in "points", with a numeric suffix if needed), so that a
+         * name lookup never finds two attributes.
+         */
+        template < index_t dimension >
+        [[nodiscard]] std::string coordinate_reference_system_attribute_name(
+            std::string_view crs_name,
+            std::string_view attribute_name,
+            const AttributeManager& vertex_attribute_manager );
+
+        /*!
          * Make the CRSs of a CRS manager match some CRSs of the CRS manager
          * of the same dimension of another mesh, without copying any point:
          * each given CRS absent from the target is registered as in

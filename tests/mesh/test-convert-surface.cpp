@@ -48,6 +48,7 @@
 #include <geode/mesh/helpers/convert_surface_mesh.hpp>
 
 #include "crs-conversion-checks.hpp"
+#include "grid-crs-checks.hpp"
 
 void convert_surface_dimension()
 {
@@ -406,6 +407,42 @@ void densify_grid_cells_validation()
         has_thrown, "Out of range cell to densify should throw" );
 }
 
+void convert_grids_keep_crss()
+{
+    const std::array< geode::index_t, 2 > cells_to_densify{ 0, 4 };
+    geode::LightRegularGrid2D light_grid{ geode::Point2D{ { 1, 2 } }, { 3, 2 },
+        { 1., 2. } };
+    grid_crs_checks::add_rotated_crs( light_grid );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_triangulated_surface( light_grid ),
+        "LightRegularGrid into TriangulatedSurface" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_densified_triangulated_surface(
+            light_grid, cells_to_densify ),
+        "LightRegularGrid into densified TriangulatedSurface" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_polygonal_surface( light_grid ),
+        "LightRegularGrid into PolygonalSurface" );
+
+    auto grid = geode::RegularGrid2D::create();
+    auto builder = geode::RegularGridBuilder2D::create( *grid );
+    builder->initialize_grid( geode::Point2D{ { 1, 2 } }, { 3, 2 }, 1.5 );
+    grid_crs_checks::add_attribute_crss( *grid, *builder );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_triangulated_surface( *grid ),
+        "RegularGrid into TriangulatedSurface" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_densified_triangulated_surface(
+            *grid, cells_to_densify ),
+        "RegularGrid into densified TriangulatedSurface" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_polygonal_surface( *grid ),
+        "RegularGrid into PolygonalSurface" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_surface_mesh_into_triangulated_surface( *grid ).value(),
+        "RegularGrid surface into TriangulatedSurface" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -417,6 +454,7 @@ void test()
     convert_surface_keeps_crss();
     convert_surface_dimension_keeps_crss();
     densify_grid_cells_validation();
+    convert_grids_keep_crss();
 }
 
 OPENGEODE_TEST( "convert-surface" )

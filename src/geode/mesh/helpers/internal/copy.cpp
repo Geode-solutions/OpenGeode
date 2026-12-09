@@ -47,34 +47,6 @@ namespace
             .has_value();
     }
 
-    /*!
-     * Name of the attribute storing a copied CRS: the attribute name of the
-     * source CRS if it is free in the target, otherwise a name derived from
-     * the CRS name and dimension (e.g. "points_3D" for a 3D CRS "points"
-     * copied into a 2D mesh, whose own coordinates are stored in "points"),
-     * so that a name lookup never finds two attributes.
-     */
-    template < geode::index_t dimension >
-    std::string copied_crs_attribute_name( std::string_view crs_name,
-        std::string_view source_attribute_name,
-        const geode::AttributeManager& vertex_attribute_manager )
-    {
-        if( !attribute_name_exists(
-                vertex_attribute_manager, source_attribute_name ) )
-        {
-            return geode::to_string( source_attribute_name );
-        }
-        const auto base_name = absl::StrCat( crs_name, "_", dimension, "D" );
-        auto attribute_name = base_name;
-        for( geode::index_t suffix = 1;
-            attribute_name_exists( vertex_attribute_manager, attribute_name );
-            suffix++ )
-        {
-            attribute_name = absl::StrCat( base_name, "_", suffix );
-        }
-        return attribute_name;
-    }
-
     template < geode::index_t dimension >
     std::shared_ptr< geode::CoordinateReferenceSystem< dimension > >
         create_crs_copy( std::string_view crs_name,
@@ -88,8 +60,8 @@ namespace
             attribute_id =
                 geode::internal::PointsImpl< dimension >{
                     vertex_attribute_manager,
-                    copied_crs_attribute_name< dimension >( crs_name,
-                        attribute_crs.attribute_name(),
+                    geode::internal::coordinate_reference_system_attribute_name<
+                        dimension >( crs_name, attribute_crs.attribute_name(),
                         vertex_attribute_manager )
                 }
                     .attribute_id();
@@ -124,6 +96,29 @@ namespace geode
 {
     namespace internal
     {
+        template < index_t dimension >
+        std::string coordinate_reference_system_attribute_name(
+            std::string_view crs_name,
+            std::string_view attribute_name,
+            const AttributeManager& vertex_attribute_manager )
+        {
+            if( !attribute_name_exists(
+                    vertex_attribute_manager, attribute_name ) )
+            {
+                return to_string( attribute_name );
+            }
+            const auto base_name =
+                absl::StrCat( crs_name, "_", dimension, "D" );
+            auto unique_name = base_name;
+            for( index_t suffix = 1;
+                attribute_name_exists( vertex_attribute_manager, unique_name );
+                suffix++ )
+            {
+                unique_name = absl::StrCat( base_name, "_", suffix );
+            }
+            return unique_name;
+        }
+
         template < index_t dimension >
         void register_coordinate_reference_system_copies(
             const CoordinateReferenceSystemManager< dimension >& from,
@@ -227,6 +222,15 @@ namespace geode
             manager_out.import( manager_in, old2new );
         }
 
+        template opengeode_mesh_api std::string
+            coordinate_reference_system_attribute_name< 1 >(
+                std::string_view, std::string_view, const AttributeManager& );
+        template opengeode_mesh_api std::string
+            coordinate_reference_system_attribute_name< 2 >(
+                std::string_view, std::string_view, const AttributeManager& );
+        template opengeode_mesh_api std::string
+            coordinate_reference_system_attribute_name< 3 >(
+                std::string_view, std::string_view, const AttributeManager& );
         template opengeode_mesh_api void
             copy_coordinate_reference_system_manager< 1 >(
                 const CoordinateReferenceSystemManager< 1 >&,

@@ -43,6 +43,7 @@
 #include <geode/mesh/core/triangulated_surface.hpp>
 #include <geode/mesh/helpers/detail/surface_merger.hpp>
 #include <geode/mesh/helpers/internal/copy.hpp>
+#include <geode/mesh/helpers/internal/grid_coordinate_reference_systems.hpp>
 
 namespace
 {
@@ -261,11 +262,18 @@ namespace
         auto& surface_attribute_manager = surface.vertex_attribute_manager();
         geode::internal::copy_attributes(
             grid.grid_vertex_attribute_manager(), surface_attribute_manager );
+        std::vector< geode::index_t > new_to_old(
+            grid.nb_grid_vertices() + cells_to_densify.size(), geode::NO_ID );
         for( const auto vertex_id : geode::Range{ grid.nb_grid_vertices() } )
         {
             builder.set_point( vertex_id,
                 grid.grid_point( grid.vertex_indices( vertex_id ) ) );
+            new_to_old[vertex_id] = vertex_id;
         }
+        // Registered before the interpolations below: they fill the CRSs
+        // of the densified vertices
+        geode::internal::copy_grid_coordinate_reference_systems(
+            grid, surface, builder, new_to_old );
         geode::index_t counter{ grid.nb_grid_vertices() };
         for( const auto cell_id : cells_to_densify )
         {
