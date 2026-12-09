@@ -342,10 +342,9 @@ void run_test_block_boundaries_not_triangles()
         thrown, "[Test] Block boundaries - Non triangle polygon should throw" );
 }
 
-void run_test_section_crss()
+void create_crs_section( geode::Section& section )
 {
     // Two triangle Surfaces sharing a Line
-    geode::Section section;
     geode::SimplicialSectionCreator creator{ section,
         { geode::Point2D{ { 0, 0 } }, geode::Point2D{ { 1, 0 } },
             geode::Point2D{ { 1, 1 } }, geode::Point2D{ { 0, 1 } } } };
@@ -358,6 +357,12 @@ void run_test_section_crss()
         lines, std::vector< geode::SurfaceDefinition >{
                    { { 0, 1, 2 }, { 0, 1, 2 }, { 0, 1, 4 }, {}, {} },
                    { { 0, 2, 3 }, { 0, 1, 2 }, { 2, 3, 4 }, {}, {} } } );
+}
+
+void run_test_section_crss()
+{
+    geode::Section section;
+    create_crs_section( section );
     geode::SectionBuilder builder{ section };
     model_crs_checks::add_model_crss( section, builder );
     model_crs_checks::check_mesh_crss(
@@ -366,6 +371,38 @@ void run_test_section_crss()
     model_crs_checks::check_mesh_crss(
         *std::get< 0 >( geode::convert_section_into_surface( section ) ),
         "Section into surface" );
+}
+
+void run_test_section_crss_empty_components()
+{
+    geode::Section section;
+    create_crs_section( section );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    // Empty components without the CRSs: they do not vote
+    geode_unused( builder.add_line() );
+    geode_unused( builder.add_surface() );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_section_into_curve( section ) ),
+        "Section with an empty Line into curve" );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_section_into_surface( section ) ),
+        "Section with an empty Surface into surface" );
+}
+
+void run_test_section_crss_other_active()
+{
+    geode::Section section;
+    create_crs_section( section );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    model_crs_checks::set_model_main_active_crs( section, builder, "shifted" );
+    model_crs_checks::check_mesh_crss_shifted_active(
+        *std::get< 0 >( geode::convert_section_into_curve( section ) ),
+        "Section with active shifted CRS into curve" );
+    model_crs_checks::check_mesh_crss_shifted_active(
+        *std::get< 0 >( geode::convert_section_into_surface( section ) ),
+        "Section with active shifted CRS into surface" );
 }
 
 void run_test_brep_crss()
@@ -419,6 +456,8 @@ void test()
     run_test_block_boundaries();
     run_test_block_boundaries_not_triangles();
     run_test_section_crss();
+    run_test_section_crss_empty_components();
+    run_test_section_crss_other_active();
     run_test_brep_crss();
 }
 

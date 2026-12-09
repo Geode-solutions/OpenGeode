@@ -47,7 +47,8 @@ namespace geode
             CoordinateReferenceSystemManagerBuilder< dimension > builder,
             AttributeManager& to_vertex_attribute_manager,
             absl::Span< const index_t > new_to_old,
-            std::string_view kept_crs_name )
+            std::string_view kept_crs_name,
+            std::string_view active_crs_name )
         {
             OpenGeodeMeshException::check_exception(
                 new_to_old.size() == to_vertex_attribute_manager.nb_elements(),
@@ -65,12 +66,14 @@ namespace geode
                 if( name != kept_crs_name
                     && !grid_crss.coordinate_reference_system_exists( name ) )
                 {
-                    builder.delete_coordinate_reference_system( name );
+                    delete_coordinate_reference_system_and_attribute(
+                        to, builder, to_vertex_attribute_manager, name );
                 }
             }
             for( const auto& name : names )
             {
-                if( name == kept_crs_name )
+                if( is_skipped_coordinate_reference_system(
+                        name, kept_crs_name, active_crs_name ) )
                 {
                     continue;
                 }
@@ -105,16 +108,11 @@ namespace geode
                                                grid_coordinates ) );
                 }
             }
-            if( !kept_crs_name.empty() )
+            if( !active_crs_name.empty()
+                && to.coordinate_reference_system_exists( active_crs_name ) )
             {
-                return;
-            }
-            const auto active_name =
-                grid_crss.active_coordinate_reference_system_name();
-            if( !active_name.empty()
-                && to.coordinate_reference_system_exists( active_name ) )
-            {
-                builder.set_active_coordinate_reference_system( active_name );
+                builder.set_active_coordinate_reference_system(
+                    active_crs_name );
             }
         }
 
@@ -125,6 +123,7 @@ namespace geode
                 CoordinateReferenceSystemManagerBuilder< 2 >,
                 AttributeManager&,
                 absl::Span< const index_t >,
+                std::string_view,
                 std::string_view );
         template opengeode_mesh_api void
             copy_light_regular_grid_coordinate_reference_systems< 3 >(
@@ -133,6 +132,7 @@ namespace geode
                 CoordinateReferenceSystemManagerBuilder< 3 >,
                 AttributeManager&,
                 absl::Span< const index_t >,
+                std::string_view,
                 std::string_view );
     } // namespace internal
 } // namespace geode

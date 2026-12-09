@@ -398,6 +398,8 @@ void test_copy_crss_with_mapping_other_active_name()
     geode::TriangulatedSurfaceBuilder3D::create( *surface )
         ->main_coordinate_reference_system_manager_builder()
         .set_active_coordinate_reference_system( "shifted" );
+    const auto& source_main =
+        surface->main_coordinate_reference_system_manager();
     auto point_set = geode::PointSet3D::create();
     auto builder = geode::PointSetBuilder3D::create( *point_set );
     for( const auto vertex : geode::Range{ surface->nb_vertices() } )
@@ -410,21 +412,102 @@ void test_copy_crss_with_mapping_other_active_name()
     const auto& main = point_set->main_coordinate_reference_system_manager();
     geode::OpenGeodeMeshException::test(
         main.nb_coordinate_reference_systems() == 2
-            && main.active_coordinate_reference_system_name() == "points"
-            && main.coordinate_reference_system_exists( "shifted" ),
-        "[Test] Mapped copy should keep the target active CRS and copy the "
-        "source active CRS under its name" );
+            && main.active_coordinate_reference_system_name() == "shifted"
+            && main.coordinate_reference_system_exists( "points" ),
+        "[Test] Mapped copy should keep both CRSs and make the source active "
+        "CRS active" );
     for( const auto vertex : geode::Range{ surface->nb_vertices() } )
     {
         geode::OpenGeodeMeshException::test(
             point_set->point( vertex ) == surface->point( vertex )
-                && main.find_coordinate_reference_system( "shifted" )
+                && main.find_coordinate_reference_system( "points" )
                            .point( vertex )
-                       == surface->point( vertex ),
+                       == source_main
+                           .find_coordinate_reference_system( "points" )
+                           .point( vertex ),
             "[Test] Wrong values on vertex ", vertex,
             " after mapped copy with another active CRS name" );
     }
     check_interpolable_flags( *point_set, "after mapped copy" );
+
+    // Target active CRS absent from the source: it keeps its values
+    auto other_set = geode::PointSet3D::create();
+    auto other_builder = geode::PointSetBuilder3D::create( *other_set );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        other_builder->create_point(
+            geode::Point3D{ { 100. + vertex, 0, 0 } } );
+    }
+    auto other_main =
+        other_builder->main_coordinate_reference_system_manager_builder();
+    other_main.register_coordinate_reference_system( "local",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            other_set->vertex_attribute_manager(), "local" ) );
+    other_main.set_active_coordinate_reference_system( "local" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        other_builder->set_point( vertex, surface->point( vertex ) );
+    }
+    geode::internal::copy_coordinate_reference_systems(
+        *surface, *other_set, *other_builder, new_to_old );
+    const auto& other = other_set->main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        other.nb_coordinate_reference_systems() == 3
+            && other.active_coordinate_reference_system_name() == "shifted"
+            && other.coordinate_reference_system_exists( "local" )
+            && other.coordinate_reference_system_exists( "points" ),
+        "[Test] Mapped copy should keep the target active CRS absent from "
+        "the source" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            other_set->point( vertex ) == surface->point( vertex )
+                && other.find_coordinate_reference_system( "local" ).point(
+                       vertex )
+                       == surface->point( vertex )
+                && other.find_coordinate_reference_system( "points" )
+                           .point( vertex )
+                       == source_main
+                           .find_coordinate_reference_system( "points" )
+                           .point( vertex ),
+            "[Test] Wrong values on vertex ", vertex,
+            " after mapped copy without the target active CRS" );
+    }
+    check_interpolable_flags( *other_set, "after mapped copy without the "
+                                          "target active CRS" );
+}
+
+void test_copy_crss_deletes_attributes()
+{
+    const auto surface = create_surface_with_extra_crss();
+    auto point_set = geode::PointSet3D::create();
+    auto builder = geode::PointSetBuilder3D::create( *point_set );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        builder->create_point( surface->point( vertex ) );
+    }
+    auto& attributes = point_set->vertex_attribute_manager();
+    builder->main_coordinate_reference_system_manager_builder()
+        .register_coordinate_reference_system( "stale",
+            std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+                attributes, "stale" ) );
+    builder->coordinate_reference_system_manager_builder1D()
+        .register_coordinate_reference_system( "stale1d",
+            std::make_shared< geode::AttributeCoordinateReferenceSystem1D >(
+                attributes, "stale1d" ) );
+    geode::internal::copy_coordinate_reference_systems(
+        *surface, *point_set, *builder );
+    geode::OpenGeodeMeshException::test(
+        !point_set->main_coordinate_reference_system_manager()
+                .coordinate_reference_system_exists( "stale" )
+            && point_set->coordinate_reference_system_manager1D()
+                       .nb_coordinate_reference_systems()
+                   == 0,
+        "[Test] Copy should delete the target CRSs absent from the source" );
+    geode::OpenGeodeMeshException::test(
+        !attributes.attribute_ids_matching_name( "stale" ).has_value()
+            && !attributes.attribute_ids_matching_name( "stale1d" ).has_value(),
+        "[Test] Copy should delete the attributes of the deleted CRSs" );
 }
 
 void test_copy_crss_unique_attribute_name()
@@ -522,6 +605,7 @@ void test()
     test_interpolable_flags_on_reload();
     test_copy_crss_with_mapping();
     test_copy_crss_with_mapping_other_active_name();
+    test_copy_crss_deletes_attributes();
     test_copy_crss_unique_attribute_name();
 }
 

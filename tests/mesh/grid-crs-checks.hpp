@@ -123,6 +123,45 @@ namespace grid_crs_checks
             mesh.vertex_attribute_manager(), main, true, context );
     }
 
+    /*
+     * Check a mesh converted from a LightRegularGrid with add_rotated_crs
+     * whose active grid CRS is "rotated": the mesh main active CRS is
+     * "rotated" (the mesh points), and "points" has the vertex coordinates
+     * in the given coordinate system of the grid CRS "points".
+     */
+    template < typename Mesh >
+    void check_light_grid_crss_rotated_active(
+        const geode::Grid< Mesh::dim >& grid,
+        const geode::CoordinateSystem< Mesh::dim >& points_system,
+        const Mesh& mesh,
+        std::string_view context )
+    {
+        static constexpr auto dimension = Mesh::dim;
+        const auto& main = mesh.main_coordinate_reference_system_manager();
+        geode::OpenGeodeMeshException::test(
+            main.nb_coordinate_reference_systems() == 2
+                && main.active_coordinate_reference_system_name() == "rotated"
+                && main.coordinate_reference_system_exists( "points" ),
+            "[Test] ", context,
+            ": the grid active CRS should be the main active CRS" );
+        const auto rotated = rotated_coordinate_system< dimension >();
+        const auto& points = main.find_coordinate_reference_system( "points" );
+        for( const auto vertex : geode::Range{ mesh.nb_vertices() } )
+        {
+            const auto grid_coordinates =
+                grid.grid_coordinate_system().coordinates(
+                    mesh.point( vertex ) );
+            geode::OpenGeodeMeshException::test(
+                mesh.point( vertex ).inexact_equal(
+                    rotated.global_coordinates( grid_coordinates ) )
+                    && points.point( vertex ).inexact_equal(
+                        points_system.global_coordinates( grid_coordinates ) ),
+                "[Test] ", context, ": wrong CRS values on vertex ", vertex );
+        }
+        crs_conversion_checks::check_flags(
+            mesh.vertex_attribute_manager(), main, true, context );
+    }
+
     template < geode::index_t dimension >
     geode::Point< dimension > shifted_point(
         const geode::Point< dimension >& point )

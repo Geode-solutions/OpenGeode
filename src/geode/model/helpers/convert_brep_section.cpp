@@ -23,7 +23,6 @@
 
 #include <geode/model/helpers/convert_brep_section.hpp>
 
-#include <optional>
 #include <string>
 #include <string_view>
 
@@ -36,7 +35,6 @@
 #include <geode/mesh/builder/geode/geode_hybrid_solid_builder.hpp>
 #include <geode/mesh/builder/geode/geode_point_set_builder.hpp>
 #include <geode/mesh/builder/geode/geode_polygonal_surface_builder.hpp>
-#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/geode/geode_hybrid_solid.hpp>
 #include <geode/mesh/core/geode/geode_polygonal_surface.hpp>
@@ -112,21 +110,9 @@ namespace
             {
                 continue;
             }
-            const auto* attribute_crs =
-                dynamic_cast< const geode::AttributeCoordinateReferenceSystem<
-                    crs_dimension >* >(
-                    &manager.find_coordinate_reference_system( name ) );
-            const auto attribute_id =
-                attribute_crs != nullptr
-                    ? std::optional< geode::uuid >{ attribute_crs
-                              ->attribute_id() }
-                    : std::nullopt;
-            manager_builder.delete_coordinate_reference_system( name );
-            if( attribute_id )
-            {
-                mesh.vertex_attribute_manager().delete_attribute(
-                    attribute_id.value() );
-            }
+            geode::internal::delete_coordinate_reference_system_and_attribute(
+                manager, manager_builder, mesh.vertex_attribute_manager(),
+                name );
         }
     }
 

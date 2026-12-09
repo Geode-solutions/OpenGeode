@@ -109,17 +109,23 @@ namespace geode
             crs_managers.coordinate_reference_system_manager1D(),
             managers.coordinate_reference_system_manager1D(),
             coordinate_reference_system_manager_builder1D(),
-            vertex_attribute_manager, identity, {} );
+            vertex_attribute_manager, identity, {},
+            crs_managers.coordinate_reference_system_manager1D()
+                .active_coordinate_reference_system_name() );
         internal::copy_coordinate_reference_system_manager(
             crs_managers.coordinate_reference_system_manager2D(),
             managers.coordinate_reference_system_manager2D(),
             coordinate_reference_system_manager_builder2D(),
-            vertex_attribute_manager, identity, {} );
+            vertex_attribute_manager, identity, {},
+            crs_managers.coordinate_reference_system_manager2D()
+                .active_coordinate_reference_system_name() );
         internal::copy_coordinate_reference_system_manager(
             crs_managers.coordinate_reference_system_manager3D(),
             managers.coordinate_reference_system_manager3D(),
             coordinate_reference_system_manager_builder3D(),
-            vertex_attribute_manager, identity, {} );
+            vertex_attribute_manager, identity, {},
+            crs_managers.coordinate_reference_system_manager3D()
+                .active_coordinate_reference_system_name() );
     }
 
     template class opengeode_mesh_api

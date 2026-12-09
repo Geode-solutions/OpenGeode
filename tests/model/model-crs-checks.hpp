@@ -159,6 +159,84 @@ namespace model_crs_checks
     }
 
     /*!
+     * Set the active CRS of the main manager of every Corner, Line and
+     * Surface (and Block) mesh of a model.
+     */
+    template < typename Model, typename ModelBuilder >
+    void set_model_main_active_crs(
+        const Model& model, ModelBuilder& builder, std::string_view name )
+    {
+        for( const auto& corner : model.corners() )
+        {
+            builder.corner_mesh_builder( corner )
+                ->main_coordinate_reference_system_manager_builder()
+                .set_active_coordinate_reference_system( name );
+        }
+        for( const auto& line : model.lines() )
+        {
+            builder.line_mesh_builder( line )
+                ->main_coordinate_reference_system_manager_builder()
+                .set_active_coordinate_reference_system( name );
+        }
+        for( const auto& surface : model.surfaces() )
+        {
+            builder.surface_mesh_builder( surface )
+                ->main_coordinate_reference_system_manager_builder()
+                .set_active_coordinate_reference_system( name );
+        }
+        if constexpr( Model::dim == 3 )
+        {
+            for( const auto& block : model.blocks() )
+            {
+                builder.block_mesh_builder( block )
+                    ->main_coordinate_reference_system_manager_builder()
+                    .set_active_coordinate_reference_system( name );
+            }
+        }
+    }
+
+    /*!
+     * Check a mesh converted from a model built with add_model_crss whose
+     * component meshes have "shifted" as main active CRS: "shifted" is the
+     * main active CRS (the mesh points) and "points" keeps its values.
+     */
+    template < typename Mesh >
+    void check_mesh_crss_shifted_active(
+        const Mesh& mesh, std::string_view context )
+    {
+        static constexpr auto dimension = Mesh::dim;
+        static constexpr geode::index_t other_dimension =
+            dimension == 2 ? 3 : 2;
+        const auto& main = mesh.main_coordinate_reference_system_manager();
+        const auto& other =
+            crs_conversion_checks::crs_manager< other_dimension >( mesh );
+        geode::OpenGeodeModelException::test(
+            main.nb_coordinate_reference_systems() == 2
+                && main.active_coordinate_reference_system_name() == "shifted"
+                && main.coordinate_reference_system_exists( "points" ),
+            "[Test] ", context, ": wrong CRSs in the main manager" );
+        geode::OpenGeodeModelException::test(
+            other.nb_coordinate_reference_systems() == 1
+                && other.active_coordinate_reference_system_name() == "mapped",
+            "[Test] ", context, ": wrong CRSs in the other manager" );
+        const auto& points = main.find_coordinate_reference_system( "points" );
+        for( const auto vertex : geode::Range{ mesh.nb_vertices() } )
+        {
+            const auto& point = points.point( vertex );
+            geode::OpenGeodeModelException::test(
+                mesh.point( vertex ) == shifted_point( point )
+                    && other.active_coordinate_reference_system().point(
+                           vertex )
+                           == mapped_point( point ),
+                "[Test] ", context, ": wrong CRS values on vertex ", vertex );
+        }
+        crs_conversion_checks::check_flags(
+            mesh.vertex_attribute_manager(), main, true, context );
+        crs_conversion_checks::check_flags(
+            mesh.vertex_attribute_manager(), other, false, context );
+    }
+
+    /*!
      * Check a mesh converted from a model built with add_model_crss: the
      * CRSs common to every component ("shifted" and "mapped") are kept with
      * the active CRS of each manager, "extra" is dropped.

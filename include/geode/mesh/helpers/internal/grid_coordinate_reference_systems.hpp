@@ -30,6 +30,7 @@
 
 #include <geode/mesh/common.hpp>
 #include <geode/mesh/core/grid.hpp>
+#include <geode/mesh/core/grid_coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/light_regular_grid.hpp>
 #include <geode/mesh/core/regular_grid_solid.hpp>
 #include <geode/mesh/core/regular_grid_surface.hpp>
@@ -51,7 +52,8 @@ namespace geode
          * attribute named after it (see
          * coordinate_reference_system_attribute_name), or overwrites the
          * values of an existing CRS of this name. A target CRS absent from
-         * the grid is deleted.
+         * the grid is deleted with its attribute (see
+         * delete_coordinate_reference_system_and_attribute).
          * @param[in] grid The source grid.
          * @param[in] to The CRS manager of the target mesh, of the grid
          * dimension.
@@ -64,13 +66,16 @@ namespace geode
          * created). A vertex mapped to NO_ID is not written: it keeps its
          * value, the attribute default value (the origin) for a CRS
          * registered here, and can be filled by interpolation since the
-         * registered CRSs are interpolable.
-         * @param[in] kept_crs_name Name of a target CRS left untouched: not
-         * deleted, not written, and the active CRS of the target manager is
-         * not changed. A grid CRS of this name is not copied (e.g. the
-         * target main active CRS "points" whose values are the grid points,
-         * computed by the caller). If empty, the active CRS of the target
-         * manager becomes the active CRS of the grid.
+         * registered non-active CRSs are interpolable.
+         * @param[in] kept_crs_name Name of the target CRS whose values the
+         * caller computed (e.g. the target main active CRS "points" holding
+         * the grid points), or empty: never deleted. A grid CRS of this name
+         * is skipped when active_crs_name is empty or equal to
+         * kept_crs_name, and otherwise overwrites it with its own values
+         * (see copy_coordinate_reference_system_manager).
+         * @param[in] active_crs_name Name of the CRS becoming the active CRS
+         * of the target manager if it is in the target after the copy, or
+         * empty to leave it unchanged.
          */
         template < index_t dimension >
         void copy_light_regular_grid_coordinate_reference_systems(
@@ -79,7 +84,8 @@ namespace geode
             CoordinateReferenceSystemManagerBuilder< dimension > builder,
             AttributeManager& to_vertex_attribute_manager,
             absl::Span< const index_t > new_to_old,
-            std::string_view kept_crs_name );
+            std::string_view kept_crs_name,
+            std::string_view active_crs_name );
 
         /*!
          * Copy the CRSs of a grid into a mesh of the same dimension built
@@ -92,8 +98,13 @@ namespace geode
          * mesh (see copy_coordinate_reference_systems).
          * - A LightRegularGrid has grid CRSs (coordinate systems): one CRS per
          * grid CRS is registered in the target main CRS manager (see
-         * copy_light_regular_grid_coordinate_reference_systems).
-         * A grid CRS named like the target main active CRS is not copied.
+         * copy_light_regular_grid_coordinate_reference_systems). The active
+         * grid CRS S (whose coordinate system gives the grid points) plays
+         * the source main active CRS of copy_coordinate_reference_systems:
+         * named like the target main active CRS T, it is not copied and T
+         * stays active; otherwise S is registered and becomes the target
+         * main active CRS, and a non-active grid CRS named like T writes its
+         * own values into T.
          */
         template < typename MeshTo, typename BuilderTo >
         void copy_grid_coordinate_reference_systems(
@@ -122,8 +133,9 @@ namespace geode
                 copy_light_regular_grid_coordinate_reference_systems(
                     *light_grid, main,
                     builder.main_coordinate_reference_system_manager_builder(),
-                    to.vertex_attribute_manager(), new_to_old,
-                    main_active_name );
+                    to.vertex_attribute_manager(), new_to_old, main_active_name,
+                    light_grid->grid_coordinate_reference_system_manager()
+                        .active_coordinate_reference_system_name() );
             }
         }
     } // namespace internal

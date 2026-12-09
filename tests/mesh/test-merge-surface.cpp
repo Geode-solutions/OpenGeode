@@ -316,6 +316,66 @@ void test_merge_keeps_common_crss()
         merged->vertex_attribute_manager(), manager3d, false );
 }
 
+void test_merge_other_active_crs()
+{
+    const std::array mesh0_points{ geode::Point2D{ { 0, 0 } },
+        geode::Point2D{ { 1, 0 } }, geode::Point2D{ { 0, 1 } } };
+    const std::array mesh1_points{ geode::Point2D{ { 1, 0 } },
+        geode::Point2D{ { 1, 1 } }, geode::Point2D{ { 0, 1 } } };
+    auto mesh0 = create_triangle_with_crss( mesh0_points, 10, true );
+    auto mesh1 = create_triangle_with_crss( mesh1_points, 20, false );
+    geode::SurfaceMeshBuilder2D::create( *mesh0 )
+        ->main_coordinate_reference_system_manager_builder()
+        .set_active_coordinate_reference_system( "shifted" );
+    geode::SurfaceMeshBuilder2D::create( *mesh1 )
+        ->main_coordinate_reference_system_manager_builder()
+        .set_active_coordinate_reference_system( "shifted" );
+    std::vector< std::reference_wrapper< const geode::SurfaceMesh2D > > meshes{
+        *mesh0, *mesh1
+    };
+    geode::detail::SurfaceMeshMerger2D merger{ meshes };
+    const auto merged = merger.merge( geode::GLOBAL_EPSILON );
+    const auto& main = merged->main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        main.nb_coordinate_reference_systems() == 2
+            && main.active_coordinate_reference_system_name() == "shifted"
+            && main.coordinate_reference_system_exists( "points" ),
+        "[Test] Merge should keep both CRSs and the common source active "
+        "CRS" );
+    for( const auto vertex : geode::Range{ merged->nb_vertices() } )
+    {
+        const auto& origin = merger.vertex_origins( vertex ).front();
+        const auto& source = meshes[origin.mesh].get();
+        geode::OpenGeodeMeshException::test(
+            merged->point( vertex ) == source.point( origin.vertex )
+                && main.find_coordinate_reference_system( "points" )
+                           .point( vertex )
+                       == source.main_coordinate_reference_system_manager()
+                           .find_coordinate_reference_system( "points" )
+                           .point( origin.vertex ),
+            "[Test] Merged vertex ", vertex,
+            " should take the CRS values of its first source vertex" );
+    }
+    check_merged_crs_flags( merged->vertex_attribute_manager(), main, true );
+
+    // Sources disagreeing on the active CRS: the merged points stay active
+    geode::SurfaceMeshBuilder2D::create( *mesh1 )
+        ->main_coordinate_reference_system_manager_builder()
+        .set_active_coordinate_reference_system( "points" );
+    geode::detail::SurfaceMeshMerger2D other_merger{ meshes };
+    const auto other_merged = other_merger.merge( geode::GLOBAL_EPSILON );
+    const auto& other_main =
+        other_merged->main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        other_main.nb_coordinate_reference_systems() == 2
+            && other_main.active_coordinate_reference_system_name() == "points"
+            && other_main.coordinate_reference_system_exists( "shifted" ),
+        "[Test] Merge of sources with different active CRSs should keep the "
+        "merged points active" );
+    check_merged_crs_flags(
+        other_merged->vertex_attribute_manager(), other_main, true );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -323,6 +383,7 @@ void test()
     test_create();
     test_import();
     test_merge_keeps_common_crss();
+    test_merge_other_active_crs();
 }
 
 OPENGEODE_TEST( "merge-surface" )
