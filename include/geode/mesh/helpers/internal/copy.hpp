@@ -23,6 +23,13 @@
 
 #pragma once
 
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include <absl/algorithm/container.h>
+#include <absl/types/span.h>
+
 #include <async++.h>
 
 #include <geode/basic/attribute_manager.hpp>
@@ -30,7 +37,9 @@
 
 #include <geode/geometry/point.hpp>
 
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/common.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 
 namespace geode
 {
@@ -98,5 +107,114 @@ namespace geode
 
         void copy_attributes(
             const AttributeManager& manager_in, AttributeManager& manager_out );
+
+        /*!
+         * Copy every CRS of a CRS manager into the CRS manager of the same
+         * dimension of another mesh, following a vertex mapping.
+         * Each copied CRS keeps its name and its dynamic type (see
+         * AttributeCoordinateReferenceSystem::clone). A CRS absent from the
+         * target is registered in a new vertex attribute of the target (or
+         * in the attribute of the same id if it exists), a CRS already in the
+         * target is overwritten, and a target CRS absent from the source is
+         * deleted. A CRS that is not an AttributeCoordinateReferenceSystem is
+         * skipped with a warning.
+         * @param[in] from The CRS manager to copy.
+         * @param[in] to The CRS manager of the target mesh.
+         * @param[in] builder The builder of the target CRS manager.
+         * @param[in] to_vertex_attribute_manager The vertex attribute manager
+         * of the target mesh, storing the copied CRS points.
+         * @param[in] new_to_old For each target vertex, the source vertex
+         * whose points are copied, or NO_ID. Its size is the number of
+         * vertices of the target mesh (already created). A vertex mapped to
+         * NO_ID is not written: it keeps its value, the attribute default
+         * value (the origin) for a CRS registered here.
+         * @param[in] kept_crs_name Name of a target CRS left untouched: not
+         * deleted, not written, and the active CRS of the target manager is
+         * not changed. A source CRS of this name is not copied (with a
+         * warning unless it is the source active CRS). If empty, the active
+         * CRS of the target manager becomes the active CRS of the source.
+         */
+        template < index_t dimension >
+        void copy_coordinate_reference_system_manager(
+            const CoordinateReferenceSystemManager< dimension >& from,
+            const CoordinateReferenceSystemManager< dimension >& to,
+            CoordinateReferenceSystemManagerBuilder< dimension > builder,
+            AttributeManager& to_vertex_attribute_manager,
+            absl::Span< const index_t > new_to_old,
+            std::string_view kept_crs_name );
+
+        /*!
+         * Copy every CRS of the 1D, 2D and 3D CRS managers of a mesh into a
+         * new mesh built from it, following a vertex mapping (see
+         * copy_coordinate_reference_system_manager).
+         * The active CRS of the target main CRS manager (dimension of the
+         * target mesh) is never touched: the caller computes its points (e.g.
+         * with copy_points or create_point). It stays active, and a source
+         * CRS of the same name is not copied. Every other CRS of the target
+         * main manager and every CRS of the other managers are copied, with
+         * the active CRS of the source for the non-main managers.
+         * Vertex attributes are not copied (see copy_attributes).
+         * The interpolable flags of the CRSs follow the active CRS (see
+         * CoordinateReferenceSystemManager).
+         * @param[in] from The source mesh.
+         * @param[in] to The target mesh, with its vertices already created.
+         * @param[in] builder The builder of the target mesh.
+         * @param[in] new_to_old For each target vertex, the source vertex it
+         * comes from, or NO_ID for a new vertex without source: such a
+         * vertex keeps its value (the origin for a CRS registered here) and
+         * the caller fills it, e.g. by interpolation.
+         */
+        template < typename MeshFrom, typename MeshTo, typename BuilderTo >
+        void copy_coordinate_reference_systems( const MeshFrom& from,
+            const MeshTo& to,
+            BuilderTo& builder,
+            absl::Span< const index_t > new_to_old )
+        {
+            const std::string main_active_name{ to
+                    .main_coordinate_reference_system_manager()
+                    .active_coordinate_reference_system_name() };
+            const auto kept_crs_name =
+                [&main_active_name]( index_t dimension ) -> std::string_view {
+                if( dimension == MeshTo::dim )
+                {
+                    return main_active_name;
+                }
+                return {};
+            };
+            auto& attributes = to.vertex_attribute_manager();
+            copy_coordinate_reference_system_manager(
+                from.coordinate_reference_system_manager1D(),
+                to.coordinate_reference_system_manager1D(),
+                builder.coordinate_reference_system_manager_builder1D(),
+                attributes, new_to_old, kept_crs_name( 1 ) );
+            copy_coordinate_reference_system_manager(
+                from.coordinate_reference_system_manager2D(),
+                to.coordinate_reference_system_manager2D(),
+                builder.coordinate_reference_system_manager_builder2D(),
+                attributes, new_to_old, kept_crs_name( 2 ) );
+            copy_coordinate_reference_system_manager(
+                from.coordinate_reference_system_manager3D(),
+                to.coordinate_reference_system_manager3D(),
+                builder.coordinate_reference_system_manager_builder3D(),
+                attributes, new_to_old, kept_crs_name( 3 ) );
+        }
+
+        /*!
+         * Copy the CRSs of a mesh into a new mesh with the same vertices
+         * (identity vertex mapping, see the overload above).
+         */
+        template < typename MeshFrom, typename MeshTo, typename BuilderTo >
+        void copy_coordinate_reference_systems(
+            const MeshFrom& from, const MeshTo& to, BuilderTo& builder )
+        {
+            OpenGeodeMeshException::check_exception(
+                from.nb_vertices() == to.nb_vertices(), nullptr,
+                OpenGeodeException::TYPE::data,
+                "[copy_coordinate_reference_systems] Meshes should have the "
+                "same number of vertices" );
+            std::vector< index_t > new_to_old( to.nb_vertices() );
+            absl::c_iota( new_to_old, 0 );
+            copy_coordinate_reference_systems( from, to, builder, new_to_old );
+        }
     } // namespace internal
 } // namespace geode

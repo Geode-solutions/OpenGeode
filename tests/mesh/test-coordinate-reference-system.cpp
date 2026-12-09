@@ -29,10 +29,13 @@
 
 #include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/geode/geode_triangulated_surface_builder.hpp>
+#include <geode/mesh/builder/point_set_builder.hpp>
 #include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/geode/geode_triangulated_surface.hpp>
+#include <geode/mesh/core/point_set.hpp>
+#include <geode/mesh/helpers/internal/copy.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
 #include <geode/mesh/io/triangulated_surface_output.hpp>
 
@@ -327,6 +330,103 @@ void test_interpolable_flags_on_reload()
         "after reloading a file with non-interpolable CRSs" );
 }
 
+void test_copy_crss_with_mapping()
+{
+    const auto surface = create_surface_with_extra_crss();
+    const auto& shifted = surface->main_coordinate_reference_system_manager()
+                              .find_coordinate_reference_system( "shifted" );
+    const auto& map = surface->coordinate_reference_system_manager2D()
+                          .active_coordinate_reference_system();
+    auto point_set = geode::PointSet3D::create();
+    auto builder = geode::PointSetBuilder3D::create( *point_set );
+    for( const auto vertex : geode::Range{ 4 } )
+    {
+        builder->create_point( geode::Point3D{ { 100. + vertex, 0, 0 } } );
+    }
+    const std::array< geode::index_t, 4 > new_to_old{ 2, geode::NO_ID, 0, 1 };
+    geode::internal::copy_coordinate_reference_systems(
+        *surface, *point_set, *builder, new_to_old );
+    const auto& main = point_set->main_coordinate_reference_system_manager();
+    const auto& manager2d = point_set->coordinate_reference_system_manager2D();
+    geode::OpenGeodeMeshException::test(
+        main.nb_coordinate_reference_systems() == 2
+            && main.active_coordinate_reference_system_name() == "points"
+            && manager2d.nb_coordinate_reference_systems() == 1
+            && manager2d.active_coordinate_reference_system_name() == "map",
+        "[Test] Mapped copy should keep every CRS and the active ones" );
+    for( const auto vertex : geode::Range{ 4 } )
+    {
+        geode::OpenGeodeMeshException::test(
+            point_set->point( vertex )
+                == geode::Point3D{ { 100. + vertex, 0, 0 } },
+            "[Test] Mapped copy should not change the main active CRS" );
+        const auto old_vertex = new_to_old[vertex];
+        const auto expected_shifted = old_vertex == geode::NO_ID
+                                          ? geode::Point3D{}
+                                          : shifted.point( old_vertex );
+        const auto expected_map = old_vertex == geode::NO_ID
+                                      ? geode::Point2D{}
+                                      : map.point( old_vertex );
+        geode::OpenGeodeMeshException::test(
+            main.find_coordinate_reference_system( "shifted" ).point( vertex )
+                    == expected_shifted
+                && manager2d.active_coordinate_reference_system().point(
+                       vertex )
+                       == expected_map,
+            "[Test] Wrong mapped CRS values on vertex ", vertex );
+    }
+    check_interpolable_flags( *point_set, "after mapped copy" );
+
+    const std::array< geode::index_t, 1 > wrong_size{ 0 };
+    bool has_thrown{ false };
+    try
+    {
+        geode::internal::copy_coordinate_reference_systems(
+            *surface, *point_set, *builder, wrong_size );
+    }
+    catch( const geode::OpenGeodeException& )
+    {
+        has_thrown = true;
+    }
+    geode::OpenGeodeMeshException::test(
+        has_thrown, "[Test] Mapping of a wrong size should throw" );
+}
+
+void test_copy_crss_with_mapping_other_active_name()
+{
+    const auto surface = create_surface_with_extra_crss();
+    geode::TriangulatedSurfaceBuilder3D::create( *surface )
+        ->main_coordinate_reference_system_manager_builder()
+        .set_active_coordinate_reference_system( "shifted" );
+    auto point_set = geode::PointSet3D::create();
+    auto builder = geode::PointSetBuilder3D::create( *point_set );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        builder->create_point( surface->point( vertex ) );
+    }
+    const std::array< geode::index_t, 3 > new_to_old{ 0, 1, 2 };
+    geode::internal::copy_coordinate_reference_systems(
+        *surface, *point_set, *builder, new_to_old );
+    const auto& main = point_set->main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        main.nb_coordinate_reference_systems() == 2
+            && main.active_coordinate_reference_system_name() == "points"
+            && main.coordinate_reference_system_exists( "shifted" ),
+        "[Test] Mapped copy should keep the target active CRS and copy the "
+        "source active CRS under its name" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            point_set->point( vertex ) == surface->point( vertex )
+                && main.find_coordinate_reference_system( "shifted" )
+                           .point( vertex )
+                       == surface->point( vertex ),
+            "[Test] Wrong values on vertex ", vertex,
+            " after mapped copy with another active CRS name" );
+    }
+    check_interpolable_flags( *point_set, "after mapped copy" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -373,6 +473,8 @@ void test()
     test_interpolable_flags_follow_active_crs();
     test_interpolable_flags_2d_mesh_with_3d_crs();
     test_interpolable_flags_on_reload();
+    test_copy_crss_with_mapping();
+    test_copy_crss_with_mapping_other_active_name();
 }
 
 OPENGEODE_TEST( "coordinate-reference-manager" )
