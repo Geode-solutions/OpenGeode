@@ -23,6 +23,9 @@
 
 #pragma once
 
+// bitsery polymorphism utilities throw std::runtime_error without including it
+#include <stdexcept>
+
 #include <absl/types/span.h>
 
 #include <bitsery/ext/std_smart_ptr.h>
