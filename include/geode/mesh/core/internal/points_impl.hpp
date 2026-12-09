@@ -139,7 +139,6 @@ namespace geode
                 points_->set_properties( std::move( properties ) );
             }
 
-        private:
             std::shared_ptr< VariableAttribute< Point< dimension > > > points_;
         };
     } // namespace internal
