@@ -182,6 +182,20 @@ namespace
                 "closed: on a face shared by several leaves, the leaf on the "
                 "upper side is returned, except on the domain upper border" )
             .def(
+                "root_cells_intersecting",
+                []( const Octree& self,
+                    const geode::BoundingBox< dimension >& box ) {
+                    const auto roots = self.root_cells_intersecting( box );
+                    return std::vector< geode::index_t >(
+                        roots.begin(), roots.end() );
+                },
+                pybind11::arg( "box" ),
+                "Return the root cells whose box intersects the given box "
+                "(closed boxes, no tolerance: roots touching the box are "
+                "returned), in increasing index order. Empty if the box "
+                "does not intersect domain_bounding_box() or if the octree "
+                "is empty. The box coordinates must be finite" )
+            .def(
                 "traverse",
                 []( const Octree& self, const pybind11::function& filter,
                     const pybind11::function& action ) {

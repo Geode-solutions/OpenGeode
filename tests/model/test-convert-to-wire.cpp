@@ -568,6 +568,26 @@ namespace
             "An abscissa after the Wire should be rejected" );
     }
 
+    void test_wire_clone_keeps_trajectory()
+    {
+        const auto curve = create_curve();
+        const std::array< double, 1 > corner_abscissas{ 17. };
+        const auto wire = geode::convert_curve_into_wire(
+            *curve, corner_abscissas, MEASURED_DEPTHS );
+        const auto clone = wire.clone();
+        check_topology( clone, 6 );
+        const auto lines = sorted_lines( clone );
+        const geode::Point3D middle{ { 3., 2., 0. } };
+        check_vertex( lines[0]->mesh(), 2, 17., middle, 15., -1 );
+        check_vertex( lines[1]->mesh(), 0, 17., middle, 15., -1 );
+        check_vertex(
+            sorted_corners( clone )[1]->mesh(), 0, 17., middle, 15., -1 );
+        check_trajectory_point( clone, 17., middle );
+        check_trajectory_point(
+            clone, 37.5, geode::Point3D{ { 4.5, 4., 12. } } );
+        check_trajectory_point( clone, 27.5, geode::Point3D{ { 3., 4., 6. } } );
+    }
+
     void test_trajectory_point_polyline_length()
     {
         const auto curve = create_curve();
@@ -588,6 +608,7 @@ void test()
     test_vertex_abscissas();
     test_vertex_abscissas_errors();
     test_trajectory_point_polyline_length();
+    test_wire_clone_keeps_trajectory();
 }
 
 OPENGEODE_TEST( "convert-to-wire" )
