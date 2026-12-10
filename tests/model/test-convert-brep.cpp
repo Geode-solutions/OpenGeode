@@ -44,6 +44,8 @@
 #include <geode/model/representation/io/brep_input.hpp>
 #include <geode/model/representation/io/section_input.hpp>
 
+#include "model-crs-checks.hpp"
+
 void test_convert_brep_section()
 {
     const auto brep_filename =
@@ -221,6 +223,99 @@ void test_extrusion_section_with_empty_corner_to_brep()
     }
 }
 
+template < typename ModelFrom, typename ModelTo >
+void check_converted_components( const ModelFrom& from,
+    const ModelTo& to,
+    const geode::ModelCopyMapping& mappings,
+    std::string_view context )
+{
+    static constexpr auto dimension = ModelTo::dim;
+    for( const auto& corner : from.corners() )
+    {
+        model_crs_checks::check_converted_component( corner.mesh(),
+            to.corner(
+                  mappings
+                      .at( geode::Corner< dimension >::component_type_static() )
+                      .in2out( corner.id() ) )
+                .mesh(),
+            context );
+    }
+    for( const auto& line : from.lines() )
+    {
+        model_crs_checks::check_converted_component( line.mesh(),
+            to.line(
+                  mappings
+                      .at( geode::Line< dimension >::component_type_static() )
+                      .in2out( line.id() ) )
+                .mesh(),
+            context );
+    }
+    for( const auto& surface : from.surfaces() )
+    {
+        model_crs_checks::check_converted_component( surface.mesh(),
+            to.surface(
+                  mappings
+                      .at(
+                          geode::Surface< dimension >::component_type_static() )
+                      .in2out( surface.id() ) )
+                .mesh(),
+            context );
+    }
+}
+
+void test_convert_brep_section_crss()
+{
+    const auto section_filename =
+        absl::StrCat( geode::DATA_PATH, "fractures.og_sctn" );
+    auto section = geode::load_one(
+        geode::load_section( section_filename ), section_filename );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    const auto [brep, section2brep] =
+        geode::convert_section_into_brep( section, 2, 5. );
+    check_converted_components(
+        section, brep, section2brep, "Section into BRep" );
+    const auto [section2, brep2section] =
+        geode::convert_brep_into_section( brep, 2 );
+    check_converted_components(
+        brep, section2, brep2section, "BRep into Section" );
+}
+
+void test_extrusion_drops_crss()
+{
+    const auto section_filename =
+        absl::StrCat( geode::DATA_PATH, "fractures.og_sctn" );
+    auto section = geode::load_one(
+        geode::load_section( section_filename ), section_filename );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    geode::SectionExtruderOptions options;
+    options.axis_to_extrude = 2;
+    options.min_coordinate = 0.;
+    options.max_coordinate = 10.;
+    const auto brep = geode::extrude_section_to_brep( section, options );
+    for( const auto& corner : brep.corners() )
+    {
+        model_crs_checks::check_only_main_active_crs(
+            corner.mesh(), "Extruded Corner" );
+    }
+    for( const auto& line : brep.lines() )
+    {
+        model_crs_checks::check_only_main_active_crs(
+            line.mesh(), "Extruded Line" );
+    }
+    for( const auto& surface : brep.surfaces() )
+    {
+        model_crs_checks::check_only_main_active_crs(
+            surface.mesh(), "Extruded Surface" );
+    }
+    for( const auto& block : brep.blocks() )
+    {
+        model_crs_checks::check_only_main_active_crs(
+            block.mesh(), "Extruded Block" );
+    }
+}
+
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
@@ -230,6 +325,8 @@ void test()
     test_extrusion_quad_section_to_brep();
     test_extrusion_pentagon_section_to_brep();
     test_extrusion_section_with_empty_corner_to_brep();
+    test_convert_brep_section_crss();
+    test_extrusion_drops_crss();
 }
 
 OPENGEODE_TEST( "convert-brep" )

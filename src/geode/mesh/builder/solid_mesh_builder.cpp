@@ -219,16 +219,6 @@ namespace
     }
 
     template < geode::index_t dimension >
-    void copy_points( const geode::SolidMesh< dimension >& solid,
-        geode::SolidMeshBuilder< dimension >& builder )
-    {
-        for( const auto p : geode::Range{ solid.nb_vertices() } )
-        {
-            builder.set_point( p, solid.point( p ) );
-        }
-    }
-
-    template < geode::index_t dimension >
     void copy_polyhedra( const geode::SolidMesh< dimension >& solid,
         geode::SolidMeshBuilder< dimension >& builder )
     {
@@ -1057,7 +1047,8 @@ namespace geode
             solid_mesh_.disable_facets();
         }
         VertexSetBuilder::copy( solid_mesh );
-        copy_points( solid_mesh, *this );
+        this->copy_coordinate_reference_systems(
+            solid_mesh, solid_mesh_.vertex_attribute_manager() );
         copy_polyhedra( solid_mesh, *this );
         solid_mesh_.polyhedron_attribute_manager().copy(
             solid_mesh.polyhedron_attribute_manager() );

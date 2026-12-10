@@ -187,6 +187,10 @@ namespace geode
             const AttributeLinearInterpolation &interpolator,
             const Attribute< Point< dimension > > &attribute )
         {
+            if( interpolator.indices_.empty() )
+            {
+                return attribute.default_values().default_value;
+            }
             Point< dimension > result;
             bool is_same{ true };
             const auto &first_value =

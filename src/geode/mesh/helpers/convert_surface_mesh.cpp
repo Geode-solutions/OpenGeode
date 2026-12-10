@@ -43,6 +43,7 @@
 #include <geode/mesh/core/triangulated_surface.hpp>
 #include <geode/mesh/helpers/detail/surface_merger.hpp>
 #include <geode/mesh/helpers/internal/copy.hpp>
+#include <geode/mesh/helpers/internal/grid_coordinate_reference_systems.hpp>
 
 namespace
 {
@@ -95,6 +96,8 @@ namespace
         geode::internal::copy_points( input, *builder );
         output.vertex_attribute_manager().copy(
             input.vertex_attribute_manager() );
+        geode::internal::copy_coordinate_reference_systems(
+            input, output, *builder );
         copy_polygons( input, *builder );
         output.polygon_attribute_manager().copy(
             input.polygon_attribute_manager() );
@@ -259,11 +262,18 @@ namespace
         auto& surface_attribute_manager = surface.vertex_attribute_manager();
         geode::internal::copy_attributes(
             grid.grid_vertex_attribute_manager(), surface_attribute_manager );
+        std::vector< geode::index_t > new_to_old(
+            grid.nb_grid_vertices() + cells_to_densify.size(), geode::NO_ID );
         for( const auto vertex_id : geode::Range{ grid.nb_grid_vertices() } )
         {
             builder.set_point( vertex_id,
                 grid.grid_point( grid.vertex_indices( vertex_id ) ) );
+            new_to_old[vertex_id] = vertex_id;
         }
+        // Registered before the interpolations below: they fill the CRSs
+        // of the densified vertices
+        geode::internal::copy_grid_coordinate_reference_systems(
+            grid, surface, builder, new_to_old );
         geode::index_t counter{ grid.nb_grid_vertices() };
         for( const auto cell_id : cells_to_densify )
         {
@@ -536,6 +546,8 @@ namespace geode
             surface2d, *builder3d, axis_to_add, axis_coordinate );
         copy_polygons( surface2d, *builder3d );
         copy_surface_attributes( surface2d, *surface3d );
+        internal::copy_coordinate_reference_systems(
+            surface2d, *surface3d, *builder3d );
         return surface3d;
     }
 
@@ -549,6 +561,8 @@ namespace geode
             surface3d, *builder2d, axis_to_remove );
         copy_polygons( surface3d, *builder2d );
         copy_surface_attributes( surface3d, *surface2d );
+        internal::copy_coordinate_reference_systems(
+            surface3d, *surface2d, *builder2d );
         return surface2d;
     }
 
@@ -564,6 +578,8 @@ namespace geode
             surface2d, *builder3d, axis_to_add, axis_coordinate );
         copy_polygons( surface2d, *builder3d );
         copy_surface_attributes( surface2d, *surface3d );
+        internal::copy_coordinate_reference_systems(
+            surface2d, *surface3d, *builder3d );
         return surface3d;
     }
 
@@ -577,6 +593,8 @@ namespace geode
             surface3d, *builder2d, axis_to_remove );
         copy_polygons( surface3d, *builder2d );
         copy_surface_attributes( surface3d, *surface2d );
+        internal::copy_coordinate_reference_systems(
+            surface3d, *surface2d, *builder2d );
         return surface2d;
     }
 
@@ -593,6 +611,8 @@ namespace geode
         internal::copy_meta_info( surface2d, *builder3d );
         copy_polygons( surface2d, *builder3d );
         copy_surface_attributes( surface2d, *surface3d );
+        internal::copy_coordinate_reference_systems(
+            surface2d, *surface3d, *builder3d );
         return surface3d;
     }
 
@@ -609,6 +629,8 @@ namespace geode
         internal::copy_meta_info( surface3d, *builder2d );
         copy_polygons( surface3d, *builder2d );
         copy_surface_attributes( surface3d, *surface2d );
+        internal::copy_coordinate_reference_systems(
+            surface3d, *surface2d, *builder2d );
         return surface2d;
     }
 

@@ -40,6 +40,7 @@
 #include <geode/mesh/core/solid_mesh.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
 #include <geode/mesh/helpers/detail/create_mesh.hpp>
+#include <geode/mesh/helpers/internal/copy.hpp>
 
 namespace geode
 {
@@ -127,6 +128,7 @@ namespace geode
                             .emplace_back( m, v );
                     }
                 }
+                copy_coordinate_reference_systems();
             }
 
             void create_points( const Frame< dimension >& epsilon )
@@ -147,9 +149,29 @@ namespace geode
                             .emplace_back( m, v );
                     }
                 }
+                copy_coordinate_reference_systems();
             }
 
         private:
+            /*!
+             * Copy the CRSs common to every merged mesh (same name, same
+             * dimension): a merged vertex takes the values of its first
+             * source vertex. The main active CRS follows the rule documented
+             * on VertexMerger.
+             */
+            void copy_coordinate_reference_systems()
+            {
+                std::vector< internal::MeshVertexOrigin > first_origins(
+                    mesh_->nb_vertices() );
+                for( const auto v : Indices{ first_origins } )
+                {
+                    const auto& origin = vertices_origins_[v].front();
+                    first_origins[v] = { origin.mesh, origin.vertex };
+                }
+                internal::copy_common_coordinate_reference_systems< Mesh >(
+                    meshes_, *mesh_, *builder_, first_origins );
+            }
+
             template < typename EpsilonType >
             ColocatedInfo create_colocated_index_mapping(
                 const EpsilonType& epsilon )

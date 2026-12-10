@@ -56,6 +56,8 @@ namespace geode
         copy_edges( curve3d, builder2d );
         internal::copy_attributes( curve3d.vertex_attribute_manager(),
             curve2d->vertex_attribute_manager() );
+        internal::copy_coordinate_reference_systems(
+            curve3d, *curve2d, *builder2d );
         internal::copy_attributes( curve3d.edge_attribute_manager(),
             curve2d->edge_attribute_manager() );
         internal::copy_meta_info( curve3d, *builder2d );
@@ -74,6 +76,8 @@ namespace geode
         copy_edges( curve2d, builder3d );
         internal::copy_attributes( curve2d.vertex_attribute_manager(),
             curve3d->vertex_attribute_manager() );
+        internal::copy_coordinate_reference_systems(
+            curve2d, *curve3d, *builder3d );
         internal::copy_attributes( curve2d.edge_attribute_manager(),
             curve3d->edge_attribute_manager() );
         internal::copy_meta_info( curve2d, *builder3d );

@@ -68,6 +68,15 @@ namespace geode
         BijectiveMapping< index_t > unique_vertices_mapping;
     };
 
+    /*
+     * Coordinate reference systems (CRSs) of the conversions below: the
+     * output mesh keeps the CRSs common to every contributing component mesh
+     * (same name, same dimension), e.g. every Line mesh for a curve. An
+     * output vertex takes the CRS values of its first component mesh vertex.
+     * The active CRS of the output main CRS manager holds the converted
+     * points.
+     */
+
     [[nodiscard]] std::tuple< std::unique_ptr< EdgedCurve2D >,
         ModelToMeshMappings > opengeode_model_api
         convert_section_into_curve( const Section& section );
