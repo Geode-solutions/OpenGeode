@@ -443,6 +443,12 @@ def test_convert_curve_vertices():
         IndexError,
         "a Corner vertex out of the curve",
     )
+    for beyond in (2**32, 2**32 + 1, 2**63 - 1):
+        check_raises(
+            lambda: model.convert_curve_into_wire(curve, [beyond]),
+            IndexError,
+            "a Corner vertex beyond the index range does not wrap",
+        )
     check_raises(
         lambda: model.convert_curve_into_wire(curve, [-1]),
         IndexError,

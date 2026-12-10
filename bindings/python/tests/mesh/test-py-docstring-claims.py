@@ -1329,7 +1329,6 @@ def test_model_wire():
     check_raises(lambda: model.convert_curve_into_wire_at_abscissas(curve, [8.0]), basic.OpenGeodeDataError, "an abscissa outside the curve raises")
 
 
-
 def test_model_section_conversion():
     # convert_surface_into_section: one unique vertex per surface vertex, same
     # index; Corner at the lowest vertex of a loop without Corner; same mesh type

@@ -46,8 +46,13 @@ namespace geode
                             "[convert_curve_into_wire] curve vertex ", vertex,
                             " is negative" ) );
                     }
-                    check_index( "convert_curve_into_wire", "curve vertex",
-                        static_cast< index_t >( vertex ), curve.nb_vertices() );
+                    if( vertex
+                        >= static_cast< int64_t >( curve.nb_vertices() ) )
+                    {
+                        throw pybind11::index_error( absl::StrCat(
+                            "[convert_curve_into_wire] curve vertex ", vertex,
+                            " out of range [0, ", curve.nb_vertices(), ")" ) );
+                    }
                     vertices.push_back( static_cast< index_t >( vertex ) );
                 }
                 pybind11::gil_scoped_release release;
@@ -69,8 +74,8 @@ namespace geode
             "curve are copied onto the Corner and Line meshes, except the "
             "Point3D attributes storing the 3D coordinate reference systems "
             "of the curve (its coordinates), which are not carried. Every "
-            "carried "
-            "float (double) attribute is flagged interpolable on the Wire "
+            "carried float (double) attribute is flagged interpolable on the "
+            "Wire "
             "meshes. Raise an IndexError "
             "if an index is negative or not a vertex of the curve, a "
             "TypeError if a value is not an integer, and an error if the "

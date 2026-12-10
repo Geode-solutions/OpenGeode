@@ -46,9 +46,14 @@ namespace geode
                             "[convert_surface_into_section] surface vertex ",
                             vertex, " is negative" ) );
                     }
-                    check_index( "convert_surface_into_section",
-                        "surface vertex", static_cast< index_t >( vertex ),
-                        surface.nb_vertices() );
+                    if( vertex
+                        >= static_cast< int64_t >( surface.nb_vertices() ) )
+                    {
+                        throw pybind11::index_error( absl::StrCat(
+                            "[convert_surface_into_section] surface vertex ",
+                            vertex, " out of range [0, ", surface.nb_vertices(),
+                            ")" ) );
+                    }
                     vertices.push_back( static_cast< index_t >( vertex ) );
                 }
                 pybind11::gil_scoped_release release;

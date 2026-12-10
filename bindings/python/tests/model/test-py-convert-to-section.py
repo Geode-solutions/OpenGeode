@@ -397,6 +397,12 @@ def test_errors():
         IndexError,
         "a Corner vertex out of the surface",
     )
+    for beyond in (2**32, 2**32 + 2, 2**63 - 1):
+        check_raises(
+            lambda: model.convert_surface_into_section(grid, [beyond]),
+            IndexError,
+            "a Corner vertex beyond the index range does not wrap",
+        )
     check_raises(
         lambda: model.convert_surface_into_section(grid, [-1]),
         IndexError,
