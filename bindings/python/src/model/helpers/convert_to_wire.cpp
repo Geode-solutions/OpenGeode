@@ -75,12 +75,10 @@ namespace geode
             "Point3D attributes storing the 3D coordinate reference systems "
             "of the curve (its coordinates), which are not carried. Every "
             "carried float (double) attribute is flagged interpolable on the "
-            "Wire "
-            "meshes. Raise an IndexError "
-            "if an index is negative or not a vertex of the curve, a "
-            "TypeError if a value is not an integer, and an error if the "
-            "curve is not a linear chain. To place Corners at abscissas, use "
-            "convert_curve_into_wire_at_abscissas" );
+            "Wire meshes. Raise an IndexError if an index is negative or not a "
+            "vertex of the curve, a TypeError if a value is not an integer, "
+            "and an error if the curve is not a linear chain. To place "
+            "Corners at abscissas, use convert_curve_into_wire_at_abscissas" );
         module.def(
             "convert_curve_into_wire_at_abscissas",
             []( const EdgedCurve3D& curve,

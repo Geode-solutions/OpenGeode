@@ -23,6 +23,7 @@
 
 #include <geode/model/helpers/convert_to_section.hpp>
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <queue>

@@ -57,8 +57,8 @@ namespace geode
      * CRS of the mesh (coordinate_reference_system_manager3D). One overload
      * per component of a Wire (Corner1D, Line1D) or of a Section (Corner2D,
      * Line2D, Surface2D).
-     * @param[in] corner The component (Corner, Line or Surface) whose mesh
-     * holds the vertex.
+     * @param[in] component The Corner, Line or Surface whose mesh holds the
+     * vertex (named corner, line or surface depending on the overload).
      * @param[in] vertex Vertex index in the component mesh.
      * @exception OpenGeodeException if the mesh has no active 3D CRS or if
      * the vertex is out of range.

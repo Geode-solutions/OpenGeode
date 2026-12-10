@@ -43,8 +43,9 @@ namespace
         "reference system of the mesh, created as COMPONENT_MESH_3D_CRS_NAME "
         "by convert_curve_into_wire and copied from the surface by "
         "convert_surface_into_section. Raise an IndexError if the vertex is "
-        "not a vertex of the component mesh, a TypeError if it is negative, "
-        "and an OpenGeodeDataError if the mesh has no active 3D coordinate "
+        "not a vertex of the component mesh, a TypeError if it is negative or "
+        "does not fit an unsigned 32-bit index, and an OpenGeodeDataError if "
+        "the mesh has no active 3D coordinate "
         "reference system";
 
     template < typename Component >

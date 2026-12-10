@@ -53,15 +53,15 @@ namespace geode
      * starts and ends on two vertices at the Corner position). Each Corner is
      * a boundary of its Lines, and each Line a boundary of the Surface.
      * One unique vertex is created per surface vertex.
-     * The surface vertex attributes are copied onto the Corner and Line
-     * meshes, except the Point attributes storing the surface's CRSs. The
-     * CRSs of the surface (e.g. its 3D CRSs) are copied onto every component
-     * mesh with their names, keeping the active CRS of each dimension: the
-     * 3D position of a Section vertex is then read with
-     * component_mesh_vertex_point3d. A surface prepared for a Section should
-     * name its 3D CRS COMPONENT_MESH_3D_CRS_NAME, as convert_curve_into_wire
-     * does for Wires. No 3D CRS is created: a surface without 3D CRS gives
-     * component meshes without 3D CRS.
+     * The Surface mesh is a full copy of the surface, so it keeps its vertex
+     * attributes; they are also copied onto the Corner and Line meshes, except
+     * the Point attributes storing the surface's CRSs. The CRSs of the surface
+     * (e.g. its 3D CRSs) are copied onto every component mesh with their names,
+     * keeping the active CRS of each dimension: the 3D position of a Section
+     * vertex is then read with component_mesh_vertex_point3d. A surface
+     * prepared for a Section should name its 3D CRS COMPONENT_MESH_3D_CRS_NAME,
+     * as convert_curve_into_wire does for Wires. No 3D CRS is created: a
+     * surface without 3D CRS gives component meshes without 3D CRS.
      * @param[in] surface The 2D surface mesh.
      * @param[in] corner_vertices Surface vertices on the border where a Corner
      * is created (any order, duplicates ignored).

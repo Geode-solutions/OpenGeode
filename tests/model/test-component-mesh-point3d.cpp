@@ -28,6 +28,7 @@
 
 #include <geode/basic/assert.hpp>
 #include <geode/basic/range.hpp>
+#include <geode/basic/types.hpp>
 
 #include <geode/geometry/point.hpp>
 
@@ -89,7 +90,8 @@ namespace
     {
         for( const auto vertex : geode::Indices{ ABSCISSAS } )
         {
-            if( std::fabs( ABSCISSAS[vertex] - abscissa ) < 1e-9 )
+            if( std::fabs( ABSCISSAS[vertex] - abscissa )
+                < geode::GLOBAL_EPSILON )
             {
                 return polyline()[vertex];
             }
