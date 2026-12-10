@@ -43,6 +43,7 @@
 #include <geode/mesh/core/edged_curve.hpp>
 #include <geode/mesh/core/point_set.hpp>
 
+#include <geode/model/helpers/component_mesh_point3d.hpp>
 #include <geode/model/helpers/convert_to_wire.hpp>
 #include <geode/model/mixin/core/corner.hpp>
 #include <geode/model/mixin/core/line.hpp>
@@ -148,8 +149,8 @@ namespace
         const auto& crs_manager = mesh.coordinate_reference_system_manager3D();
         geode::OpenGeodeModelException::test(
             crs_manager.active_coordinate_reference_system_name()
-                == "trajectory",
-            "The trajectory CRS should be active" );
+                == geode::COMPONENT_MESH_3D_CRS_NAME,
+            "The position_3D CRS should be active" );
         geode::OpenGeodeModelException::test(
             crs_manager.active_coordinate_reference_system()
                 .point( vertex )
@@ -304,7 +305,7 @@ namespace
                               : 0;
         }
         geode::OpenGeodeModelException::test( nb_point3d == 1,
-            "Only the trajectory should hold 3D points on a Line" );
+            "Only the position_3D CRS should hold 3D points on a Line" );
         for( const auto line_id : geode::Range{ 2 } )
         {
             const auto& mesh = lines[line_id]->mesh();

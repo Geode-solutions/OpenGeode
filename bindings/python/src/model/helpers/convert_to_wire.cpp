@@ -46,8 +46,13 @@ namespace geode
                             "[convert_curve_into_wire] curve vertex ", vertex,
                             " is negative" ) );
                     }
-                    check_index( "convert_curve_into_wire", "curve vertex",
-                        static_cast< index_t >( vertex ), curve.nb_vertices() );
+                    if( vertex
+                        >= static_cast< int64_t >( curve.nb_vertices() ) )
+                    {
+                        throw pybind11::index_error( absl::StrCat(
+                            "[convert_curve_into_wire] curve vertex ", vertex,
+                            " out of range [0, ", curve.nb_vertices(), ")" ) );
+                    }
                     vertices.push_back( static_cast< index_t >( vertex ) );
                 }
                 pybind11::gil_scoped_release release;
@@ -64,16 +69,16 @@ namespace geode
             "each pair of consecutive Corners. The native coordinate of each "
             "Corner and Line vertex is its abscissa and its 3D position is "
             "stored in the active 3D coordinate reference system named "
-            "\"trajectory\" of its mesh; the vertex attributes of the curve "
-            "are copied onto the Corner and Line meshes, except the Point3D "
-            "attributes storing the 3D coordinate reference systems of the "
-            "curve (its coordinates), which are not carried. Every carried "
-            "float (double) attribute is flagged interpolable on the Wire "
-            "meshes. Raise an IndexError "
-            "if an index is negative or not a vertex of the curve, a "
-            "TypeError if a value is not an integer, and an error if the "
-            "curve is not a linear chain. To place Corners at abscissas, use "
-            "convert_curve_into_wire_at_abscissas" );
+            "COMPONENT_MESH_3D_CRS_NAME (\"position_3D\") of its mesh, read "
+            "with component_mesh_vertex_point3D; the vertex attributes of the "
+            "curve are copied onto the Corner and Line meshes, except the "
+            "Point3D attributes storing the 3D coordinate reference systems "
+            "of the curve (its coordinates), which are not carried. Every "
+            "carried float (double) attribute is flagged interpolable on the "
+            "Wire meshes. Raise an IndexError if an index is negative or not a "
+            "vertex of the curve, a TypeError if a value is not an integer, "
+            "and an error if the curve is not a linear chain. To place "
+            "Corners at abscissas, use convert_curve_into_wire_at_abscissas" );
         module.def(
             "convert_curve_into_wire_at_abscissas",
             []( const EdgedCurve3D& curve,
@@ -94,9 +99,10 @@ namespace geode
             pybind11::arg( "wire" ), pybind11::arg( "abscissa" ),
             "Return the 3D point (Point3D) of the Wire at the given abscissa "
             "(native 1D coordinate), linearly interpolated in abscissa in the "
-            "3D coordinate reference system \"trajectory\" of the Line (or "
-            "Corner) holding it, as created by convert_curve_into_wire. Raise "
-            "an error if the abscissa is outside the Wire or if the component "
-            "holding it has no \"trajectory\" coordinate reference system" );
+            "active 3D coordinate reference system of the Line (or Corner) "
+            "holding it, created as COMPONENT_MESH_3D_CRS_NAME by "
+            "convert_curve_into_wire. Raise an error if the abscissa is "
+            "outside the Wire or if the component holding it has no active 3D "
+            "coordinate reference system" );
     }
 } // namespace geode

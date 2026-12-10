@@ -44,11 +44,11 @@
 #include <geode/mesh/builder/vertex_set_builder.hpp>
 #include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
 #include <geode/mesh/core/coordinate_reference_system.hpp>
-#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/edged_curve.hpp>
 #include <geode/mesh/core/point_set.hpp>
 #include <geode/mesh/core/vertex_set.hpp>
 
+#include <geode/model/helpers/component_mesh_point3d.hpp>
 #include <geode/model/mixin/core/corner.hpp>
 #include <geode/model/mixin/core/line.hpp>
 #include <geode/model/representation/builder/wire_builder.hpp>
@@ -56,23 +56,6 @@
 
 namespace
 {
-    constexpr auto TRAJECTORY_CRS_NAME = "trajectory";
-
-    template < typename Mesh >
-    [[nodiscard]] const geode::CoordinateReferenceSystem3D& trajectory_crs(
-        const Mesh& mesh )
-    {
-        const auto& crs_manager = mesh.coordinate_reference_system_manager3D();
-        geode::OpenGeodeModelException::check_exception(
-            crs_manager.coordinate_reference_system_exists(
-                TRAJECTORY_CRS_NAME ),
-            nullptr, geode::OpenGeodeException::TYPE::data,
-            "[wire_trajectory_point] The Wire component has no 3D CRS \"",
-            TRAJECTORY_CRS_NAME, "\"" );
-        return crs_manager.find_coordinate_reference_system(
-            TRAJECTORY_CRS_NAME );
-    }
-
     /*!
      * A vertex of the chain: either a vertex of the curve or a vertex
      * inserted in an edge of the chain.
@@ -412,17 +395,18 @@ namespace
             auto crs_builder =
                 builder.coordinate_reference_system_manager_builder3D();
             crs_builder.register_coordinate_reference_system(
-                TRAJECTORY_CRS_NAME,
+                geode::COMPONENT_MESH_3D_CRS_NAME,
                 std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
-                    mesh.vertex_attribute_manager(), TRAJECTORY_CRS_NAME ) );
-            auto& crs =
-                crs_builder.coordinate_reference_system( TRAJECTORY_CRS_NAME );
+                    mesh.vertex_attribute_manager(),
+                    geode::COMPONENT_MESH_3D_CRS_NAME ) );
+            auto& crs = crs_builder.coordinate_reference_system(
+                geode::COMPONENT_MESH_3D_CRS_NAME );
             for( const auto vertex : geode::Range{ chain_vertices.size() } )
             {
                 crs.set_point( vertex, chain[chain_vertices[vertex]].point );
             }
             crs_builder.set_active_coordinate_reference_system(
-                TRAJECTORY_CRS_NAME );
+                geode::COMPONENT_MESH_3D_CRS_NAME );
         }
 
         [[nodiscard]] geode::Wire build_wire() const
@@ -555,16 +539,18 @@ namespace geode
                 {
                     continue;
                 }
-                const auto& crs = trajectory_crs( mesh );
+                const auto point0 =
+                    component_mesh_vertex_point3d( line, vertex0 );
                 const auto edge_length = abscissa1 - abscissa0;
                 if( std::fabs( edge_length ) <= GLOBAL_EPSILON )
                 {
-                    return crs.point( vertex0 );
+                    return point0;
                 }
                 const auto lambda = std::clamp(
                     ( abscissa - abscissa0 ) / edge_length, 0., 1. );
-                return crs.point( vertex0 ) * ( 1. - lambda )
-                       + crs.point( vertex1 ) * lambda;
+                return point0 * ( 1. - lambda )
+                       + component_mesh_vertex_point3d( line, vertex1 )
+                             * lambda;
             }
         }
         for( const auto& corner : wire.corners() )
@@ -574,7 +560,7 @@ namespace geode
                 && std::fabs( mesh.point( 0 ).value( 0 ) - abscissa )
                        <= GLOBAL_EPSILON )
             {
-                return trajectory_crs( mesh ).point( 0 );
+                return component_mesh_vertex_point3d( corner, 0 );
             }
         }
         throw OpenGeodeModelException{ nullptr, OpenGeodeException::TYPE::data,
