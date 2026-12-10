@@ -49,6 +49,14 @@ namespace geode
         opengeode_mesh_api convert_solid_mesh_into_tetrahedral_solid(
             const SolidMesh3D& solid );
 
+    /*
+     * Coordinate reference systems (CRSs) of the grid conversions below: the
+     * CRSs of a RegularGrid are copied like those of any mesh. Each grid CRS
+     * of a LightRegularGrid (a coordinate system) gives a CRS of the same
+     * name in the main CRS manager of the output mesh, whose values are the
+     * vertex points in this coordinate system. The values of the vertices
+     * created by densification are interpolated.
+     */
     [[nodiscard]] std::unique_ptr< TetrahedralSolid3D > opengeode_mesh_api
         convert_grid_into_tetrahedral_solid( const Grid3D& grid );
 

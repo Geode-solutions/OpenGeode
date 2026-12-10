@@ -128,6 +128,12 @@ namespace geode
         using FaceNeighbors = absl::InlinedVector< index_t, NB_FACE_CHILDREN >;
 
         /*!
+         * Root cells returned by root_cells_intersecting(), inline up to
+         * NB_CHILDREN cells (a box straddling one root corner).
+         */
+        using RootCells = absl::InlinedVector< index_t, NB_CHILDREN >;
+
+        /*!
          * Creates an empty octree (no cell).
          */
         Octree();
@@ -236,6 +242,20 @@ namespace geode
          */
         [[nodiscard]] std::optional< index_t > leaf_containing(
             const Point< dimension >& point ) const;
+
+        /*!
+         * Finds the root cells whose box intersects the given box.
+         * Boxes are considered as closed (BoundingBox::intersects semantics,
+         * no tolerance): a root touching the box only on a face, an edge or
+         * a corner is returned. The cost is proportional to the number of
+         * returned roots, not to the total number of roots.
+         * @pre The box coordinates are finite (no NaN nor infinity).
+         * @return Root cell indices in increasing order (row-major, axis 0
+         * varying fastest). Empty if the box does not intersect
+         * domain_bounding_box() or if the octree is empty.
+         */
+        [[nodiscard]] RootCells root_cells_intersecting(
+            const BoundingBox< dimension >& box ) const;
 
         /*!
          * Depth-first traversal of the tree, starting from the roots in index

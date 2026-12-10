@@ -163,7 +163,13 @@ namespace geode
 
     template < index_t dimension >
     CoordinateReferenceSystemManagers<
-        dimension >::CoordinateReferenceSystemManagers() = default;
+        dimension >::CoordinateReferenceSystemManagers()
+    {
+        impl_->main_coordinate_reference_system_manager()
+            .set_main_coordinate_reference_system_manager(
+                typename CoordinateReferenceSystemManager<
+                    dimension >::CRSManagersKey{} );
+    }
 
     template < index_t dimension >
     CoordinateReferenceSystemManagers< dimension >::
@@ -260,12 +266,16 @@ namespace geode
     void CoordinateReferenceSystemManagers< dimension >::serialize(
         Archive& serializer )
     {
-        serializer.ext(
-            *this, Growable< Archive, CoordinateReferenceSystemManagers >{
-                       { []( Archive& archive,
-                             CoordinateReferenceSystemManagers& managers ) {
-                           archive.object( managers.impl_ );
-                       } } } );
+        serializer.ext( *this,
+            Growable< Archive, CoordinateReferenceSystemManagers >{
+                { []( Archive& archive,
+                      CoordinateReferenceSystemManagers& managers ) {
+                    archive.object( managers.impl_ );
+                    managers.impl_->main_coordinate_reference_system_manager()
+                        .set_main_coordinate_reference_system_manager(
+                            typename CoordinateReferenceSystemManager<
+                                dimension >::CRSManagersKey{} );
+                } } } );
     }
 
     template class opengeode_mesh_api CoordinateReferenceSystemManagers< 1 >;

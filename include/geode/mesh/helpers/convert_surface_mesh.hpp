@@ -57,6 +57,14 @@ namespace geode
         convert_surface_mesh_into_triangulated_surface(
             const SurfaceMesh< dimension >& surface );
 
+    /*
+     * Coordinate reference systems (CRSs) of the grid conversions below: the
+     * CRSs of a RegularGrid are copied like those of any mesh. Each grid CRS
+     * of a LightRegularGrid (a coordinate system) gives a CRS of the same
+     * name in the main CRS manager of the output mesh, whose values are the
+     * vertex points in this coordinate system. The values of the vertices
+     * created by densification are interpolated.
+     */
     [[nodiscard]] std::unique_ptr< TriangulatedSurface2D > opengeode_mesh_api
         convert_grid_into_triangulated_surface( const Grid2D& grid );
 
