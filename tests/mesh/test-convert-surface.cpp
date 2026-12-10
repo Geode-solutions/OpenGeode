@@ -23,6 +23,8 @@
 
 #include <geode/tests/common.hpp>
 
+#include <absl/algorithm/container.h>
+
 #include <geode/basic/assert.hpp>
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
@@ -31,17 +33,28 @@
 #include <geode/geometry/point.hpp>
 #include <geode/geometry/vector.hpp>
 
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
+#include <geode/mesh/builder/grid_coordinate_reference_system_manager_builder.hpp>
+#include <geode/mesh/builder/point_set_builder.hpp>
 #include <geode/mesh/builder/regular_grid_surface_builder.hpp>
 #include <geode/mesh/builder/surface_mesh_builder.hpp>
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/light_regular_grid.hpp>
+#include <geode/mesh/core/point_set.hpp>
 #include <geode/mesh/core/polygonal_surface.hpp>
 #include <geode/mesh/core/regular_grid_surface.hpp>
 #include <geode/mesh/core/triangulated_surface.hpp>
 #include <geode/mesh/io/polygonal_surface_output.hpp>
 #include <geode/mesh/io/regular_grid_input.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
+#include <geode/mesh/io/triangulated_surface_output.hpp>
 
 #include <geode/mesh/helpers/convert_surface_mesh.hpp>
+#include <geode/mesh/helpers/internal/grid_coordinate_reference_systems.hpp>
+
+#include "crs-conversion-checks.hpp"
+#include "grid-crs-checks.hpp"
 
 void convert_surface_dimension()
 {
@@ -219,6 +232,156 @@ void triangulate_surface_keeps_polygon_attributes()
         " triangles with 42 and ", nb_7, " with 7" );
 }
 
+template < geode::index_t dimension >
+void check_crs_interpolable_flags( const geode::AttributeManager& attributes,
+    const geode::CoordinateReferenceSystemManager< dimension >& manager,
+    bool is_main )
+{
+    for( const auto& name : manager.coordinate_reference_system_names() )
+    {
+        const auto& crs = dynamic_cast<
+            const geode::AttributeCoordinateReferenceSystem< dimension >& >(
+            manager.find_coordinate_reference_system( name ) );
+        const auto expected =
+            !is_main
+            || name != manager.active_coordinate_reference_system_name();
+        geode::OpenGeodeMeshException::test(
+            attributes.find_generic_attribute( crs.attribute_id() )
+                    ->properties()
+                    .interpolable
+                == expected,
+            "[Test] Wrong interpolable flag of ", dimension, "D CRS ", name );
+    }
+}
+
+void convert_surface_keeps_crss()
+{
+    auto surface = geode::PolygonalSurface2D::create();
+    auto builder = geode::SurfaceMeshBuilder2D::create( *surface );
+    builder->create_point( geode::Point2D{ { 0, 0 } } );
+    builder->create_point( geode::Point2D{ { 1, 0 } } );
+    builder->create_point( geode::Point2D{ { 1, 1 } } );
+    builder->create_point( geode::Point2D{ { 0, 1 } } );
+    builder->create_polygon( { 0, 1, 2 } );
+    builder->create_polygon( { 0, 2, 3 } );
+    builder->compute_polygon_adjacencies();
+    auto main_builder =
+        builder->main_coordinate_reference_system_manager_builder();
+    main_builder.register_coordinate_reference_system( "shifted",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+            surface->vertex_attribute_manager(), "shifted" ) );
+    auto builder3d = builder->coordinate_reference_system_manager_builder3D();
+    builder3d.register_coordinate_reference_system( "elevation",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            surface->vertex_attribute_manager(), "elevation" ) );
+    builder3d.set_active_coordinate_reference_system( "elevation" );
+    for( const auto v : geode::Range{ surface->nb_vertices() } )
+    {
+        const auto& point = surface->point( v );
+        main_builder.coordinate_reference_system( "shifted" )
+            .set_point( v, point + geode::Point2D{ { 10, 10 } } );
+        builder3d.coordinate_reference_system( "elevation" )
+            .set_point( v, geode::Point3D{ { point.value( 0 ), point.value( 1 ),
+                               static_cast< double >( v ) } } );
+    }
+    const auto triangulated =
+        geode::convert_surface_mesh_into_triangulated_surface( *surface );
+    geode::OpenGeodeMeshException::test(
+        triangulated.has_value(), "[Test] Surface should be triangulated" );
+    const auto& result = *triangulated.value();
+    const auto& main = result.main_coordinate_reference_system_manager();
+    const auto& manager3d = result.coordinate_reference_system_manager3D();
+    geode::OpenGeodeMeshException::test(
+        main.nb_coordinate_reference_systems() == 2
+            && main.coordinate_reference_system_exists( "shifted" )
+            && main.active_coordinate_reference_system_name() == "points",
+        "[Test] Conversion should keep every 2D CRS" );
+    geode::OpenGeodeMeshException::test(
+        manager3d.nb_coordinate_reference_systems() == 1
+            && manager3d.active_coordinate_reference_system_name()
+                   == "elevation",
+        "[Test] Conversion should keep the 3D CRS of a 2D surface" );
+    for( const auto v : geode::Range{ surface->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            result.point( v ) == surface->point( v )
+                && main.find_coordinate_reference_system( "shifted" ).point( v )
+                       == surface->main_coordinate_reference_system_manager()
+                           .find_coordinate_reference_system( "shifted" )
+                           .point( v )
+                && manager3d.active_coordinate_reference_system().point( v )
+                       == surface->coordinate_reference_system_manager3D()
+                           .active_coordinate_reference_system()
+                           .point( v ),
+            "[Test] Wrong CRS values on vertex ", v, " after conversion" );
+    }
+    check_crs_interpolable_flags(
+        result.vertex_attribute_manager(), main, true );
+    check_crs_interpolable_flags(
+        result.vertex_attribute_manager(), manager3d, false );
+}
+
+template < typename Surface >
+std::unique_ptr< Surface > create_surface_with_crss()
+{
+    auto surface = Surface::create();
+    auto builder =
+        geode::SurfaceMeshBuilder< Surface::dim >::create( *surface );
+    for( const auto vertex :
+        geode::Range{ crs_conversion_checks::NB_VERTICES } )
+    {
+        builder->create_point(
+            crs_conversion_checks::source_point< Surface::dim >( vertex ) );
+    }
+    builder->create_polygon( { 0, 1, 2 } );
+    builder->create_polygon( { 0, 2, 3 } );
+    builder->compute_polygon_adjacencies();
+    crs_conversion_checks::add_crss( *surface, *builder );
+    return surface;
+}
+
+void convert_surface_dimension_keeps_crss()
+{
+    constexpr auto axis_coordinate = crs_conversion_checks::ADDED_COORDINATE;
+    const auto triangulated2d =
+        create_surface_with_crss< geode::TriangulatedSurface2D >();
+    const auto polygonal2d =
+        create_surface_with_crss< geode::PolygonalSurface2D >();
+    const auto triangulated3d =
+        create_surface_with_crss< geode::TriangulatedSurface3D >();
+    const auto polygonal3d =
+        create_surface_with_crss< geode::PolygonalSurface3D >();
+    const auto converted_triangulated3d =
+        geode::convert_triangulated_surface2d_into_3d(
+            *triangulated2d, 2, axis_coordinate );
+    crs_conversion_checks::check_converted(
+        *converted_triangulated3d, "TriangulatedSurface2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_polygonal_surface2d_into_3d(
+            *polygonal2d, 2, axis_coordinate ),
+        "PolygonalSurface2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_surface_mesh2d_into_3d(
+            *polygonal2d, 2, axis_coordinate ),
+        "SurfaceMesh2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_triangulated_surface3d_into_2d( *triangulated3d, 2 ),
+        "TriangulatedSurface3D into 2D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_polygonal_surface3d_into_2d( *polygonal3d, 2 ),
+        "PolygonalSurface3D into 2D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_surface_mesh3d_into_2d( *polygonal3d, 2 ),
+        "SurfaceMesh3D into 2D" );
+
+    const auto filename = "converted_crss.og_tsf3d";
+    geode::save_triangulated_surface( *converted_triangulated3d, filename );
+    crs_conversion_checks::check_converted(
+        *geode::load_one(
+            geode::load_triangulated_surface< 3 >( filename ), filename ),
+        "Reloaded TriangulatedSurface2D into 3D" );
+}
+
 void densify_grid_cells_validation()
 {
     geode::LightRegularGrid2D grid{ geode::Point2D{ { 0, 0 } }, { 3, 3 },
@@ -250,6 +413,142 @@ void densify_grid_cells_validation()
         has_thrown, "Out of range cell to densify should throw" );
 }
 
+void convert_grids_keep_crss()
+{
+    const std::array< geode::index_t, 2 > cells_to_densify{ 0, 4 };
+    geode::LightRegularGrid2D light_grid{ geode::Point2D{ { 1, 2 } }, { 3, 2 },
+        { 1., 2. } };
+    grid_crs_checks::add_rotated_crs( light_grid );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_triangulated_surface( light_grid ),
+        "LightRegularGrid into TriangulatedSurface" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_densified_triangulated_surface(
+            light_grid, cells_to_densify ),
+        "LightRegularGrid into densified TriangulatedSurface" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_polygonal_surface( light_grid ),
+        "LightRegularGrid into PolygonalSurface" );
+
+    auto grid = geode::RegularGrid2D::create();
+    auto builder = geode::RegularGridBuilder2D::create( *grid );
+    builder->initialize_grid( geode::Point2D{ { 1, 2 } }, { 3, 2 }, 1.5 );
+    grid_crs_checks::add_attribute_crss( *grid, *builder );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_triangulated_surface( *grid ),
+        "RegularGrid into TriangulatedSurface" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_densified_triangulated_surface(
+            *grid, cells_to_densify ),
+        "RegularGrid into densified TriangulatedSurface" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_polygonal_surface( *grid ),
+        "RegularGrid into PolygonalSurface" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_surface_mesh_into_triangulated_surface( *grid ).value(),
+        "RegularGrid surface into TriangulatedSurface" );
+}
+
+void convert_surface_keeps_other_active_crs()
+{
+    auto surface = geode::PolygonalSurface2D::create();
+    auto builder = geode::SurfaceMeshBuilder2D::create( *surface );
+    for( const auto vertex :
+        geode::Range{ crs_conversion_checks::NB_VERTICES } )
+    {
+        builder->create_point(
+            crs_conversion_checks::source_point< 2 >( vertex ) );
+    }
+    builder->create_polygon( { 0, 1, 2 } );
+    builder->create_polygon( { 0, 2, 3 } );
+    builder->compute_polygon_adjacencies();
+    auto main_builder =
+        builder->main_coordinate_reference_system_manager_builder();
+    main_builder.register_coordinate_reference_system( "shifted",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+            surface->vertex_attribute_manager(), "shifted" ) );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        main_builder.coordinate_reference_system( "shifted" )
+            .set_point(
+                vertex, crs_conversion_checks::shifted_point< 2 >( vertex ) );
+    }
+    main_builder.set_active_coordinate_reference_system( "shifted" );
+    const auto triangulated =
+        geode::convert_surface_mesh_into_triangulated_surface( *surface );
+    geode::OpenGeodeMeshException::test(
+        triangulated.has_value(), "[Test] Surface should be triangulated" );
+    const auto& result = *triangulated.value();
+    const auto& main = result.main_coordinate_reference_system_manager();
+    geode::OpenGeodeMeshException::test(
+        main.nb_coordinate_reference_systems() == 2
+            && main.active_coordinate_reference_system_name() == "shifted"
+            && main.coordinate_reference_system_exists( "points" ),
+        "[Test] Conversion should keep both CRSs and the source active CRS" );
+    for( const auto vertex : geode::Range{ surface->nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            result.point( vertex )
+                    == crs_conversion_checks::shifted_point< 2 >( vertex )
+                && main.find_coordinate_reference_system( "points" )
+                           .point( vertex )
+                       == crs_conversion_checks::source_point< 2 >( vertex ),
+            "[Test] Wrong CRS values on vertex ", vertex,
+            " after conversion with another active CRS" );
+    }
+    crs_conversion_checks::check_flags( result.vertex_attribute_manager(), main,
+        true, "conversion with another active CRS" );
+}
+
+void convert_light_grid_keeps_other_active_crs()
+{
+    const std::array< geode::index_t, 2 > cells_to_densify{ 0, 4 };
+    geode::LightRegularGrid2D light_grid{ geode::Point2D{ { 1, 2 } }, { 3, 2 },
+        { 1., 2. } };
+    grid_crs_checks::add_rotated_crs( light_grid );
+    const auto points_system = light_grid.grid_coordinate_system();
+    geode::GridCoordinateReferenceSystemManagerBuilder2D{ light_grid }
+        .set_active_coordinate_reference_system( "rotated" );
+    grid_crs_checks::check_light_grid_crss_rotated_active( light_grid,
+        points_system,
+        *geode::convert_grid_into_triangulated_surface( light_grid ),
+        "LightRegularGrid with active rotated CRS into TriangulatedSurface" );
+    grid_crs_checks::check_light_grid_crss_rotated_active( light_grid,
+        points_system,
+        *geode::convert_grid_into_densified_triangulated_surface(
+            light_grid, cells_to_densify ),
+        "LightRegularGrid with active rotated CRS into densified "
+        "TriangulatedSurface" );
+    grid_crs_checks::check_light_grid_crss_rotated_active( light_grid,
+        points_system,
+        *geode::convert_grid_into_polygonal_surface( light_grid ),
+        "LightRegularGrid with active rotated CRS into PolygonalSurface" );
+}
+
+void grid_crs_copy_deletes_attributes()
+{
+    geode::LightRegularGrid2D light_grid{ geode::Point2D{ { 1, 2 } }, { 3, 2 },
+        { 1., 2. } };
+    auto point_set = geode::PointSet2D::create();
+    auto builder = geode::PointSetBuilder2D::create( *point_set );
+    builder->create_vertices( light_grid.nb_grid_vertices() );
+    auto& attributes = point_set->vertex_attribute_manager();
+    builder->main_coordinate_reference_system_manager_builder()
+        .register_coordinate_reference_system( "stale",
+            std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+                attributes, "stale" ) );
+    std::vector< geode::index_t > new_to_old( light_grid.nb_grid_vertices() );
+    absl::c_iota( new_to_old, 0 );
+    geode::internal::copy_grid_coordinate_reference_systems(
+        light_grid, *point_set, *builder, new_to_old );
+    geode::OpenGeodeMeshException::test(
+        !point_set->main_coordinate_reference_system_manager()
+                .coordinate_reference_system_exists( "stale" )
+            && !attributes.attribute_ids_matching_name( "stale" ).has_value(),
+        "[Test] Grid CRS copy should delete the target CRSs absent from the "
+        "grid with their attributes" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -258,7 +557,13 @@ void test()
     convert_grid_to_surface();
     triangulate_surface();
     triangulate_surface_keeps_polygon_attributes();
+    convert_surface_keeps_crss();
+    convert_surface_dimension_keeps_crss();
     densify_grid_cells_validation();
+    convert_grids_keep_crss();
+    convert_surface_keeps_other_active_crs();
+    convert_light_grid_keeps_other_active_crs();
+    grid_crs_copy_deletes_attributes();
 }
 
 OPENGEODE_TEST( "convert-surface" )

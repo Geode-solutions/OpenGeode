@@ -248,16 +248,6 @@ namespace
     }
 
     template < geode::index_t dimension >
-    void copy_points( const geode::SurfaceMesh< dimension >& surface,
-        geode::SurfaceMeshBuilder< dimension >& builder )
-    {
-        for( const auto p : geode::Range{ surface.nb_vertices() } )
-        {
-            builder.set_point( p, surface.point( p ) );
-        }
-    }
-
-    template < geode::index_t dimension >
     void copy_polygons( const geode::SurfaceMesh< dimension >& surface,
         geode::SurfaceMeshBuilder< dimension >& builder )
     {
@@ -899,7 +889,8 @@ namespace geode
         }
         surface_mesh_.polygon_attribute_manager().copy(
             surface_mesh.polygon_attribute_manager() );
-        copy_points( surface_mesh, *this );
+        this->copy_coordinate_reference_systems(
+            surface_mesh, surface_mesh_.vertex_attribute_manager() );
     }
 
     template class opengeode_mesh_api SurfaceMeshBuilder< 2 >;

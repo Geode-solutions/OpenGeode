@@ -160,6 +160,11 @@ void test_interpolation()
         attribute->value( 7 ).inexact_equal( geode::Point3D{ { 2., 5., 7. } } ),
         "Value 7 Should be equal to [ 2., 5., 7. ], not ",
         attribute->value( 7 ).string() );
+    manager.interpolate_attribute_value( { {}, {} }, 7 );
+    geode::OpenGeodeGeometryException::test(
+        attribute->value( 7 ).inexact_equal( geode::Point3D{ { 10, 11, 12 } } ),
+        "Empty interpolation should give the default value, not ",
+        attribute->value( 7 ).string() );
 }
 
 void test_point_hash()

@@ -28,9 +28,14 @@
 
 #include <geode/geometry/vector.hpp>
 
+#include <geode/basic/attribute_manager.hpp>
+
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/regular_grid_solid_builder.hpp>
 #include <geode/mesh/builder/solid_mesh_builder.hpp>
 #include <geode/mesh/builder/tetrahedral_solid_builder.hpp>
+#include <geode/mesh/core/attribute_coordinate_reference_system.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/hybrid_solid.hpp>
 #include <geode/mesh/core/light_regular_grid.hpp>
 #include <geode/mesh/core/regular_grid_solid.hpp>
@@ -40,6 +45,8 @@
 #include <geode/mesh/helpers/detail/split_along_solid_facets.hpp>
 #include <geode/mesh/io/hybrid_solid_output.hpp>
 #include <geode/mesh/io/tetrahedral_solid_output.hpp>
+
+#include "grid-crs-checks.hpp"
 
 // NOLINTBEGIN(*-magic-numbers)
 
@@ -357,6 +364,113 @@ void test_tetrahedral_solid_adjacencies()
     check_adjacencies_consistency( *tet_solid.value(), 2 );
 }
 
+template < geode::index_t dimension >
+void check_crs_interpolable_flags( const geode::AttributeManager& attributes,
+    const geode::CoordinateReferenceSystemManager< dimension >& manager,
+    bool is_main )
+{
+    for( const auto& name : manager.coordinate_reference_system_names() )
+    {
+        const auto& crs = dynamic_cast<
+            const geode::AttributeCoordinateReferenceSystem< dimension >& >(
+            manager.find_coordinate_reference_system( name ) );
+        const auto expected =
+            !is_main
+            || name != manager.active_coordinate_reference_system_name();
+        geode::OpenGeodeMeshException::test(
+            attributes.find_generic_attribute( crs.attribute_id() )
+                    ->properties()
+                    .interpolable
+                == expected,
+            "[Test] Wrong interpolable flag of ", dimension, "D CRS ", name );
+    }
+}
+
+void add_extra_crss(
+    geode::SolidMesh3D& solid, geode::SolidMeshBuilder3D& builder )
+{
+    auto main_builder =
+        builder.main_coordinate_reference_system_manager_builder();
+    main_builder.register_coordinate_reference_system( "shifted",
+        std::make_shared< geode::AttributeCoordinateReferenceSystem3D >(
+            solid.vertex_attribute_manager(), "shifted" ) );
+    auto builder2d = builder.coordinate_reference_system_manager_builder2D();
+    builder2d.register_coordinate_reference_system(
+        "map", std::make_shared< geode::AttributeCoordinateReferenceSystem2D >(
+                   solid.vertex_attribute_manager(), "map" ) );
+    builder2d.set_active_coordinate_reference_system( "map" );
+    for( const auto v : geode::Range{ solid.nb_vertices() } )
+    {
+        const auto& point = solid.point( v );
+        main_builder.coordinate_reference_system( "shifted" )
+            .set_point( v, point + geode::Point3D{ { 10, 10, 10 } } );
+        builder2d.coordinate_reference_system( "map" ).set_point(
+            v, geode::Point2D{ { point.value( 0 ) + v, point.value( 1 ) } } );
+    }
+}
+
+void check_extra_crss(
+    const geode::SolidMesh3D& input, const geode::SolidMesh3D& result )
+{
+    const auto& main = result.main_coordinate_reference_system_manager();
+    const auto& manager2d = result.coordinate_reference_system_manager2D();
+    geode::OpenGeodeMeshException::test(
+        main.nb_coordinate_reference_systems() == 2
+            && main.coordinate_reference_system_exists( "shifted" )
+            && main.active_coordinate_reference_system_name() == "points",
+        "[Test] Conversion should keep every 3D CRS" );
+    geode::OpenGeodeMeshException::test(
+        manager2d.nb_coordinate_reference_systems() == 1
+            && manager2d.active_coordinate_reference_system_name() == "map",
+        "[Test] Conversion should keep the 2D CRS of a solid" );
+    for( const auto v : geode::Range{ input.nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            result.point( v ) == input.point( v )
+                && main.find_coordinate_reference_system( "shifted" ).point( v )
+                       == input.main_coordinate_reference_system_manager()
+                           .find_coordinate_reference_system( "shifted" )
+                           .point( v )
+                && manager2d.active_coordinate_reference_system().point( v )
+                       == input.coordinate_reference_system_manager2D()
+                           .active_coordinate_reference_system()
+                           .point( v ),
+            "[Test] Wrong CRS values on vertex ", v, " after conversion" );
+    }
+    check_crs_interpolable_flags(
+        result.vertex_attribute_manager(), main, true );
+    check_crs_interpolable_flags(
+        result.vertex_attribute_manager(), manager2d, false );
+}
+
+void test_conversions_keep_crss()
+{
+    auto solid = geode::SolidMesh3D::create();
+    auto builder = geode::SolidMeshBuilder3D::create( *solid );
+    builder->create_point( geode::Point3D{ { 0, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 1, 0, 0 } } );
+    builder->create_point( geode::Point3D{ { 0, 1, 0 } } );
+    builder->create_point( geode::Point3D{ { 0, 0, 1 } } );
+    builder->create_point( geode::Point3D{ { 1, 1, 1 } } );
+    const std::vector< std::vector< geode::local_index_t > > facets{
+        { 0, 1, 2 }, { 0, 3, 1 }, { 0, 2, 3 }, { 1, 3, 2 }
+    };
+    builder->create_polyhedron( { 0, 1, 2, 3 }, facets );
+    builder->create_polyhedron( { 1, 4, 2, 3 }, facets );
+    builder->compute_polyhedron_adjacencies();
+    add_extra_crss( *solid, *builder );
+    const auto tet_solid =
+        geode::convert_solid_mesh_into_tetrahedral_solid( *solid );
+    geode::OpenGeodeMeshException::test(
+        tet_solid.has_value(), "[Test] Tetrahedra should be converted" );
+    check_extra_crss( *solid, *tet_solid.value() );
+    const auto hybrid_solid =
+        geode::convert_solid_mesh_into_hybrid_solid( *solid );
+    geode::OpenGeodeMeshException::test(
+        hybrid_solid.has_value(), "[Test] Hybrid solid should be converted" );
+    check_extra_crss( *solid, *hybrid_solid.value() );
+}
+
 void test_densify_grid_cells_validation()
 {
     auto grid = geode::RegularGrid3D::create();
@@ -388,6 +502,39 @@ void test_densify_grid_cells_validation()
         has_thrown, "Out of range cell to densify should throw" );
 }
 
+void test_grid_conversions_keep_crss()
+{
+    const std::array< geode::index_t, 3 > cells_to_densify{ 0, 5, 7 };
+    geode::LightRegularGrid3D light_grid{ geode::Point3D{ { 1, 2, 3 } },
+        { 3, 2, 2 }, { 1., 2., 0.5 } };
+    grid_crs_checks::add_rotated_crs( light_grid );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_tetrahedral_solid( light_grid ),
+        "LightRegularGrid into TetrahedralSolid" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_densified_tetrahedral_solid(
+            light_grid, cells_to_densify ),
+        "LightRegularGrid into densified TetrahedralSolid" );
+    grid_crs_checks::check_light_grid_crss( light_grid,
+        *geode::convert_grid_into_hybrid_solid( light_grid ),
+        "LightRegularGrid into HybridSolid" );
+
+    auto grid = geode::RegularGrid3D::create();
+    auto builder = geode::RegularGridBuilder3D::create( *grid );
+    builder->initialize_grid( geode::Point3D{ { 1, 2, 3 } }, { 3, 2, 2 }, 1.5 );
+    grid_crs_checks::add_attribute_crss( *grid, *builder );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_tetrahedral_solid( *grid ),
+        "RegularGrid into TetrahedralSolid" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_densified_tetrahedral_solid(
+            *grid, cells_to_densify ),
+        "RegularGrid into densified TetrahedralSolid" );
+    grid_crs_checks::check_regular_grid_crss(
+        *geode::convert_grid_into_hybrid_solid( *grid ),
+        "RegularGrid into HybridSolid" );
+}
+
 void test()
 {
     geode::Logger::set_level( geode::Logger::LEVEL::debug );
@@ -395,7 +542,9 @@ void test()
     test_hybrid_solid();
     test_hybrid_solid_adjacencies();
     test_tetrahedral_solid_adjacencies();
+    test_conversions_keep_crss();
     test_densify_grid_cells_validation();
+    test_grid_conversions_keep_crss();
 }
 
 OPENGEODE_TEST( "convert-solid" )

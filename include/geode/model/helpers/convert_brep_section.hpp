@@ -34,10 +34,23 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Convert a BRep into a Section by removing an axis from its Corner, Line
+     * and Surface meshes (Blocks are not converted). Each component mesh is
+     * converted like a mesh (see convert_surface_mesh3d_into_2d): it keeps
+     * every coordinate reference system (CRS), the 3D ones in its 3D CRS
+     * manager.
+     */
     [[nodiscard]] std::tuple< Section, ModelCopyMapping >
         opengeode_model_api convert_brep_into_section(
             const BRep& brep, local_index_t axis_to_remove );
 
+    /*!
+     * Convert a Section into a BRep by adding an axis of given coordinate to
+     * its Corner, Line and Surface meshes. Each component mesh is converted
+     * like a mesh (see convert_surface_mesh2d_into_3d): it keeps every
+     * coordinate reference system (CRS), the 2D ones in its 2D CRS manager.
+     */
     [[nodiscard]] std::tuple< BRep, ModelCopyMapping >
         opengeode_model_api convert_section_into_brep( const Section& section,
             local_index_t axis_to_add,
@@ -51,6 +64,13 @@ namespace geode
         double max_coordinate{ 0. };
     };
 
+    /*!
+     * Extrude a Section into a BRep along an axis, between two coordinates.
+     * The component meshes of the BRep only have their points (the active
+     * CRS of their main CRS manager): the other coordinate reference
+     * systems of the Section have no meaningful value on the extruded
+     * vertices and are dropped.
+     */
     [[nodiscard]] BRep opengeode_model_api extrude_section_to_brep(
         const Section& section, const SectionExtruderOptions& options );
 } // namespace geode

@@ -34,10 +34,13 @@
 
 #include <geode/mesh/builder/geode/geode_point_set_builder.hpp>
 #include <geode/mesh/core/geode/geode_point_set.hpp>
+#include <geode/mesh/helpers/convert_point_set.hpp>
 #include <geode/mesh/io/point_set_input.hpp>
 #include <geode/mesh/io/point_set_output.hpp>
 
 #include <geode/tests/common.hpp>
+
+#include "crs-conversion-checks.hpp"
 
 void test_create_vertices(
     const geode::PointSet3D& point_set, geode::PointSetBuilder3D& builder )
@@ -185,6 +188,33 @@ void test_clone(
         "PointSet2 vertex coordinates are not correct" );
 }
 
+template < geode::index_t dimension >
+std::unique_ptr< geode::PointSet< dimension > > create_point_set_with_crss()
+{
+    auto point_set = geode::PointSet< dimension >::create();
+    auto builder = geode::PointSetBuilder< dimension >::create( *point_set );
+    for( const auto vertex :
+        geode::Range{ crs_conversion_checks::NB_VERTICES } )
+    {
+        builder->create_point(
+            crs_conversion_checks::source_point< dimension >( vertex ) );
+    }
+    crs_conversion_checks::add_crss( *point_set, *builder );
+    return point_set;
+}
+
+void test_convert_dimension_keeps_crss()
+{
+    crs_conversion_checks::check_converted(
+        *geode::convert_point_set2d_into_3d( *create_point_set_with_crss< 2 >(),
+            2, crs_conversion_checks::ADDED_COORDINATE ),
+        "PointSet2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_point_set3d_into_2d(
+            *create_point_set_with_crss< 3 >(), 2 ),
+        "PointSet3D into 2D" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -203,6 +233,7 @@ void test()
     test_permutation( *point_set, *builder );
     test_delete_vertex( *point_set, *builder );
     test_clone( *point_set, vertex_attribute_id );
+    test_convert_dimension_keeps_crss();
 }
 
 OPENGEODE_TEST( "point-set" )

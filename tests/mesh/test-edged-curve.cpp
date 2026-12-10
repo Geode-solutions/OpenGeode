@@ -30,10 +30,13 @@
 
 #include <geode/mesh/builder/geode/geode_edged_curve_builder.hpp>
 #include <geode/mesh/core/geode/geode_edged_curve.hpp>
+#include <geode/mesh/helpers/convert_edged_curve.hpp>
 #include <geode/mesh/io/edged_curve_input.hpp>
 #include <geode/mesh/io/edged_curve_output.hpp>
 
 #include <geode/tests/common.hpp>
+
+#include "crs-conversion-checks.hpp"
 
 void test_create_vertices( const geode::EdgedCurve3D& edged_curve,
     geode::EdgedCurveBuilder3D& builder )
@@ -444,6 +447,36 @@ void test_replace_vertex()
         "[Test] Wrong edge vertices after replace_vertex" );
 }
 
+template < geode::index_t dimension >
+std::unique_ptr< geode::EdgedCurve< dimension > > create_curve_with_crss()
+{
+    auto curve = geode::EdgedCurve< dimension >::create();
+    auto builder = geode::EdgedCurveBuilder< dimension >::create( *curve );
+    for( const auto vertex :
+        geode::Range{ crs_conversion_checks::NB_VERTICES } )
+    {
+        builder->create_point(
+            crs_conversion_checks::source_point< dimension >( vertex ) );
+    }
+    builder->create_edge( 0, 1 );
+    builder->create_edge( 1, 2 );
+    builder->create_edge( 2, 3 );
+    crs_conversion_checks::add_crss( *curve, *builder );
+    return curve;
+}
+
+void test_convert_dimension_keeps_crss()
+{
+    crs_conversion_checks::check_converted(
+        *geode::convert_edged_curve2d_into_3d( *create_curve_with_crss< 2 >(),
+            2, crs_conversion_checks::ADDED_COORDINATE ),
+        "EdgedCurve2D into 3D" );
+    crs_conversion_checks::check_converted(
+        *geode::convert_edged_curve3d_into_2d(
+            *create_curve_with_crss< 3 >(), 2 ),
+        "EdgedCurve3D into 2D" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -469,6 +502,7 @@ void test()
 
     test_edge_requests( *edged_curve, *builder );
     test_replace_vertex();
+    test_convert_dimension_keeps_crss();
 }
 
 OPENGEODE_TEST( "edged-curve" )

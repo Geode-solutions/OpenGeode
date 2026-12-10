@@ -34,6 +34,22 @@ namespace geode
 {
     namespace detail
     {
+        /*!
+         * Merge the colocated vertices of several meshes into a new mesh.
+         * CRSs: the merged mesh keeps the CRSs common to every merged mesh
+         * with at least one vertex (same name, same dimension); a merged
+         * vertex takes the CRS values of its first source vertex (see
+         * vertex_origins). The merged points (main active CRS of the merged
+         * mesh) are the points of the source meshes in their main active CRS.
+         * If every merged mesh has the same main active CRS S named
+         * otherwise than the merged mesh main active CRS T ("points"), S is
+         * copied and becomes the merged main active CRS, and T takes the
+         * values of the source CRSs named T if they are common (it keeps the
+         * merged points otherwise). If the merged meshes disagree on their
+         * main active CRS, T stays active with the merged points and no
+         * source CRS named T is copied (see
+         * internal::copy_common_coordinate_reference_systems).
+         */
         template < typename Mesh >
         class VertexMerger
         {
