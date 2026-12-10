@@ -40,10 +40,37 @@ namespace geode
     FORWARD_DECLARATION_DIMENSION_CLASS( CoordinateReferenceSystem );
     FORWARD_DECLARATION_DIMENSION_CLASS(
         CoordinateReferenceSystemManagerBuilder );
+    FORWARD_DECLARATION_DIMENSION_CLASS( CoordinateReferenceSystemManagers );
 } // namespace geode
 
 namespace geode
 {
+    /*!
+     * Named storage of the CRSs of one dimension.
+     *
+     * The interpolable property of each AttributeCoordinateReferenceSystem
+     * follows the active CRS: in the main manager of a
+     * CoordinateReferenceSystemManagers (the one of the mesh dimension), the
+     * active CRS is not interpolable and every other CRS is interpolable; in
+     * any other manager, every CRS is interpolable. A vertex created with
+     * its point set in the main active CRS and then interpolated through the
+     * vertex AttributeManager gets a value in every other CRS while keeping
+     * its point.
+     *
+     * Hook: this manager re-applies the rule itself each time a CRS is
+     * registered or deleted, when the active CRS changes and each time it is
+     * serialized (on save as well as on load), whatever the caller (e.g. a
+     * CoordinateReferenceSystemManagerBuilder built on this manager). The
+     * owning CoordinateReferenceSystemManagers tells its main manager that
+     * it is main, at construction and each time it is serialized (on save
+     * and on load; this role is not stored in the file). Other CRS types are
+     * left untouched.
+     *
+     * The flag is a property of the vertex attribute storing the CRS, not of
+     * the manager: a CRS object (or two CRSs sharing one attribute)
+     * registered in two managers gets the flag of the manager that applied
+     * the rule last (last writer wins).
+     */
     template < index_t dimension >
     class CoordinateReferenceSystemManager
     {
@@ -52,6 +79,8 @@ namespace geode
     public:
         PASSKEY( CoordinateReferenceSystemManagerBuilder< dimension >,
             CRSManagerKey /*key*/ );
+        PASSKEY( CoordinateReferenceSystemManagers< dimension >,
+            CRSManagersKey /*key*/ );
         CoordinateReferenceSystemManager();
         CoordinateReferenceSystemManager(
             CoordinateReferenceSystemManager&& other ) noexcept;
@@ -93,9 +122,19 @@ namespace geode
             modifiable_coordinate_reference_system(
                 std::string_view name, CRSManagerKey /*key*/ );
 
+        /*!
+         * Mark this manager as the main manager of its
+         * CoordinateReferenceSystemManagers and update the interpolable
+         * properties of its CRSs accordingly.
+         */
+        void set_main_coordinate_reference_system_manager(
+            CRSManagersKey /*key*/ );
+
     private:
         template < typename Archive >
         void serialize( Archive& serializer );
+
+        void update_interpolable_properties();
 
     private:
         IMPLEMENTATION_MEMBER( impl_ );

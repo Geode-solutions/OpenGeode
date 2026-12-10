@@ -29,6 +29,7 @@
 
 namespace geode
 {
+    class AttributeManager;
     FORWARD_DECLARATION_DIMENSION_CLASS( CoordinateReferenceSystemManagers );
     FORWARD_DECLARATION_DIMENSION_CLASS(
         CoordinateReferenceSystemManagerBuilder );
@@ -67,6 +68,28 @@ namespace geode
          * @param[in] point The vertex coordinates
          */
         void set_point( index_t vertex, Point< dimension > point );
+
+    protected:
+        /*!
+         * Copy the 1D, 2D and 3D CRS managers: every CRS, its name, its points
+         * and the active CRS of each manager. A CRS already registered with the
+         * same name is kept and gets the copied points, a CRS absent from the
+         * copied managers is deleted. A copied CRS stores its points in the
+         * given vertex attribute manager: in the attribute with the same id if
+         * it exists (a transferable attribute already copied), otherwise in a
+         * new attribute with the same name. Each copied CRS keeps its dynamic
+         * type (see AttributeCoordinateReferenceSystem::clone). A CRS to
+         * copy that is not an AttributeCoordinateReferenceSystem (and not
+         * already registered with the same name) is skipped with a warning,
+         * and is not made active.
+         * @param[in] crs_managers The CRS managers to copy, of a mesh with the
+         * same number of vertices.
+         * @param[in] vertex_attribute_manager The vertex attribute manager of
+         * the mesh being built.
+         */
+        void copy_coordinate_reference_systems(
+            const CoordinateReferenceSystemManagers< dimension >& crs_managers,
+            AttributeManager& vertex_attribute_manager );
 
     private:
         CoordinateReferenceSystemManagers< dimension >& crs_managers_;

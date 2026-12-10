@@ -144,6 +144,23 @@ namespace geode
             }
 
             /*!
+             * Call the given functor on each stored CRS. Null CRSs (only
+             * found while deserializing a corrupted file) are skipped.
+             * @param[in] functor Called with the CRS name and the CRS
+             */
+            template < typename Functor >
+            void for_each_coordinate_reference_system( Functor&& functor )
+            {
+                for( auto& [name, crs] : crss_ )
+                {
+                    if( crs )
+                    {
+                        functor( std::string_view{ name }, *crs );
+                    }
+                }
+            }
+
+            /*!
              * Replace the stored CRSs by clones of the given ones
              */
             void copy( const CoordinateReferenceSystemManagerImpl& other )

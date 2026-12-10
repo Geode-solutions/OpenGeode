@@ -58,6 +58,8 @@
 
 #include <geode/tests/common.hpp>
 
+#include "model-crs-checks.hpp"
+
 void run_test_brep()
 {
     const auto model_filename =
@@ -340,6 +342,109 @@ void run_test_block_boundaries_not_triangles()
         thrown, "[Test] Block boundaries - Non triangle polygon should throw" );
 }
 
+void create_crs_section( geode::Section& section )
+{
+    // Two triangle Surfaces sharing a Line
+    geode::SimplicialSectionCreator creator{ section,
+        { geode::Point2D{ { 0, 0 } }, geode::Point2D{ { 1, 0 } },
+            geode::Point2D{ { 1, 1 } }, geode::Point2D{ { 0, 1 } } } };
+    const auto corners = creator.create_corners(
+        std::vector< geode::CornerDefinition >{ { 0 }, { 1 }, { 2 }, { 3 } } );
+    const auto lines = creator.create_lines(
+        corners, std::vector< geode::LineDefinition >{ { { 0, 1 } },
+                     { { 1, 2 } }, { { 2, 3 } }, { { 3, 0 } }, { { 0, 2 } } } );
+    creator.create_surfaces(
+        lines, std::vector< geode::SurfaceDefinition >{
+                   { { 0, 1, 2 }, { 0, 1, 2 }, { 0, 1, 4 }, {}, {} },
+                   { { 0, 2, 3 }, { 0, 1, 2 }, { 2, 3, 4 }, {}, {} } } );
+}
+
+void run_test_section_crss()
+{
+    geode::Section section;
+    create_crs_section( section );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_section_into_curve( section ) ),
+        "Section into curve" );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_section_into_surface( section ) ),
+        "Section into surface" );
+}
+
+void run_test_section_crss_empty_components()
+{
+    geode::Section section;
+    create_crs_section( section );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    // Empty components without the CRSs: they do not vote
+    geode_unused( builder.add_line() );
+    geode_unused( builder.add_surface() );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_section_into_curve( section ) ),
+        "Section with an empty Line into curve" );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_section_into_surface( section ) ),
+        "Section with an empty Surface into surface" );
+}
+
+void run_test_section_crss_other_active()
+{
+    geode::Section section;
+    create_crs_section( section );
+    geode::SectionBuilder builder{ section };
+    model_crs_checks::add_model_crss( section, builder );
+    model_crs_checks::set_model_main_active_crs( section, builder, "shifted" );
+    model_crs_checks::check_mesh_crss_shifted_active(
+        *std::get< 0 >( geode::convert_section_into_curve( section ) ),
+        "Section with active shifted CRS into curve" );
+    model_crs_checks::check_mesh_crss_shifted_active(
+        *std::get< 0 >( geode::convert_section_into_surface( section ) ),
+        "Section with active shifted CRS into surface" );
+}
+
+void run_test_brep_crss()
+{
+    // Two tetrahedron Blocks sharing a triangle Surface
+    geode::BRep brep;
+    geode::SimplicialBRepCreator creator{ brep,
+        { geode::Point3D{ { 0, 0, 0 } }, geode::Point3D{ { 1, 0, 0 } },
+            geode::Point3D{ { 0, 1, 0 } }, geode::Point3D{ { 0, 0, 1 } },
+            geode::Point3D{ { 0, 0, -1 } } } };
+    const auto corners = creator.create_corners(
+        std::vector< geode::CornerDefinition >{ { 0 }, { 3 }, { 4 } } );
+    const auto lines = creator.create_lines( corners,
+        std::vector< geode::LineDefinition >{ { { 3, 0 } }, { { 0, 4 } } } );
+    const auto surfaces = creator.create_surfaces(
+        lines, std::vector< geode::SurfaceDefinition >{
+                   { { 0, 1, 2 }, { 0, 1, 2 }, {}, {}, {} },
+                   { { 0, 3, 4 }, { 0, 1, 2 }, {}, {}, {} } } );
+    creator.create_blocks( surfaces,
+        std::vector< geode::BlockDefinition >{
+            { { 0, 1, 2, 3 }, { 0, 1, 2, 3 }, { 0, 1 }, {}, {}, {} },
+            { { 0, 1, 2, 4 }, { 0, 2, 1, 3 }, { 0, 1 }, {}, {}, {} } } );
+    geode::BRepBuilder builder{ brep };
+    model_crs_checks::add_model_crss( brep, builder );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_brep_into_curve( brep ) ),
+        "BRep into curve" );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_brep_into_surface( brep ) ),
+        "BRep into surface" );
+    model_crs_checks::check_mesh_crss(
+        *std::get< 0 >( geode::convert_brep_into_solid( brep ) ),
+        "BRep into solid" );
+    for( const auto& block : brep.blocks() )
+    {
+        model_crs_checks::check_mesh_crss(
+            *std::get< 0 >(
+                geode::convert_block_boundaries_into_surface( brep, block ) ),
+            "Block boundaries into surface" );
+    }
+}
+
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
@@ -350,6 +455,10 @@ void test()
     run_test_unlinked_vertices();
     run_test_block_boundaries();
     run_test_block_boundaries_not_triangles();
+    run_test_section_crss();
+    run_test_section_crss_empty_components();
+    run_test_section_crss_other_active();
+    run_test_brep_crss();
 }
 
 OPENGEODE_TEST( "convert-to-mesh" )

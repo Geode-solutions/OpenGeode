@@ -65,10 +65,8 @@ namespace geode
             "[PointSetBuilder::copy] Cannot copy a mesh into an already "
             "initialized mesh." );
         VertexSetBuilder::copy( point_set );
-        for( const auto p : Range{ point_set.nb_vertices() } )
-        {
-            this->set_point( p, point_set.point( p ) );
-        }
+        this->copy_coordinate_reference_systems(
+            point_set, point_set_.vertex_attribute_manager() );
     }
 
     template class opengeode_mesh_api PointSetBuilder< 1 >;

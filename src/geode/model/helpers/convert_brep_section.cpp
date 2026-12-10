@@ -23,17 +23,25 @@
 
 #include <geode/model/helpers/convert_brep_section.hpp>
 
+#include <string>
+#include <string_view>
+
 #include <geode/geometry/point.hpp>
 
+#include <geode/basic/attribute_manager.hpp>
+
+#include <geode/mesh/builder/coordinate_reference_system_manager_builder.hpp>
 #include <geode/mesh/builder/geode/geode_edged_curve_builder.hpp>
 #include <geode/mesh/builder/geode/geode_hybrid_solid_builder.hpp>
 #include <geode/mesh/builder/geode/geode_point_set_builder.hpp>
 #include <geode/mesh/builder/geode/geode_polygonal_surface_builder.hpp>
+#include <geode/mesh/core/coordinate_reference_system_manager.hpp>
 #include <geode/mesh/core/geode/geode_hybrid_solid.hpp>
 #include <geode/mesh/core/geode/geode_polygonal_surface.hpp>
 #include <geode/mesh/helpers/convert_edged_curve.hpp>
 #include <geode/mesh/helpers/convert_point_set.hpp>
 #include <geode/mesh/helpers/convert_surface_mesh.hpp>
+#include <geode/mesh/helpers/internal/copy.hpp>
 
 #include <geode/model/helpers/detail/build_model_boundaries.hpp>
 #include <geode/model/helpers/model_concatener.hpp>
@@ -82,6 +90,56 @@ namespace
         }
     }
 
+    /*!
+     * Delete every CRS of a CRS manager, and its vertex attribute, except
+     * the given one.
+     */
+    template < geode::index_t crs_dimension, typename Mesh, typename Builder >
+    void delete_coordinate_reference_systems(
+        const Mesh& mesh, Builder& builder, std::string_view kept_crs_name )
+    {
+        const auto& manager =
+            geode::internal::coordinate_reference_system_manager<
+                crs_dimension >( mesh );
+        auto manager_builder =
+            geode::internal::coordinate_reference_system_manager_builder<
+                crs_dimension >( builder );
+        for( const auto& name : manager.coordinate_reference_system_names() )
+        {
+            if( name == kept_crs_name )
+            {
+                continue;
+            }
+            geode::internal::delete_coordinate_reference_system_and_attribute(
+                manager, manager_builder, mesh.vertex_attribute_manager(),
+                name );
+        }
+    }
+
+    /*!
+     * Delete every CRS of a mesh except the active CRS of its main CRS
+     * manager.
+     */
+    template < typename Mesh, typename Builder >
+    void keep_only_main_active_coordinate_reference_system(
+        const Mesh& mesh, Builder& builder )
+    {
+        const std::string main_active_name{ mesh
+                .main_coordinate_reference_system_manager()
+                .active_coordinate_reference_system_name() };
+        const auto kept_crs_name = [&main_active_name](
+                                       geode::index_t dimension ) {
+            return dimension == Mesh::dim ? std::string_view{ main_active_name }
+                                          : std::string_view{};
+        };
+        delete_coordinate_reference_systems< 1 >(
+            mesh, builder, kept_crs_name( 1 ) );
+        delete_coordinate_reference_systems< 2 >(
+            mesh, builder, kept_crs_name( 2 ) );
+        delete_coordinate_reference_systems< 3 >(
+            mesh, builder, kept_crs_name( 3 ) );
+    }
+
     class SectionExtruder
     {
     public:
@@ -96,10 +154,37 @@ namespace
             create_lines();
             create_surfaces();
             create_blocks();
+            drop_coordinate_reference_systems();
             return std::move( brep_ );
         }
 
     private:
+        /*!
+         * The slices are converted from the Section with all its CRSs, but
+         * the extruded meshes only have their points: no meaningful value
+         * exists for the other CRSs, which are dropped everywhere.
+         */
+        void drop_coordinate_reference_systems()
+        {
+            for( const auto& corner : brep_.corners() )
+            {
+                keep_only_main_active_coordinate_reference_system(
+                    corner.mesh(),
+                    *brep_builder_.corner_mesh_builder( corner ) );
+            }
+            for( const auto& line : brep_.lines() )
+            {
+                keep_only_main_active_coordinate_reference_system(
+                    line.mesh(), *brep_builder_.line_mesh_builder( line ) );
+            }
+            for( const auto& surface : brep_.surfaces() )
+            {
+                keep_only_main_active_coordinate_reference_system(
+                    surface.mesh(),
+                    *brep_builder_.surface_mesh_builder( surface ) );
+            }
+        }
+
         void initialize_extrusion(
             const geode::SectionExtruderOptions& options )
         {

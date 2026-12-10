@@ -42,6 +42,8 @@ namespace geode
             point_set3d, *builder2d, axis_to_remove );
         internal::copy_attributes( point_set3d.vertex_attribute_manager(),
             point_set2d->vertex_attribute_manager() );
+        internal::copy_coordinate_reference_systems(
+            point_set3d, *point_set2d, *builder2d );
         internal::copy_meta_info( point_set3d, *builder2d );
         return point_set2d;
     }
@@ -57,6 +59,8 @@ namespace geode
             point_set2d, *builder3d, axis_to_add, axis_coordinate );
         internal::copy_attributes( point_set2d.vertex_attribute_manager(),
             point_set3d->vertex_attribute_manager() );
+        internal::copy_coordinate_reference_systems(
+            point_set2d, *point_set3d, *builder3d );
         internal::copy_meta_info( point_set2d, *builder3d );
         return point_set3d;
     }
