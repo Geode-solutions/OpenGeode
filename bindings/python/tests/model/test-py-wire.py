@@ -465,12 +465,12 @@ def test_convert_curve_vertices():
         == [0.0, 1.0, 6.0],
         "numpy int64 vertices",
     )
-    # The 3D positions are in the active CRS "trajectory"
+    # The 3D positions are in the active CRS "position_3D"
     for line in wire.lines():
         manager = line.mesh().coordinate_reference_system_manager3D()
         check(
-            manager.active_coordinate_reference_system_name() == "trajectory",
-            "the 3D CRS trajectory is active",
+            manager.active_coordinate_reference_system_name() == "position_3D",
+            "the 3D CRS position_3D is active",
         )
         check(
             line.mesh().main_coordinate_reference_system_manager().active_coordinate_reference_system_name()
@@ -596,7 +596,7 @@ def test_wire_trajectory_point():
     check_raises(
         lambda: model.wire_trajectory_point(corner_only, 1.0),
         basic.OpenGeodeDataError,
-        "a Wire without trajectory CRS",
+        "a Wire without active 3D CRS",
     )
 
 

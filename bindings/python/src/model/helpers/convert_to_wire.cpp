@@ -64,7 +64,7 @@ namespace geode
             "each pair of consecutive Corners. The native coordinate of each "
             "Corner and Line vertex is its abscissa and its 3D position is "
             "stored in the active 3D coordinate reference system named "
-            "\"trajectory\" of its mesh; the vertex attributes of the curve "
+            "\"position_3D\" of its mesh; the vertex attributes of the curve "
             "are copied onto the Corner and Line meshes, except the Point3D "
             "attributes storing the 3D coordinate reference systems of the "
             "curve (its coordinates), which are not carried. Every carried "
@@ -94,9 +94,10 @@ namespace geode
             pybind11::arg( "wire" ), pybind11::arg( "abscissa" ),
             "Return the 3D point (Point3D) of the Wire at the given abscissa "
             "(native 1D coordinate), linearly interpolated in abscissa in the "
-            "3D coordinate reference system \"trajectory\" of the Line (or "
-            "Corner) holding it, as created by convert_curve_into_wire. Raise "
-            "an error if the abscissa is outside the Wire or if the component "
-            "holding it has no \"trajectory\" coordinate reference system" );
+            "active 3D coordinate reference system of the Line (or Corner) "
+            "holding it, created as \"position_3D\" by "
+            "convert_curve_into_wire. Raise an error if the abscissa is "
+            "outside the Wire or if the component holding it has no active 3D "
+            "coordinate reference system" );
     }
 } // namespace geode

@@ -46,13 +46,14 @@ namespace geode
      * Corners are created at both chain ends and at the given curve vertices;
      * one Line is created between each pair of consecutive Corners.
      * The native coordinate of each Corner/Line vertex is its abscissa, and its
-     * 3D position is stored in the 3D CRS "trajectory" (set active) of the
-     * mesh. The curve vertex attributes are copied onto the Corner and Line
-     * meshes (double attributes are interpolated on the vertices inserted by
-     * the abscissa overload), except the Point3D attributes storing the
-     * curve's 3D CRSs (its coordinates), which are not carried: the 3D
-     * position is only in the "trajectory" CRS. Every carried double
-     * attribute is flagged interpolable on the Wire meshes.
+     * 3D position is stored in the 3D CRS COMPONENT_MESH_3D_CRS_NAME (set
+     * active) of the mesh. The curve vertex attributes are copied onto the
+     * Corner and Line meshes (double attributes are interpolated on the
+     * vertices inserted by the abscissa overload), except the Point3D
+     * attributes storing the curve's 3D CRSs (its coordinates), which are not
+     * carried: the 3D position is only in the COMPONENT_MESH_3D_CRS_NAME CRS.
+     * Every carried double attribute is flagged interpolable on the Wire
+     * meshes.
      * @param[in] curve The trajectory.
      * @param[in] corner_vertices Curve vertices where a Corner is created
      * (any order, duplicates and chain ends are ignored).
@@ -116,11 +117,11 @@ namespace geode
 
     /*!
      * Return the 3D point of a Wire at the given abscissa (native 1D
-     * coordinate), linearly interpolated in abscissa in the 3D CRS
-     * "trajectory" of the Line (or Corner) holding it, as created by
-     * convert_curve_into_wire.
+     * coordinate), linearly interpolated in abscissa in the active 3D CRS of
+     * the Line (or Corner) holding it (see component_mesh_vertex_point3d),
+     * created under COMPONENT_MESH_3D_CRS_NAME by convert_curve_into_wire.
      * @exception OpenGeodeException if the abscissa is outside the Wire or if
-     * the component holding it has no "trajectory" CRS.
+     * the component holding it has no active 3D CRS.
      */
     [[nodiscard]] Point3D opengeode_model_api wire_trajectory_point(
         const Wire& wire, double abscissa );
