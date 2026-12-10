@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <fstream>
 #include <functional>
@@ -818,7 +819,7 @@ namespace
         geode::index_t nb_refinements,
         geode::local_index_t max_level )
     {
-        uint64_t state{ 42 };
+        std::uint64_t state{ 42 };
         for( const auto step : geode::Range{ nb_refinements } )
         {
             geode_unused( step );
@@ -1167,6 +1168,136 @@ namespace
     }
 
     template < geode::index_t dimension >
+    typename geode::Octree< dimension >::RootCells brute_force_root_cells(
+        const geode::Octree< dimension >& octree,
+        const geode::BoundingBox< dimension >& box )
+    {
+        typename geode::Octree< dimension >::RootCells result;
+        if( octree.nb_cells() == 0 )
+        {
+            return result;
+        }
+        geode::index_t nb_roots{ 1 };
+        for( const auto nb : octree.nb_root_cells() )
+        {
+            nb_roots *= nb;
+        }
+        for( const auto root : geode::Range{ nb_roots } )
+        {
+            if( octree.cell_bounding_box( root ).intersects( box ) )
+            {
+                result.push_back( root );
+            }
+        }
+        return result;
+    }
+
+    template < geode::index_t dimension >
+    void check_root_cells( const geode::Octree< dimension >& octree,
+        const geode::BoundingBox< dimension >& box,
+        const typename geode::Octree< dimension >::RootCells& expected,
+        std::string_view message )
+    {
+        const auto roots = octree.root_cells_intersecting( box );
+        geode::OpenGeodeGeometryException::test( roots == expected,
+            "[Test] Wrong root cells intersecting box: ", message );
+        geode::OpenGeodeGeometryException::test(
+            roots == brute_force_root_cells( octree, box ),
+            "[Test] Root cells differ from brute force: ", message );
+    }
+
+    /*!
+     * Deterministic pseudo-random boxes (fixed LCG, platform independent),
+     * with coordinates spanning beyond the domain and sometimes snapped on
+     * root boundaries, compared to brute force.
+     */
+    template < geode::index_t dimension >
+    void check_random_root_cells( const geode::Octree< dimension >& octree )
+    {
+        std::uint64_t state{ 7 };
+        const auto next = [&state] {
+            state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+            return static_cast< double >( state >> 11 ) * 0x1.0p-53;
+        };
+        const auto domain = octree.domain_bounding_box();
+        const auto lengths = octree.cell_lengths( 0 );
+        const auto random_coordinate = [&]( geode::local_index_t axis ) {
+            const auto min = domain.min().value( axis );
+            const auto max = domain.max().value( axis );
+            const auto value =
+                min - 0.2 * ( max - min ) + 1.4 * ( max - min ) * next();
+            if( next() < 0.3 )
+            {
+                // Snap on a root boundary (or the domain border)
+                const auto index =
+                    std::round( ( value - min ) / lengths[axis] );
+                return octree.cell_bounding_box( 0 ).min().value( axis )
+                       + index * lengths[axis];
+            }
+            return value;
+        };
+        for( const auto test : geode::Range{ 2000 } )
+        {
+            geode::Point< dimension > min;
+            geode::Point< dimension > max;
+            for( const auto d : geode::LRange{ dimension } )
+            {
+                const auto a = random_coordinate( d );
+                const auto b = next() < 0.1 ? a : random_coordinate( d );
+                min.set_value( d, std::min( a, b ) );
+                max.set_value( d, std::max( a, b ) );
+            }
+            const geode::BoundingBox< dimension > box{ min, max };
+            const auto roots = octree.root_cells_intersecting( box );
+            geode::OpenGeodeGeometryException::test(
+                roots == brute_force_root_cells( octree, box ),
+                "[Test] Root cells differ from brute force on random box ",
+                test );
+            geode::OpenGeodeGeometryException::test(
+                absl::c_is_sorted( roots )
+                    && std::adjacent_find( roots.begin(), roots.end() )
+                           == roots.end(),
+                "[Test] Root cells not in increasing order on random box ",
+                test );
+        }
+    }
+
+    template < geode::index_t dimension >
+    void test_root_cells_intersecting()
+    {
+        geode::Logger::info( "Test root cells intersecting ", dimension, "D" );
+        using RootCells = typename geode::Octree< dimension >::RootCells;
+        geode::Octree< dimension > empty;
+        geode::OpenGeodeGeometryException::test(
+            empty.root_cells_intersecting( uniform_box< dimension >( 0., 1. ) )
+                .empty(),
+            "[Test] Empty octree should have no root cell" );
+        // Single root cube, refined: only roots are returned
+        geode::Octree< dimension > cube{ uniform_box< dimension >( 0., 2. ) };
+        cube.refine( 0 );
+        check_root_cells( cube, uniform_box< dimension >( 0.5, 0.7 ),
+            RootCells{ 0 }, "inside" );
+        check_root_cells( cube, uniform_box< dimension >( -1., 3. ),
+            RootCells{ 0 }, "containing the domain" );
+        check_root_cells( cube, uniform_box< dimension >( 2., 3. ),
+            RootCells{ 0 }, "touching the domain upper corner" );
+        check_root_cells( cube, uniform_box< dimension >( -1., 0. ),
+            RootCells{ 0 }, "touching the domain lower corner" );
+        check_root_cells( cube, uniform_box< dimension >( 2.001, 3. ),
+            RootCells{}, "outside" );
+        check_root_cells(
+            cube, geode::BoundingBox< dimension >{}, RootCells{}, "empty box" );
+        geode::Octree< dimension > grid{ non_cubic_box< dimension >() };
+        refine_randomly( grid, 20, 3 );
+        // 3x2x1 roots in 3D, 2x1 in 2D: all of them, in index order
+        check_root_cells( grid, uniform_box< dimension >( -1., 5. ),
+            dimension == 3 ? RootCells{ 0, 1, 2, 3, 4, 5 } : RootCells{ 0, 1 },
+            "containing the domain" );
+        check_random_root_cells( cube );
+        check_random_root_cells( grid );
+    }
+
+    template < geode::index_t dimension >
     void do_test()
     {
         test_construction< dimension >();
@@ -1178,11 +1309,98 @@ namespace
         test_serialization< dimension >();
         test_domain_snapping< dimension >();
         test_face_neighbors< dimension >();
+        test_root_cells_intersecting< dimension >();
         test_balance< dimension >(
             geode::Octree< dimension >::BALANCE_TYPE::faces );
         test_balance< dimension >(
             geode::Octree< dimension >::BALANCE_TYPE::full );
     }
+
+    void test_root_cells_intersecting_3d()
+    {
+        geode::Logger::info( "Test root cells intersecting non cubic 3D" );
+        using RootCells = geode::Octree3D::RootCells;
+        // 10x4x1 roots of length 1
+        const geode::Octree3D grid{ { geode::Point3D{ { 0., 0., 0. } },
+            geode::Point3D{ { 10., 4., 1. } } } };
+        geode::OpenGeodeGeometryException::test(
+            grid.nb_root_cells() == std::array< geode::index_t, 3 >{ 10, 4, 1 },
+            "[Test] Wrong 3D root cells" );
+        check_root_cells( grid,
+            { geode::Point3D{ { 3.2, 1.2, 0.2 } },
+                geode::Point3D{ { 3.4, 1.4, 0.4 } } },
+            RootCells{ 13 }, "inside one root" );
+        check_root_cells( grid,
+            { geode::Point3D{ { 2.5, 1.5, 0.2 } },
+                geode::Point3D{ { 4.5, 2.5, 0.4 } } },
+            RootCells{ 12, 13, 14, 22, 23, 24 }, "spanning several roots" );
+        // Touching the face x = 4 and the face y = 2
+        check_root_cells( grid,
+            { geode::Point3D{ { 3.2, 1.2, 0.2 } },
+                geode::Point3D{ { 4., 2., 0.4 } } },
+            RootCells{ 13, 14, 23, 24 }, "touching root faces" );
+        check_root_cells( grid,
+            { geode::Point3D{ { 4., 2., 0.2 } },
+                geode::Point3D{ { 4., 2., 0.4 } } },
+            RootCells{ 13, 14, 23, 24 }, "on a root edge" );
+        check_root_cells( grid,
+            { geode::Point3D{ { 4., 1.2, 1. } },
+                geode::Point3D{ { 4.5, 1.4, 1. } } },
+            RootCells{ 13, 14 }, "on the domain upper border" );
+        check_root_cells( grid,
+            { geode::Point3D{ { 9.5, 3.5, -1. } },
+                geode::Point3D{ { 12., 6., 0.5 } } },
+            RootCells{ 39 }, "partly outside the domain" );
+        check_root_cells( grid,
+            { geode::Point3D{ { -2., -2., -2. } },
+                geode::Point3D{ { 0., 0., 0. } } },
+            RootCells{ 0 }, "touching the domain lower corner" );
+        check_root_cells( grid,
+            { geode::Point3D{ { 2., 1., 1.001 } },
+                geode::Point3D{ { 3., 2., 2. } } },
+            RootCells{}, "fully outside the domain" );
+        geode::OpenGeodeGeometryException::test(
+            grid.root_cells_intersecting(
+                    { geode::Point3D{ { -1., -1., -1. } },
+                        geode::Point3D{ { 11., 5., 2. } } } )
+                    .size()
+                == grid.nb_cells(),
+            "[Test] Box containing the domain should give all roots" );
+        check_random_root_cells( grid );
+    }
+
+    void test_root_cells_intersecting_2d()
+    {
+        geode::Logger::info( "Test root cells intersecting non cubic 2D" );
+        using RootCells = geode::Octree2D::RootCells;
+        // 4x1 roots of length 1.75 x 2
+        const geode::Octree2D grid{ { geode::Point2D{ { -1., 0. } },
+            geode::Point2D{ { 6., 2. } } } };
+        check_root_cells( grid,
+            { geode::Point2D{ { 1., 0.5 } }, geode::Point2D{ { 1.5, 1.5 } } },
+            RootCells{ 1 }, "inside one root" );
+        check_root_cells( grid,
+            { geode::Point2D{ { 0., 0.5 } }, geode::Point2D{ { 4.5, 1.5 } } },
+            RootCells{ 0, 1, 2, 3 }, "spanning several roots" );
+        // Root faces at x = 0.75, 2.5 and 4.25
+        check_root_cells( grid,
+            { geode::Point2D{ { 0.75, 0.5 } }, geode::Point2D{ { 2.5, 1.5 } } },
+            RootCells{ 0, 1, 2 }, "touching root faces" );
+        check_root_cells( grid,
+            { geode::Point2D{ { 2.5, -1. } }, geode::Point2D{ { 2.5, 0. } } },
+            RootCells{ 1, 2 }, "on a root edge, on the domain border" );
+        check_root_cells( grid,
+            { geode::Point2D{ { 5., 1. } }, geode::Point2D{ { 8., 3. } } },
+            RootCells{ 3 }, "partly outside the domain" );
+        check_root_cells( grid,
+            { geode::Point2D{ { 6., 2. } }, geode::Point2D{ { 8., 3. } } },
+            RootCells{ 3 }, "touching the domain upper corner" );
+        check_root_cells( grid,
+            { geode::Point2D{ { -3., 0. } }, geode::Point2D{ { -1.001, 1. } } },
+            RootCells{}, "fully outside the domain" );
+        check_random_root_cells( grid );
+    }
+
 } // namespace
 
 void test()
@@ -1193,6 +1411,8 @@ void test()
     test_non_cubic_2d();
     test_non_cubic_3d();
     test_elongated();
+    test_root_cells_intersecting_2d();
+    test_root_cells_intersecting_3d();
 }
 
 OPENGEODE_TEST( "octree" )

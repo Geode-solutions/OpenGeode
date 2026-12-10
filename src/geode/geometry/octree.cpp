@@ -252,6 +252,67 @@ namespace geode
             return { origin_, std::move( max ) };
         }
 
+        typename Octree< dimension >::RootCells root_cells_intersecting(
+            const BoundingBox< dimension >& box ) const
+        {
+            typename Octree< dimension >::RootCells result;
+            if( nodes_.empty() )
+            {
+                return result;
+            }
+            // Along each axis, root i spans the closed interval
+            // [coordinate( i ), coordinate( i + 1 )]: it intersects [min, max]
+            // iff coordinate( i ) <= max and coordinate( i + 1 ) >= min.
+            std::array< index_t, dimension > first;
+            std::array< index_t, dimension > last;
+            for( const auto d : LRange{ dimension } )
+            {
+                const auto min = box.min().value( d );
+                const auto max = box.max().value( d );
+                if( max < origin_.value( d ) || min > domain_max_[d] )
+                {
+                    return result;
+                }
+                // root_index( value ) is the last root i with coordinate( i )
+                // <= value (0 if value is below the domain).
+                last[d] = root_index( d, max );
+                first[d] = root_index( d, min );
+                // The previous root touches min with its upper face.
+                if( first[d] > 0
+                    && min <= coordinate( d, first[d] << max_depth_ ) )
+                {
+                    first[d]--;
+                }
+                if( first[d] > last[d] )
+                {
+                    return result;
+                }
+            }
+            auto current = first;
+            while( true )
+            {
+                index_t root{ 0 };
+                index_t stride{ 1 };
+                for( const auto d : LRange{ dimension } )
+                {
+                    root += current[d] * stride;
+                    stride *= nb_root_cells_[d];
+                }
+                result.push_back( root );
+                local_index_t axis{ 0 };
+                while( axis < dimension && current[axis] == last[axis] )
+                {
+                    current[axis] = first[axis];
+                    axis++;
+                }
+                if( axis == dimension )
+                {
+                    return result;
+                }
+                current[axis]++;
+            }
+        }
+
         std::optional< index_t > leaf_containing(
             const Point< dimension >& point ) const
         {
@@ -775,6 +836,13 @@ namespace geode
     BoundingBox< dimension > Octree< dimension >::domain_bounding_box() const
     {
         return impl_->domain_bounding_box();
+    }
+
+    template < index_t dimension >
+    auto Octree< dimension >::root_cells_intersecting(
+        const BoundingBox< dimension >& box ) const -> RootCells
+    {
+        return impl_->root_cells_intersecting( box );
     }
 
     template < index_t dimension >
