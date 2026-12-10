@@ -27,6 +27,7 @@ add_geode_python_binding(
         "helpers/convert_brep_section.cpp"
         "helpers/convert_model_meshes.cpp"
         "helpers/convert_to_mesh.cpp"
+        "helpers/geometrical_operations_on_model.cpp"
         "helpers/model_component_filter.cpp"
         "helpers/model_concatener.cpp"
         "helpers/model_crs.cpp"
