@@ -1329,6 +1329,38 @@ def test_model_wire():
     check_raises(lambda: model.convert_curve_into_wire_at_abscissas(curve, [8.0]), basic.OpenGeodeDataError, "an abscissa outside the curve raises")
 
 
+
+def test_model_section_conversion():
+    # convert_surface_into_section: one unique vertex per surface vertex, same
+    # index; Corner at the lowest vertex of a loop without Corner; same mesh type
+    surface = mesh.PolygonalSurface2D.create()
+    builder = mesh.PolygonalSurfaceBuilder2D.create(surface)
+    for x, y in [(1, 1), (0, 0), (2, 0), (2, 2), (0, 2)]:
+        builder.create_point(point2(x, y))
+    for polygon in ([1, 2, 0], [2, 3, 0], [3, 4, 0], [4, 1, 0]):
+        builder.create_polygon(polygon)
+    section = model.convert_surface_into_section(surface, [])
+    corner = section.corners()[0]
+    line = section.lines()[0]
+    check(section.nb_corners() == 1 and section.unique_vertex(model.ComponentMeshVertex(corner.component_id(), 0)) == 1, "the Corner is on the lowest-index border vertex")
+    check(section.is_line_closed(line) and section.nb_boundaries(line.id()) == 1, "a Line closing on a single Corner has it as boundary once")
+    check(line.mesh().nb_vertices() == 5, "the closed Line mesh starts and ends on two vertices at the Corner position")
+    model_surface = section.surfaces()[0]
+    check(model_surface.mesh().type_name().get() == "PolygonalSurface2D", "the Surface mesh has the type of the surface")
+    check(all(section.unique_vertex(model.ComponentMeshVertex(model_surface.component_id(), vertex)) == vertex for vertex in range(5)), "unique vertex i is surface vertex i")
+    check(model.convert_surface_into_section(surface, [4, 2, 4]).nb_corners() == 2, "duplicate corner vertices are ignored")
+    check(corner.mesh().coordinate_reference_system_manager3D().nb_coordinate_reference_systems() == 0, "no 3D CRS is created")
+    check_raises(lambda: model.convert_surface_into_section(surface, [0]), basic.OpenGeodeDataError, "a corner vertex not on the border raises")
+    check_raises(lambda: model.convert_surface_into_section(surface, [5]), IndexError, "a corner vertex out of the surface raises")
+    check_raises(lambda: model.convert_surface_into_section(surface, [-1]), IndexError, "a negative corner vertex raises")
+    check_raises(lambda: model.convert_surface_into_section(surface, [1.0]), TypeError, "a float corner vertex raises")
+    # component_mesh_vertex_point3D: TypeError for a negative vertex, IndexError out of range, data error without active 3D CRS
+    check_raises(lambda: model.component_mesh_vertex_point3D(corner, -1), TypeError, "a negative vertex raises TypeError")
+    check_raises(lambda: model.component_mesh_vertex_point3D(corner, 1), IndexError, "a vertex out of the mesh raises IndexError")
+    check_raises(lambda: model.component_mesh_vertex_point3D(corner, 0), basic.OpenGeodeDataError, "a mesh without active 3D CRS raises")
+    check(model.COMPONENT_MESH_3D_CRS_NAME == "position_3D", "COMPONENT_MESH_3D_CRS_NAME is position_3D")
+
+
 def test_model():
     model.OpenGeodeModelLibrary.initialize()
     test_model_relationships()
@@ -1342,6 +1374,7 @@ def test_model():
     test_model_time_series_and_io()
     test_model_section_topology()
     test_model_wire()
+    test_model_section_conversion()
 
 
 if __name__ == "__main__":

@@ -23,10 +23,12 @@ add_geode_python_binding(
     SOURCES
         "model.cpp"
         "helpers/component_mensurations.cpp"
+        "helpers/component_mesh_point3d.cpp"
         "helpers/component_mesh_polygons.cpp"
         "helpers/convert_brep_section.cpp"
         "helpers/convert_model_meshes.cpp"
         "helpers/convert_to_mesh.cpp"
+        "helpers/convert_to_section.cpp"
         "helpers/convert_to_wire.cpp"
         "helpers/geometrical_operations_on_model.cpp"
         "helpers/model_component_filter.cpp"

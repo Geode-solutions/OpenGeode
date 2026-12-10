@@ -1575,6 +1575,45 @@ def test_convert_curve_into_wire():
     check(point.inexact_equal(geometry.Point3D([1.0, 1.0, 0.0])), "wire_trajectory_point keywords")
 
 
+def test_convert_surface_into_section():
+    surface, _ = build_triangle_surface2D()
+    section = model.convert_surface_into_section(surface=surface, corner_vertices=[0, 3])
+    check(section.nb_corners() == 2 and section.nb_lines() == 2, "convert_surface_into_section keywords")
+    check_raises(
+        lambda: model.convert_surface_into_section(surface=surface, corner_vertices=[0.5]),
+        TypeError,
+        "corner_vertices takes integers",
+    )
+    check_raises(
+        lambda: model.component_mesh_vertex_point3D(surface=section.surfaces()[0], vertex=0),
+        basic.OpenGeodeDataError,
+        "component_mesh_vertex_point3D(surface=, vertex=) without 3D CRS",
+    )
+    check_raises(
+        lambda: model.component_mesh_vertex_point3D(corner=section.corners()[0], vertex=0),
+        basic.OpenGeodeDataError,
+        "component_mesh_vertex_point3D(corner=, vertex=) on a Section Corner",
+    )
+    check_raises(
+        lambda: model.component_mesh_vertex_point3D(line=section.lines()[0], vertex=0),
+        basic.OpenGeodeDataError,
+        "component_mesh_vertex_point3D(line=, vertex=) on a Section Line",
+    )
+    curve = mesh.EdgedCurve3D.create()
+    curve_builder = mesh.EdgedCurveBuilder3D.create(curve)
+    for coordinates in ([0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 2.0, 0.0]):
+        curve_builder.create_point(geometry.Point3D(coordinates))
+    curve_builder.create_edge_with_vertices(0, 1)
+    curve_builder.create_edge_with_vertices(1, 2)
+    wire = model.convert_curve_into_wire(curve=curve, corner_vertices=[1])
+    for corner in wire.corners():
+        point = model.component_mesh_vertex_point3D(corner=corner, vertex=0)
+        check(point.value(2) == 0.0, "component_mesh_vertex_point3D(corner=, vertex=) on a Wire Corner")
+    for line in wire.lines():
+        point = model.component_mesh_vertex_point3D(line=line, vertex=1)
+        check(point.value(0) == 1.0, "component_mesh_vertex_point3D(line=, vertex=) on a Wire Line")
+
+
 def test_model_vertex_identifier_and_registry():
     brep = model.BRep()
     builder = model.BRepBuilder(brep=brep)
@@ -1822,6 +1861,7 @@ def test_model():
     test_model_brep_topology()
     test_model_wire_topology()
     test_convert_curve_into_wire()
+    test_convert_surface_into_section()
     test_model_vertex_identifier_and_registry()
     test_model_physical_properties_and_mappings()
     test_model_helpers()

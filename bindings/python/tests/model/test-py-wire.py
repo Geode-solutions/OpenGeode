@@ -465,12 +465,13 @@ def test_convert_curve_vertices():
         == [0.0, 1.0, 6.0],
         "numpy int64 vertices",
     )
-    # The 3D positions are in the active CRS "position_3D"
+    # The 3D positions are in the active CRS COMPONENT_MESH_3D_CRS_NAME
     for line in wire.lines():
         manager = line.mesh().coordinate_reference_system_manager3D()
         check(
-            manager.active_coordinate_reference_system_name() == "position_3D",
-            "the 3D CRS position_3D is active",
+            manager.active_coordinate_reference_system_name()
+            == model.COMPONENT_MESH_3D_CRS_NAME,
+            "the 3D CRS COMPONENT_MESH_3D_CRS_NAME is active",
         )
         check(
             line.mesh().main_coordinate_reference_system_manager().active_coordinate_reference_system_name()
@@ -600,6 +601,55 @@ def test_wire_trajectory_point():
     )
 
 
+def test_component_mesh_vertex_point3D():
+    curve, _ = curve_chain(TRAJECTORY)
+    wire = model.convert_curve_into_wire(curve, [1])
+    # The Corners are on curve vertices: their 3D point is the curve point
+    abscissas = {0.0: 0, 1.0: 1, 6.0: 3}
+    for corner in wire.corners():
+        abscissa = corner.mesh().point(0).value(0)
+        check(
+            model.component_mesh_vertex_point3D(corner, 0).inexact_equal(
+                geom.Point3D(list(TRAJECTORY[abscissas[abscissa]]))
+            ),
+            "3D point of a Corner vertex",
+        )
+        check_raises(
+            lambda: model.component_mesh_vertex_point3D(corner, 1),
+            IndexError,
+            "a vertex out of the Corner mesh",
+        )
+    for line in wire.lines():
+        line_mesh = line.mesh()
+        for vertex in range(line_mesh.nb_vertices()):
+            abscissa = line_mesh.point(vertex).value(0)
+            check(
+                model.component_mesh_vertex_point3D(line=line, vertex=vertex).inexact_equal(
+                    model.wire_trajectory_point(wire, abscissa)
+                ),
+                "3D point of a Line vertex",
+            )
+        check_raises(
+            lambda: model.component_mesh_vertex_point3D(line, line_mesh.nb_vertices()),
+            IndexError,
+            "a vertex out of the Line mesh",
+        )
+        check_raises(
+            lambda: model.component_mesh_vertex_point3D(line, -1),
+            TypeError,
+            "a negative vertex",
+        )
+    corner_only = model.Wire()
+    builder = model.WireBuilder(corner_only)
+    corner = corner_only.corner(builder.add_corner())
+    builder.corner_mesh_builder(corner).create_point(geom.Point1D([1.0]))
+    check_raises(
+        lambda: model.component_mesh_vertex_point3D(corner, 0),
+        basic.OpenGeodeDataError,
+        "a Corner mesh without active 3D CRS",
+    )
+
+
 def test_convert_curve_errors():
     curve, curve_builder = curve_chain(TRAJECTORY)
     curve_builder.create_point(geom.Point3D([9.0, 9.0, 9.0]))
@@ -671,5 +721,6 @@ if __name__ == "__main__":
     test_convert_curve_attributes()
     test_convert_curve_errors()
     test_wire_trajectory_point()
+    test_component_mesh_vertex_point3D()
     test_builder_lifetime()
     test_repr()

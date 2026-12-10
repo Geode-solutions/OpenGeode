@@ -91,6 +91,8 @@ namespace geode
     void define_convert_model_meshes( pybind11::module& );
     void define_convert_to_mesh( pybind11::module& );
     void define_convert_to_wire( pybind11::module& );
+    void define_convert_to_section( pybind11::module& );
+    void define_component_mesh_point3d( pybind11::module& );
     void define_component_mensurations( pybind11::module& );
     void define_geometrical_operations_on_model( pybind11::module& );
     void define_component_mesh_polygons( pybind11::module& );
@@ -192,6 +194,8 @@ PYBIND11_MODULE( opengeode_py_model, module )
     geode::define_convert_model_meshes( module );
     geode::define_convert_to_mesh( module );
     geode::define_convert_to_wire( module );
+    geode::define_convert_to_section( module );
+    geode::define_component_mesh_point3d( module );
     geode::define_component_mensurations( module );
     geode::define_geometrical_operations_on_model( module );
     geode::define_component_mesh_polygons( module );
