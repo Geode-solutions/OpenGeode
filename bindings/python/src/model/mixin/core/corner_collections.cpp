@@ -67,6 +67,7 @@ namespace geode
 {
     void define_corner_collections( pybind11::module& module )
     {
+        PYTHON_CORNER_COLLECTIONS( 1 );
         PYTHON_CORNER_COLLECTIONS( 2 );
         PYTHON_CORNER_COLLECTIONS( 3 );
     }

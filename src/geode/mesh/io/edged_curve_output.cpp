@@ -72,10 +72,13 @@ namespace geode
     }
 
     template std::vector< std::string > opengeode_mesh_api save_edged_curve(
+        const EdgedCurve< 1 >&, std::string_view );
+    template std::vector< std::string > opengeode_mesh_api save_edged_curve(
         const EdgedCurve< 2 >&, std::string_view );
     template std::vector< std::string > opengeode_mesh_api save_edged_curve(
         const EdgedCurve< 3 >&, std::string_view );
-
+    template bool opengeode_mesh_api is_edged_curve_saveable(
+        const EdgedCurve< 1 >&, std::string_view );
     template bool opengeode_mesh_api is_edged_curve_saveable(
         const EdgedCurve< 2 >&, std::string_view );
     template bool opengeode_mesh_api is_edged_curve_saveable(

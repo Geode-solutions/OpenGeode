@@ -332,6 +332,15 @@ namespace geode
         impl_->archive_file( file );
     }
 
+    void ZipFile::archive_directory() const
+    {
+        for( const auto& file :
+            std::filesystem::directory_iterator( impl_->directory() ) )
+        {
+            impl_->archive_file( file.path().string() );
+        }
+    }
+
     void ZipFile::archive_files(
         absl::Span< const std::string_view > files ) const
     {

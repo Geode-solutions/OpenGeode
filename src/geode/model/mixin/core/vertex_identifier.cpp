@@ -1129,6 +1129,10 @@ namespace geode
     }
 
     template void opengeode_model_api VertexIdentifier::load_mesh_component(
+        const Corner1D&, BuilderKey /*key*/ );
+    template void opengeode_model_api VertexIdentifier::load_mesh_component(
+        const Line1D&, BuilderKey /*key*/ );
+    template void opengeode_model_api VertexIdentifier::load_mesh_component(
         const Corner2D&, BuilderKey /*key*/ );
     template void opengeode_model_api VertexIdentifier::load_mesh_component(
         const Corner3D&, BuilderKey /*key*/ );
@@ -1144,6 +1148,10 @@ namespace geode
         const Block3D&, BuilderKey /*key*/ );
 
     template void opengeode_model_api VertexIdentifier::register_mesh_component(
+        const Corner1D&, BuilderKey /*key*/ );
+    template void opengeode_model_api VertexIdentifier::register_mesh_component(
+        const Line1D&, BuilderKey /*key*/ );
+    template void opengeode_model_api VertexIdentifier::register_mesh_component(
         const Corner2D&, BuilderKey /*key*/ );
     template void opengeode_model_api VertexIdentifier::register_mesh_component(
         const Corner3D&, BuilderKey /*key*/ );
@@ -1158,6 +1166,12 @@ namespace geode
     template void opengeode_model_api VertexIdentifier::register_mesh_component(
         const Block3D&, BuilderKey /*key*/ );
 
+    template void opengeode_model_api
+        VertexIdentifier::unregister_mesh_component(
+            const Corner1D&, BuilderKey /*key*/ );
+    template void opengeode_model_api
+        VertexIdentifier::unregister_mesh_component(
+            const Line1D&, BuilderKey /*key*/ );
     template void opengeode_model_api
         VertexIdentifier::unregister_mesh_component(
             const Corner2D&, BuilderKey /*key*/ );

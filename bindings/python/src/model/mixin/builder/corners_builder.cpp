@@ -58,6 +58,7 @@ namespace geode
 {
     void define_corners_builder( pybind11::module& module )
     {
+        PYTHON_CORNERS_BUILDER( 1 );
         PYTHON_CORNERS_BUILDER( 2 );
         PYTHON_CORNERS_BUILDER( 3 );
     }

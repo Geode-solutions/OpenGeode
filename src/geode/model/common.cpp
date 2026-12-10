@@ -31,6 +31,8 @@
 #include <geode/model/representation/io/geode/geode_brep_time_series_input.hpp>
 #include <geode/model/representation/io/geode/geode_section_input.hpp>
 #include <geode/model/representation/io/geode/geode_section_output.hpp>
+#include <geode/model/representation/io/geode/geode_wire_input.hpp>
+#include <geode/model/representation/io/geode/geode_wire_output.hpp>
 
 namespace
 {
@@ -67,6 +69,19 @@ namespace
             geode::OpenGeodeSectionOutput >(
             geode::OpenGeodeSectionOutput::extension().data() );
     }
+
+    void register_wire_input()
+    {
+        geode::WireInputFactory::register_creator< geode::OpenGeodeWireInput >(
+            geode::OpenGeodeWireOutput::extension().data() );
+    }
+
+    void register_wire_output()
+    {
+        geode::WireOutputFactory::register_creator<
+            geode::OpenGeodeWireOutput >(
+            geode::OpenGeodeWireOutput::extension().data() );
+    }
 } // namespace
 
 namespace geode
@@ -76,9 +91,11 @@ namespace geode
         OpenGeodeMeshLibrary::initialize();
         register_brep_input();
         register_section_input();
+        register_wire_input();
         register_brep_time_series_input();
         register_brep_output();
         register_section_output();
+        register_wire_output();
         BitseryExtensions::register_functions(
             register_model_serialize_pcontext,
             register_model_deserialize_pcontext );

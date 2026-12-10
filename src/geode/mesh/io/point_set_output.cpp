@@ -72,10 +72,13 @@ namespace geode
     }
 
     template std::vector< std::string > opengeode_mesh_api save_point_set(
+        const PointSet< 1 >&, std::string_view );
+    template std::vector< std::string > opengeode_mesh_api save_point_set(
         const PointSet< 2 >&, std::string_view );
     template std::vector< std::string > opengeode_mesh_api save_point_set(
         const PointSet< 3 >&, std::string_view );
-
+    template bool opengeode_mesh_api is_point_set_saveable(
+        const PointSet< 1 >&, std::string_view );
     template bool opengeode_mesh_api is_point_set_saveable(
         const PointSet< 2 >&, std::string_view );
     template bool opengeode_mesh_api is_point_set_saveable(

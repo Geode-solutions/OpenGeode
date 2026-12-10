@@ -89,6 +89,7 @@ namespace geode
 {
     void define_edged_curve_io( pybind11::module& module )
     {
+        PYTHON_EDGED_CURVE_IO( 1 );
         PYTHON_EDGED_CURVE_IO( 2 );
         PYTHON_EDGED_CURVE_IO( 3 );
     }

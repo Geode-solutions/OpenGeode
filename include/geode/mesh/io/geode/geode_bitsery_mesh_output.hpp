@@ -80,7 +80,7 @@
                                                                                \
         BITSERY_WRITE( Mesh< dimension > )                                     \
     };                                                                         \
-    ALIAS_2D_AND_3D( OpenGeode##Mesh##Output )
+    ALIAS_1D_AND_2D_AND_3D( OpenGeode##Mesh##Output )
 
 #define BITSERY_OUTPUT_MESH_NO_DIMENSION( Mesh )                               \
     class OpenGeode##Mesh##Output : public Mesh##Output                        \

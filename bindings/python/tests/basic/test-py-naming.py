@@ -20,8 +20,8 @@
 # SOFTWARE.
 
 
-"""Naming conventions of the public API: dimensions are suffixed with 2D or 3D
-(never 2d or 3d) and the enums have CamelCase class names."""
+"""Naming conventions of the public API: dimensions are suffixed with 1D, 2D or 3D
+(never 1d, 2d or 3d) and the enums have CamelCase class names."""
 
 import enum
 import inspect
@@ -46,7 +46,7 @@ RENAMED_FUNCTIONS = {
     "convert_triangulated_surface2d_into_3d": "convert_triangulated_surface2D_into_3D",
     "convert_triangulated_surface3d_into_2d": "convert_triangulated_surface3D_into_2D",
 }
-LOWERCASE_DIMENSION = re.compile(r"[a-z_][23]d(_|$)")
+LOWERCASE_DIMENSION = re.compile(r"[a-z_][123]d(_|$)")
 
 
 def check(condition, message):
@@ -77,13 +77,13 @@ def test_renamed_functions():
 
 
 def test_dimension_suffix():
-    # 2d and 3d in the name of a function or a class (argument names such as
+    # 1d, 2d and 3d in the name of a function or a class (argument names such as
     # surface3d are variables, not part of this convention)
     for module, owner, name, member in public_members():
         check(
             not LOWERCASE_DIMENSION.search(name),
             f"{module.__name__}.{(owner.__name__ + '.') if owner else ''}{name}: "
-            "dimensions are suffixed with 2D or 3D",
+            "dimensions are suffixed with 1D, 2D or 3D",
         )
 
 

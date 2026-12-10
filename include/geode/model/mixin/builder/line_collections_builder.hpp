@@ -74,5 +74,5 @@ namespace geode
     private:
         LineCollections< dimension >& line_collections_;
     };
-    ALIAS_2D_AND_3D( LineCollectionsBuilder );
+    ALIAS_1D_AND_2D_AND_3D( LineCollectionsBuilder );
 } // namespace geode

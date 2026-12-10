@@ -78,7 +78,8 @@ namespace geode
                 PolygonalSurface2D, PolygonalSurface3D, RegularGrid2D,
                 RegularGrid3D, TetrahedralSolid3D, PolyhedralSolid3D,
                 HybridSolid3D, SurfaceMesh2D, SurfaceMesh3D, SolidMesh3D,
-                EdgedCurve2D, EdgedCurve3D, Graph, PointSet2D, PointSet3D >,
+                EdgedCurve1D, EdgedCurve2D, EdgedCurve3D, Graph, PointSet1D,
+                PointSet2D, PointSet3D >,
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),
             "Return the mesh as its most derived bound class (e.g. a "
             "SurfaceMesh3D that is a triangulated surface as a "

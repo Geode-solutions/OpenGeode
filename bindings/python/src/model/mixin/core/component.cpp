@@ -45,6 +45,7 @@ namespace geode
 {
     void define_component( pybind11::module& module )
     {
+        PYTHON_COMPONENT( 1 );
         PYTHON_COMPONENT( 2 );
         PYTHON_COMPONENT( 3 );
     }

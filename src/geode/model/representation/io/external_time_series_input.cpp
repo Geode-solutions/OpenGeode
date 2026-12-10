@@ -24,6 +24,7 @@
 #include <geode/model/representation/io/external_time_series_input.hpp>
 
 #include <geode/basic/bitsery_archive.hpp>
+#include <geode/basic/detail/file_content.hpp>
 #include <geode/basic/filename.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/timer.hpp>

@@ -1282,6 +1282,53 @@ def test_model_section_topology():
     check_raises(model.Section().bounding_box, basic.OpenGeodeDataError, "bounding_box of an empty Section raises")
 
 
+def test_model_wire():
+    wire = model.Wire()
+    builder = model.WireBuilder(wire)
+    corners = [wire.corner(builder.add_corner()) for _ in range(2)]
+    line = wire.line(builder.add_line())
+    for corner, abscissa in zip(corners, (0.0, 2.0)):
+        builder.corner_mesh_builder(corner).create_point(geometry.Point1D([abscissa]))
+    line_builder = builder.line_mesh_builder(line)
+    line_builder.create_point(geometry.Point1D([0.0]))
+    line_builder.create_point(geometry.Point1D([2.0]))
+    line_builder.create_edge_with_vertices(0, 1)
+    for corner in corners:
+        builder.add_corner_line_boundary_relationship(corner, line)
+    check(len(wire.boundary_corners(line)) == 2 and len(wire.incident_lines(corners[0])) == 1, "wire boundaries and incidences")
+    check(wire.is_line_boundary(corners[0], line) and wire.nb_internal_corners_of_line(line) == 0, "wire boundary and internal checks")
+    boundary = builder.add_model_boundary()
+    builder.add_corner_in_model_boundary(corners[0], wire.model_boundary(boundary))
+    check(names(wire.model_boundary_items(wire.model_boundary(boundary))) == [corners[0].id().string()], "model boundary items are corners in a Wire")
+    check(isinstance(wire.wire_component(boundary), model.ModelBoundary1D), "wire_component")
+    box = wire.bounding_box()
+    check(box.min().value(0) == 0.0 and box.max().value(0) == 2.0, "wire bounding box is in the native 1D coordinates")
+    check_raises(model.Wire().bounding_box, basic.OpenGeodeDataError, "bounding_box of an empty Wire raises")
+    check(wire.native_extension() == "og_wire", "Wire native extension")
+    check_raises(lambda: model.WireBuilder(wire).copy(wire), basic.OpenGeodeDataError, "Wire copy into a non-empty Wire raises")
+    with tempfile.TemporaryDirectory() as directory:
+        filename = os.path.join(directory, "line.og_wire")
+        check(model.save_wire(wire, filename) == [filename] and len(model.load_wire(filename)) == 1, "wire io")
+        check(model.is_wire_saveable(wire, filename) and str(model.is_wire_loadable(filename)) == "100%", "wire io checks")
+        check_raises(lambda: model.load_wire(filename + ".unknown"), basic.OpenGeodeDataError, "loading an unknown Wire format raises")
+    # convert_curve_into_wire: vertices by index, abscissas by convert_curve_into_wire_at_abscissas
+    curve = mesh.EdgedCurve3D.create()
+    curve_builder = mesh.EdgedCurveBuilder3D.create(curve)
+    for coordinates in ([0, 0, 0], [3, 0, 0], [3, 4, 0]):
+        curve_builder.create_point(geometry.Point3D(coordinates))
+    curve_builder.create_edge_with_vertices(0, 1)
+    curve_builder.create_edge_with_vertices(1, 2)
+    by_vertex = model.convert_curve_into_wire(curve, [1])
+    by_abscissa = model.convert_curve_into_wire_at_abscissas(curve, [5.5])
+    check((by_vertex.nb_corners(), by_vertex.nb_lines()) == (3, 2), "an integer is a curve vertex")
+    check(by_vertex.bounding_box().max().value(0) == 7.0, "the abscissa is the 3D length along the curve")
+    check(by_abscissa.nb_corners() == 3 and sorted(line.mesh().nb_vertices() for line in by_abscissa.lines()) == [2, 3], "a float is an abscissa, a vertex is inserted")
+    check_raises(lambda: model.convert_curve_into_wire(curve, [3]), IndexError, "a Corner vertex out of the curve raises")
+    check_raises(lambda: model.convert_curve_into_wire(curve, [-1]), IndexError, "a negative Corner vertex raises")
+    check_raises(lambda: model.convert_curve_into_wire(curve, [1.0]), TypeError, "a float Corner vertex raises")
+    check_raises(lambda: model.convert_curve_into_wire_at_abscissas(curve, [8.0]), basic.OpenGeodeDataError, "an abscissa outside the curve raises")
+
+
 def test_model():
     model.OpenGeodeModelLibrary.initialize()
     test_model_relationships()
@@ -1294,6 +1341,7 @@ def test_model():
     test_model_polygon_helpers()
     test_model_time_series_and_io()
     test_model_section_topology()
+    test_model_wire()
 
 
 if __name__ == "__main__":

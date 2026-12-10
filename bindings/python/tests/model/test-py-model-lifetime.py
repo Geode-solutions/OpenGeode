@@ -75,6 +75,24 @@ def test_section_builder_keeps_section_alive():
     line_builder.create_point(geom.Point2D([0, 0]))
 
 
+def test_wire_builder_keeps_wire_alive():
+    wire = model.Wire()
+    wire_ref = weakref.ref(wire)
+    builder = model.WireBuilder(wire)
+    del wire
+    gc.collect()
+    check(wire_ref() is not None, "WireBuilder should keep its Wire alive")
+    line_id = builder.add_line()
+    line_builder = builder.line_mesh_builder(wire_ref().line(line_id))
+    del builder
+    gc.collect()
+    check(wire_ref() is not None, "Line mesh builder should keep the Wire alive")
+    line_builder.create_point(geom.Point1D([0]))
+    del line_builder
+    gc.collect()
+    check(wire_ref() is None, "Wire should be released with its builders")
+
+
 def test_helpers_keep_brep_alive():
     box = geom.BoundingBox3D()
     box.add_point(geom.Point3D([0, 0, 0]))
@@ -263,6 +281,7 @@ if __name__ == "__main__":
     model.OpenGeodeModelLibrary.initialize()
     test_brep_builder_keeps_brep_alive()
     test_section_builder_keeps_section_alive()
+    test_wire_builder_keeps_wire_alive()
     test_helpers_keep_brep_alive()
     brep = model.BRep()
     check_removal(
@@ -294,3 +313,16 @@ if __name__ == "__main__":
     )
     check_removal_documentation(model.BRepBuilder, ["corner", "line", "surface", "block"])
     check_removal_documentation(model.SectionBuilder, ["corner", "line", "surface"])
+    wire = model.Wire()
+    check_removal_by_uuid_cleanup(
+        "Wire", wire, model.WireBuilder(wire), ["corner", "line"], geom.Point1D([1]),
+    )
+    wire = model.Wire()
+    check_removal(
+        "Wire", wire, model.WireBuilder(wire), ["corner", "line"], geom.Point1D([1]),
+    )
+    wire = model.Wire()
+    check_removal_of_another_kind(
+        "Wire", wire, model.WireBuilder(wire), ["corner", "line"]
+    )
+    check_removal_documentation(model.WireBuilder, ["corner", "line"])

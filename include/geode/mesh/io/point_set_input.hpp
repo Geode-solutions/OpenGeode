@@ -70,7 +70,7 @@ namespace geode
         {
         }
     };
-    ALIAS_2D_AND_3D( PointSetInput );
+    ALIAS_1D_AND_2D_AND_3D( PointSetInput );
 
     template < index_t dimension >
     [[nodiscard]] AdditionalFiles point_set_additional_files(
@@ -86,5 +86,5 @@ namespace geode
     template < index_t dimension >
     using PointSetInputFactory =
         Factory< std::string, PointSetInput< dimension >, std::string_view >;
-    ALIAS_2D_AND_3D( PointSetInputFactory );
+    ALIAS_1D_AND_2D_AND_3D( PointSetInputFactory );
 } // namespace geode

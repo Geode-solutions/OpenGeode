@@ -113,5 +113,5 @@ namespace geode
     private:
         Corners< dimension >& corners_;
     };
-    ALIAS_2D_AND_3D( CornersBuilder );
+    ALIAS_1D_AND_2D_AND_3D( CornersBuilder );
 } // namespace geode

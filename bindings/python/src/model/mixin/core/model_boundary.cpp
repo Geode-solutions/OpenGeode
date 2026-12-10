@@ -31,7 +31,9 @@
     pybind11::class_< ModelBoundary##dimension##D, Component##dimension##D,    \
         pybind11::smart_holder >( module, name##dimension.c_str(),             \
         "Collection component grouping the components (Surfaces in a BRep, "   \
-        "Lines in a Section) that form a boundary of the model; its items "    \
+        "Lines in a Section, Corners in a Wire) that form a boundary of the "  \
+        "model; "                                                              \
+        "its items "                                                           \
         "are given by model_boundary_items()" )                                \
         .def( "component_id", &ModelBoundary##dimension##D::component_id,      \
             "Return the ComponentID (type and uuid) of the component" )        \
@@ -44,6 +46,7 @@ namespace geode
 {
     void define_model_boundary( pybind11::module& module )
     {
+        PYTHON_MODEL_BOUNDARY( 1 );
         PYTHON_MODEL_BOUNDARY( 2 );
         PYTHON_MODEL_BOUNDARY( 3 );
     }

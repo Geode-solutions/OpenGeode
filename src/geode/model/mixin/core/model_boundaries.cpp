@@ -283,6 +283,7 @@ namespace geode
         return this->impl_.component();
     }
 
+    template class opengeode_model_api ModelBoundaries< 1 >;
     template class opengeode_model_api ModelBoundaries< 2 >;
     template class opengeode_model_api ModelBoundaries< 3 >;
 } // namespace geode

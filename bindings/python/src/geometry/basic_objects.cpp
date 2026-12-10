@@ -364,6 +364,7 @@ namespace geode
             .value( "parallel", POSITION::parallel )
             .finalize();
 
+        PYTHON_SEGMENT( 1 );
         PYTHON_SEGMENT( 2 );
         PYTHON_SEGMENT( 3 );
         PYTHON_INFINITE_LINE( 2 );

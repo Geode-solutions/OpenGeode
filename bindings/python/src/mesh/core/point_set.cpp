@@ -57,6 +57,7 @@ namespace geode
 {
     void define_point_set( pybind11::module& module )
     {
+        PYTHON_POINT_SET( 1 );
         PYTHON_POINT_SET( 2 );
         PYTHON_POINT_SET( 3 );
     }

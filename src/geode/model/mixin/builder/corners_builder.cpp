@@ -153,6 +153,7 @@ namespace geode
             .steal_mesh( typename Corner< dimension >::CornersBuilderKey{} );
     }
 
+    template class opengeode_model_api CornersBuilder< 1 >;
     template class opengeode_model_api CornersBuilder< 2 >;
     template class opengeode_model_api CornersBuilder< 3 >;
 } // namespace geode

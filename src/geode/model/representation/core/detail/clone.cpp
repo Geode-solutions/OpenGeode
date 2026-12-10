@@ -34,6 +34,7 @@
 #include <geode/model/mixin/core/surface_collection.hpp>
 #include <geode/model/representation/core/brep.hpp>
 #include <geode/model/representation/core/section.hpp>
+#include <geode/model/representation/core/wire.hpp>
 
 namespace
 {
@@ -160,7 +161,7 @@ namespace
     }
 
     template < typename Model >
-    geode::ModelCopyMapping model_clone_mappings( const Model& model )
+    geode::ModelCopyMapping common_clone_mappings( const Model& model )
     {
         geode::ModelCopyMapping clone_mapping;
         clone_mapping.emplace(
@@ -176,14 +177,21 @@ namespace
             geode::LineCollection< Model::dim >::component_type_static(),
             clone_line_collection_mapping( model ) );
         clone_mapping.emplace(
+            geode::ModelBoundary< Model::dim >::component_type_static(),
+            clone_model_boundary_mapping( model ) );
+        return clone_mapping;
+    }
+
+    template < typename Model >
+    geode::ModelCopyMapping model_clone_mappings( const Model& model )
+    {
+        auto clone_mapping = common_clone_mappings( model );
+        clone_mapping.emplace(
             geode::Surface< Model::dim >::component_type_static(),
             clone_surface_mapping( model ) );
         clone_mapping.emplace(
             geode::SurfaceCollection< Model::dim >::component_type_static(),
             clone_surface_collection_mapping( model ) );
-        clone_mapping.emplace(
-            geode::ModelBoundary< Model::dim >::component_type_static(),
-            clone_model_boundary_mapping( model ) );
         return clone_mapping;
     }
 } // namespace
@@ -195,6 +203,11 @@ namespace geode
         ModelCopyMapping section_clone_mapping( const Section& section )
         {
             return model_clone_mappings( section );
+        }
+
+        ModelCopyMapping wire_clone_mapping( const Wire& wire )
+        {
+            return common_clone_mappings( wire );
         }
 
         ModelCopyMapping brep_clone_mapping( const BRep& brep )

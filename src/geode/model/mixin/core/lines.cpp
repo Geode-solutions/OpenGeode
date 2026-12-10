@@ -339,6 +339,7 @@ namespace geode
         return this->impl_.component();
     }
 
+    template class opengeode_model_api Lines< 1 >;
     template class opengeode_model_api Lines< 2 >;
     template class opengeode_model_api Lines< 3 >;
 } // namespace geode

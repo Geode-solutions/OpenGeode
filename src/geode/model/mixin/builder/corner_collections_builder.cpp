@@ -101,6 +101,7 @@ namespace geode
                             dimension >::CornerCollectionsBuilderKey{} );
     }
 
+    template class opengeode_model_api CornerCollectionsBuilder< 1 >;
     template class opengeode_model_api CornerCollectionsBuilder< 2 >;
     template class opengeode_model_api CornerCollectionsBuilder< 3 >;
 } // namespace geode

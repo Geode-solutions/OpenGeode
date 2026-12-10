@@ -49,6 +49,8 @@ def fill(mesh_builder, nb_vertices, dimension):
             geometry.Point3D(coordinates)
             if dimension == 3
             else geometry.Point2D(coordinates)
+            if dimension == 2
+            else geometry.Point1D(coordinates)
         )
 
 
@@ -78,6 +80,17 @@ def build_section():
     fill(builder.surface_mesh_builder(surface), 4, 2)
     builder.create_unique_vertices(2)
     return section, builder, [corner, line, surface]
+
+
+def build_wire():
+    wire = model.Wire()
+    builder = model.WireBuilder(wire)
+    corner = wire.corner(builder.add_corner())
+    line = wire.line(builder.add_line())
+    fill(builder.corner_mesh_builder(corner), 1, 1)
+    fill(builder.line_mesh_builder(line), 3, 1)
+    builder.create_unique_vertices(2)
+    return wire, builder, [corner, line]
 
 
 def foreign_component(builder_class, model_class, add):
@@ -154,6 +167,14 @@ def test_section():
         model.SectionBuilder, model.Section, lambda m, b: m.corner(b.add_corner()).component_id()
     )
     check_model("Section", section, builder, components, [1, 3, 4], foreign)
+
+
+def test_wire():
+    wire, builder, components = build_wire()
+    foreign = foreign_component(
+        model.WireBuilder, model.Wire, lambda m, b: m.corner(b.add_corner()).component_id()
+    )
+    check_model("Wire", wire, builder, components, [1, 3], foreign)
 
 
 def test_removed_component():
@@ -277,12 +298,16 @@ def test_model_is_the_given_object():
     section = model.Section()
     if model.SectionBuilder(section)._model is not section:
         raise ValueError("[Test] The builder should remember the given Section")
+    wire = model.Wire()
+    if model.WireBuilder(wire)._model is not wire:
+        raise ValueError("[Test] The builder should remember the given Wire")
 
 
 if __name__ == "__main__":
     model.OpenGeodeModelLibrary.initialize()
     test_brep()
     test_section()
+    test_wire()
     test_removed_component()
     test_keyword_arguments_and_builder_attributes()
     test_standalone_identifier()

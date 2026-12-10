@@ -66,6 +66,16 @@ namespace bitsery
                   geode::BlockCollection3D >
         {
         };
+
+        template <>
+        struct PolymorphicBaseClass< geode::Component1D >
+            : PolymorphicDerivedClasses< geode::Corner1D,
+                  geode::Line1D,
+                  geode::ModelBoundary1D,
+                  geode::CornerCollection1D,
+                  geode::LineCollection1D >
+        {
+        };
     } // namespace ext
 } // namespace bitsery
 
@@ -83,6 +93,8 @@ namespace
             bitsery::ext::PolymorphicClassesList< geode::Component2D >{} );
         context.registerBasesList< Serializer >(
             bitsery::ext::PolymorphicClassesList< geode::Component3D >{} );
+        context.registerBasesList< Serializer >(
+            bitsery::ext::PolymorphicClassesList< geode::Component1D >{} );
     } // namespace )
 } // namespace
 

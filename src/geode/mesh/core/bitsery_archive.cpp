@@ -58,7 +58,8 @@ namespace bitsery
                   geode::PointSet3D,
                   geode::SurfaceMesh2D,
                   geode::SurfaceMesh3D,
-                  geode::SolidMesh3D >
+                  geode::SolidMesh3D,
+                  geode::PointSet1D >
         {
         };
 
@@ -66,7 +67,8 @@ namespace bitsery
         struct PolymorphicBaseClass< geode::Graph >
             : PolymorphicDerivedClasses< geode::OpenGeodeGraph,
                   geode::EdgedCurve2D,
-                  geode::EdgedCurve3D >
+                  geode::EdgedCurve3D,
+                  geode::EdgedCurve1D >
         {
         };
 
@@ -91,6 +93,18 @@ namespace bitsery
         template <>
         struct PolymorphicBaseClass< geode::EdgedCurve3D >
             : PolymorphicDerivedClasses< geode::OpenGeodeEdgedCurve3D >
+        {
+        };
+
+        template <>
+        struct PolymorphicBaseClass< geode::PointSet1D >
+            : PolymorphicDerivedClasses< geode::OpenGeodePointSet1D >
+        {
+        };
+
+        template <>
+        struct PolymorphicBaseClass< geode::EdgedCurve1D >
+            : PolymorphicDerivedClasses< geode::OpenGeodeEdgedCurve1D >
         {
         };
 
@@ -185,6 +199,11 @@ namespace bitsery
         BITSERY_CLASS_NAME( geode::OpenGeodePointSet2D, "OpenGeodePointSet2D" );
         BITSERY_CLASS_NAME( geode::PointSet3D, "PointSet3D" );
         BITSERY_CLASS_NAME( geode::OpenGeodePointSet3D, "OpenGeodePointSet3D" );
+        BITSERY_CLASS_NAME( geode::EdgedCurve1D, "EdgedCurve1D" );
+        BITSERY_CLASS_NAME(
+            geode::OpenGeodeEdgedCurve1D, "OpenGeodeEdgedCurve1D" );
+        BITSERY_CLASS_NAME( geode::PointSet1D, "PointSet1D" );
+        BITSERY_CLASS_NAME( geode::OpenGeodePointSet1D, "OpenGeodePointSet1D" );
         BITSERY_CLASS_NAME( geode::SurfaceMesh2D, "SurfaceMesh2D" );
         BITSERY_CLASS_NAME( geode::SurfaceMesh3D, "SurfaceMesh3D" );
         BITSERY_CLASS_NAME( geode::PolygonalSurface2D, "PolygonalSurface2D" );

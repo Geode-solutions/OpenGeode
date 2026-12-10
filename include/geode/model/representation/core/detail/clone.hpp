@@ -30,6 +30,7 @@ namespace geode
 {
     class Section;
     class BRep;
+    class Wire;
 } // namespace geode
 
 namespace geode
@@ -38,6 +39,9 @@ namespace geode
     {
         [[nodiscard]] ModelCopyMapping opengeode_model_api
             section_clone_mapping( const Section& model );
+
+        [[nodiscard]] ModelCopyMapping opengeode_model_api wire_clone_mapping(
+            const Wire& model );
 
         [[nodiscard]] ModelCopyMapping opengeode_model_api brep_clone_mapping(
             const BRep& model );

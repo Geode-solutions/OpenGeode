@@ -70,7 +70,7 @@ namespace geode
         {
         }
     };
-    ALIAS_2D_AND_3D( EdgedCurveInput );
+    ALIAS_1D_AND_2D_AND_3D( EdgedCurveInput );
 
     template < index_t dimension >
     [[nodiscard]] AdditionalFiles edged_curve_additional_files(
@@ -87,5 +87,5 @@ namespace geode
     template < index_t dimension >
     using EdgedCurveInputFactory =
         Factory< std::string, EdgedCurveInput< dimension >, std::string_view >;
-    ALIAS_2D_AND_3D( EdgedCurveInputFactory );
+    ALIAS_1D_AND_2D_AND_3D( EdgedCurveInputFactory );
 } // namespace geode

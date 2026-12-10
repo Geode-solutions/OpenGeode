@@ -285,6 +285,7 @@ namespace geode
         return this->impl_.component();
     }
 
+    template class opengeode_model_api LineCollections< 1 >;
     template class opengeode_model_api LineCollections< 2 >;
     template class opengeode_model_api LineCollections< 3 >;
 } // namespace geode

@@ -84,5 +84,5 @@ namespace geode
         template < typename Archive >
         void serialize( Archive& serializer );
     };
-    ALIAS_2D_AND_3D( LineCollection );
+    ALIAS_1D_AND_2D_AND_3D( LineCollection );
 } // namespace geode

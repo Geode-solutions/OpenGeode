@@ -148,7 +148,7 @@ namespace geode
                 pybind11::arg( "component_vertex" ),
                 "Return the unique vertex of the component vertex, NO_ID if "
                 "the vertex is not identified with any unique vertex. For a "
-                "BRep or a Section, raise an OpenGeodeDataError if the "
+                "BRep, a Section or a Wire, raise an OpenGeodeDataError if the "
                 "component is not a mesh component of the model and an "
                 "IndexError if the vertex is not in its mesh; a "
                 "VertexIdentifier alone does not know the meshes: the "

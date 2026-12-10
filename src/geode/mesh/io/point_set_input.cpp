@@ -101,26 +101,32 @@ namespace geode
         return input->object_priority();
     }
 
+    template std::vector< std::unique_ptr< PointSet< 1 > > >
+        opengeode_mesh_api load_point_set( const MeshImpl&, std::string_view );
     template std::vector< std::unique_ptr< PointSet< 2 > > >
         opengeode_mesh_api load_point_set( const MeshImpl&, std::string_view );
     template std::vector< std::unique_ptr< PointSet< 3 > > >
         opengeode_mesh_api load_point_set( const MeshImpl&, std::string_view );
-
+    template std::vector< std::unique_ptr< PointSet< 1 > > >
+        opengeode_mesh_api load_point_set( std::string_view );
     template std::vector< std::unique_ptr< PointSet< 2 > > >
         opengeode_mesh_api load_point_set( std::string_view );
     template std::vector< std::unique_ptr< PointSet< 3 > > >
         opengeode_mesh_api load_point_set( std::string_view );
-
+    template AdditionalFiles opengeode_mesh_api point_set_additional_files< 1 >(
+        std::string_view );
     template AdditionalFiles opengeode_mesh_api point_set_additional_files< 2 >(
         std::string_view );
     template AdditionalFiles opengeode_mesh_api point_set_additional_files< 3 >(
         std::string_view );
-
+    template Percentage opengeode_mesh_api is_point_set_loadable< 1 >(
+        std::string_view );
     template Percentage opengeode_mesh_api is_point_set_loadable< 2 >(
         std::string_view );
     template Percentage opengeode_mesh_api is_point_set_loadable< 3 >(
         std::string_view );
-
+    template index_t opengeode_mesh_api point_set_object_priority< 1 >(
+        std::string_view );
     template index_t opengeode_mesh_api point_set_object_priority< 2 >(
         std::string_view );
     template index_t opengeode_mesh_api point_set_object_priority< 3 >(
