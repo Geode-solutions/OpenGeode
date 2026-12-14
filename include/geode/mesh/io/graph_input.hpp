@@ -43,6 +43,8 @@ namespace geode
      * The adequate loader is called depending on the filename extension.
      * @param[in] impl Data structure implementation.
      * @param[in] filename Path to the file to load.
+     * @return All the objects held by the file (geode::load_one extracts
+     * the only one).
      */
     [[nodiscard]] std::vector< std::unique_ptr< Graph > > opengeode_mesh_api
         load_graph( const MeshImpl& impl, std::string_view filename );
@@ -52,6 +54,8 @@ namespace geode
      * The adequate loader is called depending on the filename extension.
      * Default data structure implémentation is used.
      * @param[in] filename Path to the file to load.
+     * @return All the objects held by the file (geode::load_one extracts
+     * the only one).
      */
     [[nodiscard]] std::vector< std::unique_ptr< Graph > >
         opengeode_mesh_api load_graph( std::string_view filename );
