@@ -50,7 +50,9 @@
         "Load the point set objects of the file, with the default data "       \
         "structure, and return them as a list; raise an error if the file "    \
         "cannot be read. A file can hold several objects: "                    \
-        "load_one(objects, filename) returns the only one" );                  \
+        "load_one(objects, filename) returns the only one; "                   \
+        "opengeode.load(PointSet" #dimension                                   \
+        "D, filename) loads it directly" );                                    \
     const auto priority##dimension =                                           \
         "point_set_object_priority" + std::to_string( dimension ) + "D";       \
     module.def( priority##dimension.c_str(),                                   \

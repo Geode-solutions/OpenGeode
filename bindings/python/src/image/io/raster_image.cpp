@@ -48,7 +48,9 @@
         pybind11::arg( "filename" ),                                           \
         "Load the raster images of the file and return them as a list. Raise " \
         "an error if the file cannot be read. A file can hold several "        \
-        "objects: load_one(objects, filename) returns the only one" );         \
+        "objects: load_one(objects, filename) returns the only one; "          \
+        "opengeode.load(RasterImage" #dimension                                \
+        "D, filename) loads it directly" );                                    \
     const auto priority##dimension =                                           \
         "raster_image_object_priority" + std::to_string( dimension ) + "D";    \
     module.def( priority##dimension.c_str(),                                   \

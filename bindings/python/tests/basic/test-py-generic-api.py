@@ -412,6 +412,18 @@ def check_load_one():
         raise ValueError("[Test] load_one should return the only object")
 
 
+def check_loader_docstrings():
+    # Every load_* function points to the generic load of its exact class
+    for cls in TYPES:
+        function = og.type_operation(cls, "load")
+        expected = f"opengeode.load({cls.__name__}, filename)"
+        if expected not in function.__doc__:
+            raise ValueError(
+                f"[Test] {function.__name__} doc should mention {expected}: "
+                f"{function.__doc__}"
+            )
+
+
 # --- Registry extension by a downstream type ---------------------------------
 
 
@@ -826,5 +838,6 @@ if __name__ == "__main__":
     check_attribute_fallbacks()
     check_builders()
     check_load_one()
+    check_loader_docstrings()
     check_attributes_by_name()
     check_logger_functions()

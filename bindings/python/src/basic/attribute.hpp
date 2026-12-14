@@ -217,7 +217,9 @@ namespace geode
                 },
                 pybind11::arg( "element" ),
                 "Return the value of the element at the given index. Raise "
-                "IndexError if a variable attribute has no such element" );
+                "IndexError if a variable attribute has no such element. To "
+                "read every element, call values_array() on a variable "
+                "attribute: one numpy call instead of a Python loop" );
         const auto constant_name = absl::StrCat( "ConstantAttribute", typestr );
         pybind11::class_< ConstantAttribute< type >, ReadOnlyAttribute< type >,
             std::shared_ptr< ConstantAttribute< type > > >( module,
@@ -247,7 +249,9 @@ namespace geode
                 },
                 pybind11::arg( "element" ), pybind11::arg( "value" ),
                 "Set the value of the element at the given index. Raise "
-                "IndexError if there is no such element" )
+                "IndexError if there is no such element. To set every "
+                "element, call set_values_array(values) once instead of "
+                "looping" )
             .def( "default_values", &VariableAttribute< type >::default_values,
                 "Return the default value and the no-value marker of the "
                 "attribute" )
@@ -258,7 +262,7 @@ namespace geode
                 "of the attribute) and shape (n, k) of float64 for an "
                 "attribute whose values are arrays or vectors of k floats. "
                 "The array is a copy: later changes of the attribute do not "
-                "modify it" )
+                "modify it. Prefer it to value(i) in a Python loop" )
             .def( "set_values_array", &attribute_set_values_array< type >,
                 pybind11::arg( "values" ),
                 "Set the values of all the elements from a numpy array of "
@@ -276,7 +280,8 @@ namespace geode
                 "whatever its dtype and shape (for example []), is accepted if "
                 "the attribute has no element. Raise ValueError if the array "
                 "has another shape or dtype, or a value that does not fit the "
-                "type, in which case the attribute is not modified" );
+                "type, in which case the attribute is not modified. Prefer it "
+                "to set_value(i, v) in a Python loop" );
         const auto sparse_name = absl::StrCat( "SparseAttribute", typestr );
         pybind11::class_< SparseAttribute< type >, ReadOnlyAttribute< type >,
             std::shared_ptr< SparseAttribute< type > > >( module,
@@ -459,7 +464,10 @@ namespace geode
                 pybind11::arg( "step" ), pybind11::arg( "element" ),
                 "Return the value of the element at the step. Raise "
                 "IndexError if the step is not in [0, nb_time_steps) or the "
-                "element is out of range of a variable step attribute" )
+                "element is out of range of a variable step attribute. To "
+                "read every element of a variable step, call "
+                "step_attribute(step).values_array() instead of a Python "
+                "loop" )
             .def(
                 "element_values",
                 []( const AttributeTimeSeries< type >& series,
@@ -474,6 +482,8 @@ namespace geode
                 pybind11::arg( "element" ),
                 "Return the values of the element at all the steps. Raise "
                 "IndexError if the element is out of range of a variable "
-                "step attribute" );
+                "step attribute. To read every element at every step, call "
+                "step_attribute(step).values_array() for each variable step "
+                "instead of a Python loop over the elements" );
     }
 } // namespace geode
