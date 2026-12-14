@@ -57,6 +57,7 @@
 #include <geode/mesh/core/internal/surface_mesh_impl.hpp>
 #include <geode/mesh/core/mesh_factory.hpp>
 #include <geode/mesh/core/polygonal_surface.hpp>
+#include <geode/mesh/core/regular_grid_surface.hpp>
 #include <geode/mesh/core/surface_edges.hpp>
 #include <geode/mesh/core/texture2d.hpp>
 #include <geode/mesh/core/texture_storage.hpp>
@@ -1322,6 +1323,13 @@ namespace geode
     std::unique_ptr< SurfaceMesh< dimension > >
         SurfaceMesh< dimension >::clone() const
     {
+        if constexpr( dimension == 2 )
+        {
+            if( type_name() == RegularGrid2D::type_name_static() )
+            {
+                return dynamic_cast< const RegularGrid2D& >( *this ).clone();
+            }
+        }
         auto clone = create( impl_name() );
         auto builder = SurfaceMeshBuilder< dimension >::create( *clone );
         builder->copy_identifier( *this );

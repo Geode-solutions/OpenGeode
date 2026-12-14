@@ -61,6 +61,7 @@
 #include <geode/mesh/core/internal/solid_mesh_impl.hpp>
 #include <geode/mesh/core/mesh_factory.hpp>
 #include <geode/mesh/core/polyhedral_solid.hpp>
+#include <geode/mesh/core/regular_grid_solid.hpp>
 #include <geode/mesh/core/solid_edges.hpp>
 #include <geode/mesh/core/solid_facets.hpp>
 #include <geode/mesh/core/texture3d.hpp>
@@ -1988,6 +1989,13 @@ namespace geode
     std::unique_ptr< SolidMesh< dimension > >
         SolidMesh< dimension >::clone() const
     {
+        if constexpr( dimension == 3 )
+        {
+            if( type_name() == RegularGrid3D::type_name_static() )
+            {
+                return dynamic_cast< const RegularGrid3D& >( *this ).clone();
+            }
+        }
         auto clone = create( impl_name() );
         auto builder = SolidMeshBuilder< dimension >::create( *clone );
         builder->copy_identifier( *this );

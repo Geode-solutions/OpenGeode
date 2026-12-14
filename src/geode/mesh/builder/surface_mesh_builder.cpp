@@ -33,6 +33,7 @@
 #include <geode/mesh/builder/mesh_builder_factory.hpp>
 #include <geode/mesh/builder/surface_edges_builder.hpp>
 #include <geode/mesh/core/detail/vertex_cycle.hpp>
+#include <geode/mesh/core/geode/geode_regular_grid_surface.hpp>
 #include <geode/mesh/core/surface_edges.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
 
@@ -251,6 +252,14 @@ namespace
     void copy_polygons( const geode::SurfaceMesh< dimension >& surface,
         geode::SurfaceMeshBuilder< dimension >& builder )
     {
+        if constexpr( dimension == 2 )
+        {
+            if( surface.impl_name()
+                == geode::OpenGeodeRegularGrid2D::impl_name_static() )
+            {
+                return;
+            }
+        }
         for( const auto p : geode::Range{ surface.nb_polygons() } )
         {
             absl::FixedArray< geode::index_t > vertices(
