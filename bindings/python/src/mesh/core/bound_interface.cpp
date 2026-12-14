@@ -69,10 +69,10 @@ namespace geode
 {
     void define_bound_interface( pybind11::module& module )
     {
-        // The meshes of the model components are returned by their C++
-        // static type (e.g. SurfaceMesh3D): pybind11 cannot downcast them to
-        // their implementation class (OpenGeodeTriangulatedSurface3D), which
-        // is not bound. Used by the generic functions of basic.py.
+        // Fallback for a mesh object typed by a base class (e.g.
+        // SurfaceMesh3D): the bindings already return the meshes as their
+        // most derived bound class (polymorphic_type_hooks.hpp). Used by the
+        // generic functions of basic.py.
         module.def( "_bound_interface",
             &most_derived< TriangulatedSurface2D, TriangulatedSurface3D,
                 PolygonalSurface2D, PolygonalSurface3D, RegularGrid2D,

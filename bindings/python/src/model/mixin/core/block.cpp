@@ -36,7 +36,8 @@
         "Geometric component of a model described by a SolidMesh" )            \
         .def( "mesh", &Block##dimension##D::mesh< SolidMesh##dimension##D >,   \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the mesh of the block as a SolidMesh; modify it through "  \
+            "Return the mesh of the block as its concrete type (e.g. "         \
+            "TetrahedralSolid3D, a SolidMesh subclass); modify it through "    \
             "the mesh builder given by the model builder "                     \
             "(block_mesh_builder)" )                                           \
         .def( "polyhedral_mesh",                                               \

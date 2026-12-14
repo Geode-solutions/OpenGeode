@@ -38,7 +38,7 @@ install(FILES "${helpers_source}/basic/factory.hpp" "${helpers_source}/basic/map
     DESTINATION "${helpers_destination}/basic"
     COMPONENT public
 )
-install(FILES "${helpers_source}/mesh/index_check.hpp"
+install(FILES "${helpers_source}/mesh/index_check.hpp" "${helpers_source}/mesh/polymorphic_type_hooks.hpp"
     DESTINATION "${helpers_destination}/mesh"
     COMPONENT public
 )
