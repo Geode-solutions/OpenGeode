@@ -26,7 +26,10 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
 - Installed helpers: `common.hpp`, `numpy_access.hpp`, `basic/factory.hpp`
   (`PYTHON_FACTORY_CLASS`), `basic/mapping.hpp` (`define_bijective_mapping`,
   `define_generic_mapping`: the whole API of a mapping, sizes and dicts
-  included), `mesh/index_check.hpp`, `model/model_vertex_check.hpp` and
+  included), `mesh/index_check.hpp`, `mesh/polymorphic_type_hooks.hpp` (the
+  pybind11 `polymorphic_type_hook` specializations returning meshes and mesh
+  builders as their concrete type; included by `common.hpp`),
+  `model/model_vertex_check.hpp` and
   `model/model_mapping.hpp` (`define_model_mapping`) are installed with the C++ package in
   `<prefix>/include/geode/bindings/python/` (the include directory of the
   OpenGeode targets). The bindings of the downstream projects include them as
@@ -63,6 +66,11 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   Text shared by a macro instantiated for several classes must be true for all
   of them (2D/3D, each mesh type). Constructors and surprising operators are
   documented. An inaccurate docstring is a bug.
+- Concrete types: a newly bound mesh interface or mesh builder is added to the
+  hook lists of `src/mesh/polymorphic_type_hooks.hpp` (most derived first; a
+  builder only if its base is at offset 0), otherwise generic getters
+  (`Block3D.mesh`, `SolidMesh3D.create`, `block_mesh_builder`, ...) return it
+  as its base type.
 - Lifetimes: a function returning a reference or a view of its argument gets
   `pybind11::keep_alive<0, 1>()` (result keeps `self` alive); a function storing
   an argument in `self` gets `keep_alive<1, 2>()`. Builders keep their mesh

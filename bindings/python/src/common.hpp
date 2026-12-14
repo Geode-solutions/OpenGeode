@@ -51,6 +51,8 @@
 #include <geode/basic/uuid.hpp>
 #include <geode/geometry/point.hpp>
 
+#include "mesh/polymorphic_type_hooks.hpp"
+
 namespace pybind11
 {
     namespace detail

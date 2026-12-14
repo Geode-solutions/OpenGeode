@@ -85,7 +85,7 @@ for _name, _class in (
 ):
     _register_mesh(_class, _name, "3D", globals()[_class.__name__[:-2] + "Builder3D"])
 _register_type(SolidMesh3D, builder=SolidMeshBuilder3D)
-# Every mesh (e.g. the SurfaceMesh3D of a model component) is handled as its
-# most derived bound class (TriangulatedSurface3D...)
+# Every mesh typed by a base class (e.g. SurfaceMesh3D) is handled as its most
+# derived bound class (TriangulatedSurface3D...)
 _extend_type(VertexSet, resolve=_bound_interface)
 del _dimension, _module, _name, _class

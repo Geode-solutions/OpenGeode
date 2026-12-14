@@ -37,9 +37,11 @@
         .def( "mesh",                                                          \
             &Surface##dimension##D::mesh< SurfaceMesh##dimension##D >,         \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the mesh of the surface as a SurfaceMesh; modify it "      \
-            "through the mesh builder given by the model builder "             \
-            "(surface_mesh_builder)" )                                         \
+            "Return the mesh of the surface as its concrete type (e.g. "       \
+            "PolygonalSurface" #dimension                                      \
+            "D or TriangulatedSurface" #dimension                              \
+            "D, SurfaceMesh subclasses); modify it through the "               \
+            "mesh builder given by the model builder (surface_mesh_builder)" ) \
         .def( "polygonal_mesh",                                                \
             &Surface##dimension##D::mesh< PolygonalSurface##dimension##D >,    \
             pybind11::return_value_policy::reference_internal,                 \

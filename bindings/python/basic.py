@@ -102,8 +102,8 @@ _REGISTRATION_DOC = """
       resolve(obj) -> obj as the class handling it, called first by the
         functions taking an object (save, is_saveable, builder,
         object_operation) for the instances of cls and of its subclasses: e.g.
-        the mesh of a model component, typed SurfaceMesh3D, is resolved as a
-        TriangulatedSurface3D (an object of the same class is unchanged),
+        a mesh typed SurfaceMesh3D that is a triangulated surface is resolved
+        as a TriangulatedSurface3D (an object of the same class is unchanged),
       operations: other operations by name, for the generic functions of
         other libraries (type_operation, object_operation).
     Pass the bound functions (load_brep, BRepInputFactory.list_creators...):
@@ -364,8 +364,8 @@ def save(obj: object, filename: str) -> "list[str]":
     the list of the written files.
 
     The writer is the one of the closest registered class of type(obj), obj
-    being resolved first (e.g. the SurfaceMesh3D of a model component is saved
-    as its TriangulatedSurface3D or PolygonalSurface3D). Raise an
+    being resolved first (e.g. a mesh typed SurfaceMesh3D is saved as its
+    TriangulatedSurface3D or PolygonalSurface3D). Raise an
     OpenGeodeDataError if no writer handles the extension (as load does), an
     OpenGeodeInternalError if the writing itself fails, a TypeError if the
     type of obj has no registered save.

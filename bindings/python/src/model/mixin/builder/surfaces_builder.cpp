@@ -49,8 +49,11 @@
                     component.mesh() );                                        \
             },                                                                 \
             pybind11::arg( "surface" ), pybind11::keep_alive< 0, 1 >(),        \
-            "Return the SurfaceMeshBuilder modifying the mesh of the "         \
-            "surface; it keeps the model builder alive" )                      \
+            "Return the builder modifying the mesh of the surface as its "     \
+            "concrete type (e.g. PolygonalSurfaceBuilder" #dimension           \
+            "D or TriangulatedSurfaceBuilder" #dimension                       \
+            "D, SurfaceMeshBuilder subclasses); it keeps the model builder "   \
+            "alive" )                                                          \
         .def( "set_surface_name",                                              \
             &SurfacesBuilder##dimension##D::set_surface_name,                  \
             pybind11::arg( "surface" ), pybind11::arg( "name" ),               \

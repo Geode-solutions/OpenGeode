@@ -593,7 +593,7 @@ def check_attributes_by_name():
 # --- Logger functions ---------------------------------------------------------
 
 
-# --- Meshes typed by their base class (model components) -------------------
+# --- Model component meshes: concrete type, builder, save and load ------------
 
 
 def check_component_meshes(directory, model, components):
@@ -626,7 +626,7 @@ def check_component_meshes(directory, model, components):
     return checked
 
 
-def check_base_typed_meshes(directory):
+def check_concrete_component_meshes(directory):
     brep = og.load(og.BRep, os.path.join(DATA, "box_brep.og_brep"))
     section = og.load(og.Section, os.path.join(DATA, "quad.og_sctn"))
     wire = og.load(og.Wire, os.path.join(DATA, "wire.og_wire"))
@@ -639,10 +639,13 @@ def check_base_typed_meshes(directory):
             raise ValueError("[Test] wire.og_wire should have Corners and Lines")
         checked |= check_component_meshes(directory, wire, components)
     checked |= check_component_meshes(directory, brep, brep.blocks())
-    # The component meshes are typed by their base class: the case resolved
+    # The component meshes are returned as their concrete type
+    for mesh_type, concrete in checked:
+        if mesh_type is not concrete:
+            raise ValueError(f"[Test] Component mesh typed {mesh_type.__name__} instead of {concrete.__name__}")
     for base in [og.SurfaceMesh3D, og.SolidMesh3D, og.SurfaceMesh2D]:
-        if not any(mesh_type is base and concrete is not base for mesh_type, concrete in checked):
-            raise ValueError(f"[Test] No component mesh typed {base.__name__} was checked: {checked}")
+        if not any(issubclass(concrete, base) and concrete is not base for _, concrete in checked):
+            raise ValueError(f"[Test] No component mesh deriving from {base.__name__} was checked: {checked}")
     # The resolution keeps the component mesh alive and modifies it
     surface = brep.surfaces()[0].mesh()
     nb_vertices = surface.nb_vertices()
@@ -817,7 +820,7 @@ if __name__ == "__main__":
         check_errors(directory)
         check_registry_extension(directory)
         check_extend_type(directory)
-        check_base_typed_meshes(directory)
+        check_concrete_component_meshes(directory)
     check_resolve()
     check_signatures()
     check_attribute_fallbacks()
