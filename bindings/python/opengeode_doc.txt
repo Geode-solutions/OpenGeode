@@ -73,6 +73,17 @@ readers:
     >>> opengeode.is_loadable(opengeode.TriangulatedSurface3D, filename) == 1
     True
 
+The load_* functions of each type (load_triangulated_surface3D, load_brep...)
+return the list of all the objects of the file, as a format may hold several;
+load_one(objects, filename) returns the only one (an OpenGeodeDataError
+otherwise), like load(cls, filename):
+
+    >>> surfaces = opengeode.load_triangulated_surface3D(filename)
+    >>> len(surfaces)
+    1
+    >>> opengeode.load_one(surfaces, filename).nb_polygons()
+    2
+
 Other formats (obj, vtk, msh...) are added by the OpenGeode-IO package once it
 is imported (`import opengeode_io`): load and save then handle them.
 
@@ -135,6 +146,8 @@ builder creating components and relations:
     >>> brep.nb_corners()
     1
     >>> brep.corner(corner).id() == corner
+    True
+    >>> brep.corner(corner).component_id().id == corner
     True
 
 Generic functions
@@ -225,6 +238,11 @@ Good to know
 ============
 - Enums are native Python enums with CamelCase names whose members are used
   through the class (opengeode.Logger.Level.info), not at module level.
+- Ids follow the C++ API: a plain value type exposes its fields as attributes
+  (ComponentID.id and .type, PolygonVertex.polygon_id,
+  ComponentMeshVertex.component_id, ...), while an object returns its ids
+  through methods (brep.corner(id).id(), .component_id()). Hence
+  component.component_id().id == component.id().
 - Geometry objects (Segment3D, Triangle3D, ...) built from Point objects keep
   those very Python Point objects: mutating a point mutates the geometry.
   Geometry returned by a mesh (e.g. surface.triangle(0)) is a snapshot built

@@ -43,6 +43,8 @@ namespace geode
      * The adequate loader is called depending on the filename extension.
      * @param[in] impl Data structure implementation.
      * @param[in] filename Path to the file to load.
+     * @return All the objects held by the file (geode::load_one extracts
+     * the only one).
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< RegularGrid< dimension > > >
@@ -52,6 +54,8 @@ namespace geode
      * API function for loading a RegularGrid.
      * The adequate loader is called depending on the filename extension.
      * @param[in] filename Path to the file to load.
+     * @return All the objects held by the file (geode::load_one extracts
+     * the only one).
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< RegularGrid< dimension > > >

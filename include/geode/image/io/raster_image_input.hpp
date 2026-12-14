@@ -42,6 +42,8 @@ namespace geode
      * The adequate loader is called depending on the filename extension.
      * Default data structure implémentation is used.
      * @param[in] filename Path to the file to load.
+     * @return All the objects held by the file (geode::load_one extracts
+     * the only one).
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< RasterImage< dimension > > load_raster_image(
