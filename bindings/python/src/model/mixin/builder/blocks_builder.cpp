@@ -49,8 +49,9 @@
                     component.mesh() );                                        \
             },                                                                 \
             pybind11::arg( "block" ), pybind11::keep_alive< 0, 1 >(),          \
-            "Return the SolidMeshBuilder modifying the mesh of the block; it " \
-            "keeps the model builder alive" )                                  \
+            "Return the builder modifying the mesh of the block as its "       \
+            "concrete type (e.g. TetrahedralSolidBuilder3D, a "                \
+            "SolidMeshBuilder subclass); it keeps the model builder alive" )   \
         .def( "set_block_name", &BlocksBuilder##dimension##D::set_block_name,  \
             pybind11::arg( "block" ), pybind11::arg( "name" ),                 \
             "Set the name of the block and of its mesh" )
