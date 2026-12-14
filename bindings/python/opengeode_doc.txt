@@ -91,17 +91,21 @@ is imported (`import opengeode_io`): load and save then handle them.
 -------------
 Every mesh element set (vertices, polygons, edges, cells...) has an attribute
 manager storing named values. find_attribute() returns an attribute as its
-typed class (VariableAttributeDouble...) whatever its value type and kind:
+typed class (VariableAttributeDouble...) whatever its value type and kind.
+A variable attribute reads and writes all its values at once as a numpy array
+with values_array() and set_values_array(); value(i) and set_value(i, v)
+handle a single element. Never loop over the elements with value/set_value on
+large meshes: use the arrays.
 
     >>> manager = loaded.vertex_attribute_manager()
     >>> _ = manager.create_attribute_variable_double("height", 0.0)
     >>> attribute = opengeode.find_attribute(manager, "height")
-    >>> attribute.set_value(3, 12.5)
-    >>> attribute.value(3)
-    12.5
     >>> attribute.set_values_array(np.array([1, 2, 3, 4]))
     >>> attribute.values_array().tolist()
     [1.0, 2.0, 3.0, 4.0]
+    >>> attribute.set_value(3, 12.5)
+    >>> attribute.value(3)
+    12.5
 
 Vector2D and Vector3D attributes (create_attribute_variable_vector3D...) are
 read and written as numpy arrays of shape (n, 2) or (n, 3):
@@ -130,7 +134,7 @@ triangles_array() for triangulated surfaces, tetrahedra_array() for tetrahedral
 solids, edges_array() for edged curves and graphs, polygons_array() for any
 surface as a CSR pair (vertices, offsets) with polygon i being
 vertices[offsets[i]:offsets[i + 1]], and values_array() / set_values_array()
-for the attributes. The matching builder functions are create_points (meshes
+for the variable attributes. The matching builder functions are create_points (meshes
 with points), create_triangles (triangulated surfaces), create_tetrahedra
 (tetrahedral solids), create_polygons (polygonal surfaces) and
 create_edges_with_vertices (edged curves and graphs). The arrays are copies: later
@@ -260,6 +264,11 @@ Good to know
   used anymore. Keep uuids across removals: remove by uuid (remove_corners
   takes a list of uuids), check with has_corner(id), and fetch the component
   again with corner(id).
+- Each Python call costs far more than the C++ work of one element: never loop
+  over the elements of a large mesh with value/set_value (or point,
+  polygon_vertex...). Use the numpy arrays: values_array() and
+  set_values_array() of the variable attributes, points_array(),
+  triangles_array()... and the builder functions (section 5).
 - Long operations (loading, saving, the numpy functions, nearest neighbor searches) release the GIL, so
   other Python threads keep running while they work.
 - The stubs shipped with the package (.pyi, py.typed) give the signatures and

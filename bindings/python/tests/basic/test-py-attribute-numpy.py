@@ -433,6 +433,53 @@ def test_attribute_of_a_mesh():
     check(vectors.value(1)[1] == 4.0, "polygon attribute")
 
 
+def test_docstrings_point_to_arrays():
+    # The per-element accessors point to the bulk access, so that users do not
+    # loop in Python over every element
+    for name in ["Double", "ArrayDouble3"]:
+        variable = getattr(basic, "VariableAttribute" + name)
+        read_only = getattr(basic, "ReadOnlyAttribute" + name)
+        series = getattr(basic, "AttributeTimeSeries" + name)
+        check("values_array()" in read_only.value.__doc__, name + " value doc")
+        check("values_array()" in variable.value.__doc__, name + " inherited doc")
+        check(
+            "set_values_array(values)" in variable.set_value.__doc__,
+            name + " set_value doc",
+        )
+        check("value(i)" in variable.values_array.__doc__, name + " values_array doc")
+        check(
+            "set_value(i, v)" in variable.set_values_array.__doc__,
+            name + " set_values_array doc",
+        )
+        for method in [series.value, series.element_values]:
+            check(
+                "step_attribute(step).values_array()" in method.__doc__,
+                name + " time series doc",
+            )
+    # Sparse attributes have no array access: their docstring claims none
+    check(
+        "values_array" not in basic.SparseAttributeDouble.set_value.__doc__,
+        "sparse set_value doc",
+    )
+
+
+def test_time_series_step_array():
+    # step_attribute returns a variable step as a VariableAttribute, which has
+    # the array access its docstring points to
+    manager = basic.AttributeManager()
+    manager.resize(3)
+    properties = basic.AttributeProperties()
+    values = basic.AttributeValuesDouble()
+    values.default_value = 1.5
+    manager.create_time_step_attribute_variable_double(
+        "series", 0.0, values, properties
+    )
+    series = basic.AttributeTimeSeriesDouble(manager, "series")
+    step = series.step_attribute(0)
+    check(isinstance(step, basic.VariableAttributeDouble), "variable step type")
+    check(step.values_array().tolist() == [1.5, 1.5, 1.5], "variable step array")
+
+
 if __name__ == "__main__":
     mesh.OpenGeodeMeshLibrary.initialize()
     test_scalar_attributes()
@@ -443,3 +490,5 @@ if __name__ == "__main__":
     test_empty_values()
     test_empty_columns_are_not_empty_values()
     test_attribute_of_a_mesh()
+    test_docstrings_point_to_arrays()
+    test_time_series_step_array()
