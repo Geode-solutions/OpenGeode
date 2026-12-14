@@ -22,6 +22,7 @@
  */
 
 #include <fstream>
+#include <utility>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
@@ -748,6 +749,119 @@ void test_initialize_grid_with_directions_failures()
         "a null 2D direction" );
 }
 
+template < geode::index_t dimension >
+void check_grid_clone( const geode::RegularGrid< dimension >& grid,
+    const geode::RegularGrid< dimension >& clone,
+    const geode::uuid& attribute_id,
+    std::string_view context )
+{
+    geode::OpenGeodeMeshException::test( clone.nb_cells() == grid.nb_cells(),
+        "[Test] ", context, " clone has ", clone.nb_cells(),
+        " cells instead of ", grid.nb_cells() );
+    geode::OpenGeodeMeshException::test(
+        clone.nb_vertices() == grid.nb_vertices(), "[Test] ", context,
+        " clone has a wrong number of vertices" );
+    for( const auto direction : geode::LRange{ dimension } )
+    {
+        geode::OpenGeodeMeshException::test(
+            clone.nb_cells_in_direction( direction )
+                == grid.nb_cells_in_direction( direction ),
+            "[Test] ", context,
+            " clone has a wrong number of cells in "
+            "direction ",
+            direction );
+        geode::OpenGeodeMeshException::test(
+            clone.grid_coordinate_system().direction( direction )
+                == grid.grid_coordinate_system().direction( direction ),
+            "[Test] ", context, " clone has a wrong direction ", direction );
+    }
+    geode::OpenGeodeMeshException::test(
+        clone.grid_coordinate_system().origin()
+            == grid.grid_coordinate_system().origin(),
+        "[Test] ", context, " clone has a wrong origin" );
+    for( const auto vertex : geode::Range{ grid.nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            clone.point( vertex ) == grid.point( vertex ), "[Test] ", context,
+            " clone has a wrong point ", vertex );
+    }
+    const auto clone_attribute =
+        clone.cell_attribute_manager().template find_read_only_attribute< int >(
+            attribute_id );
+    for( const auto cell : geode::Range{ grid.nb_cells() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            clone_attribute->value( cell ) == static_cast< int >( 3 * cell ),
+            "[Test] ", context, " clone has a wrong cell attribute" );
+    }
+}
+
+template < geode::index_t dimension >
+std::pair< std::unique_ptr< geode::RegularGrid< dimension > >, geode::uuid >
+    create_rotated_grid()
+{
+    auto grid = geode::RegularGrid< dimension >::create();
+    auto builder = geode::RegularGridBuilder< dimension >::create( *grid );
+    if constexpr( dimension == 2 )
+    {
+        builder->initialize_grid( geode::Point2D{ { 1.5, 0 } }, { 3, 4 },
+            { geode::Vector2D{ { 1, 1 } }, geode::Vector2D{ { -2, 2 } } } );
+    }
+    else
+    {
+        builder->initialize_grid( geode::Point3D{ { 1.5, 0, 1 } }, { 2, 3, 4 },
+            { geode::Vector3D{ { 0, 0, 1 } }, geode::Vector3D{ { -2, 0, 0 } },
+                geode::Vector3D{ { 0, -3, 0 } } } );
+    }
+    geode::AttributeValues< int > attribute_values;
+    attribute_values.default_value = 0;
+    attribute_values.no_value = 0;
+    const auto attribute_id =
+        grid->cell_attribute_manager()
+            .template create_attribute< geode::VariableAttribute, int >(
+                "cell_attribute", attribute_values,
+                geode::AttributeProperties{} );
+    auto attribute =
+        grid->cell_attribute_manager()
+            .template find_attribute< geode::VariableAttribute, int >(
+                attribute_id );
+    for( const auto cell : geode::Range{ grid->nb_cells() } )
+    {
+        attribute->set_value( cell, static_cast< int >( 3 * cell ) );
+    }
+    return { std::move( grid ), attribute_id };
+}
+
+void test_clone_through_base_class()
+{
+    const auto [grid2d, attribute2d_id] = create_rotated_grid< 2 >();
+    const auto clone2d = grid2d->clone();
+    check_grid_clone< 2 >(
+        *grid2d, *clone2d, attribute2d_id, "RegularGrid2D::clone" );
+    const geode::SurfaceMesh2D& surface = *grid2d;
+    const auto surface_clone = surface.clone();
+    geode::OpenGeodeMeshException::test(
+        surface_clone->type_name() == geode::RegularGrid2D::type_name_static(),
+        "[Test] SurfaceMesh2D::clone of a RegularGrid2D should be a "
+        "RegularGrid2D" );
+    const auto& grid2d_clone =
+        dynamic_cast< const geode::RegularGrid2D& >( *surface_clone );
+    check_grid_clone< 2 >(
+        *grid2d, grid2d_clone, attribute2d_id, "SurfaceMesh2D::clone" );
+
+    const auto [grid3d, attribute3d_id] = create_rotated_grid< 3 >();
+    const geode::SolidMesh3D& solid = *grid3d;
+    const auto solid_clone = solid.clone();
+    geode::OpenGeodeMeshException::test(
+        solid_clone->type_name() == geode::RegularGrid3D::type_name_static(),
+        "[Test] SolidMesh3D::clone of a RegularGrid3D should be a "
+        "RegularGrid3D" );
+    const auto& grid3d_clone =
+        dynamic_cast< const geode::RegularGrid3D& >( *solid_clone );
+    check_grid_clone< 3 >(
+        *grid3d, grid3d_clone, attribute3d_id, "SolidMesh3D::clone" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -764,6 +878,7 @@ void test()
     test_adjacencies2D();
     test_update_origin_on_rotated_grid();
     test_initialize_grid_with_directions_failures();
+    test_clone_through_base_class();
 }
 
 OPENGEODE_TEST( "regular-grid" )
