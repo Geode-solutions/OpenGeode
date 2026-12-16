@@ -67,6 +67,14 @@ namespace geode
             component_id, old2new, VertexIdentifier::BuilderKey{} );
     }
 
+    void VertexIdentifierBuilder::update_unique_vertices(
+        const absl::flat_hash_map< uuid, absl::Span< const index_t > >&
+            old2new_per_component )
+    {
+        vertex_identifier_.update_unique_vertices(
+            old2new_per_component, VertexIdentifier::BuilderKey{} );
+    }
+
     void VertexIdentifierBuilder::load_unique_vertices(
         std::string_view directory )
     {

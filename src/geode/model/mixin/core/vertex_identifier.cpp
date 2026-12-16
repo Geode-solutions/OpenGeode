@@ -349,52 +349,57 @@ namespace geode
         void update_unique_vertices( const ComponentID& component_id,
             absl::Span< const index_t > old2new )
         {
-            std::atomic< index_t > nb_deleted{ 0 };
+            absl::flat_hash_map< uuid, absl::Span< const index_t > > mappings;
+            mappings.emplace( component_id.id, old2new );
+            update_unique_vertices( mappings );
+        }
+
+        void update_unique_vertices(
+            const absl::flat_hash_map< uuid, absl::Span< const index_t > >&
+                old2new_per_component )
+        {
+            if( old2new_per_component.empty() )
+            {
+                return;
+            }
             async::parallel_for(
                 async::irange( index_t{ 0 }, nb_unique_vertices() ),
-                [this, &component_id, &old2new, &nb_deleted]( index_t uv ) {
-                    if( !has_component_mesh_vertices( uv, component_id.id ) )
-                    {
-                        return;
-                    }
+                [this, &old2new_per_component]( index_t uv ) {
                     auto& all_vertices = component_vertices_[uv];
-                    std::vector< bool > to_delete( all_vertices.size(), false );
-                    bool need_to_delete{ false };
+                    std::vector< bool > to_delete;
                     for( const auto v : Indices{ all_vertices } )
                     {
                         auto& cmv = all_vertices[v];
-                        if( cmv.component_id.id != component_id.id )
+                        const auto mapping_it =
+                            old2new_per_component.find( cmv.component_id.id );
+                        if( mapping_it == old2new_per_component.end() )
                         {
                             continue;
                         }
-                        const auto new_id = old2new[cmv.vertex];
-                        if( new_id == NO_ID )
-                        {
-                            to_delete[v] = true;
-                            need_to_delete = true;
-                        }
-                        else
+                        const auto new_id = mapping_it->second[cmv.vertex];
+                        if( new_id != NO_ID )
                         {
                             cmv.vertex = new_id;
+                            continue;
+                        }
+                        if( to_delete.empty() )
+                        {
+                            to_delete.assign( all_vertices.size(), false );
+                        }
+                        to_delete[v] = true;
+                        const auto component_it =
+                            vertex2unique_vertex_.find( cmv.component_id.id );
+                        if( component_it != vertex2unique_vertex_.end() )
+                        {
+                            component_it->second.nb_component_mesh_vertices
+                                .fetch_sub( 1, std::memory_order_relaxed );
                         }
                     }
-                    if( need_to_delete )
+                    if( !to_delete.empty() )
                     {
-                        nb_deleted.fetch_add(
-                            static_cast< index_t >(
-                                absl::c_count( to_delete, true ) ),
-                            std::memory_order_relaxed );
                         delete_vector_elements( to_delete, all_vertices );
                     }
                 } );
-            const auto component_it =
-                vertex2unique_vertex_.find( component_id.id );
-            if( component_it != vertex2unique_vertex_.end() )
-            {
-                component_it->second.nb_component_mesh_vertices.fetch_sub(
-                    nb_deleted.load( std::memory_order_relaxed ),
-                    std::memory_order_relaxed );
-            }
         }
 
         std::vector< index_t > delete_isolated_vertices()
@@ -1103,6 +1108,14 @@ namespace geode
         BuilderKey /*key*/ )
     {
         impl_->update_unique_vertices( component_id, old2new );
+    }
+
+    void VertexIdentifier::update_unique_vertices(
+        const absl::flat_hash_map< uuid, absl::Span< const index_t > >&
+            old2new_per_component,
+        BuilderKey /*key*/ )
+    {
+        impl_->update_unique_vertices( old2new_per_component );
     }
 
     void VertexIdentifier::save_unique_vertices(

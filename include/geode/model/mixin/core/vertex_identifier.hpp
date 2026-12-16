@@ -25,12 +25,14 @@
 
 #include <vector>
 
+#include <absl/container/flat_hash_map.h>
 #include <absl/hash/hash.h>
 #include <absl/types/span.h>
 
 #include <geode/basic/bitsery_archive.hpp>
 #include <geode/basic/passkey.hpp>
 #include <geode/basic/pimpl.hpp>
+#include <geode/basic/uuid.hpp>
 
 #include <geode/model/common.hpp>
 #include <geode/model/mixin/core/component_type.hpp>
@@ -212,6 +214,19 @@ namespace geode
          */
         void update_unique_vertices( const ComponentID& component_id,
             absl::Span< const index_t > old2new,
+            BuilderKey /*key*/ );
+
+        /*!
+         * Same as the single component version, applied to several
+         * components in one pass over the unique vertices.
+         * @param[in] old2new_per_component For each component uuid, mapping
+         * between mesh component old vertex indices to new ones. Deleted
+         * vertices new index is NO_ID. Components absent from the map are
+         * left untouched.
+         */
+        void update_unique_vertices(
+            const absl::flat_hash_map< uuid, absl::Span< const index_t > >&
+                old2new_per_component,
             BuilderKey /*key*/ );
 
         /*!
