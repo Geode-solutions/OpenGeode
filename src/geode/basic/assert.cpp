@@ -36,6 +36,10 @@ namespace
         {
             throw;
         }
+        catch( const geode::OperationCancelled& cancelled )
+        {
+            geode::Logger::info( cancelled.what() );
+        }
         catch( const std::exception& exception )
         {
             geode::Logger::critical( geode::exception_string( exception ) );
