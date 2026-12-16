@@ -144,9 +144,8 @@ namespace geode
                 return domain_max_[axis];
             }
             return origin_.value( axis )
-                   + std::ldexp( static_cast< double >( lattice_value ),
-                         -static_cast< int >( max_depth_ ) )
-                         * root_cell_length_[axis];
+                   + static_cast< double >( lattice_value )
+                         * lattice_step_[axis];
         }
 
         index_t lattice_extent( local_index_t axis ) const
@@ -174,8 +173,8 @@ namespace geode
             std::array< double, dimension > lengths;
             for( const auto d : LRange{ dimension } )
             {
-                lengths[d] = std::ldexp(
-                    root_cell_length_[d], -static_cast< int >( cell_level ) );
+                lengths[d] = lattice_step_[d]
+                             * static_cast< double >( cell_size( cell_level ) );
             }
             return lengths;
         }
@@ -529,6 +528,13 @@ namespace geode
                 " root cells along an axis leave no refinement level" );
             root_bits_ = root_bits;
             max_depth_ = static_cast< local_index_t >( bits - root_bits );
+            // Scaling by a power of two is exact: computed once, not for each
+            // coordinate.
+            for( const auto d : LRange{ dimension } )
+            {
+                lattice_step_[d] = std::ldexp(
+                    root_cell_length_[d], -static_cast< int >( max_depth_ ) );
+            }
         }
 
         void create_roots( index_t nb_roots )
@@ -706,6 +712,7 @@ namespace geode
         Point< dimension > origin_;
         std::array< double, dimension > domain_max_{};
         std::array< double, dimension > root_cell_length_{};
+        std::array< double, dimension > lattice_step_{};
         std::array< index_t, dimension > nb_root_cells_{};
         local_index_t root_bits_{ 0 };
         local_index_t max_depth_{ 0 };
