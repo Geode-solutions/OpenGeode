@@ -627,6 +627,49 @@ void test_batch_update_unique_vertices()
         "Batch update did not delete component vertices" );
 }
 
+static void test_batch_update_unique_vertices_empty_map()
+{
+    BatchUpdateModel batch;
+    BatchUpdateModel reference;
+    const absl::flat_hash_map< geode::uuid, absl::Span< const geode::index_t > >
+        mappings;
+    batch.builder.update_unique_vertices( mappings );
+
+    const auto& batch_provider = batch.provider;
+    const auto& reference_provider = reference.provider;
+    geode::OpenGeodeModelException::test(
+        batch_provider.nb_unique_vertices()
+            == reference_provider.nb_unique_vertices(),
+        "Empty batch update changed the number of unique vertices" );
+    for( const auto unique_vertex :
+        geode::Range{ batch_provider.nb_unique_vertices() } )
+    {
+        const auto& batch_vertices =
+            batch_provider.component_mesh_vertices( unique_vertex );
+        const auto& reference_vertices =
+            reference_provider.component_mesh_vertices( unique_vertex );
+        geode::OpenGeodeModelException::test(
+            batch_vertices.size() == reference_vertices.size(),
+            "Empty batch update changed the component vertices" );
+        for( const auto vertex : geode::Indices{ batch_vertices } )
+        {
+            geode::OpenGeodeModelException::test(
+                batch_vertices[vertex].vertex
+                    == reference_vertices[vertex].vertex,
+                "Empty batch update changed a component vertex" );
+        }
+    }
+    constexpr geode::index_t NB_VERTICES_PER_COMPONENT{ 9 };
+    for( const auto component : geode::Range{ 3 } )
+    {
+        geode::OpenGeodeModelException::test(
+            count_component_mesh_vertices(
+                batch_provider, batch.ids[component] )
+                == NB_VERTICES_PER_COMPONENT,
+            "Empty batch update modified a component" );
+    }
+}
+
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
@@ -665,6 +708,7 @@ void test()
 
     test_update_unique_vertices();
     test_batch_update_unique_vertices();
+    test_batch_update_unique_vertices_empty_map();
     test_unregister_mesh_component();
     test_unregister_after_load();
     test_delete_isolated_vertices();

@@ -32,7 +32,6 @@
 #include <geode/basic/bitsery_archive.hpp>
 #include <geode/basic/passkey.hpp>
 #include <geode/basic/pimpl.hpp>
-#include <geode/basic/uuid.hpp>
 
 #include <geode/model/common.hpp>
 #include <geode/model/mixin/core/component_type.hpp>

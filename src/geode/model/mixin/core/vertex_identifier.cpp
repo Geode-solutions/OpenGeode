@@ -33,6 +33,7 @@
 
 #include <absl/algorithm/container.h>
 #include <absl/container/flat_hash_map.h>
+#include <absl/container/inlined_vector.h>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/bitsery_archive.hpp>
@@ -349,9 +350,15 @@ namespace geode
         void update_unique_vertices( const ComponentID& component_id,
             absl::Span< const index_t > old2new )
         {
-            absl::flat_hash_map< uuid, absl::Span< const index_t > > mappings;
-            mappings.emplace( component_id.id, old2new );
-            update_unique_vertices( mappings );
+            async::parallel_for(
+                async::irange( index_t{ 0 }, nb_unique_vertices() ),
+                [this, &component_id, &old2new]( index_t unique_vertex_id ) {
+                    update_unique_vertex( unique_vertex_id,
+                        [&component_id, &old2new]( const uuid& vertex_owner ) {
+                            return vertex_owner == component_id.id ? &old2new
+                                                                   : nullptr;
+                        } );
+                } );
         }
 
         void update_unique_vertices(
@@ -364,42 +371,95 @@ namespace geode
             }
             async::parallel_for(
                 async::irange( index_t{ 0 }, nb_unique_vertices() ),
-                [this, &old2new_per_component]( index_t uv ) {
-                    auto& all_vertices = component_vertices_[uv];
-                    std::vector< bool > to_delete;
-                    for( const auto v : Indices{ all_vertices } )
-                    {
-                        auto& cmv = all_vertices[v];
-                        const auto mapping_it =
-                            old2new_per_component.find( cmv.component_id.id );
-                        if( mapping_it == old2new_per_component.end() )
-                        {
-                            continue;
-                        }
-                        const auto new_id = mapping_it->second[cmv.vertex];
-                        if( new_id != NO_ID )
-                        {
-                            cmv.vertex = new_id;
-                            continue;
-                        }
-                        if( to_delete.empty() )
-                        {
-                            to_delete.assign( all_vertices.size(), false );
-                        }
-                        to_delete[v] = true;
-                        const auto component_it =
-                            vertex2unique_vertex_.find( cmv.component_id.id );
-                        if( component_it != vertex2unique_vertex_.end() )
-                        {
-                            component_it->second.nb_component_mesh_vertices
-                                .fetch_sub( 1, std::memory_order_relaxed );
-                        }
-                    }
-                    if( !to_delete.empty() )
-                    {
-                        delete_vector_elements( to_delete, all_vertices );
-                    }
+                [this, &old2new_per_component]( index_t unique_vertex_id ) {
+                    update_unique_vertex( unique_vertex_id,
+                        [&old2new_per_component]( const uuid& vertex_owner )
+                            -> const absl::Span< const index_t >* {
+                            const auto mapping_it =
+                                old2new_per_component.find( vertex_owner );
+                            if( mapping_it == old2new_per_component.end() )
+                            {
+                                return nullptr;
+                            }
+                            return &mapping_it->second;
+                        } );
                 } );
+        }
+
+        using DeletedVerticesCount =
+            absl::InlinedVector< std::pair< uuid, index_t >, 1 >;
+
+        /*!
+         * Apply the old2new mappings to the component vertices of one unique
+         * vertex. old2new_of( component uuid ) returns a pointer to the
+         * mapping of that component, or nullptr to leave it untouched.
+         */
+        template < typename Old2NewLookup >
+        void update_unique_vertex(
+            index_t unique_vertex_id, const Old2NewLookup& old2new_of )
+        {
+            auto& all_vertices = component_vertices_[unique_vertex_id];
+            std::vector< bool > to_delete;
+            DeletedVerticesCount nb_deleted;
+            for( const auto v : Indices{ all_vertices } )
+            {
+                auto& cmv = all_vertices[v];
+                const auto* old2new = old2new_of( cmv.component_id.id );
+                if( old2new == nullptr )
+                {
+                    continue;
+                }
+                const auto new_id = ( *old2new )[cmv.vertex];
+                if( new_id != NO_ID )
+                {
+                    cmv.vertex = new_id;
+                    continue;
+                }
+                if( to_delete.empty() )
+                {
+                    to_delete.assign( all_vertices.size(), false );
+                }
+                to_delete[v] = true;
+                count_deleted_vertex( nb_deleted, cmv.component_id.id );
+            }
+            if( to_delete.empty() )
+            {
+                return;
+            }
+            remove_deleted_vertices_count( nb_deleted );
+            delete_vector_elements( to_delete, all_vertices );
+        }
+
+        static void count_deleted_vertex(
+            DeletedVerticesCount& nb_deleted, const uuid& component_id )
+        {
+            auto* const counter = absl::c_find_if(
+                nb_deleted, [&component_id]( const auto& component_counter ) {
+                    return component_counter.first == component_id;
+                } );
+            if( counter == nb_deleted.end() )
+            {
+                nb_deleted.emplace_back( component_id, 1 );
+            }
+            else
+            {
+                counter->second++;
+            }
+        }
+
+        void remove_deleted_vertices_count(
+            const DeletedVerticesCount& nb_deleted )
+        {
+            for( const auto& [component_id, nb_component_deleted] : nb_deleted )
+            {
+                const auto component_it =
+                    vertex2unique_vertex_.find( component_id );
+                if( component_it != vertex2unique_vertex_.end() )
+                {
+                    component_it->second.nb_component_mesh_vertices.fetch_sub(
+                        nb_component_deleted, std::memory_order_relaxed );
+                }
+            }
         }
 
         std::vector< index_t > delete_isolated_vertices()
