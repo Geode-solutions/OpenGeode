@@ -82,10 +82,26 @@ def check_request():
     check(not opengeode.Cancellation.is_requested(), "Scope exit should clear")
 
 
+def check_request_without_scope():
+    # A request is effective only inside a scope: a late cancel cannot reach
+    # a later unscoped call
+    opengeode.Cancellation.request()
+    check(not opengeode.Cancellation.is_requested(), "No effect outside a scope")
+    opengeode.Cancellation.check()
+    progress = opengeode.ProgressLogger(opengeode.Logger.Level.debug, "unscoped", 2)
+    progress.increment()
+    with opengeode.CancellationScope():
+        check(not opengeode.Cancellation.is_requested(), "Entry should drop it")
+        opengeode.Cancellation.check()
+
+
 def check_scope_clears_on_entry():
+    with opengeode.CancellationScope():
+        opengeode.Cancellation.request()
+        opengeode.CancellationScope()
+        check(opengeode.Cancellation.is_requested(), "Construction should not clear")
     opengeode.Cancellation.request()
     scope = opengeode.CancellationScope()
-    check(opengeode.Cancellation.is_requested(), "Construction should not clear")
     with scope as entered:
         check(entered is scope, "__enter__ should return the scope")
         check(not opengeode.Cancellation.is_requested(), "Entry should clear")
@@ -148,6 +164,7 @@ if __name__ == "__main__":
     check_class()
     check_no_request()
     check_request()
+    check_request_without_scope()
     check_scope_clears_on_entry()
     check_scope_clears_on_exception()
     check_library_cancel()

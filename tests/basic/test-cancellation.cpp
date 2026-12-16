@@ -79,6 +79,38 @@ void test_request()
         "[Test] OperationCancelled should have a message" );
 }
 
+void test_request_without_scope()
+{
+    geode::Cancellation::request();
+    geode::OpenGeodeBasicException::test( !geode::Cancellation::is_requested(),
+        "[Test] A request should not be effective outside a scope" );
+    const auto check_cancelled = throws_cancelled( [] {
+        geode::Cancellation::check();
+    } );
+    geode::OpenGeodeBasicException::test(
+        !check_cancelled, "[Test] check() should not throw outside a scope" );
+    geode::ProgressLogger logger{ geode::Logger::LEVEL::info,
+        "Unscoped operation", 2 };
+    const auto increment_cancelled = throws_cancelled( [&logger] {
+        logger.increment();
+    } );
+    geode::OpenGeodeBasicException::test( !increment_cancelled,
+        "[Test] ProgressLogger::increment() should not throw outside a "
+        "scope" );
+    {
+        const geode::CancellationScope scope;
+        geode::OpenGeodeBasicException::test(
+            !geode::Cancellation::is_requested(),
+            "[Test] Opening a scope should drop an earlier request" );
+        const auto cancelled = throws_cancelled( [] {
+            geode::Cancellation::check();
+        } );
+        geode::OpenGeodeBasicException::test( !cancelled,
+            "[Test] check() should not throw for a request made before the "
+            "scope" );
+    }
+}
+
 void test_scope()
 {
     geode::Cancellation::request();
@@ -193,6 +225,7 @@ void test()
 {
     test_no_request();
     test_request();
+    test_request_without_scope();
     test_scope();
     test_throw_lippincott();
     test_progress_logger();

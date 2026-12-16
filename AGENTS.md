@@ -271,3 +271,9 @@ This rule applies to the whole C++ library, not only to the bindings.
   other exception at `critical` level.
 - Long loops without a `ProgressLogger` call `geode::Cancellation::check()` (one
   atomic read); add a `ProgressLogger` only where progress display is wanted.
+- Library code never creates a `geode::CancellationScope`: only the host
+  delimiting the operation does. A nested scope would clear the host's request
+  on entry and deactivate the cancellation on exit. A request is effective only
+  while a scope is active (outside any scope `check()` never throws), and a
+  request made before the scope opens is dropped (the scope clears it on
+  entry), so hosts open the scope before enabling their cancel button.

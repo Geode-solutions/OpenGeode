@@ -223,8 +223,12 @@ The library checks the request at its cancellation points (every
 ProgressLogger.increment, and Cancellation.check(), which Python code can call
 too) and raises OpenGeodeCancelledError, which
 derives Exception, not OpenGeodeError: "except OpenGeodeError" does not catch
-a cancellation. Only one cancellable operation per process at a time is
-supported: the request is shared by every thread and every running operation.
+a cancellation. A request is effective only inside a CancellationScope:
+outside any scope, Cancellation.check() never raises and
+Cancellation.is_requested() returns False. A request made before the scope is
+entered is dropped, so enter the scope before enabling a cancel button. Only
+one cancellable operation per process at a time is supported: the request is
+shared by every thread and every running operation.
 
     >>> with opengeode.CancellationScope():
     ...     opengeode.Cancellation.request()

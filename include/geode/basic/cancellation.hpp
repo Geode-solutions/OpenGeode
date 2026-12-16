@@ -46,6 +46,10 @@ namespace geode
      * A host requests a cancellation (from any thread) and long operations
      * call check() at regular intervals (every ProgressLogger::increment()
      * already does). Without request, check() does nothing.
+     * A request is effective only while a CancellationScope is active:
+     * outside any scope, is_requested() returns false and check() never
+     * throws, so a late request (made after the operation's scope closed)
+     * cannot cancel a later, unrelated call.
      * Only one cancellable operation per process at a time is supported: the
      * request is shared by every thread and every running operation.
      * @see CancellationScope
@@ -55,24 +59,35 @@ namespace geode
     public:
         /*!
          * Request the cancellation of the running operation.
-         * Can be called from any thread.
+         * Can be called from any thread, with or without an active scope.
+         * The request is cleared when a CancellationScope is entered or
+         * exited: a request made before the scope opens is dropped.
          */
         static void request();
 
         /*!
-         * Return true if a cancellation has been requested.
+         * Return true if a CancellationScope is active and a cancellation
+         * has been requested in it.
          */
         [[nodiscard]] static bool is_requested();
 
         /*!
-         * Throw OperationCancelled if a cancellation has been requested.
+         * Throw OperationCancelled if a CancellationScope is active and a
+         * cancellation has been requested in it. Outside any scope, never
+         * throws.
          */
         static void check();
     };
 
     /*!
-     * RAII helper delimiting a cancellable operation: it clears any pending
+     * RAII helper delimiting a cancellable operation: cancellation requests
+     * are effective only while a scope is active. It clears any pending
      * request on construction and on destruction (normal or exceptional exit).
+     * A request made before the scope opens is therefore dropped: a host opens
+     * the scope before enabling its cancel button.
+     * Only the host delimiting the operation creates a scope; library code
+     * never does: a nested scope would clear the host's request on entry and
+     * deactivate the cancellation on exit. Scopes do not nest.
      * Only one cancellable operation per process at a time is supported.
      */
     class opengeode_basic_api CancellationScope

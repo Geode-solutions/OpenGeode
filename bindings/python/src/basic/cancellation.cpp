@@ -50,27 +50,37 @@ namespace geode
             "cancellation (from any thread) and long operations of the "
             "library check it at regular intervals (every "
             "ProgressLogger.increment does), raising OpenGeodeCancelledError. "
-            "Without request, nothing changes. Only one cancellable operation "
-            "per process at a time is supported: the request is shared by "
-            "every thread and every running operation. Delimit the operation "
-            "with a CancellationScope." )
+            "Without request, nothing changes. A request is effective only "
+            "inside a CancellationScope: outside any scope, is_requested "
+            "returns False and check never raises. Only one cancellable "
+            "operation per process at a time is supported: the request is "
+            "shared by every thread and every running operation. Delimit the "
+            "operation with a CancellationScope." )
             .def_static( "request", &Cancellation::request,
                 "Request the cancellation of the running operation. Can be "
                 "called from any thread: a Python thread can call it while "
                 "another one runs a library call releasing the GIL. The "
-                "request stays until a CancellationScope is entered or exited" )
+                "request is effective only inside a CancellationScope, and is "
+                "cleared when a CancellationScope is entered or exited: a "
+                "request made before the scope is entered is dropped" )
             .def_static( "is_requested", &Cancellation::is_requested,
-                "Return True if a cancellation has been requested" )
+                "Return True if a CancellationScope is active and a "
+                "cancellation has been requested in it" )
             .def_static( "check", &Cancellation::check,
-                "Raise OpenGeodeCancelledError if a cancellation has been "
-                "requested, do nothing otherwise" );
+                "Raise OpenGeodeCancelledError if a CancellationScope is "
+                "active and a cancellation has been requested in it, do "
+                "nothing otherwise (never raises outside any scope)" );
 
         pybind11::class_< PythonCancellationScope >( module,
             "CancellationScope",
-            "Context manager delimiting a cancellable operation: entering and "
-            "exiting the with block (normally or by an exception) clear any "
-            "pending cancellation request. It never swallows the exception "
-            "(an OpenGeodeCancelledError goes on to the caller). Only one "
+            "Context manager delimiting a cancellable operation: requests are "
+            "effective only inside the with block. Entering and exiting it "
+            "(normally or by an exception) clear any pending cancellation "
+            "request, so a request made before entering is dropped: a host "
+            "enters the scope before enabling its cancel button. Only the "
+            "host delimiting the operation enters a scope, library code never "
+            "does: scopes do not nest. It never swallows the exception (an "
+            "OpenGeodeCancelledError goes on to the caller). Only one "
             "cancellable operation per process at a time is supported" )
             .def( pybind11::init<>(),
                 "Create the scope; the pending request is cleared when "

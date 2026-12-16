@@ -28,6 +28,7 @@
 namespace
 {
     std::atomic< bool > cancellation_requested{ false };
+    std::atomic< bool > scope_active{ false };
 
     void clear_request()
     {
@@ -49,7 +50,8 @@ namespace geode
 
     bool Cancellation::is_requested()
     {
-        return cancellation_requested.load( std::memory_order_acquire );
+        return scope_active.load( std::memory_order_acquire )
+               && cancellation_requested.load( std::memory_order_acquire );
     }
 
     void Cancellation::check()
@@ -63,10 +65,12 @@ namespace geode
     CancellationScope::CancellationScope()
     {
         clear_request();
+        scope_active.store( true, std::memory_order_release );
     }
 
     CancellationScope::~CancellationScope()
     {
+        scope_active.store( false, std::memory_order_release );
         clear_request();
     }
 } // namespace geode
