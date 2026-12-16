@@ -30,6 +30,7 @@
 #include <absl/strings/ascii.h>
 
 #include <geode/basic/assert.hpp>
+#include <geode/basic/cancellation.hpp>
 #include <geode/basic/library.hpp>
 
 namespace
@@ -40,6 +41,7 @@ namespace
         pybind11::object data;
         pybind11::object internal;
         pybind11::object result;
+        pybind11::object cancelled;
     };
 
     PythonExceptions& python_exceptions()
@@ -101,6 +103,11 @@ namespace
                                  Py_TYPE( python_exception.ptr() ) ),
                 python_exception.ptr() );
         }
+        catch( const geode::OperationCancelled& cancelled )
+        {
+            PyErr_SetString(
+                python_exceptions().cancelled.ptr(), cancelled.what() );
+        }
     }
 } // namespace
 
@@ -136,6 +143,13 @@ namespace geode
             "OpenGeode error caused by an internal failure." );
         exceptions.result = make( "OpenGeodeResultError", exceptions.base,
             "OpenGeode error caused by an unusable result." );
+        // Not an OpenGeodeError: a cancellation is not an error and must not
+        // be caught by the handlers of OpenGeodeError
+        exceptions.cancelled = make( "OpenGeodeCancelledError",
+            pybind11::reinterpret_borrow< pybind11::object >( PyExc_Exception ),
+            "Raised when a long operation stops because a cancellation was "
+            "requested (Cancellation.request). It derives Exception, not "
+            "OpenGeodeError." );
         pybind11::register_exception_translator( &translate );
         // Internal, test-only: raises a nested exception chain.
         module.def( "_throw_nested_exception_for_test", [] {
