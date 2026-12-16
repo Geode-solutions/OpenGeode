@@ -94,6 +94,14 @@ namespace geode
         BRepRayTracing( const BRep& brep );
         ~BRepRayTracing();
 
+        /*!
+         * Build the internal caches (one AABB tree per boundary surface) used
+         * by the queries on the given block.
+         * Once a block is prepared, is_point_inside_block on this block only
+         * reads these caches: it may be called concurrently from several
+         * threads, as long as no other member function is called at the same
+         * time and the BRep is not modified.
+         */
         void prepare( const Block3D& block );
 
         [[nodiscard]] BoundarySurfaceIntersections
