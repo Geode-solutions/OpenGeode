@@ -191,6 +191,60 @@ def check_progress_listener(Logger):
     del progress
 
 
+class CancellingHandler(logging.Handler):
+    def __init__(self):
+        super().__init__(level=1)
+        self.nb_calls = 0
+
+    def emit(self, record):
+        self.nb_calls += 1
+        raise opengeode.OperationCancelled("Operation cancelled")
+
+
+def check_cancelling_listeners(Logger, handler):
+    # A listener or a handler raising OperationCancelled must not stop the
+    # bridge: the later messages still reach the listeners
+    ProgressLogger = opengeode.ProgressLogger
+    kinds = []
+    condition = threading.Condition()
+
+    def cancelling_listener(event):
+        raise opengeode.OperationCancelled("Operation cancelled")
+
+    def listener(event):
+        with condition:
+            kinds.append((event.message, event.kind))
+            condition.notify_all()
+
+    opengeode.add_progress_listener(cancelling_listener)
+    opengeode.add_progress_listener(listener)
+    for message in ["cancelled progress 1", "cancelled progress 2"]:
+        progress = ProgressLogger(Logger.Level.info, message, 1)
+        progress.increment()
+        del progress
+        with condition:
+            if not condition.wait_for(
+                lambda: (message, "completed") in kinds, TIMEOUT
+            ):
+                raise ValueError(f"[Test] '{message}' lost after a cancelling listener")
+    opengeode.remove_progress_listener(cancelling_listener)
+    opengeode.remove_progress_listener(listener)
+
+    cancelling = CancellingHandler()
+    python_logger = logging.getLogger("opengeode.test")
+    python_logger.addHandler(cancelling)
+    Logger.info("message to a cancelling handler")
+    Logger.info("message after a cancelling handler")
+    handler.wait_for("message after a cancelling handler")
+    # The recording handler runs first: wait for the cancelling one
+    deadline = time.monotonic() + TIMEOUT
+    while cancelling.nb_calls < 2 and time.monotonic() < deadline:
+        time.sleep(0.01)
+    python_logger.removeHandler(cancelling)
+    if cancelling.nb_calls != 2:
+        raise ValueError(f"[Test] Cancelling handler called {cancelling.nb_calls} times")
+
+
 EXIT_SCRIPT = """
 import logging
 import sys
@@ -480,6 +534,7 @@ if __name__ == "__main__":
     check_python_level_filter(Logger, handler)
     check_raising_filter(Logger, handler)
     check_raising_listener(Logger)
+    check_cancelling_listeners(Logger, handler)
     check_flush_at_exit()
     check_slow_exit()
     check_forwarding_after_exit_shutdown()

@@ -696,6 +696,9 @@ class _LogBridge:
                     self._dispatch_log(*event[1:])
                 else:
                     self._dispatch_progress(ProgressEvent(*event[1:]))
+            except OperationCancelled:
+                # Not an error: dropped, the bridge goes on
+                pass
             except Exception:
                 _traceback.print_exc()
 
@@ -717,6 +720,9 @@ class _LogBridge:
         for listener in list(self._listeners):
             try:
                 listener(event)
+            except OperationCancelled:
+                # Not an error: dropped, the other listeners are still called
+                pass
             except Exception:
                 _traceback.print_exc()
 
