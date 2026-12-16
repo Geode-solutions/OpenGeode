@@ -430,14 +430,14 @@ namespace geode
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment ),
                 "Advance the progress by one step and return the current "
-                "step. Raise OpenGeodeCancelledError if a cancellation has "
+                "step. Raise OperationCancelled if a cancellation has "
                 "been requested (see Cancellation)" )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment ),
                 pybind11::arg( "nb_increments" ),
                 "Advance the progress by nb_increments steps and return the "
-                "current step. Raise OpenGeodeCancelledError if a "
+                "current step. Raise OperationCancelled if a "
                 "cancellation has been requested (see Cancellation)" )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )() >(

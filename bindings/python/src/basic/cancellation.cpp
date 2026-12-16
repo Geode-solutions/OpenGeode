@@ -49,7 +49,7 @@ namespace geode
             "Process-wide cooperative cancellation: a host requests a "
             "cancellation (from any thread) and long operations of the "
             "library check it at regular intervals (every "
-            "ProgressLogger.increment does), raising OpenGeodeCancelledError. "
+            "ProgressLogger.increment does), raising OperationCancelled. "
             "Without request, nothing changes. A request is effective only "
             "inside a CancellationScope: outside any scope, is_requested "
             "returns False and check never raises. Only one cancellable "
@@ -67,7 +67,7 @@ namespace geode
                 "Return True if a CancellationScope is active and a "
                 "cancellation has been requested in it" )
             .def_static( "check", &Cancellation::check,
-                "Raise OpenGeodeCancelledError if a CancellationScope is "
+                "Raise OperationCancelled if a CancellationScope is "
                 "active and a cancellation has been requested in it, do "
                 "nothing otherwise (never raises outside any scope)" );
 
@@ -80,7 +80,7 @@ namespace geode
             "enters the scope before enabling its cancel button. Only the "
             "host delimiting the operation enters a scope, library code never "
             "does: scopes do not nest. It never swallows the exception (an "
-            "OpenGeodeCancelledError goes on to the caller). Only one "
+            "OperationCancelled goes on to the caller). Only one "
             "cancellable operation per process at a time is supported" )
             .def( pybind11::init<>(),
                 "Create the scope; the pending request is cleared when "

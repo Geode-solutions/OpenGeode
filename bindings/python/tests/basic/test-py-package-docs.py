@@ -83,7 +83,7 @@ DOCUMENTED_API = [
     "type_operation", "object_operation", "forward_logs_to_python",
     "stop_forwarding_logs", "add_progress_listener", "remove_progress_listener",
     "OpenGeodeError", "OpenGeodeDataError", "OpenGeodeInternalError",
-    "OpenGeodeResultError", "OpenGeodeCancelledError", "Cancellation",
+    "OpenGeodeResultError", "OperationCancelled", "Cancellation",
     "CancellationScope", "ProgressEvent", "Percentage", "BRep", "Section",
     "TriangulatedSurface3D", "Segment3D", "Triangle3D", "Point3D", "Vector3D", "uuid",
 ]

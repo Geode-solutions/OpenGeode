@@ -93,7 +93,7 @@ if __name__ == "__main__":
                 "import geode_test_env; import package.lib.opengeode_py_basic as m; "
                 "names = ['OpenGeodeError', 'OpenGeodeDataError', "
                 "'OpenGeodeInternalError', 'OpenGeodeResultError', "
-                "'OpenGeodeCancelledError']; "
+                "'OperationCancelled']; "
                 "modules = {getattr(m, n).__module__ for n in names}; "
                 "assert modules == {m.__name__}, modules",
             ],

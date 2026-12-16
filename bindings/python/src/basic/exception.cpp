@@ -143,13 +143,16 @@ namespace geode
             "OpenGeode error caused by an internal failure." );
         exceptions.result = make( "OpenGeodeResultError", exceptions.base,
             "OpenGeode error caused by an unusable result." );
-        // Not an OpenGeodeError: a cancellation is not an error and must not
-        // be caught by the handlers of OpenGeodeError
-        exceptions.cancelled = make( "OpenGeodeCancelledError",
-            pybind11::reinterpret_borrow< pybind11::object >( PyExc_Exception ),
+        // A cancellation is not an error: like KeyboardInterrupt, it derives
+        // BaseException, so that "except Exception" does not swallow it
+        // (mirrors geode::OperationCancelled, which is not a std::exception)
+        exceptions.cancelled = make( "OperationCancelled",
+            pybind11::reinterpret_borrow< pybind11::object >(
+                PyExc_BaseException ),
             "Raised when a long operation stops because a cancellation was "
-            "requested (Cancellation.request). It derives Exception, not "
-            "OpenGeodeError." );
+            "requested (Cancellation.request). Like KeyboardInterrupt, it "
+            "derives BaseException, not Exception: \"except Exception\" does "
+            "not catch it." );
         pybind11::register_exception_translator( &translate );
         // Internal, test-only: raises a nested exception chain.
         module.def( "_throw_nested_exception_for_test", [] {

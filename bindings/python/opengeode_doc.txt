@@ -221,11 +221,12 @@ with block is entered and exited) and call Cancellation.request() from another
 Python thread while the operation runs a library call that releases the GIL.
 The library checks the request at its cancellation points (every
 ProgressLogger.increment, and Cancellation.check(), which Python code can call
-too) and raises OpenGeodeCancelledError, which
-derives Exception, not OpenGeodeError: "except OpenGeodeError" does not catch
-a cancellation. A request is effective only inside a CancellationScope:
-outside any scope, Cancellation.check() never raises and
-Cancellation.is_requested() returns False. A request made before the scope is
+too) and raises OperationCancelled. A cancellation is not an error: like
+KeyboardInterrupt, OperationCancelled derives BaseException, not Exception, so
+neither "except Exception" nor "except OpenGeodeError" catches it. A request
+is effective only inside a CancellationScope: outside any scope,
+Cancellation.check() never raises and Cancellation.is_requested() returns
+False. A request made before the scope is
 entered is dropped, so enter the scope before enabling a cancel button. Only
 one cancellable operation per process at a time is supported: the request is
 shared by every thread and every running operation.
@@ -234,7 +235,7 @@ shared by every thread and every running operation.
     ...     opengeode.Cancellation.request()
     ...     try:
     ...         opengeode.Cancellation.check()
-    ...     except opengeode.OpenGeodeCancelledError as error:
+    ...     except opengeode.OperationCancelled as error:
     ...         print(error)
     Operation cancelled
     >>> opengeode.Cancellation.is_requested()

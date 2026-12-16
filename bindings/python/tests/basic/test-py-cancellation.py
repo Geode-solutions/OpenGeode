@@ -39,27 +39,40 @@ def expect_cancelled(function, message):
         function()
     except opengeode.OpenGeodeError as error:
         raise ValueError(f"[Test] {message}: cancel caught as OpenGeodeError") from error
-    except opengeode.OpenGeodeCancelledError as error:
+    except opengeode.OperationCancelled as error:
         check(str(error) == "Operation cancelled", f"{message}: wrong message {error}")
         return
-    raise ValueError(f"[Test] {message}: should raise OpenGeodeCancelledError")
+    raise ValueError(f"[Test] {message}: should raise OperationCancelled")
 
 
 def check_class():
     check(
-        issubclass(opengeode.OpenGeodeCancelledError, Exception),
-        "OpenGeodeCancelledError should derive Exception",
+        issubclass(opengeode.OperationCancelled, BaseException),
+        "OperationCancelled should derive BaseException",
     )
-    for base in [opengeode.OpenGeodeError, RuntimeError]:
+    for base in [Exception, opengeode.OpenGeodeError, RuntimeError]:
         check(
-            not issubclass(opengeode.OpenGeodeCancelledError, base),
-            f"OpenGeodeCancelledError should not derive {base.__name__}",
+            not issubclass(opengeode.OperationCancelled, base),
+            f"OperationCancelled should not derive {base.__name__}",
         )
     check(
-        opengeode.OpenGeodeCancelledError.__module__
+        opengeode.OperationCancelled.__module__
         == opengeode_py_basic.__name__,
-        "OpenGeodeCancelledError should be qualified by its module",
+        "OperationCancelled should be qualified by its module",
     )
+
+
+def check_not_caught_by_exception():
+    try:
+        with opengeode.CancellationScope():
+            opengeode.Cancellation.request()
+            try:
+                opengeode.Cancellation.check()
+            except Exception as error:
+                raise ValueError("[Test] except Exception caught the cancel") from error
+    except opengeode.OperationCancelled:
+        return
+    raise ValueError("[Test] The cancel should reach the outer handler")
 
 
 def check_no_request():
@@ -118,7 +131,7 @@ def check_scope_clears_on_exception():
         with opengeode.CancellationScope():
             opengeode.Cancellation.request()
             opengeode.Cancellation.check()
-    except opengeode.OpenGeodeCancelledError:
+    except opengeode.OperationCancelled:
         pass
     else:
         raise ValueError("[Test] The cancel should not be swallowed")
@@ -162,6 +175,7 @@ def check_request_from_thread():
 
 if __name__ == "__main__":
     check_class()
+    check_not_caught_by_exception()
     check_no_request()
     check_request()
     check_request_without_scope()
