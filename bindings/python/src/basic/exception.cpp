@@ -143,7 +143,7 @@ namespace geode
             {
                 throw std::runtime_error{ "inner failure" };
             }
-            catch( ... )
+            catch( const std::exception& )
             {
                 geode::throw_lippincott< geode::OpenGeodeBasicException >(
                     geode::OpenGeodeException::TYPE::data,

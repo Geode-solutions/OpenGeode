@@ -92,7 +92,7 @@ namespace geode
                 PolygonalSurfaceInputFactory< dimension > >( filename );
             return input->is_loadable();
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return Percentage{ 0 };
         }

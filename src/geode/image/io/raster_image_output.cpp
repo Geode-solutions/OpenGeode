@@ -65,7 +65,7 @@ namespace geode
                 RasterImageOutputFactory< dimension > >( filename );
             return output->is_saveable( raster );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

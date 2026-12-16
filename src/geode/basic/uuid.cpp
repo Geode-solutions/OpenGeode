@@ -244,7 +244,7 @@ namespace
             std::random_device rd;
             entropy ^= rd();
         }
-        catch( ... )
+        catch( const std::exception & )
         {
             // Time only seed
         }

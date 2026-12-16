@@ -68,7 +68,7 @@ namespace geode
                 TriangulatedSurfaceOutputFactory< dimension > >( filename );
             return output->is_saveable( triangulated_surface );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

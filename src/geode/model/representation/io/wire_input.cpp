@@ -81,7 +81,7 @@ namespace geode
                     filename );
             return input->is_loadable();
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return Percentage{ 0 };
         }

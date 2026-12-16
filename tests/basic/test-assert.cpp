@@ -180,13 +180,13 @@ void test_exception_string()
             {
                 throw std::runtime_error{ "root cause" };
             }
-            catch( ... )
+            catch( const std::exception& )
             {
                 geode::throw_lippincott< geode::OpenGeodeBasicException >(
                     geode::OpenGeodeException::TYPE::internal, "middle" );
             }
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             geode::throw_lippincott< geode::OpenGeodeBasicException >(
                 geode::OpenGeodeException::TYPE::data, "top" );
