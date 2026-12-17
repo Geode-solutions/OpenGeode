@@ -40,8 +40,16 @@ namespace geode
             Logger::LEVEL level, const std::string& message, index_t nb_steps );
         ~ProgressLogger();
 
+        /*!
+         * Each increment is a cancellation point: it throws
+         * OperationCancelled if a cancellation has been requested.
+         * @see Cancellation
+         */
         index_t increment();
 
+        /*!
+         * @see increment()
+         */
         index_t increment( index_t nb_increments );
 
         index_t increment_nb_steps();

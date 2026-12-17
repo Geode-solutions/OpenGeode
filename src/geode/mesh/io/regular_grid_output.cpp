@@ -67,7 +67,7 @@ namespace geode
                 RegularGridOutputFactory< dimension > >( filename );
             return output->is_saveable( regular_grid );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

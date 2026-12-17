@@ -555,7 +555,7 @@ namespace geode
                                      local_archive2.ext( attribute,
                                          bitsery::ext::StdSmartPtr{} );
                                  }
-                                 catch( ... )
+                                 catch( const std::exception & )
                                  {
                                      throw OpenGeodeBasicException{ nullptr,
                                          OpenGeodeException::TYPE::internal,
@@ -596,7 +596,7 @@ namespace geode
                                         local_archive2.ext( attribute,
                                             bitsery::ext::StdSmartPtr{} );
                                     }
-                                    catch( ... )
+                                    catch( const std::exception & )
                                     {
                                         throw OpenGeodeBasicException{ nullptr,
                                             OpenGeodeException::TYPE::internal,

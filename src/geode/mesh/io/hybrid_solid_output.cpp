@@ -66,7 +66,7 @@ namespace geode
                 HybridSolidOutputFactory< dimension > >( filename );
             return output->is_saveable( hybrid_solid );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

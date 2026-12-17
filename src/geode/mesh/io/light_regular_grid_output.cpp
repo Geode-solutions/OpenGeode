@@ -97,7 +97,7 @@ namespace geode
                 LightRegularGridOutputFactory< dimension > >( filename );
             return output->is_saveable( light_regular_grid );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

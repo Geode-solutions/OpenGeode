@@ -213,6 +213,34 @@ the vertices given to create_polygon and create_polyhedron, the axis of the
 2D/3D conversions, and the lists given to the delete_* and permute_* functions
 of the builders when their size or values do not match the mesh.
 
+Cancellation
+============
+A long operation can be cancelled from another thread: run it in a
+CancellationScope (a context manager clearing any pending request when the
+with block is entered and exited) and call Cancellation.request() from another
+Python thread while the operation runs a library call that releases the GIL.
+The library checks the request at its cancellation points (every
+ProgressLogger.increment, and Cancellation.check(), which Python code can call
+too) and raises OperationCancelled. A cancellation is not an error: like
+KeyboardInterrupt, OperationCancelled derives BaseException, not Exception, so
+neither "except Exception" nor "except OpenGeodeError" catches it. A request
+is effective only inside a CancellationScope: outside any scope,
+Cancellation.check() never raises and Cancellation.is_requested() returns
+False. A request made before the scope is
+entered is dropped, so enter the scope before enabling a cancel button. Only
+one cancellable operation per process at a time is supported: the request is
+shared by every thread and every running operation.
+
+    >>> with opengeode.CancellationScope():
+    ...     opengeode.Cancellation.request()
+    ...     try:
+    ...         opengeode.Cancellation.check()
+    ...     except opengeode.OperationCancelled as error:
+    ...         print(error)
+    Operation cancelled
+    >>> opengeode.Cancellation.is_requested()
+    False
+
 Logging and progress
 ====================
 By default OpenGeode logs on the console. forward_logs_to_python() sends the

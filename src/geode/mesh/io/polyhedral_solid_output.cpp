@@ -68,7 +68,7 @@ namespace geode
                 PolyhedralSolidOutputFactory< dimension > >( filename );
             return output->is_saveable( polyhedral_solid );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

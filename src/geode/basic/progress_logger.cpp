@@ -29,6 +29,7 @@
 
 #include <absl/time/time.h>
 
+#include <geode/basic/cancellation.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 #include <geode/basic/progress_logger_manager.hpp>
@@ -79,6 +80,7 @@ namespace geode
 
         index_t increment( index_t nb_increments )
         {
+            Cancellation::check();
             const auto current =
                 current_.fetch_add( nb_increments, std::memory_order_relaxed )
                 + nb_increments;

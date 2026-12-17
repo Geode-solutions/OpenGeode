@@ -59,7 +59,7 @@ namespace geode
                     filename );
             return output->is_saveable( wire );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

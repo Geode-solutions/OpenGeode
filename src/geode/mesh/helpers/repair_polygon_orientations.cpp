@@ -74,10 +74,6 @@ namespace
                     mesh_.name().value_or( mesh_.id().string() ), ": ",
                     e.what() );
             }
-            catch( ... )
-            {
-                throw;
-            }
         }
 
     private:

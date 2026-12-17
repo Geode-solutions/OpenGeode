@@ -24,6 +24,7 @@ add_geode_python_binding(
         "basic.cpp"
         "attribute.cpp"
         "attribute_manager.cpp"
+        "cancellation.cpp"
         "cell_array.cpp"
         "exception.cpp"
         "identifier.cpp"

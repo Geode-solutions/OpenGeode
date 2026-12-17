@@ -34,6 +34,7 @@
 #include <absl/base/optimization.h>
 #include <absl/strings/str_cat.h>
 
+#include <geode/basic/cancellation.hpp>
 #include <geode/basic/opengeode_basic_export.hpp>
 
 namespace geode
@@ -145,7 +146,9 @@ namespace geode
     };
 
     /*!
-     * Try to catch several exception types.
+     * Log the exception being handled (call it inside a catch block).
+     * A cancellation (OperationCancelled) is logged at info level, any other
+     * exception at critical level.
      * Always return 1.
      */
     int opengeode_basic_api geode_lippincott();
@@ -158,13 +161,19 @@ namespace geode
         const std::exception& exception );
 
     /*!
-     * Catch all exceptions and rethrow an OpenGeodeException
+     * Rethrow the exception being handled as an Exception (call it inside a
+     * catch block) with the given message, the original exception as parent.
+     * OperationCancelled is rethrown as is.
      */
     template < typename Exception, typename... Args >
     [[noreturn]] void throw_lippincott(
         OpenGeodeException::TYPE type, const Args&... message )
     {
         try
+        {
+            throw;
+        }
+        catch( const OperationCancelled& )
         {
             throw;
         }

@@ -567,7 +567,7 @@ void test_temporary_file_without_temporary_directory()
         internal_error =
             exception.type() == geode::OpenGeodeException::TYPE::internal;
     }
-    catch( ... )
+    catch( const std::exception& )
     {
     }
     for( const auto& [name, value] : saved )

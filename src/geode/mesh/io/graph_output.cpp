@@ -60,7 +60,7 @@ namespace geode
                     filename );
             return output->is_saveable( graph );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

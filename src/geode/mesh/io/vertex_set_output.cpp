@@ -59,7 +59,7 @@ namespace geode
                     filename );
             return output->is_saveable( vertex_set );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

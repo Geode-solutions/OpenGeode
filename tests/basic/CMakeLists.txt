@@ -41,6 +41,12 @@ add_geode_test(
         ${PROJECT_NAME}::basic
 )
 add_geode_test(
+    SOURCE "test-cancellation.cpp"
+    DEPENDENCIES
+        Async++
+        ${PROJECT_NAME}::basic
+)
+add_geode_test(
     SOURCE "test-console-output.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::basic

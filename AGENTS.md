@@ -248,3 +248,32 @@ Editing `opengeode_doc.txt` re-runs CMake (the text is copied into the generated
 - Every function and class has its own docstring (the reference).
 - Commits use only release-triggering types (`fix(Python): ...`, `feat(Python): ...`);
   no `docs`/`test`/`refactor` types, no `BREAKING CHANGE`. Python renames need no aliases.
+
+## Exceptions in C++ code
+
+This rule applies to the whole C++ library, not only to the bindings.
+
+- Errors derive from `std::exception` (usually through `geode::OpenGeodeException`).
+  Anything else is control flow, such as `geode::OperationCancelled` (thrown by
+  `geode::Cancellation::check()` and by `ProgressLogger::increment()` once a
+  cancellation is requested) or the task cancellation of async++. They
+  deliberately do not derive from `std::exception`, so that they pass through
+  every handler that wraps or swallows errors.
+- Library code catches `const std::exception&`, never `...`: wrap sites
+  (`catch( const std::exception& ) { throw_lippincott< ... >( ... ); }`) and
+  fallback sites (try the next item, return 0, mark as failed) alike.
+  `throw_lippincott` rethrows `geode::OperationCancelled` as is.
+- A `catch( ... )` that only cleans up and rethrows (`throw;`) is fine: the
+  exception keeps its type.
+- `catch( ... )` stays only at boundaries where nothing may escape: destructors,
+  `noexcept` functions, thread, C and Python entry points, `main`. They call
+  `geode::geode_lippincott()`, which logs a cancellation at `info` level and any
+  other exception at `critical` level.
+- Long loops without a `ProgressLogger` call `geode::Cancellation::check()` (one
+  atomic read); add a `ProgressLogger` only where progress display is wanted.
+- Library code never creates a `geode::CancellationScope`: only the host
+  delimiting the operation does. A nested scope would clear the host's request
+  on entry and deactivate the cancellation on exit. A request is effective only
+  while a scope is active (outside any scope `check()` never throws), and a
+  request made before the scope opens is dropped (the scope clears it on
+  entry), so hosts open the scope before enabling their cancel button.

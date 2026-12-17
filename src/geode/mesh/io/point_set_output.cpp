@@ -65,7 +65,7 @@ namespace geode
                 PointSetOutputFactory< dimension > >( filename );
             return output->is_saveable( point_set );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

@@ -65,7 +65,7 @@ namespace geode
                 EdgedCurveOutputFactory< dimension > >( filename );
             return output->is_saveable( edged_curve );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

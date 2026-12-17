@@ -68,7 +68,7 @@ namespace geode
                 TetrahedralSolidOutputFactory< dimension > >( filename );
             return output->is_saveable( tetrahedral_solid );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }

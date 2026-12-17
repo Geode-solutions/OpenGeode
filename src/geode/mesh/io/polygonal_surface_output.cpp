@@ -68,7 +68,7 @@ namespace geode
                 PolygonalSurfaceOutputFactory< dimension > >( filename );
             return output->is_saveable( polygonal_surface );
         }
-        catch( ... )
+        catch( const std::exception& )
         {
             return false;
         }
