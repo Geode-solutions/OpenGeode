@@ -26,6 +26,7 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 
 #include <async++.h>
 
@@ -354,9 +355,13 @@ namespace geode
                 async::irange( index_t{ 0 }, nb_unique_vertices() ),
                 [this, &component_id, &old2new]( index_t unique_vertex_id ) {
                     update_unique_vertex( unique_vertex_id,
-                        [&component_id, &old2new]( const uuid& vertex_owner ) {
-                            return vertex_owner == component_id.id ? &old2new
-                                                                   : nullptr;
+                        [&component_id, &old2new]( const uuid& vertex_owner )
+                            -> std::optional< absl::Span< const index_t > > {
+                            if( vertex_owner != component_id.id )
+                            {
+                                return std::nullopt;
+                            }
+                            return old2new;
                         } );
                 } );
         }
@@ -374,14 +379,14 @@ namespace geode
                 [this, &old2new_per_component]( index_t unique_vertex_id ) {
                     update_unique_vertex( unique_vertex_id,
                         [&old2new_per_component]( const uuid& vertex_owner )
-                            -> const absl::Span< const index_t >* {
+                            -> std::optional< absl::Span< const index_t > > {
                             const auto mapping_it =
                                 old2new_per_component.find( vertex_owner );
                             if( mapping_it == old2new_per_component.end() )
                             {
-                                return nullptr;
+                                return std::nullopt;
                             }
-                            return &mapping_it->second;
+                            return mapping_it->second;
                         } );
                 } );
         }
@@ -391,8 +396,8 @@ namespace geode
 
         /*!
          * Apply the old2new mappings to the component vertices of one unique
-         * vertex. old2new_of( component uuid ) returns a pointer to the
-         * mapping of that component, or nullptr to leave it untouched.
+         * vertex. old2new_of( component uuid ) returns the mapping of that
+         * component, or std::nullopt to leave it untouched.
          */
         template < typename Old2NewLookup >
         void update_unique_vertex(
@@ -404,8 +409,8 @@ namespace geode
             for( const auto v : Indices{ all_vertices } )
             {
                 auto& cmv = all_vertices[v];
-                const auto* old2new = old2new_of( cmv.component_id.id );
-                if( old2new == nullptr )
+                const auto old2new = old2new_of( cmv.component_id.id );
+                if( !old2new )
                 {
                     continue;
                 }
