@@ -518,6 +518,158 @@ void test_component_mesh_vertex_deserialization()
         "Deserialized ComponentMeshVertex should be the saved ones" );
 }
 
+struct BatchUpdateModel
+{
+    BatchUpdateModel() : builder( provider )
+    {
+        for( const auto c : geode::Range{ 3 } )
+        {
+            ids.push_back( builder.add_surface() );
+            const auto& surface = provider.surface( ids[c] );
+            cids.push_back( surface.component_id() );
+        }
+        builder.create_unique_vertices( 12 );
+        for( const auto c : geode::Range{ 3 } )
+        {
+            auto mesh_builder =
+                builder.surface_mesh_builder( provider.surface( ids[c] ) );
+            for( const auto i : geode::Range{ 12 } )
+            {
+                mesh_builder->create_vertex();
+                if( ( i + c ) % 4 != 3 )
+                {
+                    builder.set_unique_vertex( { cids[c], i }, i );
+                }
+            }
+        }
+    }
+
+    SurfaceProvider provider;
+    SurfaceProviderBuilder builder;
+    std::vector< geode::uuid > ids;
+    std::vector< geode::ComponentID > cids;
+};
+
+void test_batch_update_unique_vertices()
+{
+    BatchUpdateModel batch;
+    BatchUpdateModel sequential;
+    // Components 0 and 1 get remaps and deletions, component 2 is untouched
+    // (and absent from the map).
+    std::vector< std::vector< geode::index_t > > old2new( 2 );
+    for( const auto c : geode::Range{ 2 } )
+    {
+        geode::index_t next{ 0 };
+        for( const auto i : geode::Range{ 12 } )
+        {
+            old2new[c].push_back(
+                ( i * 5 + c ) % 3 == 0 ? geode::NO_ID : next++ );
+        }
+    }
+    absl::flat_hash_map< geode::uuid, absl::Span< const geode::index_t > >
+        mappings;
+    for( const auto c : geode::Range{ 2 } )
+    {
+        mappings.emplace( batch.ids[c], old2new[c] );
+    }
+    batch.builder.update_unique_vertices( mappings );
+    for( const auto c : geode::Range{ 2 } )
+    {
+        sequential.builder.update_unique_vertices(
+            sequential.cids[c], old2new[c] );
+    }
+
+    const auto& a = batch.provider;
+    const auto& b = sequential.provider;
+    geode::OpenGeodeModelException::test(
+        a.nb_unique_vertices() == b.nb_unique_vertices(),
+        "Batch update changed the number of unique vertices" );
+    for( const auto uv : geode::Range{ a.nb_unique_vertices() } )
+    {
+        const auto& va = a.component_mesh_vertices( uv );
+        const auto& vb = b.component_mesh_vertices( uv );
+        geode::OpenGeodeModelException::test( va.size() == vb.size(),
+            "Batch update: wrong number of component vertices" );
+        for( const auto i : geode::Range{ va.size() } )
+        {
+            geode::OpenGeodeModelException::test(
+                va[i].component_id.id == batch.ids[0]
+                    || va[i].component_id.id == batch.ids[1]
+                    || va[i].component_id.id == batch.ids[2],
+                "Batch update: unexpected component" );
+            geode::OpenGeodeModelException::test(
+                va[i].vertex == vb[i].vertex
+                    && va[i].component_id.type == vb[i].component_id.type,
+                "Batch update: component vertices differ or are unordered" );
+            const auto c = va[i].component_id.id == batch.ids[0]   ? 0
+                           : va[i].component_id.id == batch.ids[1] ? 1
+                                                                   : 2;
+            geode::OpenGeodeModelException::test(
+                vb[i].component_id.id == sequential.ids[c],
+                "Batch update: component order differs" );
+            geode::OpenGeodeModelException::test(
+                a.unique_vertex( va[i] ) == b.unique_vertex( vb[i] ),
+                "Batch update: unique_vertex mismatch" );
+        }
+    }
+    for( const auto c : geode::Range{ 3 } )
+    {
+        geode::OpenGeodeModelException::test(
+            count_component_mesh_vertices( a, batch.ids[c] )
+                == count_component_mesh_vertices( b, sequential.ids[c] ),
+            "Batch update: wrong component vertex count" );
+    }
+    geode::OpenGeodeModelException::test(
+        count_component_mesh_vertices( a, batch.ids[2] ) == 9,
+        "Batch update modified an absent component" );
+    geode::OpenGeodeModelException::test(
+        count_component_mesh_vertices( a, batch.ids[0] ) < 9,
+        "Batch update did not delete component vertices" );
+}
+
+static void test_batch_update_unique_vertices_empty_map()
+{
+    BatchUpdateModel batch;
+    BatchUpdateModel reference;
+    const absl::flat_hash_map< geode::uuid, absl::Span< const geode::index_t > >
+        mappings;
+    batch.builder.update_unique_vertices( mappings );
+
+    const auto& batch_provider = batch.provider;
+    const auto& reference_provider = reference.provider;
+    geode::OpenGeodeModelException::test(
+        batch_provider.nb_unique_vertices()
+            == reference_provider.nb_unique_vertices(),
+        "Empty batch update changed the number of unique vertices" );
+    for( const auto unique_vertex :
+        geode::Range{ batch_provider.nb_unique_vertices() } )
+    {
+        const auto& batch_vertices =
+            batch_provider.component_mesh_vertices( unique_vertex );
+        const auto& reference_vertices =
+            reference_provider.component_mesh_vertices( unique_vertex );
+        geode::OpenGeodeModelException::test(
+            batch_vertices.size() == reference_vertices.size(),
+            "Empty batch update changed the component vertices" );
+        for( const auto vertex : geode::Indices{ batch_vertices } )
+        {
+            geode::OpenGeodeModelException::test(
+                batch_vertices[vertex].vertex
+                    == reference_vertices[vertex].vertex,
+                "Empty batch update changed a component vertex" );
+        }
+    }
+    constexpr geode::index_t NB_VERTICES_PER_COMPONENT{ 9 };
+    for( const auto component : geode::Range{ 3 } )
+    {
+        geode::OpenGeodeModelException::test(
+            count_component_mesh_vertices(
+                batch_provider, batch.ids[component] )
+                == NB_VERTICES_PER_COMPONENT,
+            "Empty batch update modified a component" );
+    }
+}
+
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
@@ -555,6 +707,8 @@ void test()
     test_save_and_load_unique_vertices( vertex_identifier, provider );
 
     test_update_unique_vertices();
+    test_batch_update_unique_vertices();
+    test_batch_update_unique_vertices_empty_map();
     test_unregister_mesh_component();
     test_unregister_after_load();
     test_delete_isolated_vertices();

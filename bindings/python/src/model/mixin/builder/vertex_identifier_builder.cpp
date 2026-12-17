@@ -196,7 +196,9 @@ namespace geode
                 "exist in its mesh and the unique vertex must exist, the "
                 "result is undefined otherwise" )
             .def( "update_unique_vertices",
-                &VertexIdentifierBuilder::update_unique_vertices,
+                pybind11::overload_cast< const ComponentID&,
+                    absl::Span< const index_t > >(
+                    &VertexIdentifierBuilder::update_unique_vertices ),
                 pybind11::arg( "component_id" ), pybind11::arg( "old2new" ),
                 "Update the identification after the mesh of the component "
                 "changed: the vertex i of the former mesh becomes old2new[i], "
