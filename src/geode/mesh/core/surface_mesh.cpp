@@ -193,7 +193,7 @@ namespace
     {
         if( !first_polygon )
         {
-            return {};
+            return { {}, false };
         }
         geode::OpenGeodeMeshException::check_assertion(
             mesh.polygon_vertex( first_polygon.value() ) == vertex_id,

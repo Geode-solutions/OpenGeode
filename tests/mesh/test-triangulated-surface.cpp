@@ -682,6 +682,21 @@ void test_permute_vertices_with_isolated_vertex()
     }
 }
 
+void test_isolated_vertex_not_on_border()
+{
+    auto surface = geode::TriangulatedSurface3D::create(
+        geode::OpenGeodeTriangulatedSurface3D::impl_name_static() );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    builder->create_vertices( 4 );
+    builder->create_triangle( { 1, 2, 3 } );
+    builder->compute_polygon_adjacencies();
+    geode::OpenGeodeMeshException::test( !surface->is_vertex_on_border( 0 ),
+        "[is_vertex_on_border] Isolated vertex should not be on border" );
+    geode::OpenGeodeMeshException::test( surface->is_vertex_on_border( 1 ),
+        "[is_vertex_on_border] Vertex of a lone triangle should be on "
+        "border" );
+}
+
 void test_replace_vertices_chained_mapping()
 {
     auto surface = geode::TriangulatedSurface3D::create(
@@ -901,6 +916,7 @@ void test()
     test_incremental_adjacencies_with_edges();
     test_delete_polygon_at_pinched_vertex();
     test_permute_vertices_with_isolated_vertex();
+    test_isolated_vertex_not_on_border();
     test_replace_vertices_chained_mapping();
     test_polygon_vertex_edge_hash();
     test_reserve_with_edges();
