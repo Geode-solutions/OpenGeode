@@ -37,6 +37,7 @@
 #include <geode/basic/progress_logger.hpp>
 #include <geode/basic/progress_logger_client.hpp>
 #include <geode/basic/progress_logger_manager.hpp>
+#include <geode/basic/progress_operation.hpp>
 #include <geode/basic/range.hpp>
 #include <geode/basic/uuid.hpp>
 
@@ -67,7 +68,43 @@ namespace
         double timestamp;
     };
 
-    using Event = std::variant< LogEvent, ProgressEvent >;
+    struct OperationEvent
+    {
+        geode::ProgressOperation operation;
+        double timestamp;
+    };
+
+    using Event = std::variant< LogEvent, ProgressEvent, OperationEvent >;
+
+    const char* status_name( geode::PROGRESS_STATUS status )
+    {
+        switch( status )
+        {
+            case geode::PROGRESS_STATUS::running:
+                return "running";
+            case geode::PROGRESS_STATUS::completed:
+                return "completed";
+            case geode::PROGRESS_STATUS::failed:
+                return "failed";
+            case geode::PROGRESS_STATUS::cancelled:
+                return "cancelled";
+        }
+        return "unknown";
+    }
+
+    const char* kind_name( geode::PROGRESS_KIND kind )
+    {
+        switch( kind )
+        {
+            case geode::PROGRESS_KIND::root:
+                return "root";
+            case geode::PROGRESS_KIND::descendant:
+                return "descendant";
+            case geode::PROGRESS_KIND::orphan:
+                return "orphan";
+        }
+        return "unknown";
+    }
 
     /*!
      * Queue of the log and progress events to forward to Python.
@@ -101,7 +138,11 @@ namespace
             condition_.notify_one();
         }
 
-        void push_progress( ProgressEvent&& event )
+        /*!
+         * Queue a progress or operation event, if progress forwarding is
+         * enabled
+         */
+        void push_progress( Event&& event )
         {
             {
                 const std::lock_guard< std::mutex > lock{ mutex_ };
@@ -238,6 +279,14 @@ namespace
             messages_.erase( progress_logger_id );
         }
 
+        void operation_update(
+            const geode::ProgressOperation& operation ) override
+        {
+            // Only copied: Python reads it later, from the bridge thread
+            PythonLogBridge::instance().push_progress(
+                OperationEvent{ operation, now() } );
+        }
+
     private:
         void push( const geode::uuid& progress_logger_id,
             const char* kind,
@@ -292,13 +341,39 @@ namespace
                 result.append( pybind11::make_tuple(
                     "log", log->level, log->message, log->timestamp ) );
             }
+            else if( const auto* progress =
+                         std::get_if< ProgressEvent >( &event ) )
+            {
+                result.append( pybind11::make_tuple( "progress", progress->id,
+                    progress->kind, progress->level, progress->message,
+                    progress->current_step, progress->nb_steps,
+                    progress->timestamp ) );
+            }
             else
             {
-                const auto& progress = std::get< ProgressEvent >( event );
-                result.append( pybind11::make_tuple( "progress", progress.id,
-                    progress.kind, progress.level, progress.message,
-                    progress.current_step, progress.nb_steps,
-                    progress.timestamp ) );
+                const auto& [operation, timestamp] =
+                    std::get< OperationEvent >( event );
+                pybind11::list loggers;
+                for( const auto& node : operation.loggers )
+                {
+                    pybind11::object parent = pybind11::none();
+                    if( node.parent )
+                    {
+                        parent = pybind11::str( node.parent->string() );
+                    }
+                    loggers.append( pybind11::make_tuple( node.id.string(),
+                        parent, kind_name( node.kind ), node.level,
+                        node.message, node.current, node.nb_steps ) );
+                }
+                pybind11::list chain;
+                for( const auto index : operation.chain )
+                {
+                    chain.append( index );
+                }
+                result.append( pybind11::make_tuple( "operation",
+                    operation.id.string(), status_name( operation.status ),
+                    absl::ToDoubleSeconds( operation.elapsed ),
+                    operation.fraction, loggers, chain, timestamp ) );
             }
         }
         return result;
@@ -369,8 +444,8 @@ namespace geode
                 },
                 pybind11::arg( "forward_logs" ),
                 pybind11::arg( "forward_progress" ),
-                "Use forward_logs_to_python and add_progress_listener "
-                "instead" )
+                "Use forward_logs_to_python, add_progress_listener and "
+                "add_operation_listener instead" )
             .def_static(
                 "_log_from_threads",
                 []( Logger::LEVEL level, const std::string& message,
@@ -408,8 +483,8 @@ namespace geode
                 "progress events and return True if there are some; return "
                 "at once after _stop_waiting" )
             .def_static( "_drain", &drain_events, pybind11::arg( "timeout" ),
-                "Wait up to timeout seconds, without the GIL, for log and "
-                "progress events and return them" )
+                "Wait up to timeout seconds, without the GIL, for log, "
+                "progress and operation events and return them" )
             .def_static(
                 "_stop_waiting",
                 [] {
@@ -426,6 +501,46 @@ namespace geode
                 pybind11::arg( "level" ), pybind11::arg( "message" ),
                 pybind11::arg( "nb_steps" ),
                 "Start a progress of nb_steps steps described by message" )
+            .def( pybind11::init< const ProgressLogger&, Logger::LEVEL,
+                      const std::string&, index_t >(),
+                pybind11::arg( "parent" ), pybind11::arg( "level" ),
+                pybind11::arg( "message" ), pybind11::arg( "nb_steps" ),
+                "Start a progress of nb_steps steps described by message, "
+                "child of parent (e.g. a progress created in another thread "
+                "than its parent). Without parent, the parent is the "
+                "innermost progress still active on the current thread" )
+            .def_static(
+                "root",
+                []( Logger::LEVEL level, const std::string& message,
+                    index_t nb_steps ) {
+                    return std::make_unique< ProgressLogger >(
+                        ProgressLogger::root, level, message, nb_steps );
+                },
+                pybind11::arg( "level" ), pybind11::arg( "message" ),
+                pybind11::arg( "nb_steps" ),
+                "Start a progress that starts an operation (see "
+                "add_operation_listener): its descendants are aggregated in "
+                "one progress fraction. Created under an active progress of "
+                "the current thread, it is an ordinary child of that "
+                "progress" )
+            .def(
+                "id",
+                []( const ProgressLogger& progress ) {
+                    return progress.id().string();
+                },
+                "Return the identifier of the progress, as in the progress "
+                "and operation events" )
+            .def_static(
+                "set_operation_refresh_interval",
+                []( double seconds ) {
+                    ProgressLoggerManager::set_operation_refresh_interval(
+                        absl::Seconds( seconds ) );
+                },
+                pybind11::arg( "seconds" ),
+                "Set the minimum duration in seconds between two operation "
+                "events sent while an operation runs (default 1, process "
+                "wide); the events at operation start and end are always "
+                "sent" )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment ),
