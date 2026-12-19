@@ -82,9 +82,11 @@ namespace geode::internal
         /*!
          * Snapshot of an active operation, or of the last ended one: the
          * snapshot of an ended operation is valid only until the next end.
+         * Not const: the operation remembers the fraction returned, so that
+         * the next snapshots never report a lower one.
          */
         [[nodiscard]] ProgressOperation snapshot(
-            const uuid& operation, absl::Time now ) const;
+            const uuid& operation, absl::Time now );
 
     private:
         IMPLEMENTATION_MEMBER( impl_ );

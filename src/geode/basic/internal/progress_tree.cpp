@@ -23,6 +23,7 @@
 
 #include <geode/basic/internal/progress_tree.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -57,6 +58,11 @@ namespace geode::internal
             absl::Time start;
             PROGRESS_STATUS status{ PROGRESS_STATUS::running };
             /*!
+             * Highest fraction returned by a snapshot, for the monotonic
+             * clamp.
+             */
+            double fraction{ 0. };
+            /*!
              * Active loggers of the operation, in start order.
              */
             std::vector< uuid > members;
@@ -83,7 +89,7 @@ namespace geode::internal
             else if( root )
             {
                 node.operation = id;
-                operations_.emplace( id, Operation{ id, now, {}, {} } );
+                operations_.emplace( id, Operation{ id, now, {}, {}, {} } );
             }
             else if( operations_.size() == 1 )
             {
@@ -147,11 +153,12 @@ namespace geode::internal
         }
 
         [[nodiscard]] ProgressOperation snapshot(
-            const uuid& operation, absl::Time now ) const
+            const uuid& operation, absl::Time now )
         {
-            const auto& record = find_operation( operation );
+            auto& record = find_operation( operation );
+            update_fraction( record );
             ProgressOperation result{ record.id, record.status,
-                now - record.start, 0., {}, {} };
+                now - record.start, record.fraction, {}, {} };
             result.loggers.reserve( record.members.size() );
             for( const auto& member : record.members )
             {
@@ -160,6 +167,7 @@ namespace geode::internal
                     kind( member, node ), node.level, node.message,
                     node.current, node.nb_steps } );
             }
+            result.chain = active_chain( record );
             return result;
         }
 
@@ -174,8 +182,7 @@ namespace geode::internal
             return &node_it->second;
         }
 
-        [[nodiscard]] const Operation& find_operation(
-            const uuid& operation ) const
+        [[nodiscard]] Operation& find_operation( const uuid& operation )
         {
             const auto operation_it = operations_.find( operation );
             if( operation_it != operations_.end() )
@@ -190,6 +197,77 @@ namespace geode::internal
                 OpenGeodeException::TYPE::internal,
                 "[ProgressTree::snapshot] Unknown operation ",
                 operation.string() };
+        }
+
+        /*!
+         * Raise the operation fraction to f(root): 1 once completed,
+         * unchanged once ended otherwise (its loggers are gone).
+         */
+        void update_fraction( Operation& operation ) const
+        {
+            if( operation.status == PROGRESS_STATUS::completed )
+            {
+                operation.fraction = 1.;
+            }
+            else if( operation.status == PROGRESS_STATUS::running )
+            {
+                operation.fraction = std::max(
+                    operation.fraction, fraction( nodes_.at( operation.id ) ) );
+            }
+        }
+
+        /*!
+         * f(L) = min( 1, ( current + min( nb_steps - current, sum of f over
+         * active children ) ) / nb_steps ), 0 when nb_steps is 0.
+         * Orphans have no parent, so they never contribute.
+         */
+        [[nodiscard]] double fraction( const Node& node ) const
+        {
+            if( node.nb_steps == 0 )
+            {
+                return 0.;
+            }
+            const auto nb_steps = static_cast< double >( node.nb_steps );
+            const auto current =
+                std::min( static_cast< double >( node.current ), nb_steps );
+            double children{ 0. };
+            for( const auto& child : node.children )
+            {
+                children += fraction( nodes_.at( child ) );
+            }
+            return std::min(
+                1., ( current + std::min( nb_steps - current, children ) )
+                        / nb_steps );
+        }
+
+        /*!
+         * From the root down, the most recently started active child at each
+         * level, as indices into the operation members.
+         */
+        [[nodiscard]] std::vector< index_t > active_chain(
+            const Operation& operation ) const
+        {
+            std::vector< index_t > chain;
+            if( operation.members.empty() )
+            {
+                return chain;
+            }
+            const auto member_index = [&operation]( const uuid& id ) {
+                return static_cast< index_t >(
+                    absl::c_find( operation.members, id )
+                    - operation.members.begin() );
+            };
+            const auto* current = &operation.id;
+            while( true )
+            {
+                chain.push_back( member_index( *current ) );
+                const auto& children = nodes_.at( *current ).children;
+                if( children.empty() )
+                {
+                    return chain;
+                }
+                current = &children.back();
+            }
         }
 
         static PROGRESS_KIND kind( const uuid& id, const Node& node )
@@ -304,7 +382,7 @@ namespace geode::internal
     }
 
     ProgressOperation ProgressTree::snapshot(
-        const uuid& operation, absl::Time now ) const
+        const uuid& operation, absl::Time now )
     {
         return impl_->snapshot( operation, now );
     }

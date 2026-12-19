@@ -23,8 +23,13 @@
 
 #include <geode/basic/internal/progress_tree.hpp>
 
+#include <cmath>
+#include <string_view>
+#include <vector>
+
 #include <geode/basic/logger.hpp>
 #include <geode/basic/progress_operation.hpp>
+#include <geode/basic/range.hpp>
 #include <geode/basic/uuid.hpp>
 
 #include <geode/tests/common.hpp>
@@ -254,6 +259,100 @@ namespace
             "[Test] Update of an unknown logger should return no "
             "operation" );
     }
+
+    void check_fraction( geode::internal::ProgressTree& tree,
+        const geode::uuid& operation,
+        double expected,
+        std::string_view message )
+    {
+        const auto fraction = tree.snapshot( operation, later() ).fraction;
+        geode::OpenGeodeBasicException::test(
+            std::fabs( fraction - expected ) < 1e-12, "[Test] ", message,
+            ": fraction is ", fraction, ", should be ", expected );
+    }
+
+    void test_child_fills_current_step()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid child;
+        start_logger( tree, root, std::nullopt, true );
+        start_logger( tree, child, root, false );
+        tree.update( root, 1, 4, later() );
+        tree.update( child, 5, 10, later() );
+        check_fraction( tree, root, 0.375,
+            "A child should fill its parent's current step" );
+    }
+
+    void test_parallel_children_capped()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        start_logger( tree, root, std::nullopt, true );
+        tree.update( root, 1, 2, later() );
+        for( const auto child_index : geode::Range{ 3 } )
+        {
+            geode_unused( child_index );
+            const geode::uuid child;
+            start_logger( tree, child, root, false );
+            tree.update( child, 1, 1, later() );
+        }
+        check_fraction( tree, root, 1.,
+            "Parallel children should be capped by the remaining steps" );
+    }
+
+    void test_zero_total_child()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid child;
+        start_logger( tree, root, std::nullopt, true );
+        start_logger( tree, child, root, false );
+        tree.update( root, 1, 4, later() );
+        tree.update( child, 7, 0, later() );
+        check_fraction(
+            tree, root, 0.25, "A child without total should add nothing" );
+    }
+
+    void test_growing_total_never_decreases()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        start_logger( tree, root, std::nullopt, true );
+        tree.update( root, 1, 2, later() );
+        check_fraction( tree, root, 0.5, "Root half done" );
+        tree.update( root, 1, 4, later() );
+        check_fraction( tree, root, 0.5,
+            "A growing total should not decrease the fraction" );
+    }
+
+    void test_completed_root_is_one()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        start_logger( tree, root, std::nullopt, true );
+        tree.update( root, 3, 10, later() );
+        tree.end( root, geode::PROGRESS_STATUS::completed, later() );
+        check_fraction(
+            tree, root, 1., "A completed operation should be done" );
+    }
+
+    void test_chain_most_recent_child()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid first;
+        const geode::uuid second;
+        const geode::uuid leaf;
+        start_logger( tree, root, std::nullopt, true );
+        start_logger( tree, first, root, false );
+        start_logger( tree, second, root, false );
+        start_logger( tree, leaf, second, false );
+        const auto snapshot = tree.snapshot( root, later() );
+        const std::vector< geode::index_t > expected{ 0, 2, 3 };
+        geode::OpenGeodeBasicException::test( snapshot.chain == expected,
+            "[Test] Chain should follow the most recently started child" );
+    }
 } // namespace
 
 void test()
@@ -267,6 +366,12 @@ void test()
     test_parent_ends_first_relinks();
     test_root_end_status();
     test_update();
+    test_child_fills_current_step();
+    test_parallel_children_capped();
+    test_zero_total_child();
+    test_growing_total_never_decreases();
+    test_completed_root_is_one();
+    test_chain_most_recent_child();
 }
 
 OPENGEODE_TEST( "progress-tree" )
