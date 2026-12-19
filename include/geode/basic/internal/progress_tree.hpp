@@ -80,7 +80,8 @@ namespace geode::internal
         [[nodiscard]] bool is_active( const uuid& id ) const;
 
         /*!
-         * Snapshot of an active operation, or of the last ended one.
+         * Snapshot of an active operation, or of the last ended one: the
+         * snapshot of an ended operation is valid only until the next end.
          */
         [[nodiscard]] ProgressOperation snapshot(
             const uuid& operation, absl::Time now ) const;

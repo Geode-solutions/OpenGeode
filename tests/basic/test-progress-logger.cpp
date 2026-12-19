@@ -21,6 +21,7 @@
  *
  */
 
+#include <atomic>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -97,6 +98,45 @@ namespace
             auto& records = recorder();
             const std::lock_guard< std::mutex > locking{ records.mutex };
             records.operations.push_back( operation );
+        }
+    };
+
+    std::atomic< bool > client_throws{ false };
+
+    class ThrowingClient : public geode::ProgressLoggerClient
+    {
+        void start( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/,
+            const std::string& /*message*/,
+            geode::index_t /*nb_steps*/ ) override
+        {
+            throw_if_enabled();
+        }
+
+        void update( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/,
+            geode::index_t /*current_step*/,
+            geode::index_t /*nb_steps*/ ) override
+        {
+        }
+
+        void completed( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/ ) override
+        {
+            throw_if_enabled();
+        }
+
+        void failed( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/ ) override
+        {
+        }
+
+        static void throw_if_enabled()
+        {
+            if( client_throws )
+            {
+                throw std::runtime_error{ "[Test] Throwing client" };
+            }
         }
     };
 
@@ -349,6 +389,54 @@ namespace
         geode::OpenGeodeBasicException::test( RecordingClient::take().empty(),
             "[Test] Loggers without root should send no operation" );
     }
+    void test_throwing_client()
+    {
+        geode::ProgressLoggerManager::register_client(
+            std::make_unique< ThrowingClient >() );
+        client_throws = true;
+        RecordingClient::take();
+        geode::uuid first_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "first", 1 };
+            first_id = root.id();
+            root.increment();
+        }
+        const auto operations = RecordingClient::take();
+        geode::OpenGeodeBasicException::test(
+            !operations.empty() && operations.back().id == first_id
+                && operations.back().status
+                       == geode::PROGRESS_STATUS::completed,
+            "[Test] A throwing client should not prevent the final "
+            "snapshot" );
+        geode::OpenGeodeBasicException::test(
+            !geode::ProgressLoggerManager::is_active( first_id ),
+            "[Test] A throwing client should not keep the root active" );
+
+        geode::uuid second_id;
+        geode::uuid parentless_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "second", 1 };
+            second_id = root.id();
+            std::thread other{ [&parentless_id] {
+                geode::ProgressLogger parentless{ geode::Logger::LEVEL::info,
+                    "parentless", 1 };
+                parentless_id = parentless.id();
+                parentless.increment();
+            } };
+            other.join();
+            root.increment();
+        }
+        client_throws = false;
+        const auto* parentless =
+            find_node_in_any( RecordingClient::take(), parentless_id );
+        geode::OpenGeodeBasicException::test(
+            parentless != nullptr
+                && parentless->kind == geode::PROGRESS_KIND::orphan,
+            "[Test] A parentless logger should join the only active "
+            "operation, not a stale one" );
+    }
 } // namespace
 
 void test()
@@ -362,6 +450,7 @@ void test()
     test_destroyed_on_other_thread();
     test_failed_and_cancelled();
     test_no_root_no_operation();
+    test_throwing_client();
 }
 
 OPENGEODE_TEST( "progress-logger" )

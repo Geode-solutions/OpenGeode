@@ -61,6 +61,8 @@ namespace geode
          * Snapshot of an operation started by a root ProgressLogger, sent
          * when its root starts and ends, and while its loggers progress.
          * The default implementation ignores it.
+         * Like every callback, it runs under the ProgressLoggerManager lock:
+         * it must not create a ProgressLogger.
          */
         virtual void operation_update( const ProgressOperation& /*operation*/ )
         {

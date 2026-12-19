@@ -137,6 +137,8 @@ namespace geode
     private:
         /*!
          * Call the function on every enabled client. The lock must be held.
+         * A throwing client is logged and affects neither the other clients
+         * nor the tree.
          */
         template < typename Function >
         void dispatch( const Function& function )
@@ -145,15 +147,20 @@ namespace geode
             {
                 if( console_output_ || !logger.is_console )
                 {
-                    function( *logger.client );
+                    try
+                    {
+                        function( *logger.client );
+                    }
+                    catch( ... )
+                    {
+                        geode_lippincott();
+                    }
                 }
             }
         }
 
         /*!
          * Send the snapshot of the operation, if any. The lock must be held.
-         * A throwing client is logged and does not prevent the others from
-         * receiving the snapshot.
          */
         void send_operation(
             const std::optional< uuid >& operation, absl::Time now )
@@ -164,14 +171,7 @@ namespace geode
             }
             const auto snapshot = tree_.snapshot( operation.value(), now );
             dispatch( [&snapshot]( ProgressLoggerClient& logger ) {
-                try
-                {
-                    logger.operation_update( snapshot );
-                }
-                catch( ... )
-                {
-                    geode_lippincott();
-                }
+                logger.operation_update( snapshot );
             } );
         }
 

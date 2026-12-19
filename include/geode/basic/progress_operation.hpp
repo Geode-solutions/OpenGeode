@@ -100,6 +100,7 @@ namespace geode
         double fraction;
         /*!
          * Active loggers of the operation, in start order.
+         * The final snapshot (status not running) lists no loggers.
          */
         std::vector< ProgressNode > loggers;
         /*!
