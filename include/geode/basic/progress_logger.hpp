@@ -70,6 +70,11 @@ namespace geode
      * ProgressLoggerClient::operation_update, with a fraction aggregating its
      * descendants (see ProgressOperation::fraction).
      *
+     * Completion. A logger completes when it ends without a new exception
+     * after reaching its number of steps; a logger without step count
+     * (nb_steps == 0) completes when it ends without exception, whatever the
+     * number of increments. Otherwise it fails.
+     *
      * Levels mean verbosity only: loggers of every level count in the
      * operation fraction and are listed in its snapshots.
      *

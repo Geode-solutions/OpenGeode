@@ -21,6 +21,7 @@
  *
  */
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <mutex>
@@ -369,6 +370,116 @@ namespace
         return operations.back().status;
     }
 
+    struct EndedLoggers
+    {
+        std::mutex mutex;
+        std::vector< geode::uuid > completed;
+        std::vector< geode::uuid > failed;
+    };
+
+    EndedLoggers& ended_loggers()
+    {
+        static EndedLoggers instance;
+        return instance;
+    }
+
+    bool contains(
+        const std::vector< geode::uuid >& ids, const geode::uuid& id )
+    {
+        return std::find( ids.begin(), ids.end(), id ) != ids.end();
+    }
+
+    class EndedClient : public geode::ProgressLoggerClient
+    {
+    private:
+        void start( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/,
+            const std::string& /*message*/,
+            geode::index_t /*nb_steps*/ ) override
+        {
+        }
+
+        void update( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/,
+            geode::index_t /*current_step*/,
+            geode::index_t /*nb_steps*/ ) override
+        {
+        }
+
+        void completed( const geode::uuid& progress_logger_id,
+            geode::Logger::LEVEL /*level*/ ) override
+        {
+            auto& ended = ended_loggers();
+            const std::lock_guard< std::mutex > locking{ ended.mutex };
+            ended.completed.push_back( progress_logger_id );
+        }
+
+        void failed( const geode::uuid& progress_logger_id,
+            geode::Logger::LEVEL /*level*/ ) override
+        {
+            auto& ended = ended_loggers();
+            const std::lock_guard< std::mutex > locking{ ended.mutex };
+            ended.failed.push_back( progress_logger_id );
+        }
+
+        void operation_update(
+            const geode::ProgressOperation& /*operation*/ ) override
+        {
+        }
+    };
+
+    void test_no_step_count()
+    {
+        RecordingClient::take();
+        geode::uuid normal_id;
+        geode::uuid root_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "op", 1 };
+            root_id = root.id();
+            {
+                geode::ProgressLogger loop{ geode::Logger::LEVEL::info,
+                    "unknown count", 0 };
+                normal_id = loop.id();
+                loop.increment();
+                loop.increment();
+                loop.increment();
+            }
+            root.increment();
+        }
+        geode::uuid thrown_id;
+        try
+        {
+            geode::ProgressLogger loop{ geode::Logger::LEVEL::info,
+                "unknown count", 0 };
+            thrown_id = loop.id();
+            loop.increment();
+            throw std::runtime_error{ "error" };
+        }
+        catch( const std::runtime_error& )
+        {
+        }
+        const auto operations = RecordingClient::take();
+        auto& ended = ended_loggers();
+        const std::lock_guard< std::mutex > locking{ ended.mutex };
+        geode::OpenGeodeBasicException::test(
+            contains( ended.completed, normal_id )
+                && !contains( ended.failed, normal_id ),
+            "[Test] Logger without step count should complete on normal "
+            "exit" );
+        geode::OpenGeodeBasicException::test(
+            contains( ended.failed, thrown_id )
+                && !contains( ended.completed, thrown_id ),
+            "[Test] Logger without step count ended by exception should "
+            "fail" );
+        geode::OpenGeodeBasicException::test(
+            !operations.empty() && operations.front().id == root_id
+                && operations.back().id == root_id
+                && operations.back().status == geode::PROGRESS_STATUS::completed
+                && operations.back().fraction == 1.,
+            "[Test] Operation with a no-step-count logger should complete" );
+    }
+
     void test_failed_and_cancelled()
     {
         RecordingClient::take();
@@ -568,12 +679,15 @@ void test()
 {
     geode::ProgressLoggerManager::register_client(
         std::make_unique< RecordingClient >() );
+    geode::ProgressLoggerManager::register_client(
+        std::make_unique< EndedClient >() );
     test_increments();
     test_implicit_parent();
     test_explicit_parent_in_task();
     test_root_nests_under_active_logger();
     test_destroyed_on_other_thread();
     test_failed_and_cancelled();
+    test_no_step_count();
     test_no_root_no_operation();
     test_throwing_client();
     test_churn_is_throttled_and_cleaned();

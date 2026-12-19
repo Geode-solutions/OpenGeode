@@ -102,7 +102,7 @@ namespace geode
             try
             {
                 remove_thread_logger( id_ );
-                if( current_ == nb_steps_
+                if( ( nb_steps_ == 0 || current_ == nb_steps_ )
                     && std::uncaught_exceptions() <= nb_uncaught_exceptions_ )
                 {
                     ProgressLoggerManager::completed( id_, level_ );
