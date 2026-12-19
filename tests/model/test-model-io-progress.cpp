@@ -44,10 +44,12 @@
 #include <geode/basic/progress_operation.hpp>
 #include <geode/basic/range.hpp>
 
+#include <geode/mesh/core/solid_mesh.hpp>
 #include <geode/mesh/core/triangulated_surface.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
 #include <geode/mesh/io/triangulated_surface_output.hpp>
 
+#include <geode/model/helpers/convert_to_mesh.hpp>
 #include <geode/model/representation/core/brep.hpp>
 #include <geode/model/representation/io/brep_input.hpp>
 #include <geode/model/representation/io/brep_output.hpp>
@@ -173,15 +175,15 @@ namespace
     constexpr auto TEST_OPERATION = "Test operation";
 
     /*
-     * Runs the load or save under a root opened by the test, as a host
-     * would, then checks that the recorded updates belong to this single
-     * operation, with a running snapshot listing the entry logger (with at
-     * least one child when nested messages are given) as a child of the
-     * test root, each nested logger and no other logger (no orphan, no
+     * Runs the operation (load, save, conversion) under a root opened by the
+     * test, as a host would, then checks that the recorded updates belong to
+     * this single operation, with a running snapshot listing the entry logger
+     * (with at least one child when nested messages are given) as a child of
+     * the test root, each nested logger and no other logger (no orphan, no
      * logger per component mesh), no failed logger, and a completed update
      * with fraction 1.
      */
-    void check_io_progress( const std::function< void() >& input_output,
+    void check_progress( const std::function< void() >& run_operation,
         std::string_view entry_message,
         const std::vector< std::string_view >& nested_messages )
     {
@@ -189,7 +191,7 @@ namespace
         {
             geode::ProgressLogger operation{ geode::ProgressLogger::root,
                 geode::Logger::LEVEL::info, TEST_OPERATION, 1 };
-            input_output();
+            run_operation();
             operation.increment();
         }
         const auto operations = RecordingClient::take();
@@ -277,14 +279,14 @@ void test_brep_io_progress()
 {
     const auto filename = absl::StrCat( geode::DATA_PATH, "layers.og_brep" );
     std::optional< geode::BRep > brep;
-    check_io_progress(
+    check_progress(
         [&filename, &brep] {
             brep.emplace(
                 geode::load_one( geode::load_brep( filename ), filename ) );
         },
         "Loading BRep", { "Loading model components" } );
     const auto output = absl::StrCat( "progress.", brep->native_extension() );
-    check_io_progress(
+    check_progress(
         [&brep, &output] {
             geode::save_brep( brep.value(), output );
         },
@@ -296,7 +298,7 @@ void test_mesh_io_progress()
 {
     const auto filename = absl::StrCat( geode::DATA_PATH, "triangle.og_tsf3d" );
     std::unique_ptr< geode::TriangulatedSurface3D > surface;
-    check_io_progress(
+    check_progress(
         [&filename, &surface] {
             surface = geode::load_one(
                 geode::load_triangulated_surface< 3 >( filename ), filename );
@@ -304,12 +306,27 @@ void test_mesh_io_progress()
         "Loading TriangulatedSurface3D", {} );
     const auto output =
         absl::StrCat( "progress.", surface->native_extension() );
-    check_io_progress(
+    check_progress(
         [&surface, &output] {
             geode::save_triangulated_surface( *surface, output );
         },
         "Saving TriangulatedSurface3D", {} );
     std::filesystem::remove( output );
+}
+
+void test_brep_conversion_progress()
+{
+    const auto filename =
+        absl::StrCat( geode::DATA_PATH, "test_mesh3.og_brep" );
+    const auto brep = geode::load_one( geode::load_brep( filename ), filename );
+    std::unique_ptr< geode::SolidMesh3D > solid;
+    check_progress(
+        [&brep, &solid] {
+            solid = std::get< 0 >( geode::convert_brep_into_solid( brep ) );
+        },
+        "Converting BRep into solid", { "Converting Block polyhedra" } );
+    geode::OpenGeodeModelException::test( solid && solid->nb_polyhedra() > 0,
+        "[Test] BRep conversion into solid should create polyhedra" );
 }
 
 void test()
@@ -319,6 +336,7 @@ void test()
         std::make_unique< RecordingClient >() );
     test_brep_io_progress();
     test_mesh_io_progress();
+    test_brep_conversion_progress();
 }
 
 OPENGEODE_TEST( "model-io-progress" )
