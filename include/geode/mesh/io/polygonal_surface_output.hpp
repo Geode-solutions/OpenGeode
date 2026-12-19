@@ -45,6 +45,9 @@ namespace geode
         const PolygonalSurface< dimension >& polygonal_surface,
      * @param[in] edged_curve PolygonalSurface to save.
      * @param[in] filename Path to the file where save the PolygonalSurface.
+     * Every progress step of the save is a cancellation point (see
+     * ProgressLogger::increment): a cancelled save leaves an incomplete file,
+     * like any exception raised while writing.
      */
     template < index_t dimension >
     std::vector< std::string > save_polygonal_surface(

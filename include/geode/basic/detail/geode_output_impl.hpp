@@ -31,11 +31,13 @@
 #include <vector>
 
 #include <absl/strings/ascii.h>
+#include <absl/strings/str_cat.h>
 #include <absl/strings/str_join.h>
 
 #include <geode/basic/filename.hpp>
 #include <geode/basic/io.hpp>
 #include <geode/basic/logger.hpp>
+#include <geode/basic/progress_logger.hpp>
 #include <geode/basic/timer.hpp>
 
 namespace geode::detail
@@ -57,11 +59,21 @@ namespace geode::detail
             extension, expand_predefined_folders( filename ) );
     }
 
+    /*!
+     * Save an object in a file with the output registered for its extension,
+     * reported by a debug ProgressLogger "Saving <type>" of one step,
+     * completed once the file is written.
+     * Every increment of this logger and of the loggers of the output is a
+     * cancellation point: a cancelled save leaves an incomplete file, like
+     * any exception raised while writing.
+     */
     template < typename Factory, typename Object >
     std::vector< std::string > geode_object_output_impl(
         std::string_view type, const Object& object, std::string_view filename )
     {
         const Timer timer;
+        ProgressLogger logger{ Logger::LEVEL::debug,
+            absl::StrCat( "Saving ", type ), 1 };
         auto output = geode_object_output_writer< Factory >( filename );
         const auto directories = filepath_without_filename(
             std::filesystem::u8path( expand_predefined_folders( filename ) ) );
@@ -70,6 +82,7 @@ namespace geode::detail
             std::filesystem::create_directories( directories );
         }
         auto output_filenames = output->write( object );
+        logger.increment();
         Logger::info( type, " saved in ",
             absl::StrJoin( output_filenames, ", " ), " in ", timer.duration() );
         return output_filenames;

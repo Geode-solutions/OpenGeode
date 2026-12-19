@@ -26,6 +26,7 @@
 #include <async++.h>
 
 #include <geode/basic/detail/input_files.hpp>
+#include <geode/basic/progress_logger.hpp>
 
 #include <geode/model/representation/builder/brep_builder.hpp>
 #include <geode/model/representation/builder/detail/filter.hpp>
@@ -70,7 +71,9 @@ namespace geode
     {
         /*!
          * Load the files of a BRep (identifier, components, meshes,
-         * relationships, unique vertices) into an empty model.
+         * relationships, unique vertices) into an empty model, reported by a
+         * debug ProgressLogger "Loading model components" with one step per
+         * file group.
          */
         template < typename Model >
         void load_brep_files( Model& brep, const detail::InputFiles& files )
@@ -79,45 +82,62 @@ namespace geode
             const detail::ScopedLoggerLevel scoped_level{
                 Logger::LEVEL::warning
             };
+            // One step per task below
+            constexpr index_t NB_FILE_GROUPS{ 13 };
+            ProgressLogger logger{ Logger::LEVEL::debug,
+                "Loading model components", NB_FILE_GROUPS };
             async::parallel_invoke(
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_identifier( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_physical_properties( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_corners( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_lines( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_surfaces( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_blocks( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_model_boundaries( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_corner_collections( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_line_collections( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_surface_collections( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_block_collections( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_relationships( files );
+                    logger.increment();
                 },
-                [&builder, &files] {
+                [&builder, &files, &logger] {
                     builder.load_unique_vertices( files );
+                    logger.increment();
                 } );
             detail::register_all_components( brep );
             detail::filter_unsupported_components( brep );

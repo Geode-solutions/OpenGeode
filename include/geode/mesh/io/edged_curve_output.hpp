@@ -44,6 +44,9 @@ namespace geode
      * The adequate saver is called depending on the given filename extension.
      * @param[in] edged_curve EdgedCurve to save.
      * @param[in] filename Path to the file where save the EdgedCurve.
+     * Every progress step of the save is a cancellation point (see
+     * ProgressLogger::increment): a cancelled save leaves an incomplete file,
+     * like any exception raised while writing.
      */
     template < index_t dimension >
     std::vector< std::string > save_edged_curve(

@@ -44,6 +44,9 @@ namespace geode
      * The adequate saver is called depending on the given filename extension.
      * @param[in] wire Wire to save.
      * @param[in] filename Path to the file where save the wire.
+     * Every progress step of the save is a cancellation point (see
+     * ProgressLogger::increment): a cancelled save leaves an incomplete file,
+     * like any exception raised while writing.
      */
     std::vector< std::string > opengeode_model_api save_wire(
         const Wire& wire, std::string_view filename );
