@@ -30,6 +30,7 @@
 
 namespace geode
 {
+    struct ProgressOperation;
     struct uuid;
 } // namespace geode
 
@@ -55,6 +56,15 @@ namespace geode
 
         virtual void failed(
             const uuid& progress_logger_id, Logger::LEVEL level ) = 0;
+
+        /*!
+         * Snapshot of an operation started by a root ProgressLogger, sent
+         * when its root starts and ends, and while its loggers progress.
+         * The default implementation ignores it.
+         */
+        virtual void operation_update( const ProgressOperation& /*operation*/ )
+        {
+        }
 
     protected:
         ProgressLoggerClient() = default;

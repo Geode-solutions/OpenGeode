@@ -25,9 +25,15 @@
 
 #include <mutex>
 
+#include <absl/time/clock.h>
+
+#include <geode/basic/cancellation.hpp>
 #include <geode/basic/console_progress_logger_client.hpp>
+#include <geode/basic/internal/progress_tree.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 #include <geode/basic/progress_logger_client.hpp>
+#include <geode/basic/progress_operation.hpp>
+#include <geode/basic/uuid.hpp>
 
 namespace geode
 {
@@ -64,13 +70,20 @@ namespace geode
         }
 
         void start( const uuid& progress_logger_id,
+            const std::optional< uuid >& parent,
+            bool root,
             Logger::LEVEL level,
             const std::string& message,
             index_t nb_steps )
         {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            const auto now = absl::Now();
+            const auto operation = tree_.start( progress_logger_id, parent,
+                root, level, message, nb_steps, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
                 logger.start( progress_logger_id, level, message, nb_steps );
             } );
+            send_operation( operation, now );
         }
 
         void update( const uuid& progress_logger_id,
@@ -78,31 +91,56 @@ namespace geode
             index_t current_step,
             index_t nb_steps )
         {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            const auto now = absl::Now();
+            const auto operation =
+                tree_.update( progress_logger_id, current_step, nb_steps, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
                 logger.update(
                     progress_logger_id, level, current_step, nb_steps );
             } );
+            send_operation( operation, now );
         }
 
         void completed( const uuid& progress_logger_id, Logger::LEVEL level )
         {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            const auto now = absl::Now();
+            const auto operation = tree_.end(
+                progress_logger_id, PROGRESS_STATUS::completed, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
                 logger.completed( progress_logger_id, level );
             } );
+            send_operation( operation, now );
         }
 
         void failed( const uuid& progress_logger_id, Logger::LEVEL level )
         {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            const auto now = absl::Now();
+            const auto status = Cancellation::is_requested()
+                                    ? PROGRESS_STATUS::cancelled
+                                    : PROGRESS_STATUS::failed;
+            const auto operation = tree_.end( progress_logger_id, status, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
                 logger.failed( progress_logger_id, level );
             } );
+            send_operation( operation, now );
+        }
+
+        bool is_active( const uuid& progress_logger_id )
+        {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            return tree_.is_active( progress_logger_id );
         }
 
     private:
+        /*!
+         * Call the function on every enabled client. The lock must be held.
+         */
         template < typename Function >
         void dispatch( const Function& function )
         {
-            const std::lock_guard< std::mutex > locking{ lock_ };
             for( auto& logger : loggers_ )
             {
                 if( console_output_ || !logger.is_console )
@@ -112,8 +150,34 @@ namespace geode
             }
         }
 
+        /*!
+         * Send the snapshot of the operation, if any. The lock must be held.
+         * A throwing client is logged and does not prevent the others from
+         * receiving the snapshot.
+         */
+        void send_operation(
+            const std::optional< uuid >& operation, absl::Time now )
+        {
+            if( !operation )
+            {
+                return;
+            }
+            const auto snapshot = tree_.snapshot( operation.value(), now );
+            dispatch( [&snapshot]( ProgressLoggerClient& logger ) {
+                try
+                {
+                    logger.operation_update( snapshot );
+                }
+                catch( ... )
+                {
+                    geode_lippincott();
+                }
+            } );
+        }
+
     private:
         std::vector< RegisteredClient > loggers_;
+        internal::ProgressTree tree_;
         std::mutex lock_;
         bool console_output_{ true };
     };
@@ -143,7 +207,24 @@ namespace geode
         const std::string& message,
         index_t nb_steps )
     {
-        instance().impl_->start( progress_logger_id, level, message, nb_steps );
+        instance().impl_->start(
+            progress_logger_id, std::nullopt, false, level, message, nb_steps );
+    }
+
+    void ProgressLoggerManager::start( const uuid& progress_logger_id,
+        const std::optional< uuid >& parent,
+        bool root,
+        Logger::LEVEL level,
+        const std::string& message,
+        index_t nb_steps )
+    {
+        instance().impl_->start(
+            progress_logger_id, parent, root, level, message, nb_steps );
+    }
+
+    bool ProgressLoggerManager::is_active( const uuid& progress_logger_id )
+    {
+        return instance().impl_->is_active( progress_logger_id );
     }
 
     void ProgressLoggerManager::update( const uuid& progress_logger_id,

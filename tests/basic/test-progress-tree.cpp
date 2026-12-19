@@ -1,0 +1,272 @@
+/*
+ * Copyright (c) 2019 - 2026 Geode-solutions
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ *
+ */
+
+#include <geode/basic/internal/progress_tree.hpp>
+
+#include <geode/basic/logger.hpp>
+#include <geode/basic/progress_operation.hpp>
+#include <geode/basic/uuid.hpp>
+
+#include <geode/tests/common.hpp>
+
+namespace
+{
+    absl::Time start_time()
+    {
+        return absl::FromUnixSeconds( 1000 );
+    }
+
+    absl::Time later()
+    {
+        return start_time() + absl::Seconds( 5 );
+    }
+
+    std::optional< geode::uuid > start_logger(
+        geode::internal::ProgressTree& tree,
+        const geode::uuid& id,
+        const std::optional< geode::uuid >& parent,
+        bool root )
+    {
+        return tree.start( id, parent, root, geode::Logger::LEVEL::info,
+            "message", 10, start_time() );
+    }
+
+    const geode::ProgressNode& find_node(
+        const geode::ProgressOperation& operation, const geode::uuid& id )
+    {
+        for( const auto& node : operation.loggers )
+        {
+            if( node.id == id )
+            {
+                return node;
+            }
+        }
+        throw geode::OpenGeodeBasicException{ nullptr,
+            geode::OpenGeodeException::TYPE::internal, "[Test] Logger ",
+            id.string(), " not found in snapshot" };
+    }
+
+    void test_root_starts_operation()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const auto operation = start_logger( tree, root, std::nullopt, true );
+        geode::OpenGeodeBasicException::test(
+            operation == root, "[Test] A root should start an operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test(
+            snapshot.id == root, "[Test] Operation id should be the root id" );
+        geode::OpenGeodeBasicException::test( snapshot.loggers.size() == 1,
+            "[Test] Operation should contain its root only" );
+        geode::OpenGeodeBasicException::test(
+            snapshot.loggers[0].kind == geode::PROGRESS_KIND::root,
+            "[Test] Root kind should be root" );
+        geode::OpenGeodeBasicException::test(
+            snapshot.status == geode::PROGRESS_STATUS::running,
+            "[Test] Operation should be running" );
+        geode::OpenGeodeBasicException::test(
+            snapshot.elapsed == absl::Seconds( 5 ),
+            "[Test] Elapsed time should be measured from the root start" );
+    }
+
+    void test_unmarked_parentless_is_independent()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid logger;
+        const auto operation =
+            start_logger( tree, logger, std::nullopt, false );
+        geode::OpenGeodeBasicException::test( !operation,
+            "[Test] An unmarked logger should not start an operation" );
+        geode::OpenGeodeBasicException::test( tree.is_active( logger ),
+            "[Test] An independent logger should be active" );
+    }
+
+    void test_child_joins_operation()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid child;
+        start_logger( tree, root, std::nullopt, true );
+        const auto operation = start_logger( tree, child, root, false );
+        geode::OpenGeodeBasicException::test( operation == root,
+            "[Test] A child should join its parent's operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test( snapshot.loggers.size() == 2,
+            "[Test] Operation should contain the root and the child" );
+        const auto& node = find_node( snapshot, child );
+        geode::OpenGeodeBasicException::test(
+            node.kind == geode::PROGRESS_KIND::descendant,
+            "[Test] Child kind should be descendant" );
+        geode::OpenGeodeBasicException::test(
+            node.parent == root, "[Test] Child parent should be the root" );
+    }
+
+    void test_root_marker_with_parent_nests()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid inner_root;
+        start_logger( tree, root, std::nullopt, true );
+        const auto operation = start_logger( tree, inner_root, root, true );
+        geode::OpenGeodeBasicException::test( operation == root,
+            "[Test] A root with a parent should nest in its parent's "
+            "operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        const auto& node = find_node( snapshot, inner_root );
+        geode::OpenGeodeBasicException::test(
+            node.kind == geode::PROGRESS_KIND::descendant,
+            "[Test] Nested root kind should be descendant" );
+        geode::OpenGeodeBasicException::test( node.parent == root,
+            "[Test] Nested root parent should be the outer root" );
+    }
+
+    void test_root_marker_under_independent_starts_operation()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid independent;
+        const geode::uuid root;
+        start_logger( tree, independent, std::nullopt, false );
+        const auto operation = start_logger( tree, root, independent, true );
+        geode::OpenGeodeBasicException::test( operation == root,
+            "[Test] A root whose parent is in no operation should start "
+            "one" );
+        const auto snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test( !snapshot.loggers[0].parent,
+            "[Test] An operation root should have no parent" );
+    }
+
+    void test_orphan_single_operation()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid orphan;
+        start_logger( tree, root, std::nullopt, true );
+        const auto operation =
+            start_logger( tree, orphan, std::nullopt, false );
+        geode::OpenGeodeBasicException::test( operation == root,
+            "[Test] A parentless logger should join the only operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        const auto& node = find_node( snapshot, orphan );
+        geode::OpenGeodeBasicException::test(
+            node.kind == geode::PROGRESS_KIND::orphan && !node.parent,
+            "[Test] Parentless logger in an operation should be an orphan" );
+
+        const geode::uuid other_root;
+        const geode::uuid lost;
+        start_logger( tree, other_root, std::nullopt, true );
+        const auto no_operation =
+            start_logger( tree, lost, std::nullopt, false );
+        geode::OpenGeodeBasicException::test( !no_operation,
+            "[Test] A parentless logger should join no operation when two "
+            "are active" );
+    }
+
+    void test_parent_ends_first_relinks()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid middle;
+        const geode::uuid leaf;
+        start_logger( tree, root, std::nullopt, true );
+        start_logger( tree, middle, root, false );
+        start_logger( tree, leaf, middle, false );
+        const auto middle_operation =
+            tree.end( middle, geode::PROGRESS_STATUS::completed, later() );
+        geode::OpenGeodeBasicException::test( middle_operation == root,
+            "[Test] Ending a child should return its operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test( snapshot.loggers.size() == 2,
+            "[Test] Ended logger should be removed at once" );
+        geode::OpenGeodeBasicException::test(
+            find_node( snapshot, leaf ).parent == root,
+            "[Test] Leaf should be re-linked to the root" );
+
+        tree.end( root, geode::PROGRESS_STATUS::completed, later() );
+        geode::OpenGeodeBasicException::test(
+            tree.is_active( leaf ), "[Test] Leaf should still be active" );
+        geode::OpenGeodeBasicException::test(
+            !tree.update( leaf, 1, 10, later() ),
+            "[Test] Leaf should belong to no operation after the root end" );
+        geode::OpenGeodeBasicException::test(
+            !tree.end( leaf, geode::PROGRESS_STATUS::completed, later() ),
+            "[Test] Leaf end should belong to no operation" );
+    }
+
+    void test_root_end_status()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid child;
+        start_logger( tree, root, std::nullopt, true );
+        start_logger( tree, child, root, false );
+        const auto operation =
+            tree.end( root, geode::PROGRESS_STATUS::cancelled, later() );
+        geode::OpenGeodeBasicException::test(
+            operation == root, "[Test] Root end should return its operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test(
+            snapshot.status == geode::PROGRESS_STATUS::cancelled,
+            "[Test] Operation status should be the root end status" );
+        geode::OpenGeodeBasicException::test( snapshot.loggers.empty(),
+            "[Test] Ended operation should have no logger" );
+        geode::OpenGeodeBasicException::test(
+            !tree.is_active( root ), "[Test] Ended root should not be active" );
+        tree.end( child, geode::PROGRESS_STATUS::failed, later() );
+        geode::OpenGeodeBasicException::test( !tree.is_active( child ),
+            "[Test] Ended child should not be active" );
+    }
+
+    void test_update()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        start_logger( tree, root, std::nullopt, true );
+        const auto operation = tree.update( root, 3, 12, later() );
+        geode::OpenGeodeBasicException::test(
+            operation == root, "[Test] Update should return its operation" );
+        const auto snapshot = tree.snapshot( root, later() );
+        const auto& node = snapshot.loggers[0];
+        geode::OpenGeodeBasicException::test(
+            node.current == 3 && node.nb_steps == 12,
+            "[Test] Update should store current and number of steps" );
+        geode::OpenGeodeBasicException::test(
+            !tree.update( geode::uuid{}, 1, 1, later() ),
+            "[Test] Update of an unknown logger should return no "
+            "operation" );
+    }
+} // namespace
+
+void test()
+{
+    test_root_starts_operation();
+    test_unmarked_parentless_is_independent();
+    test_child_joins_operation();
+    test_root_marker_with_parent_nests();
+    test_root_marker_under_independent_starts_operation();
+    test_orphan_single_operation();
+    test_parent_ends_first_relinks();
+    test_root_end_status();
+    test_update();
+}
+
+OPENGEODE_TEST( "progress-tree" )

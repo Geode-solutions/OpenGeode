@@ -21,36 +21,347 @@
  *
  */
 
+#include <memory>
+#include <mutex>
+#include <stdexcept>
+#include <thread>
+#include <vector>
+
+#include <async++.h>
+
+#include <geode/basic/cancellation.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/progress_logger.hpp>
+#include <geode/basic/progress_logger_client.hpp>
+#include <geode/basic/progress_logger_manager.hpp>
+#include <geode/basic/progress_operation.hpp>
 #include <geode/basic/range.hpp>
+#include <geode/basic/uuid.hpp>
 
 #include <geode/tests/common.hpp>
 
+namespace
+{
+    struct Recorder
+    {
+        std::mutex mutex;
+        std::vector< geode::ProgressOperation > operations;
+    };
+
+    Recorder& recorder()
+    {
+        static Recorder instance;
+        return instance;
+    }
+
+    class RecordingClient : public geode::ProgressLoggerClient
+    {
+    public:
+        static std::vector< geode::ProgressOperation > take()
+        {
+            auto& records = recorder();
+            const std::lock_guard< std::mutex > locking{ records.mutex };
+            auto result = std::move( records.operations );
+            records.operations.clear();
+            return result;
+        }
+
+    private:
+        void start( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/,
+            const std::string& /*message*/,
+            geode::index_t /*nb_steps*/ ) override
+        {
+        }
+
+        void update( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/,
+            geode::index_t /*current_step*/,
+            geode::index_t /*nb_steps*/ ) override
+        {
+        }
+
+        void completed( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/ ) override
+        {
+        }
+
+        void failed( const geode::uuid& /*progress_logger_id*/,
+            geode::Logger::LEVEL /*level*/ ) override
+        {
+        }
+
+        void operation_update(
+            const geode::ProgressOperation& operation ) override
+        {
+            auto& records = recorder();
+            const std::lock_guard< std::mutex > locking{ records.mutex };
+            records.operations.push_back( operation );
+        }
+    };
+
+    const geode::ProgressNode* find_node(
+        const geode::ProgressOperation& operation, const geode::uuid& id )
+    {
+        for( const auto& node : operation.loggers )
+        {
+            if( node.id == id )
+            {
+                return &node;
+            }
+        }
+        return nullptr;
+    }
+
+    const geode::ProgressNode* find_node_in_any(
+        const std::vector< geode::ProgressOperation >& operations,
+        const geode::uuid& id )
+    {
+        for( const auto& operation : operations )
+        {
+            if( const auto* node = find_node( operation, id ) )
+            {
+                return node;
+            }
+        }
+        return nullptr;
+    }
+
+    void test_increments()
+    {
+        geode::index_t nb{ 30000 };
+        geode::ProgressLogger logger{ geode::Logger::LEVEL::info,
+            "Cool message", nb };
+        for( const auto i : geode::Range{ nb } )
+        {
+            auto test = 0;
+            for( const auto ii : geode::Range{ i, nb } )
+            {
+                test += ii;
+            }
+            logger.increment();
+            logger.increment_nb_steps();
+        }
+        for( const auto i : geode::Range{ nb } )
+        {
+            auto test = 0;
+            for( const auto ii : geode::Range{ i, nb } )
+            {
+                test += ii;
+            }
+            logger.increment();
+        }
+    }
+
+    void test_implicit_parent()
+    {
+        RecordingClient::take();
+        geode::uuid root_id;
+        geode::uuid child_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "op", 2 };
+            root_id = root.id();
+            {
+                geode::ProgressLogger child{ geode::Logger::LEVEL::info, "c",
+                    1 };
+                child_id = child.id();
+                child.increment();
+            }
+            root.increment();
+            root.increment();
+        }
+        const auto operations = RecordingClient::take();
+        geode::OpenGeodeBasicException::test( operations.size() >= 2,
+            "[Test] Operation should be sent at root start and end" );
+        for( const auto& operation : operations )
+        {
+            geode::OpenGeodeBasicException::test( operation.id == root_id,
+                "[Test] Every snapshot should belong to the root operation" );
+        }
+        const auto& first = operations.front();
+        geode::OpenGeodeBasicException::test(
+            first.status == geode::PROGRESS_STATUS::running
+                && first.loggers.size() == 1
+                && first.loggers[0].kind == geode::PROGRESS_KIND::root,
+            "[Test] First snapshot should be the root start" );
+        geode::OpenGeodeBasicException::test(
+            operations.back().status == geode::PROGRESS_STATUS::completed,
+            "[Test] Last snapshot should be completed" );
+        const auto* child = find_node_in_any( operations, child_id );
+        geode::OpenGeodeBasicException::test(
+            child != nullptr && child->parent == root_id
+                && child->kind == geode::PROGRESS_KIND::descendant,
+            "[Test] Child should have the root as implicit parent" );
+    }
+
+    void test_explicit_parent_in_task()
+    {
+        RecordingClient::take();
+        geode::uuid child_id;
+        geode::uuid root_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "op", 1 };
+            root_id = root.id();
+            child_id = async::spawn( [&root] {
+                geode::ProgressLogger child{ root, geode::Logger::LEVEL::info,
+                    "task", 1 };
+                child.increment();
+                return child.id();
+            } ).get();
+            root.increment();
+        }
+        const auto* child =
+            find_node_in_any( RecordingClient::take(), child_id );
+        geode::OpenGeodeBasicException::test(
+            child != nullptr && child->parent == root_id
+                && child->kind == geode::PROGRESS_KIND::descendant,
+            "[Test] Task logger should have the explicit parent" );
+    }
+
+    void test_root_nests_under_active_logger()
+    {
+        RecordingClient::take();
+        geode::uuid outer_id;
+        geode::uuid inner_id;
+        {
+            geode::ProgressLogger outer{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "outer", 1 };
+            outer_id = outer.id();
+            {
+                geode::ProgressLogger inner{ geode::ProgressLogger::root,
+                    geode::Logger::LEVEL::info, "inner", 1 };
+                inner_id = inner.id();
+                inner.increment();
+            }
+            outer.increment();
+        }
+        const auto operations = RecordingClient::take();
+        for( const auto& operation : operations )
+        {
+            geode::OpenGeodeBasicException::test( operation.id == outer_id,
+                "[Test] A nested root should not start another operation" );
+        }
+        const auto* inner = find_node_in_any( operations, inner_id );
+        geode::OpenGeodeBasicException::test(
+            inner != nullptr && inner->parent == outer_id
+                && inner->kind == geode::PROGRESS_KIND::descendant,
+            "[Test] Nested root should be a descendant of the outer root" );
+    }
+
+    void test_destroyed_on_other_thread()
+    {
+        RecordingClient::take();
+        geode::uuid root_id;
+        geode::uuid other_id;
+        geode::uuid next_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "op", 1 };
+            root_id = root.id();
+            auto other = std::make_unique< geode::ProgressLogger >(
+                geode::Logger::LEVEL::info, "other", 1 );
+            other_id = other->id();
+            std::thread destroyer{ [&other] {
+                other.reset();
+            } };
+            destroyer.join();
+            geode::OpenGeodeBasicException::test(
+                !geode::ProgressLoggerManager::is_active( other_id ),
+                "[Test] Logger destroyed on another thread should end" );
+            geode::ProgressLogger next{ geode::Logger::LEVEL::info, "next", 1 };
+            next_id = next.id();
+            next.increment();
+            root.increment();
+        }
+        const auto* next = find_node_in_any( RecordingClient::take(), next_id );
+        geode::OpenGeodeBasicException::test(
+            next != nullptr && next->parent == root_id,
+            "[Test] Next logger should skip the ended one and have the root "
+            "as parent" );
+    }
+
+    geode::PROGRESS_STATUS final_status( const geode::uuid& operation )
+    {
+        const auto operations = RecordingClient::take();
+        geode::OpenGeodeBasicException::test(
+            !operations.empty() && operations.back().id == operation,
+            "[Test] Operation should be sent" );
+        return operations.back().status;
+    }
+
+    void test_failed_and_cancelled()
+    {
+        RecordingClient::take();
+        bool thrown{ false };
+        geode::uuid failed_id;
+        try
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "failing", 2 };
+            failed_id = root.id();
+            throw std::runtime_error{ "error" };
+        }
+        catch( const std::runtime_error& )
+        {
+            thrown = true;
+        }
+        geode::OpenGeodeBasicException::test(
+            thrown
+                && final_status( failed_id ) == geode::PROGRESS_STATUS::failed,
+            "[Test] Root ended by exception should be failed" );
+
+        thrown = false;
+        geode::uuid cancelled_id;
+        try
+        {
+            const geode::CancellationScope scope;
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "cancelled", 2 };
+            cancelled_id = root.id();
+            geode::Cancellation::request();
+            throw std::runtime_error{ "error" };
+        }
+        catch( const std::runtime_error& )
+        {
+            thrown = true;
+        }
+        geode::OpenGeodeBasicException::test(
+            thrown
+                && final_status( cancelled_id )
+                       == geode::PROGRESS_STATUS::cancelled,
+            "[Test] Root ended by exception after a cancellation request "
+            "should be cancelled" );
+    }
+
+    void test_no_root_no_operation()
+    {
+        RecordingClient::take();
+        {
+            geode::ProgressLogger logger{ geode::Logger::LEVEL::info, "plain",
+                1 };
+            geode::ProgressLogger nested{ geode::Logger::LEVEL::info, "nested",
+                1 };
+            nested.increment();
+            logger.increment();
+        }
+        geode::OpenGeodeBasicException::test( RecordingClient::take().empty(),
+            "[Test] Loggers without root should send no operation" );
+    }
+} // namespace
+
 void test()
 {
-    geode::index_t nb{ 30000 };
-    geode::ProgressLogger logger{ geode::Logger::LEVEL::info, "Cool message",
-        nb };
-    for( const auto i : geode::Range{ nb } )
-    {
-        auto test = 0;
-        for( const auto ii : geode::Range{ i, nb } )
-        {
-            test += ii;
-        }
-        logger.increment();
-        logger.increment_nb_steps();
-    }
-    for( const auto i : geode::Range{ nb } )
-    {
-        auto test = 0;
-        for( const auto ii : geode::Range{ i, nb } )
-        {
-            test += ii;
-        }
-        logger.increment();
-    }
+    geode::ProgressLoggerManager::register_client(
+        std::make_unique< RecordingClient >() );
+    test_increments();
+    test_implicit_parent();
+    test_explicit_parent_in_task();
+    test_root_nests_under_active_logger();
+    test_destroyed_on_other_thread();
+    test_failed_and_cancelled();
+    test_no_root_no_operation();
 }
 
 OPENGEODE_TEST( "progress-logger" )

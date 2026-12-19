@@ -26,7 +26,10 @@
 #include <atomic>
 #include <chrono>
 #include <exception>
+#include <optional>
+#include <vector>
 
+#include <absl/algorithm/container.h>
 #include <absl/time/time.h>
 
 #include <geode/basic/cancellation.hpp>
@@ -35,6 +38,43 @@
 #include <geode/basic/progress_logger_manager.hpp>
 #include <geode/basic/uuid.hpp>
 
+namespace
+{
+    /*!
+     * Ids of the loggers created on this thread, innermost last. It may
+     * contain loggers already ended on another thread: they are skipped.
+     */
+    std::vector< geode::uuid >& thread_loggers()
+    {
+        thread_local std::vector< geode::uuid > loggers;
+        return loggers;
+    }
+
+    std::optional< geode::uuid > implicit_parent()
+    {
+        auto& loggers = thread_loggers();
+        while( !loggers.empty() )
+        {
+            if( geode::ProgressLoggerManager::is_active( loggers.back() ) )
+            {
+                return loggers.back();
+            }
+            loggers.pop_back();
+        }
+        return std::nullopt;
+    }
+
+    void remove_thread_logger( const geode::uuid& id )
+    {
+        auto& loggers = thread_loggers();
+        const auto logger_it = absl::c_find( loggers, id );
+        if( logger_it != loggers.end() )
+        {
+            loggers.erase( logger_it );
+        }
+    }
+} // namespace
+
 namespace geode
 {
     class ProgressLogger::Impl
@@ -42,20 +82,26 @@ namespace geode
         using Clock = std::chrono::steady_clock;
 
     public:
-        Impl(
-            Logger::LEVEL level, const std::string& message, index_t nb_steps )
+        Impl( const std::optional< uuid >& parent,
+            bool is_root,
+            Logger::LEVEL level,
+            const std::string& message,
+            index_t nb_steps )
             : nb_steps_( nb_steps ),
               next_refresh_{ now() + refresh_interval_.load() },
               level_( level ),
               nb_uncaught_exceptions_{ std::uncaught_exceptions() }
         {
-            ProgressLoggerManager::start( id_, level, message, nb_steps );
+            ProgressLoggerManager::start(
+                id_, parent, is_root, level, message, nb_steps );
+            thread_loggers().push_back( id_ );
         }
 
         ~Impl()
         {
             try
             {
+                remove_thread_logger( id_ );
                 if( current_ == nb_steps_
                     && std::uncaught_exceptions() <= nb_uncaught_exceptions_ )
                 {
@@ -111,6 +157,11 @@ namespace geode
                 std::memory_order_relaxed );
         }
 
+        [[nodiscard]] const uuid& id() const
+        {
+            return id_;
+        }
+
     private:
         static std::int64_t now()
         {
@@ -132,11 +183,32 @@ namespace geode
 
     ProgressLogger::ProgressLogger(
         Logger::LEVEL level, const std::string& message, index_t nb_steps )
-        : impl_( level, message, nb_steps )
+        : impl_( implicit_parent(), false, level, message, nb_steps )
+    {
+    }
+
+    ProgressLogger::ProgressLogger( RootTag /*root*/,
+        Logger::LEVEL level,
+        const std::string& message,
+        index_t nb_steps )
+        : impl_( implicit_parent(), true, level, message, nb_steps )
+    {
+    }
+
+    ProgressLogger::ProgressLogger( const ProgressLogger& parent,
+        Logger::LEVEL level,
+        const std::string& message,
+        index_t nb_steps )
+        : impl_( parent.id(), false, level, message, nb_steps )
     {
     }
 
     ProgressLogger::~ProgressLogger() = default;
+
+    const uuid& ProgressLogger::id() const
+    {
+        return impl_->id();
+    }
 
     index_t ProgressLogger::increment()
     {

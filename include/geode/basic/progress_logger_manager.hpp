@@ -23,6 +23,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include <geode/basic/common.hpp>
 #include <geode/basic/pimpl.hpp>
 
@@ -55,6 +57,23 @@ namespace geode
             Logger::LEVEL level,
             const std::string& message,
             index_t nb_steps );
+
+        /*!
+         * Start a logger with its parent (if any). A logger marked root
+         * without active parent starts an operation.
+         * @see ProgressLogger
+         */
+        static void start( const uuid& progress_logger_id,
+            const std::optional< uuid >& parent,
+            bool root,
+            Logger::LEVEL level,
+            const std::string& message,
+            index_t nb_steps );
+
+        /*!
+         * Return true if the logger has started and not ended yet.
+         */
+        [[nodiscard]] static bool is_active( const uuid& progress_logger_id );
 
         static void update( const uuid& progress_logger_id,
             Logger::LEVEL level,
