@@ -54,9 +54,12 @@ namespace geode
      *
      * Operation. A logger marked root (ProgressLogger::root) starts an
      * operation unless it is already inside one: with an implicit parent, it
-     * is an ordinary child of that parent. So a library entry point can mark
-     * its outer logger root and still nest in the current step of a caller's
-     * operation. A logger without the marker never starts an operation.
+     * is an ordinary child of that parent. Roots mark an application's
+     * operation: libraries use plain loggers at their entry points, which nest
+     * under the application's root or are orphans, because a library may be
+     * called from inside a task of an operation, where a library root would
+     * have no implicit parent and start a second concurrent operation.
+     * A logger without the marker never starts an operation.
      * The loggers of an operation are its root, the root's descendants and
      * its orphans.
      * A logger without parent and without marker, started while exactly one
