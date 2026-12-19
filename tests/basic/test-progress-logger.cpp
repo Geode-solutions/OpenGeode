@@ -30,6 +30,9 @@
 
 #include <async++.h>
 
+#include <absl/time/clock.h>
+#include <absl/time/time.h>
+
 #include <geode/basic/cancellation.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/progress_logger.hpp>
@@ -131,6 +134,12 @@ namespace
         {
         }
 
+        void operation_update(
+            const geode::ProgressOperation& /*operation*/ ) override
+        {
+            throw_if_enabled();
+        }
+
         static void throw_if_enabled()
         {
             if( client_throws )
@@ -167,6 +176,31 @@ namespace
         return nullptr;
     }
 
+    /*!
+     * Set the operation refresh interval for one test, then restore the
+     * default.
+     */
+    class RefreshInterval
+    {
+    public:
+        explicit RefreshInterval( absl::Duration interval )
+        {
+            geode::ProgressLoggerManager::set_operation_refresh_interval(
+                interval );
+        }
+
+        ~RefreshInterval()
+        {
+            geode::ProgressLoggerManager::set_operation_refresh_interval(
+                absl::Seconds( 1 ) );
+        }
+
+        RefreshInterval( const RefreshInterval& ) = delete;
+        RefreshInterval& operator=( const RefreshInterval& ) = delete;
+        RefreshInterval( RefreshInterval&& ) = delete;
+        RefreshInterval& operator=( RefreshInterval&& ) = delete;
+    };
+
     void test_increments()
     {
         geode::index_t nb{ 30000 };
@@ -195,6 +229,7 @@ namespace
 
     void test_implicit_parent()
     {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
         RecordingClient::take();
         geode::uuid root_id;
         geode::uuid child_id;
@@ -237,6 +272,7 @@ namespace
 
     void test_explicit_parent_in_task()
     {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
         RecordingClient::take();
         geode::uuid child_id;
         geode::uuid root_id;
@@ -262,6 +298,7 @@ namespace
 
     void test_root_nests_under_active_logger()
     {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
         RecordingClient::take();
         geode::uuid outer_id;
         geode::uuid inner_id;
@@ -292,6 +329,7 @@ namespace
 
     void test_destroyed_on_other_thread()
     {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
         RecordingClient::take();
         geode::uuid root_id;
         geode::uuid other_id;
@@ -391,6 +429,7 @@ namespace
     }
     void test_throwing_client()
     {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
         geode::ProgressLoggerManager::register_client(
             std::make_unique< ThrowingClient >() );
         client_throws = true;
@@ -437,6 +476,89 @@ namespace
             "[Test] A parentless logger should join the only active "
             "operation, not a stale one" );
     }
+    void test_churn_is_throttled_and_cleaned()
+    {
+        const auto interval = absl::Milliseconds( 200 );
+        const RefreshInterval throttled{ interval };
+        geode::ProgressLoggerManager::set_console_output( false );
+        RecordingClient::take();
+        geode::index_t nb_children{ 0 };
+        const auto begin = absl::Now();
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "churn", 1 };
+            const auto deadline = begin + absl::Seconds( 1 );
+            while( nb_children < 10000 || absl::Now() < deadline )
+            {
+                geode::ProgressLogger child{ geode::Logger::LEVEL::debug,
+                    "short", 1 };
+                child.increment();
+                nb_children++;
+            }
+            absl::SleepFor( interval );
+            root.increment();
+        }
+        const auto elapsed = absl::Now() - begin;
+        geode::ProgressLoggerManager::set_console_output( true );
+        const auto operations = RecordingClient::take();
+        const auto max_snapshots =
+            static_cast< std::size_t >( elapsed / interval ) + 2;
+        geode::OpenGeodeBasicException::test(
+            operations.size() >= 3 && operations.size() <= max_snapshots,
+            "[Test] ", operations.size(), " snapshots for ", nb_children,
+            " children in ", absl::FormatDuration( elapsed ),
+            ", should be between 3 and ", max_snapshots );
+        const auto& before_last = operations[operations.size() - 2];
+        geode::OpenGeodeBasicException::test(
+            before_last.status == geode::PROGRESS_STATUS::running
+                && before_last.loggers.size() == 1
+                && before_last.loggers[0].kind == geode::PROGRESS_KIND::root,
+            "[Test] Ended children should leave the root alone" );
+        const auto& last = operations.back();
+        geode::OpenGeodeBasicException::test(
+            last.status == geode::PROGRESS_STATUS::completed
+                && last.loggers.empty(),
+            "[Test] Final snapshot should be completed" );
+    }
+
+    void test_concurrent_increments()
+    {
+        RecordingClient::take();
+        geode::uuid root_id;
+        {
+            constexpr geode::index_t nb_tasks{ 8 };
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "concurrent", nb_tasks };
+            root_id = root.id();
+            std::vector< async::task< void > > tasks;
+            tasks.reserve( nb_tasks );
+            for( const auto task_index : geode::Range{ nb_tasks } )
+            {
+                geode_unused( task_index );
+                tasks.push_back( async::spawn( [&root] {
+                    constexpr geode::index_t nb_increments{ 10000 };
+                    geode::ProgressLogger child{ root,
+                        geode::Logger::LEVEL::debug, "task", nb_increments };
+                    for( const auto increment : geode::Range{ nb_increments } )
+                    {
+                        geode_unused( increment );
+                        child.increment();
+                    }
+                } ) );
+            }
+            for( auto& task : async::when_all( tasks ).get() )
+            {
+                task.get();
+                root.increment();
+            }
+        }
+        const auto operations = RecordingClient::take();
+        geode::OpenGeodeBasicException::test(
+            !operations.empty() && operations.back().id == root_id
+                && operations.back().status == geode::PROGRESS_STATUS::completed
+                && operations.back().fraction == 1.,
+            "[Test] Concurrent increments should end completed and done" );
+    }
 } // namespace
 
 void test()
@@ -451,6 +573,8 @@ void test()
     test_failed_and_cancelled();
     test_no_root_no_operation();
     test_throwing_client();
+    test_churn_is_throttled_and_cleaned();
+    test_concurrent_increments();
 }
 
 OPENGEODE_TEST( "progress-logger" )

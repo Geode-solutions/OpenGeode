@@ -80,10 +80,26 @@ namespace geode::internal
         [[nodiscard]] bool is_active( const uuid& id ) const;
 
         /*!
+         * Minimum time between two snapshots of a running operation
+         * (default 1 s).
+         */
+        void set_refresh_interval( absl::Duration interval );
+
+        /*!
+         * Return true if a snapshot of the operation should be sent now: at
+         * its start (no snapshot taken yet), at its end (last ended
+         * operation), or when the refresh interval has elapsed since its
+         * last snapshot. Unknown operations are never sent.
+         */
+        [[nodiscard]] bool should_send(
+            const uuid& operation, absl::Time now ) const;
+
+        /*!
          * Snapshot of an active operation, or of the last ended one: the
          * snapshot of an ended operation is valid only until the next end.
          * Not const: the operation remembers the fraction returned, so that
-         * the next snapshots never report a lower one.
+         * the next snapshots never report a lower one, and the time of the
+         * snapshot, for should_send. Take a snapshot only to send it.
          */
         [[nodiscard]] ProgressOperation snapshot(
             const uuid& operation, absl::Time now );

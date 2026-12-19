@@ -25,6 +25,8 @@
 
 #include <optional>
 
+#include <absl/time/time.h>
+
 #include <geode/basic/common.hpp>
 #include <geode/basic/pimpl.hpp>
 
@@ -52,6 +54,13 @@ namespace geode
         static void set_console_output( bool enabled );
 
         [[nodiscard]] static bool is_console_output_enabled();
+
+        /*!
+         * Minimum time between two operation updates sent while an operation
+         * runs (default 1 s). The updates at root start and at root end are
+         * always sent.
+         */
+        static void set_operation_refresh_interval( absl::Duration interval );
 
         static void start( const uuid& progress_logger_id,
             Logger::LEVEL level,

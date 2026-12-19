@@ -63,6 +63,10 @@ namespace geode::internal
              */
             double fraction{ 0. };
             /*!
+             * Time of the last snapshot, if any.
+             */
+            std::optional< absl::Time > last_sent;
+            /*!
              * Active loggers of the operation, in start order.
              */
             std::vector< uuid > members;
@@ -89,7 +93,7 @@ namespace geode::internal
             else if( root )
             {
                 node.operation = id;
-                operations_.emplace( id, Operation{ id, now, {}, {}, {} } );
+                operations_.emplace( id, Operation{ id, now, {}, {}, {}, {} } );
             }
             else if( operations_.size() == 1 )
             {
@@ -152,10 +156,29 @@ namespace geode::internal
             return nodes_.contains( id );
         }
 
+        void set_refresh_interval( absl::Duration interval )
+        {
+            refresh_interval_ = interval;
+        }
+
+        [[nodiscard]] bool should_send(
+            const uuid& operation, absl::Time now ) const
+        {
+            const auto operation_it = operations_.find( operation );
+            if( operation_it != operations_.end() )
+            {
+                const auto& last_sent = operation_it->second.last_sent;
+                return !last_sent
+                       || now - last_sent.value() >= refresh_interval_;
+            }
+            return last_ended_ && last_ended_->id == operation;
+        }
+
         [[nodiscard]] ProgressOperation snapshot(
             const uuid& operation, absl::Time now )
         {
             auto& record = find_operation( operation );
+            record.last_sent = now;
             update_fraction( record );
             ProgressOperation result{ record.id, record.status,
                 now - record.start, record.fraction, {}, {} };
@@ -346,6 +369,7 @@ namespace geode::internal
          */
         std::optional< Operation > last_ended_;
         std::uint64_t next_start_order_{ 0 };
+        absl::Duration refresh_interval_{ absl::Seconds( 1 ) };
     };
 
     ProgressTree::ProgressTree() = default;
@@ -379,6 +403,17 @@ namespace geode::internal
     bool ProgressTree::is_active( const uuid& id ) const
     {
         return impl_->is_active( id );
+    }
+
+    void ProgressTree::set_refresh_interval( absl::Duration interval )
+    {
+        impl_->set_refresh_interval( interval );
+    }
+
+    bool ProgressTree::should_send(
+        const uuid& operation, absl::Time now ) const
+    {
+        return impl_->should_send( operation, now );
     }
 
     ProgressOperation ProgressTree::snapshot(

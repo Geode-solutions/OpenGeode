@@ -69,6 +69,12 @@ namespace geode
             return console_output_;
         }
 
+        void set_operation_refresh_interval( absl::Duration interval )
+        {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            tree_.set_refresh_interval( interval );
+        }
+
         void start( const uuid& progress_logger_id,
             const std::optional< uuid >& parent,
             bool root,
@@ -160,12 +166,13 @@ namespace geode
         }
 
         /*!
-         * Send the snapshot of the operation, if any. The lock must be held.
+         * Send the snapshot of the operation, if any and if due (see
+         * ProgressTree::should_send). The lock must be held.
          */
         void send_operation(
             const std::optional< uuid >& operation, absl::Time now )
         {
-            if( !operation )
+            if( !operation || !tree_.should_send( operation.value(), now ) )
             {
                 return;
             }
@@ -200,6 +207,12 @@ namespace geode
     bool ProgressLoggerManager::is_console_output_enabled()
     {
         return instance().impl_->is_console_output_enabled();
+    }
+
+    void ProgressLoggerManager::set_operation_refresh_interval(
+        absl::Duration interval )
+    {
+        instance().impl_->set_operation_refresh_interval( interval );
     }
 
     void ProgressLoggerManager::start( const uuid& progress_logger_id,

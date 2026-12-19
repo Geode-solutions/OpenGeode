@@ -353,6 +353,38 @@ namespace
         geode::OpenGeodeBasicException::test( snapshot.chain == expected,
             "[Test] Chain should follow the most recently started child" );
     }
+    void check_sent( geode::internal::ProgressTree& tree,
+        const geode::uuid& operation,
+        absl::Duration elapsed,
+        bool expected )
+    {
+        const auto now = start_time() + elapsed;
+        const auto sent = tree.should_send( operation, now );
+        geode::OpenGeodeBasicException::test( sent == expected,
+            "[Test] Snapshot at ", absl::FormatDuration( elapsed ),
+            expected ? " should" : " should not", " be sent" );
+        if( sent )
+        {
+            geode::OpenGeodeBasicException::test(
+                tree.snapshot( operation, now ).id == operation,
+                "[Test] Snapshot should be of the operation" );
+        }
+    }
+
+    void test_throttle()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        start_logger( tree, root, std::nullopt, true );
+        check_sent( tree, root, absl::ZeroDuration(), true );
+        tree.update( root, 1, 10, start_time() + absl::Milliseconds( 500 ) );
+        check_sent( tree, root, absl::Milliseconds( 500 ), false );
+        tree.update( root, 2, 10, start_time() + absl::Milliseconds( 1100 ) );
+        check_sent( tree, root, absl::Milliseconds( 1100 ), true );
+        tree.end( root, geode::PROGRESS_STATUS::completed,
+            start_time() + absl::Milliseconds( 1200 ) );
+        check_sent( tree, root, absl::Milliseconds( 1200 ), true );
+    }
 } // namespace
 
 void test()
@@ -372,6 +404,7 @@ void test()
     test_growing_total_never_decreases();
     test_completed_root_is_one();
     test_chain_most_recent_child();
+    test_throttle();
 }
 
 OPENGEODE_TEST( "progress-tree" )
