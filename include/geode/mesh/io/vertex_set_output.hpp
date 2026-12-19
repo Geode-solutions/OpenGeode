@@ -45,8 +45,8 @@ namespace geode
      * @param[in] vertex_set VertexSet to save.
      * @param[in] filename Path to the file where save the VertexSet.
      * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save leaves an incomplete file,
-     * like any exception raised while writing.
+     * ProgressLogger::increment): a cancelled save may leave an incomplete
+     * file, like any exception raised while writing.
      */
     std::vector< std::string > opengeode_mesh_api save_vertex_set(
         const VertexSet& vertex_set, std::string_view filename );

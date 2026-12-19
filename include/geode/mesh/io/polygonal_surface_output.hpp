@@ -42,12 +42,11 @@ namespace geode
     /*!
      * API function for saving a PolygonalSurface.
      * The adequate saver is called depending on the given filename extension.
-        const PolygonalSurface< dimension >& polygonal_surface,
-     * @param[in] edged_curve PolygonalSurface to save.
+     * @param[in] polygonal_surface PolygonalSurface to save.
      * @param[in] filename Path to the file where save the PolygonalSurface.
      * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save leaves an incomplete file,
-     * like any exception raised while writing.
+     * ProgressLogger::increment): a cancelled save may leave an incomplete
+     * file, like any exception raised while writing.
      */
     template < index_t dimension >
     std::vector< std::string > save_polygonal_surface(

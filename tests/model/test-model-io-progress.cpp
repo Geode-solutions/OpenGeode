@@ -23,6 +23,7 @@
 
 #include <geode/tests/common.hpp>
 
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -175,8 +176,10 @@ namespace
      * Runs the load or save under a root opened by the test, as a host
      * would, then checks that the recorded updates belong to this single
      * operation, with a running snapshot listing the entry logger (with at
-     * least one child when nested messages are given) and each nested
-     * logger, no failed logger, and a completed update with fraction 1.
+     * least one child when nested messages are given) as a child of the
+     * test root, each nested logger and no other logger (no orphan, no
+     * logger per component mesh), no failed logger, and a completed update
+     * with fraction 1.
      */
     void check_io_progress( const std::function< void() >& input_output,
         std::string_view entry_message,
@@ -196,6 +199,8 @@ namespace
         std::optional< geode::uuid > operation_id;
         bool has_entry{ false };
         bool entry_has_child{ false };
+        bool entry_under_root{ false };
+        std::vector< std::string > unexpected_loggers;
         std::vector< bool > has_nested( nested_messages.size(), false );
         for( const auto& operation : operations )
         {
@@ -211,6 +216,19 @@ namespace
                 has_entry = true;
                 entry_has_child =
                     entry_has_child || has_child( operation, *entry );
+                entry_under_root =
+                    entry_under_root
+                    || entry->parent == operation.loggers.front().id;
+            }
+            for( const auto& node : operation.loggers )
+            {
+                if( node.message != TEST_OPERATION
+                    && node.message != entry_message
+                    && absl::c_find( nested_messages, node.message )
+                           == nested_messages.end() )
+                {
+                    unexpected_loggers.push_back( node.message );
+                }
             }
             for( const auto n : geode::Indices{ nested_messages } )
             {
@@ -223,6 +241,11 @@ namespace
             operation_id.has_value(), "[Test] No running test operation" );
         geode::OpenGeodeModelException::test( has_entry,
             "[Test] Progress operation should list ", entry_message );
+        geode::OpenGeodeModelException::test( entry_under_root, "[Test] ",
+            entry_message, " should be a child of the test root" );
+        geode::OpenGeodeModelException::test( unexpected_loggers.empty(),
+            "[Test] ", entry_message, " should not report other loggers, got ",
+            unexpected_loggers.empty() ? "" : unexpected_loggers.front() );
         geode::OpenGeodeModelException::test(
             nested_messages.empty() || entry_has_child, "[Test] ",
             entry_message, " should have a child logger" );
@@ -266,6 +289,7 @@ void test_brep_io_progress()
             geode::save_brep( brep.value(), output );
         },
         "Saving BRep", { "Saving model components" } );
+    std::filesystem::remove( output );
 }
 
 void test_mesh_io_progress()
@@ -285,6 +309,7 @@ void test_mesh_io_progress()
             geode::save_triangulated_surface( *surface, output );
         },
         "Saving TriangulatedSurface3D", {} );
+    std::filesystem::remove( output );
 }
 
 void test()

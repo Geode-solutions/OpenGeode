@@ -76,7 +76,8 @@ namespace
             if( const auto* grid =
                     dynamic_cast< const geode::RegularGrid< 2 >* >( &mesh ) )
             {
-                geode::save_regular_grid( *grid, file );
+                geode::detail::save_component_mesh<
+                    geode::RegularGridOutputFactory< 2 > >( *grid, file );
                 return true;
             }
         }
@@ -174,12 +175,16 @@ namespace geode
                         dynamic_cast< const TriangulatedSurface< dimension >* >(
                             &mesh ) )
                 {
-                    save_triangulated_surface( *triangulated, file );
+                    detail::save_component_mesh<
+                        TriangulatedSurfaceOutputFactory< dimension > >(
+                        *triangulated, file );
                 }
                 else if( const auto* polygonal = dynamic_cast<
                              const PolygonalSurface< dimension >* >( &mesh ) )
                 {
-                    save_polygonal_surface( *polygonal, file );
+                    detail::save_component_mesh<
+                        PolygonalSurfaceOutputFactory< dimension > >(
+                        *polygonal, file );
                 }
                 else if( !save_grid_surface< dimension >( mesh, file ) )
                 {

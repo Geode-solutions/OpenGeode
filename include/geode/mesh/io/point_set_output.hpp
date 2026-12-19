@@ -45,8 +45,8 @@ namespace geode
      * @param[in] point_set PointSet to save.
      * @param[in] filename Path to the file where save the PointSet.
      * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save leaves an incomplete file,
-     * like any exception raised while writing.
+     * ProgressLogger::increment): a cancelled save may leave an incomplete
+     * file, like any exception raised while writing.
      */
     template < index_t dimension >
     std::vector< std::string > save_point_set(

@@ -46,7 +46,7 @@ namespace geode
         const BRep& brep, std::string_view directory ) const
     {
         const detail::ScopedLoggerLevel scoped_level{ Logger::LEVEL::warning };
-        // One step per task below
+        // One step per task of the parallel_invoke below: keep them in sync
         constexpr index_t NB_FILE_GROUPS{ 13 };
         ProgressLogger logger{ Logger::LEVEL::debug, "Saving model components",
             NB_FILE_GROUPS };

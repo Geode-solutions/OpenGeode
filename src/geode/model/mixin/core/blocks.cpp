@@ -145,24 +145,31 @@ namespace geode
                         dynamic_cast< const TetrahedralSolid< dimension >* >(
                             &mesh ) )
                 {
-                    save_tetrahedral_solid( *tetra, file );
+                    detail::save_component_mesh<
+                        TetrahedralSolidOutputFactory< dimension > >(
+                        *tetra, file );
                 }
                 else if( const auto* hybrid =
                              dynamic_cast< const HybridSolid< dimension >* >(
                                  &mesh ) )
                 {
-                    save_hybrid_solid( *hybrid, file );
+                    detail::save_component_mesh<
+                        HybridSolidOutputFactory< dimension > >(
+                        *hybrid, file );
                 }
                 else if( const auto* poly = dynamic_cast<
                              const PolyhedralSolid< dimension >* >( &mesh ) )
                 {
-                    save_polyhedral_solid( *poly, file );
+                    detail::save_component_mesh<
+                        PolyhedralSolidOutputFactory< dimension > >(
+                        *poly, file );
                 }
                 else if( const auto* grid =
                              dynamic_cast< const RegularGrid< dimension >* >(
                                  &mesh ) )
                 {
-                    save_regular_grid( *grid, file );
+                    detail::save_component_mesh<
+                        RegularGridOutputFactory< dimension > >( *grid, file );
                 }
                 else
                 {
