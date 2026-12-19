@@ -83,6 +83,23 @@ namespace geode
             index_t nb_steps );
 
         /*!
+         * Start a logger with an explicit parent, first raising the parent's
+         * steps in the operation tree to the given ones: steps the parent
+         * holds back because of its refresh interval then count in the
+         * operation snapshots. The clients get no update event of the
+         * parent.
+         * @see start
+         */
+        static void start( const uuid& progress_logger_id,
+            const uuid& parent,
+            index_t parent_current,
+            index_t parent_nb_steps,
+            bool root,
+            Logger::LEVEL level,
+            const std::string& message,
+            index_t nb_steps );
+
+        /*!
          * Return true if the logger has started and not ended yet.
          */
         [[nodiscard]] static bool is_active( const uuid& progress_logger_id );

@@ -119,8 +119,13 @@ namespace geode::internal
             {
                 return std::nullopt;
             }
-            node->current = current;
-            node->nb_steps = nb_steps;
+            // Updates may arrive out of order from concurrent threads: one
+            // with a lower current step is stale, a logger never goes back.
+            if( current >= node->current )
+            {
+                node->current = current;
+                node->nb_steps = nb_steps;
+            }
             return node->operation;
         }
 

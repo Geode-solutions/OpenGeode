@@ -24,6 +24,7 @@
 #include <geode/basic/progress_logger_manager.hpp>
 
 #include <mutex>
+#include <utility>
 
 #include <absl/time/clock.h>
 
@@ -75,8 +76,13 @@ namespace geode
             tree_.set_refresh_interval( interval );
         }
 
+        /*!
+         * The parent steps, if any, are applied to the tree only, under the
+         * same lock as the start.
+         */
         void start( const uuid& progress_logger_id,
             const std::optional< uuid >& parent,
+            const std::optional< std::pair< index_t, index_t > >& parent_steps,
             bool root,
             Logger::LEVEL level,
             const std::string& message,
@@ -84,6 +90,11 @@ namespace geode
         {
             const std::lock_guard< std::mutex > locking{ lock_ };
             const auto now = absl::Now();
+            if( parent && parent_steps )
+            {
+                tree_.update( parent.value(), parent_steps->first,
+                    parent_steps->second, now );
+            }
             const auto operation = tree_.start( progress_logger_id, parent,
                 root, level, message, nb_steps, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
@@ -220,8 +231,8 @@ namespace geode
         const std::string& message,
         index_t nb_steps )
     {
-        instance().impl_->start(
-            progress_logger_id, std::nullopt, false, level, message, nb_steps );
+        instance().impl_->start( progress_logger_id, std::nullopt, std::nullopt,
+            false, level, message, nb_steps );
     }
 
     void ProgressLoggerManager::start( const uuid& progress_logger_id,
@@ -231,8 +242,22 @@ namespace geode
         const std::string& message,
         index_t nb_steps )
     {
-        instance().impl_->start(
-            progress_logger_id, parent, root, level, message, nb_steps );
+        instance().impl_->start( progress_logger_id, parent, std::nullopt, root,
+            level, message, nb_steps );
+    }
+
+    void ProgressLoggerManager::start( const uuid& progress_logger_id,
+        const uuid& parent,
+        index_t parent_current,
+        index_t parent_nb_steps,
+        bool root,
+        Logger::LEVEL level,
+        const std::string& message,
+        index_t nb_steps )
+    {
+        instance().impl_->start( progress_logger_id, parent,
+            std::make_pair( parent_current, parent_nb_steps ), root, level,
+            message, nb_steps );
     }
 
     bool ProgressLoggerManager::is_active( const uuid& progress_logger_id )

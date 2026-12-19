@@ -260,6 +260,21 @@ namespace
             "operation" );
     }
 
+    void test_update_never_lowers()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        start_logger( tree, root, std::nullopt, true );
+        tree.update( root, 7, 12, later() );
+        tree.update( root, 5, 10, later() );
+        const auto snapshot = tree.snapshot( root, later() );
+        const auto& node = snapshot.loggers[0];
+        geode::OpenGeodeBasicException::test(
+            node.current == 7 && node.nb_steps == 12,
+            "[Test] A stale update (lower current step) should be ignored "
+            "entirely" );
+    }
+
     void check_fraction( geode::internal::ProgressTree& tree,
         const geode::uuid& operation,
         double expected,
@@ -398,6 +413,7 @@ void test()
     test_parent_ends_first_relinks();
     test_root_end_status();
     test_update();
+    test_update_never_lowers();
     test_child_fills_current_step();
     test_parallel_children_capped();
     test_zero_total_child();

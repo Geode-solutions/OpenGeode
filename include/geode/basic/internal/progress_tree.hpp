@@ -66,6 +66,11 @@ namespace geode::internal
             index_t nb_steps,
             absl::Time now );
 
+        /*!
+         * Set the current step and number of steps of an active logger. An
+         * update with a lower current step than the stored one (late update
+         * from another thread) is ignored: a logger never goes back.
+         */
         std::optional< uuid > update(
             const uuid& id, index_t current, index_t nb_steps, absl::Time now );
 
