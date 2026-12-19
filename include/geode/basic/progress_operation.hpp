@@ -54,8 +54,9 @@ namespace geode
      * Role of a ProgressLogger in a progress operation.
      * - root: the logger that started the operation;
      * - descendant: a logger whose parent belongs to the operation;
-     * - orphan: a logger without parent that joined the only active
-     * operation as activity only.
+     * - orphan: a logger without parent and without root marker, started
+     * while exactly one operation was active: it is listed as activity
+     * only and does not count in the fraction.
      */
     enum struct PROGRESS_KIND : std::uint8_t
     {
@@ -66,6 +67,8 @@ namespace geode
 
     /*!
      * State of one active ProgressLogger of an operation.
+     * current is the value last sent to the clients (throttled by the
+     * logger refresh interval), not the logger's live counter.
      */
     struct ProgressNode
     {
@@ -81,6 +84,10 @@ namespace geode
     /*!
      * Snapshot of a progress operation: a root ProgressLogger and every
      * active logger running under it.
+     * A snapshot is sent when the root starts, at most once per operation
+     * refresh interval while loggers of the operation report events (see
+     * ProgressLoggerManager::set_operation_refresh_interval), and when the
+     * root ends.
      * @see ProgressLoggerClient::operation_update
      */
     struct ProgressOperation
@@ -95,7 +102,15 @@ namespace geode
          */
         absl::Duration elapsed;
         /*!
-         * Progress of the operation in [0, 1], never decreasing.
+         * Progress of the operation in [0, 1]: f(root), never lower than
+         * the last value sent, and 1 when the root completes.
+         * For a logger L with nb_steps(L) > 0:
+         * f(L) = min( 1, ( current(L) + min( nb_steps(L) - current(L),
+         *                  sum of f(C) over active children C ) )
+         *                / nb_steps(L) )
+         * A child fills one step of its parent; parallel children each fill
+         * one step, capped at the parent's remaining steps. A logger with
+         * nb_steps(L) == 0 has f(L) = 0. Orphans do not count.
          */
         double fraction;
         /*!
@@ -104,7 +119,8 @@ namespace geode
          */
         std::vector< ProgressNode > loggers;
         /*!
-         * Active chain from the root down: indices into loggers.
+         * Active chain from the root down, at each level the most recently
+         * started active child: indices into loggers.
          */
         std::vector< index_t > chain;
     };

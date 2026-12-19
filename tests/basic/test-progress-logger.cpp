@@ -496,6 +496,9 @@ namespace
                 nb_children++;
             }
             absl::SleepFor( interval );
+            // The snapshot before last comes from this update: it is sent
+            // only because the root's own 1 s update throttle has elapsed
+            // (the loop above runs at least 1 s).
             root.increment();
         }
         const auto elapsed = absl::Now() - begin;

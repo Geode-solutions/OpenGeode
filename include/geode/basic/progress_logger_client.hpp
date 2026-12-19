@@ -36,6 +36,13 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Receiver of ProgressLogger events, registered with
+     * ProgressLoggerManager::register_client.
+     * Every callback runs under the ProgressLoggerManager lock, possibly on
+     * a worker thread: it must not create a ProgressLogger. An exception
+     * thrown by a callback is logged and does not reach the other clients.
+     */
     class opengeode_basic_api ProgressLoggerClient
     {
     public:
@@ -58,11 +65,12 @@ namespace geode
             const uuid& progress_logger_id, Logger::LEVEL level ) = 0;
 
         /*!
-         * Snapshot of an operation started by a root ProgressLogger, sent
-         * when its root starts and ends, and while its loggers progress.
+         * Snapshot of an operation started by a root ProgressLogger: sent
+         * when its root starts, at most once per operation refresh interval
+         * while its loggers report events, and when its root ends (final
+         * status, no loggers listed).
          * The default implementation ignores it.
-         * Like every callback, it runs under the ProgressLoggerManager lock:
-         * it must not create a ProgressLogger.
+         * @see ProgressOperation
          */
         virtual void operation_update( const ProgressOperation& /*operation*/ )
         {

@@ -495,7 +495,10 @@ namespace geode
                 "interpreter exit to end the bridge thread" );
 
         pybind11::class_< ProgressLogger >( module, "ProgressLogger",
-            "Report the progress of a long task to the registered clients" )
+            "Report the progress of a long task to the registered clients. "
+            "A progress ends when it is garbage-collected: del it (or keep "
+            "its scope short) so that it stops being the implicit parent of "
+            "the progresses created later on the same thread" )
             .def(
                 pybind11::init< Logger::LEVEL, const std::string&, index_t >(),
                 pybind11::arg( "level" ), pybind11::arg( "message" ),
@@ -508,7 +511,9 @@ namespace geode
                 "Start a progress of nb_steps steps described by message, "
                 "child of parent (e.g. a progress created in another thread "
                 "than its parent). Without parent, the parent is the "
-                "innermost progress still active on the current thread" )
+                "innermost progress still active on the current thread (a "
+                "progress stays active until it is garbage-collected: del it "
+                "when done)" )
             .def_static(
                 "root",
                 []( Logger::LEVEL level, const std::string& message,

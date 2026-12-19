@@ -58,7 +58,8 @@ namespace geode
         /*!
          * Minimum time between two operation updates sent while an operation
          * runs (default 1 s). The updates at root start and at root end are
-         * always sent.
+         * always sent. Independent of ProgressLogger::set_refresh_interval,
+         * which throttles the updates of each logger.
          */
         static void set_operation_refresh_interval( absl::Duration interval );
 
@@ -68,8 +69,10 @@ namespace geode
             index_t nb_steps );
 
         /*!
-         * Start a logger with its parent (if any). A logger marked root
-         * without active parent starts an operation.
+         * Start a logger with its parent (if any; ignored if not active).
+         * A logger marked root without active parent starts an operation; a
+         * logger without parent nor marker joins the only active operation
+         * as an orphan, if exactly one is active.
          * @see ProgressLogger
          */
         static void start( const uuid& progress_logger_id,

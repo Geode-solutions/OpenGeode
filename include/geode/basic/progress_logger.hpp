@@ -40,18 +40,44 @@ namespace geode
 {
     /*!
      * Report the progress of a task to the registered ProgressLoggerClients.
-     * Every logger has a parent: the one given to the constructor, or else
-     * the innermost logger still active on the current thread (if any).
-     * A logger marked root (ProgressLogger::root) without parent starts an
-     * operation: its descendants are aggregated into one
-     * ProgressLoggerClient::operation_update stream. Marked root under an
-     * active logger, it is an ordinary child of that logger.
+     *
+     * Parent. Every logger may have a parent:
+     * - explicit: the logger given to the constructor;
+     * - implicit: otherwise, the innermost logger still active on the
+     * current thread, if any. Each thread keeps the loggers it created; a
+     * logger destroyed on another thread (class member, task logger) is
+     * skipped once it has ended.
+     * A parent that has already ended is ignored.
+     * When a logger ends before its children, they are re-linked to its
+     * nearest active ancestor; when an operation root ends first, they
+     * belong to no operation anymore.
+     *
+     * Operation. A logger marked root (ProgressLogger::root) starts an
+     * operation unless it is already inside one: with an implicit parent, it
+     * is an ordinary child of that parent. So a library entry point can mark
+     * its outer logger root and still nest in the current step of a caller's
+     * operation. A logger without the marker never starts an operation.
+     * The loggers of an operation are its root, the root's descendants and
+     * its orphans.
+     * A logger without parent and without marker, started while exactly one
+     * operation is active, joins it as an orphan: it is listed in the
+     * operation snapshots but does not count in its fraction. With zero or
+     * several active operations, it belongs to none.
+     * Each operation is reported through
+     * ProgressLoggerClient::operation_update, with a fraction aggregating its
+     * descendants (see ProgressOperation::fraction).
+     *
+     * Levels mean verbosity only: loggers of every level count in the
+     * operation fraction and are listed in its snapshots.
+     *
      * Limitations of the implicit parent:
-     * - when async++ runs a task inline on a waiting thread, a logger
-     * created in that task gets the waiting thread's logger as parent;
-     * - in an OpenMP loop, loggers of the non-master threads have no
-     * implicit parent.
-     * Pass the parent explicitly when it matters.
+     * - when async++ runs a task inline on a thread waiting for another
+     * task, a logger created in that task gets the waiting thread's logger
+     * as parent (still an ancestor of the real work);
+     * - in an OpenMP loop, only the master thread sees the caller's
+     * loggers: loggers created on the other threads have no implicit
+     * parent.
+     * Pass the parent explicitly when the fraction matters.
      */
     class opengeode_basic_api ProgressLogger
     {
@@ -61,12 +87,17 @@ namespace geode
         };
         static constexpr RootTag root{};
 
+        /*!
+         * Logger without root marker: implicit parent, if any; never starts
+         * an operation.
+         */
         ProgressLogger(
             Logger::LEVEL level, const std::string& message, index_t nb_steps );
 
         /*!
-         * Logger starting an operation, unless created under an active logger
-         * of the current thread.
+         * Logger marked root: starts an operation, unless created under an
+         * active logger of the current thread (its implicit parent), in which
+         * case it is an ordinary child of that logger.
          */
         ProgressLogger( RootTag /*root*/,
             Logger::LEVEL level,
@@ -75,7 +106,8 @@ namespace geode
 
         /*!
          * Logger with an explicit parent, for instance a logger created in a
-         * task spawned by the parent's thread.
+         * task spawned by the parent's thread. It is a descendant of the
+         * parent, never a root.
          */
         ProgressLogger( const ProgressLogger& parent,
             Logger::LEVEL level,
@@ -89,6 +121,9 @@ namespace geode
         /*!
          * Each increment is a cancellation point: it throws
          * OperationCancelled if a cancellation has been requested.
+         * Clients are updated at most once per refresh interval (default
+         * 1 s); the operation fraction uses the last value sent.
+         * May be called from any thread.
          * @see Cancellation
          */
         index_t increment();
@@ -98,10 +133,21 @@ namespace geode
          */
         index_t increment( index_t nb_increments );
 
+        /*!
+         * Grow the number of steps, for a total not known at start. The
+         * operation fraction never decreases, even when the total grows.
+         */
         index_t increment_nb_steps();
 
+        /*!
+         * @see increment_nb_steps()
+         */
         index_t increment_nb_steps( index_t nb_steps );
 
+        /*!
+         * Minimum time between two updates of this logger sent to the
+         * clients (default 1 s).
+         */
         void set_refresh_interval( absl::Duration refresh_interval );
 
     private:
