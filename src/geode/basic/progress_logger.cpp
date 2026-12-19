@@ -26,6 +26,7 @@
 #include <atomic>
 #include <chrono>
 #include <exception>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -41,33 +42,132 @@
 namespace
 {
     /*!
-     * Ids of the loggers created on this thread, innermost last. It may
-     * contain loggers already ended on another thread: they are skipped.
+     * Steps of a logger, shared with the loggers starting under it, so that
+     * a child can send the steps its parent holds back (see
+     * ProgressLogger::Impl::increment) before the child starts.
      */
-    std::vector< geode::uuid >& thread_loggers()
+    class Steps
     {
-        thread_local std::vector< geode::uuid > loggers;
+    public:
+        Steps( geode::Logger::LEVEL level, geode::index_t nb_steps )
+            : nb_steps_( nb_steps ), level_( level )
+        {
+        }
+
+        [[nodiscard]] const geode::uuid& id() const
+        {
+            return id_;
+        }
+
+        [[nodiscard]] geode::Logger::LEVEL level() const
+        {
+            return level_;
+        }
+
+        geode::index_t increment( geode::index_t nb_increments )
+        {
+            return current_.fetch_add(
+                       nb_increments, std::memory_order_relaxed )
+                   + nb_increments;
+        }
+
+        geode::index_t increment_nb_steps( geode::index_t nb_steps )
+        {
+            return nb_steps_.fetch_add( nb_steps, std::memory_order_relaxed )
+                   + nb_steps;
+        }
+
+        [[nodiscard]] bool is_done() const
+        {
+            const auto nb_steps = nb_steps_.load( std::memory_order_relaxed );
+            return nb_steps == 0
+                   || current_.load( std::memory_order_relaxed ) == nb_steps;
+        }
+
+        void send( geode::index_t current )
+        {
+            geode::ProgressLoggerManager::update( id_, level_, current,
+                nb_steps_.load( std::memory_order_relaxed ) );
+            sent_.store( current, std::memory_order_relaxed );
+        }
+
+        /*!
+         * Send the current step if it differs from the last one sent. Among
+         * concurrent calls, only one sends a given step. No lock taken when
+         * nothing is held.
+         */
+        void send_held()
+        {
+            auto sent = sent_.load( std::memory_order_relaxed );
+            auto current = current_.load( std::memory_order_relaxed );
+            while( current != sent )
+            {
+                if( sent_.compare_exchange_weak(
+                        sent, current, std::memory_order_relaxed ) )
+                {
+                    geode::ProgressLoggerManager::update( id_, level_, current,
+                        nb_steps_.load( std::memory_order_relaxed ) );
+                    return;
+                }
+                current = current_.load( std::memory_order_relaxed );
+            }
+        }
+
+    private:
+        geode::uuid id_;
+        std::atomic< geode::index_t > nb_steps_;
+        std::atomic< geode::index_t > current_{ 0 };
+        /*!
+         * Last step sent to the manager.
+         */
+        std::atomic< geode::index_t > sent_{ 0 };
+        geode::Logger::LEVEL level_;
+    };
+
+    /*!
+     * Logger created on a thread. The steps expire when the logger is
+     * destroyed, possibly on another thread.
+     */
+    struct ThreadLogger
+    {
+        geode::uuid id;
+        std::weak_ptr< Steps > steps;
+    };
+
+    /*!
+     * Loggers created on this thread, innermost last. It may contain loggers
+     * already ended on another thread: they are skipped.
+     */
+    std::vector< ThreadLogger >& thread_loggers()
+    {
+        thread_local std::vector< ThreadLogger > loggers;
         return loggers;
     }
 
-    std::optional< geode::uuid > implicit_parent()
+    std::shared_ptr< Steps > implicit_parent()
     {
         auto& loggers = thread_loggers();
         while( !loggers.empty() )
         {
-            if( geode::ProgressLoggerManager::is_active( loggers.back() ) )
+            auto steps = loggers.back().steps.lock();
+            if( steps
+                && geode::ProgressLoggerManager::is_active(
+                    loggers.back().id ) )
             {
-                return loggers.back();
+                return steps;
             }
             loggers.pop_back();
         }
-        return std::nullopt;
+        return nullptr;
     }
 
     void remove_thread_logger( const geode::uuid& id )
     {
         auto& loggers = thread_loggers();
-        const auto logger_it = absl::c_find( loggers, id );
+        const auto logger_it =
+            absl::c_find_if( loggers, [&id]( const ThreadLogger& logger ) {
+                return logger.id == id;
+            } );
         if( logger_it != loggers.end() )
         {
             loggers.erase( logger_it );
@@ -82,34 +182,43 @@ namespace geode
         using Clock = std::chrono::steady_clock;
 
     public:
-        Impl( const std::optional< uuid >& parent,
+        /*!
+         * The steps held by the parent (if any) are sent first, so that the
+         * operation snapshots sent while this logger runs include them.
+         */
+        Impl( const std::shared_ptr< Steps >& parent,
             bool is_root,
             Logger::LEVEL level,
             const std::string& message,
             index_t nb_steps )
-            : nb_steps_( nb_steps ),
+            : steps_{ std::make_shared< Steps >( level, nb_steps ) },
               next_refresh_{ now() + refresh_interval_.load() },
-              level_( level ),
               nb_uncaught_exceptions_{ std::uncaught_exceptions() }
         {
+            std::optional< uuid > parent_id;
+            if( parent )
+            {
+                parent->send_held();
+                parent_id = parent->id();
+            }
             ProgressLoggerManager::start(
-                id_, parent, is_root, level, message, nb_steps );
-            thread_loggers().push_back( id_ );
+                id(), parent_id, is_root, level, message, nb_steps );
+            thread_loggers().push_back( ThreadLogger{ id(), steps_ } );
         }
 
         ~Impl()
         {
             try
             {
-                remove_thread_logger( id_ );
-                if( ( nb_steps_ == 0 || current_ == nb_steps_ )
+                remove_thread_logger( id() );
+                if( steps_->is_done()
                     && std::uncaught_exceptions() <= nb_uncaught_exceptions_ )
                 {
-                    ProgressLoggerManager::completed( id_, level_ );
+                    ProgressLoggerManager::completed( id(), steps_->level() );
                 }
                 else
                 {
-                    ProgressLoggerManager::failed( id_, level_ );
+                    ProgressLoggerManager::failed( id(), steps_->level() );
                 }
             }
             catch( ... )
@@ -124,12 +233,14 @@ namespace geode
             }
         }
 
+        /*!
+         * Steps incremented within the refresh interval are held: sent by a
+         * later increment, or when a child logger starts.
+         */
         index_t increment( index_t nb_increments )
         {
             Cancellation::check();
-            const auto current =
-                current_.fetch_add( nb_increments, std::memory_order_relaxed )
-                + nb_increments;
+            const auto current = steps_->increment( nb_increments );
             const auto current_time = now();
             auto next_refresh = next_refresh_.load( std::memory_order_relaxed );
             if( current_time >= next_refresh
@@ -138,16 +249,14 @@ namespace geode
                         + refresh_interval_.load( std::memory_order_relaxed ),
                     std::memory_order_relaxed ) )
             {
-                ProgressLoggerManager::update( id_, level_, current,
-                    nb_steps_.load( std::memory_order_relaxed ) );
+                steps_->send( current );
             }
             return current;
         }
 
         index_t increment_nb_steps( index_t nb_steps )
         {
-            return nb_steps_.fetch_add( nb_steps, std::memory_order_relaxed )
-                   + nb_steps;
+            return steps_->increment_nb_steps( nb_steps );
         }
 
         void set_refresh_interval( absl::Duration refresh_interval )
@@ -159,7 +268,12 @@ namespace geode
 
         [[nodiscard]] const uuid& id() const
         {
-            return id_;
+            return steps_->id();
+        }
+
+        [[nodiscard]] const std::shared_ptr< Steps >& steps() const
+        {
+            return steps_;
         }
 
     private:
@@ -171,13 +285,10 @@ namespace geode
         }
 
     private:
-        uuid id_;
-        std::atomic< index_t > nb_steps_;
-        std::atomic< index_t > current_{ 0 };
+        std::shared_ptr< Steps > steps_;
         std::atomic< std::int64_t > refresh_interval_{ absl::ToInt64Nanoseconds(
             absl::Seconds( 1 ) ) };
         std::atomic< std::int64_t > next_refresh_;
-        Logger::LEVEL level_;
         int nb_uncaught_exceptions_;
     };
 
@@ -199,7 +310,7 @@ namespace geode
         Logger::LEVEL level,
         const std::string& message,
         index_t nb_steps )
-        : impl_( parent.id(), false, level, message, nb_steps )
+        : impl_( parent.impl_->steps(), false, level, message, nb_steps )
     {
     }
 

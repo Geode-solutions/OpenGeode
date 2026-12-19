@@ -130,7 +130,8 @@ namespace geode
          * Each increment is a cancellation point: it throws
          * OperationCancelled if a cancellation has been requested.
          * Clients are updated at most once per refresh interval (default
-         * 1 s); the operation fraction uses the last value sent.
+         * 1 s); steps held back by this interval are also sent when a child
+         * logger starts. The operation fraction uses the last value sent.
          * May be called from any thread.
          * @see Cancellation
          */

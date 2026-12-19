@@ -26,6 +26,7 @@
 #include <memory>
 #include <mutex>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -361,6 +362,89 @@ namespace
             "as parent" );
     }
 
+    /*!
+     * In the first snapshot listing the child, the root should be at the
+     * given step.
+     */
+    void check_root_when_child_starts( const geode::uuid& root_id,
+        const geode::uuid& child_id,
+        geode::index_t expected,
+        std::string_view context )
+    {
+        const auto operations = RecordingClient::take();
+        for( const auto& operation : operations )
+        {
+            if( find_node( operation, child_id ) == nullptr )
+            {
+                continue;
+            }
+            const auto* root = find_node( operation, root_id );
+            geode::OpenGeodeBasicException::test(
+                root != nullptr && root->current == expected, "[Test] ",
+                context, ": root should be at ", expected,
+                " when the child starts, got ",
+                root != nullptr ? root->current : geode::NO_ID );
+            return;
+        }
+        throw geode::OpenGeodeBasicException{ nullptr,
+            geode::OpenGeodeException::TYPE::internal, "[Test] ", context,
+            ": no snapshot lists the child" };
+    }
+
+    void test_held_steps_sent_when_child_starts()
+    {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
+        RecordingClient::take();
+        geode::uuid root_id;
+        geode::uuid child_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "held", 10 };
+            root_id = root.id();
+            root.set_refresh_interval( absl::Hours( 1 ) );
+            for( const auto step : geode::Range{ 4 } )
+            {
+                geode_unused( step );
+                root.increment();
+            }
+            {
+                geode::ProgressLogger child{ geode::Logger::LEVEL::info,
+                    "child", 1 };
+                child_id = child.id();
+                child.increment();
+            }
+            root.increment( 6 );
+        }
+        check_root_when_child_starts( root_id, child_id, 4, "Implicit" );
+    }
+
+    void test_held_steps_sent_when_task_child_starts()
+    {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
+        RecordingClient::take();
+        geode::uuid root_id;
+        geode::uuid child_id;
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "held", 10 };
+            root_id = root.id();
+            root.set_refresh_interval( absl::Hours( 1 ) );
+            for( const auto step : geode::Range{ 4 } )
+            {
+                geode_unused( step );
+                root.increment();
+            }
+            child_id = async::spawn( [&root] {
+                geode::ProgressLogger child{ root, geode::Logger::LEVEL::info,
+                    "task", 1 };
+                child.increment();
+                return child.id();
+            } ).get();
+            root.increment( 6 );
+        }
+        check_root_when_child_starts( root_id, child_id, 4, "Explicit" );
+    }
+
     geode::PROGRESS_STATUS final_status( const geode::uuid& operation )
     {
         const auto operations = RecordingClient::take();
@@ -686,6 +770,8 @@ void test()
     test_explicit_parent_in_task();
     test_root_nests_under_active_logger();
     test_destroyed_on_other_thread();
+    test_held_steps_sent_when_child_starts();
+    test_held_steps_sent_when_task_child_starts();
     test_failed_and_cancelled();
     test_no_step_count();
     test_no_root_no_operation();
