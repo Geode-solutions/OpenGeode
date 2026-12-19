@@ -34,6 +34,7 @@
 #include <absl/time/time.h>
 
 #include <geode/basic/cancellation.hpp>
+#include <geode/basic/internal/progress_steps.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 #include <geode/basic/progress_logger_manager.hpp>
@@ -42,15 +43,15 @@
 namespace
 {
     /*!
-     * Steps of a logger, shared with the loggers starting under it, so that
-     * a child can pass the steps its parent holds back (see
-     * ProgressLogger::Impl::increment) to the operation tree when it starts.
+     * Live step counters of a logger, with its id and level. Shared with the
+     * operation tree, which reads the counters when it takes a snapshot, and
+     * with the thread stack, to find implicit parents.
      */
-    class Steps
+    class Steps : public geode::internal::ProgressSteps
     {
     public:
         Steps( geode::Logger::LEVEL level, geode::index_t nb_steps )
-            : nb_steps_( nb_steps ), level_( level )
+            : geode::internal::ProgressSteps( nb_steps ), level_( level )
         {
         }
 
@@ -64,34 +65,10 @@ namespace
             return level_;
         }
 
-        geode::index_t increment( geode::index_t nb_increments )
-        {
-            return current_.fetch_add(
-                       nb_increments, std::memory_order_relaxed )
-                   + nb_increments;
-        }
-
-        geode::index_t increment_nb_steps( geode::index_t nb_steps )
-        {
-            return nb_steps_.fetch_add( nb_steps, std::memory_order_relaxed )
-                   + nb_steps;
-        }
-
         [[nodiscard]] bool is_done() const
         {
-            const auto nb_steps = nb_steps_.load( std::memory_order_relaxed );
-            return nb_steps == 0
-                   || current_.load( std::memory_order_relaxed ) == nb_steps;
-        }
-
-        [[nodiscard]] geode::index_t current() const
-        {
-            return current_.load( std::memory_order_relaxed );
-        }
-
-        [[nodiscard]] geode::index_t nb_steps() const
-        {
-            return nb_steps_.load( std::memory_order_relaxed );
+            const auto total = nb_steps();
+            return total == 0 || current() == total;
         }
 
         void send( geode::index_t current ) const
@@ -102,8 +79,6 @@ namespace
 
     private:
         geode::uuid id_;
-        std::atomic< geode::index_t > nb_steps_;
-        std::atomic< geode::index_t > current_{ 0 };
         geode::Logger::LEVEL level_;
     };
 
@@ -166,9 +141,9 @@ namespace geode
 
     public:
         /*!
-         * The steps held by the parent (if any) are applied to the operation
-         * tree at start, so that the operation snapshots sent while this
-         * logger runs include them. Its clients get no extra update event.
+         * The operation tree reads the live steps of this logger: steps held
+         * back by the refresh interval count in the operation snapshots
+         * without any client update.
          */
         Impl( const std::shared_ptr< Steps >& parent,
             bool is_root,
@@ -179,17 +154,13 @@ namespace geode
               next_refresh_{ now() + refresh_interval_.load() },
               nb_uncaught_exceptions_{ std::uncaught_exceptions() }
         {
+            std::optional< uuid > parent_id;
             if( parent )
             {
-                ProgressLoggerManager::start( id(), parent->id(),
-                    parent->current(), parent->nb_steps(), is_root, level,
-                    message, nb_steps );
+                parent_id = parent->id();
             }
-            else
-            {
-                ProgressLoggerManager::start(
-                    id(), std::nullopt, is_root, level, message, nb_steps );
-            }
+            ProgressLoggerManager::start(
+                id(), parent_id, is_root, level, message, steps_ );
             thread_loggers().push_back( ThreadLogger{ id(), steps_ } );
         }
 
@@ -221,9 +192,9 @@ namespace geode
         }
 
         /*!
-         * Steps incremented within the refresh interval are held: sent by a
-         * later increment; applied to the operation tree only when a child
-         * logger starts.
+         * Steps incremented within the refresh interval are held: sent to the
+         * clients by a later increment; the operation snapshots read them
+         * live.
          */
         index_t increment( index_t nb_increments )
         {

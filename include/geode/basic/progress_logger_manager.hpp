@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <memory>
 #include <optional>
 
 #include <absl/time/time.h>
@@ -35,6 +36,11 @@ namespace geode
     class ProgressLoggerClient;
     struct uuid;
 } // namespace geode
+
+namespace geode::internal
+{
+    class ProgressSteps;
+} // namespace geode::internal
 
 namespace geode
 {
@@ -98,6 +104,19 @@ namespace geode
             Logger::LEVEL level,
             const std::string& message,
             index_t nb_steps );
+
+        /*!
+         * Start a logger with its parent (see the overload with nb_steps) and
+         * its live step counters: the operation snapshots read them, so that
+         * the steps the logger holds back because of its refresh interval
+         * count in the operation without sending a client update.
+         */
+        static void start( const uuid& progress_logger_id,
+            const std::optional< uuid >& parent,
+            bool root,
+            Logger::LEVEL level,
+            const std::string& message,
+            std::shared_ptr< const internal::ProgressSteps > steps );
 
         /*!
          * Return true if the logger has started and not ended yet.

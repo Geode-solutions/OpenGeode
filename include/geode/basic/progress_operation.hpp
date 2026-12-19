@@ -67,8 +67,9 @@ namespace geode
 
     /*!
      * State of one active ProgressLogger of an operation.
-     * current is the value last sent to the clients (throttled by the
-     * logger refresh interval), not the logger's live counter.
+     * current and nb_steps are the logger's live counters when the snapshot
+     * is taken, including the steps not sent yet to the clients (throttled
+     * by the logger refresh interval).
      */
     struct ProgressNode
     {

@@ -30,6 +30,7 @@
 
 #include <geode/basic/cancellation.hpp>
 #include <geode/basic/console_progress_logger_client.hpp>
+#include <geode/basic/internal/progress_steps.hpp>
 #include <geode/basic/internal/progress_tree.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 #include <geode/basic/progress_logger_client.hpp>
@@ -97,6 +98,24 @@ namespace geode
             }
             const auto operation = tree_.start( progress_logger_id, parent,
                 root, level, message, nb_steps, now );
+            dispatch( [&]( ProgressLoggerClient& logger ) {
+                logger.start( progress_logger_id, level, message, nb_steps );
+            } );
+            send_operation( operation, now );
+        }
+
+        void start_with_steps( const uuid& progress_logger_id,
+            const std::optional< uuid >& parent,
+            bool root,
+            Logger::LEVEL level,
+            const std::string& message,
+            std::shared_ptr< const internal::ProgressSteps > steps )
+        {
+            const std::lock_guard< std::mutex > locking{ lock_ };
+            const auto now = absl::Now();
+            const auto nb_steps = steps->nb_steps();
+            const auto operation = tree_.start( progress_logger_id, parent,
+                root, level, message, std::move( steps ), now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
                 logger.start( progress_logger_id, level, message, nb_steps );
             } );
@@ -244,6 +263,17 @@ namespace geode
     {
         instance().impl_->start( progress_logger_id, parent, std::nullopt, root,
             level, message, nb_steps );
+    }
+
+    void ProgressLoggerManager::start( const uuid& progress_logger_id,
+        const std::optional< uuid >& parent,
+        bool root,
+        Logger::LEVEL level,
+        const std::string& message,
+        std::shared_ptr< const internal::ProgressSteps > steps )
+    {
+        instance().impl_->start_with_steps( progress_logger_id, parent, root,
+            level, message, std::move( steps ) );
     }
 
     void ProgressLoggerManager::start( const uuid& progress_logger_id,

@@ -30,6 +30,7 @@
 #include <absl/algorithm/container.h>
 #include <absl/container/flat_hash_map.h>
 
+#include <geode/basic/internal/progress_steps.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 #include <geode/basic/uuid.hpp>
 
@@ -48,6 +49,23 @@ namespace geode::internal
             std::uint64_t start_order;
             Logger::LEVEL level;
             std::string message;
+            /*!
+             * Values of the last update.
+             */
+            index_t current;
+            index_t nb_steps;
+            /*!
+             * Live counters of the logger, if given.
+             */
+            std::shared_ptr< const ProgressSteps > steps;
+        };
+
+        /*!
+         * Current step and number of steps of a logger: its live counters if
+         * any, never lower than the last update.
+         */
+        struct Progress
+        {
             index_t current;
             index_t nb_steps;
         };
@@ -79,10 +97,11 @@ namespace geode::internal
             Logger::LEVEL level,
             std::string message,
             index_t nb_steps,
+            std::shared_ptr< const ProgressSteps > steps,
             absl::Time now )
         {
             Node node{ std::nullopt, {}, std::nullopt, next_start_order_++,
-                level, std::move( message ), 0, nb_steps };
+                level, std::move( message ), 0, nb_steps, std::move( steps ) };
             auto* parent_node = parent ? find_node( *parent ) : nullptr;
             if( parent_node != nullptr && ( !root || parent_node->operation ) )
             {
@@ -191,15 +210,26 @@ namespace geode::internal
             for( const auto& member : record.members )
             {
                 const auto& node = nodes_.at( member );
+                const auto node_progress = progress( node );
                 result.loggers.push_back( ProgressNode{ member, node.parent,
                     kind( member, node ), node.level, node.message,
-                    node.current, node.nb_steps } );
+                    node_progress.current, node_progress.nb_steps } );
             }
             result.chain = active_chain( record );
             return result;
         }
 
     private:
+        [[nodiscard]] static Progress progress( const Node& node )
+        {
+            if( !node.steps )
+            {
+                return { node.current, node.nb_steps };
+            }
+            return { std::max( node.current, node.steps->current() ),
+                std::max( node.nb_steps, node.steps->nb_steps() ) };
+        }
+
         Node* find_node( const uuid& id )
         {
             const auto node_it = nodes_.find( id );
@@ -251,13 +281,15 @@ namespace geode::internal
          */
         [[nodiscard]] double fraction( const Node& node ) const
         {
-            if( node.nb_steps == 0 )
+            const auto node_progress = progress( node );
+            if( node_progress.nb_steps == 0 )
             {
                 return 0.;
             }
-            const auto nb_steps = static_cast< double >( node.nb_steps );
-            const auto current =
-                std::min( static_cast< double >( node.current ), nb_steps );
+            const auto nb_steps =
+                static_cast< double >( node_progress.nb_steps );
+            const auto current = std::min(
+                static_cast< double >( node_progress.current ), nb_steps );
             double children{ 0. };
             for( const auto& child : node.children )
             {
@@ -389,8 +421,21 @@ namespace geode::internal
         index_t nb_steps,
         absl::Time now )
     {
-        return impl_->start(
-            id, parent, root, level, std::move( message ), nb_steps, now );
+        return impl_->start( id, parent, root, level, std::move( message ),
+            nb_steps, nullptr, now );
+    }
+
+    std::optional< uuid > ProgressTree::start( const uuid& id,
+        const std::optional< uuid >& parent,
+        bool root,
+        Logger::LEVEL level,
+        std::string message,
+        std::shared_ptr< const ProgressSteps > steps,
+        absl::Time now )
+    {
+        const auto nb_steps = steps ? steps->nb_steps() : 0;
+        return impl_->start( id, parent, root, level, std::move( message ),
+            nb_steps, std::move( steps ), now );
     }
 
     std::optional< uuid > ProgressTree::update(

@@ -115,6 +115,7 @@ add_geode_library(
         "detail/input_files.hpp"
     INTERNAL_HEADERS
         "internal/array_impl.hpp"
+        "internal/progress_steps.hpp"
         "internal/progress_tree.hpp"
     PUBLIC_DEPENDENCIES
         absl::flat_hash_map

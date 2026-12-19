@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -547,6 +548,112 @@ namespace
             "[Test] Every child should be listed in a snapshot" );
     }
 
+    /*!
+     * The last snapshot sent should show the root at the given step and the
+     * given fraction.
+     */
+    void check_last_snapshot( const geode::uuid& root_id,
+        geode::index_t expected_current,
+        double expected_fraction,
+        std::string_view context )
+    {
+        const auto operations = RecordingClient::take();
+        geode::OpenGeodeBasicException::test( !operations.empty(), "[Test] ",
+            context, ": a snapshot should be sent" );
+        const auto& last = operations.back();
+        const auto* root = find_node( last, root_id );
+        geode::OpenGeodeBasicException::test(
+            root != nullptr && root->current == expected_current, "[Test] ",
+            context, ": root should be at ", expected_current, ", got ",
+            root != nullptr ? root->current : geode::NO_ID );
+        geode::OpenGeodeBasicException::test(
+            std::fabs( last.fraction - expected_fraction ) < 1e-9, "[Test] ",
+            context, ": fraction is ", last.fraction, ", should be ",
+            expected_fraction );
+    }
+
+    void test_held_steps_after_child_ends()
+    {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
+        RecordingClient::take();
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "parent", 2 };
+            root.set_refresh_interval( absl::Hours( 1 ) );
+            RecordingClient::take_updates( root.id() );
+            geode::ProgressLogger long_child{ root, geode::Logger::LEVEL::info,
+                "long", 1 };
+            {
+                geode::ProgressLogger quick{ root, geode::Logger::LEVEL::info,
+                    "quick", 1 };
+                quick.increment();
+            }
+            root.increment();
+            RecordingClient::take();
+            {
+                geode::ProgressLogger grandchild{ long_child,
+                    geode::Logger::LEVEL::info, "grandchild", 1 };
+                check_last_snapshot(
+                    root.id(), 1, 0.5, "Child ended, parent step held" );
+                grandchild.increment();
+            }
+            geode::OpenGeodeBasicException::test(
+                RecordingClient::take_updates( root.id() ) <= 1,
+                "[Test] Held steps should not send logger updates" );
+            long_child.increment();
+            root.increment();
+        }
+        RecordingClient::take();
+    }
+
+    void test_held_steps_after_parallel_children_end()
+    {
+        const RefreshInterval every_event{ absl::ZeroDuration() };
+        RecordingClient::take();
+        constexpr geode::index_t nb_steps{ 8 };
+        {
+            geode::ProgressLogger root{ geode::ProgressLogger::root,
+                geode::Logger::LEVEL::info, "parallel", nb_steps };
+            root.set_refresh_interval( absl::Hours( 1 ) );
+            RecordingClient::take_updates( root.id() );
+            geode::ProgressLogger long_child{ root, geode::Logger::LEVEL::info,
+                "long", 1 };
+            std::vector< async::task< void > > tasks;
+            tasks.reserve( nb_steps - 1 );
+            for( const auto task_index : geode::Range{ nb_steps - 1 } )
+            {
+                geode_unused( task_index );
+                tasks.push_back( async::spawn( [&root] {
+                    {
+                        geode::ProgressLogger child{ root,
+                            geode::Logger::LEVEL::debug, "task", 1 };
+                        child.increment();
+                    }
+                    root.increment();
+                } ) );
+            }
+            for( auto& task : async::when_all( tasks ).get() )
+            {
+                task.get();
+            }
+            RecordingClient::take();
+            {
+                geode::ProgressLogger grandchild{ long_child,
+                    geode::Logger::LEVEL::info, "grandchild", 1 };
+                check_last_snapshot( root.id(), nb_steps - 1,
+                    static_cast< double >( nb_steps - 1 ) / nb_steps,
+                    "Parallel children ended, parent steps held" );
+                grandchild.increment();
+            }
+            geode::OpenGeodeBasicException::test(
+                RecordingClient::take_updates( root.id() ) <= 1,
+                "[Test] Held steps should not send logger updates" );
+            long_child.increment();
+            root.increment();
+        }
+        RecordingClient::take();
+    }
+
     geode::PROGRESS_STATUS final_status( const geode::uuid& operation )
     {
         const auto operations = RecordingClient::take();
@@ -876,6 +983,8 @@ void test()
     test_held_steps_sent_when_task_child_starts();
     test_child_start_sends_no_logger_update();
     test_parent_incremented_between_children();
+    test_held_steps_after_child_ends();
+    test_held_steps_after_parallel_children_end();
     test_failed_and_cancelled();
     test_no_step_count();
     test_no_root_no_operation();

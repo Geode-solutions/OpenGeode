@@ -24,9 +24,11 @@
 #include <geode/basic/internal/progress_tree.hpp>
 
 #include <cmath>
+#include <memory>
 #include <string_view>
 #include <vector>
 
+#include <geode/basic/internal/progress_steps.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/progress_operation.hpp>
 #include <geode/basic/range.hpp>
@@ -275,6 +277,35 @@ namespace
             "entirely" );
     }
 
+    void test_live_steps()
+    {
+        geode::internal::ProgressTree tree;
+        const geode::uuid root;
+        const geode::uuid child;
+        auto root_steps =
+            std::make_shared< geode::internal::ProgressSteps >( 4 );
+        tree.start( root, std::nullopt, true, geode::Logger::LEVEL::info,
+            "root", root_steps, start_time() );
+        start_logger( tree, child, root, false );
+        tree.update( root, 1, 4, later() );
+        root_steps->increment( 3 );
+        auto snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test(
+            find_node( snapshot, root ).current == 3
+                && find_node( snapshot, root ).nb_steps == 4,
+            "[Test] A snapshot should read the live steps" );
+        geode::OpenGeodeBasicException::test(
+            std::fabs( snapshot.fraction - 0.75 ) < 1e-12,
+            "[Test] The fraction should use the live steps" );
+        root_steps->increment_nb_steps( 4 );
+        tree.update( root, 5, 6, later() );
+        snapshot = tree.snapshot( root, later() );
+        geode::OpenGeodeBasicException::test(
+            find_node( snapshot, root ).current == 5
+                && find_node( snapshot, root ).nb_steps == 8,
+            "[Test] Live steps and last update: the highest wins" );
+    }
+
     void check_fraction( geode::internal::ProgressTree& tree,
         const geode::uuid& operation,
         double expected,
@@ -414,6 +445,7 @@ void test()
     test_root_end_status();
     test_update();
     test_update_never_lowers();
+    test_live_steps();
     test_child_fills_current_step();
     test_parallel_children_capped();
     test_zero_total_child();

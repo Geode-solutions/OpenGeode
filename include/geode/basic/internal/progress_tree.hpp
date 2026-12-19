@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -32,6 +33,11 @@
 #include <geode/basic/logger.hpp>
 #include <geode/basic/pimpl.hpp>
 #include <geode/basic/progress_operation.hpp>
+
+namespace geode::internal
+{
+    class ProgressSteps;
+} // namespace geode::internal
 
 namespace geode::internal
 {
@@ -71,6 +77,19 @@ namespace geode::internal
          * update with a lower current step than the stored one (late update
          * from another thread) is ignored: a logger never goes back.
          */
+        /*!
+         * Same as start, with the live step counters of the logger: its
+         * snapshots then use them (never lower than the last update), so
+         * that steps the logger holds back still count.
+         */
+        std::optional< uuid > start( const uuid& id,
+            const std::optional< uuid >& parent,
+            bool root,
+            Logger::LEVEL level,
+            std::string message,
+            std::shared_ptr< const ProgressSteps > steps,
+            absl::Time now );
+
         std::optional< uuid > update(
             const uuid& id, index_t current, index_t nb_steps, absl::Time now );
 
