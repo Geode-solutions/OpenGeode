@@ -24,7 +24,6 @@
 #include <geode/basic/progress_logger_manager.hpp>
 
 #include <mutex>
-#include <utility>
 
 #include <absl/time/clock.h>
 
@@ -78,44 +77,24 @@ namespace geode
         }
 
         /*!
-         * The parent steps, if any, are applied to the tree only, under the
-         * same lock as the start.
+         * Start a logger with its live step counters if given, otherwise with
+         * its number of steps.
          */
         void start( const uuid& progress_logger_id,
             const std::optional< uuid >& parent,
-            const std::optional< std::pair< index_t, index_t > >& parent_steps,
             bool root,
             Logger::LEVEL level,
             const std::string& message,
-            index_t nb_steps )
-        {
-            const std::lock_guard< std::mutex > locking{ lock_ };
-            const auto now = absl::Now();
-            if( parent && parent_steps )
-            {
-                tree_.update( parent.value(), parent_steps->first,
-                    parent_steps->second, now );
-            }
-            const auto operation = tree_.start( progress_logger_id, parent,
-                root, level, message, nb_steps, now );
-            dispatch( [&]( ProgressLoggerClient& logger ) {
-                logger.start( progress_logger_id, level, message, nb_steps );
-            } );
-            send_operation( operation, now );
-        }
-
-        void start_with_steps( const uuid& progress_logger_id,
-            const std::optional< uuid >& parent,
-            bool root,
-            Logger::LEVEL level,
-            const std::string& message,
+            index_t nb_steps,
             std::shared_ptr< const internal::ProgressSteps > steps )
         {
             const std::lock_guard< std::mutex > locking{ lock_ };
             const auto now = absl::Now();
-            const auto nb_steps = steps->nb_steps();
-            const auto operation = tree_.start( progress_logger_id, parent,
-                root, level, message, std::move( steps ), now );
+            const auto operation =
+                steps ? tree_.start( progress_logger_id, parent, root, level,
+                            message, std::move( steps ), now )
+                      : tree_.start( progress_logger_id, parent, root, level,
+                            message, nb_steps, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
                 logger.start( progress_logger_id, level, message, nb_steps );
             } );
@@ -250,19 +229,8 @@ namespace geode
         const std::string& message,
         index_t nb_steps )
     {
-        instance().impl_->start( progress_logger_id, std::nullopt, std::nullopt,
-            false, level, message, nb_steps );
-    }
-
-    void ProgressLoggerManager::start( const uuid& progress_logger_id,
-        const std::optional< uuid >& parent,
-        bool root,
-        Logger::LEVEL level,
-        const std::string& message,
-        index_t nb_steps )
-    {
-        instance().impl_->start( progress_logger_id, parent, std::nullopt, root,
-            level, message, nb_steps );
+        instance().impl_->start( progress_logger_id, std::nullopt, false, level,
+            message, nb_steps, nullptr );
     }
 
     void ProgressLoggerManager::start( const uuid& progress_logger_id,
@@ -272,22 +240,9 @@ namespace geode
         const std::string& message,
         std::shared_ptr< const internal::ProgressSteps > steps )
     {
-        instance().impl_->start_with_steps( progress_logger_id, parent, root,
-            level, message, std::move( steps ) );
-    }
-
-    void ProgressLoggerManager::start( const uuid& progress_logger_id,
-        const uuid& parent,
-        index_t parent_current,
-        index_t parent_nb_steps,
-        bool root,
-        Logger::LEVEL level,
-        const std::string& message,
-        index_t nb_steps )
-    {
-        instance().impl_->start( progress_logger_id, parent,
-            std::make_pair( parent_current, parent_nb_steps ), root, level,
-            message, nb_steps );
+        const auto nb_steps = steps->nb_steps();
+        instance().impl_->start( progress_logger_id, parent, root, level,
+            message, nb_steps, std::move( steps ) );
     }
 
     bool ProgressLoggerManager::is_active( const uuid& progress_logger_id )

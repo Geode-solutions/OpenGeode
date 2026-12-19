@@ -73,11 +73,6 @@ namespace geode::internal
             absl::Time now );
 
         /*!
-         * Set the current step and number of steps of an active logger. An
-         * update with a lower current step than the stored one (late update
-         * from another thread) is ignored: a logger never goes back.
-         */
-        /*!
          * Same as start, with the live step counters of the logger: its
          * snapshots then use them (never lower than the last update), so
          * that steps the logger holds back still count.
@@ -90,6 +85,11 @@ namespace geode::internal
             std::shared_ptr< const ProgressSteps > steps,
             absl::Time now );
 
+        /*!
+         * Set the current step and number of steps of an active logger. An
+         * update with a lower current step than the stored one (late update
+         * from another thread) is ignored: a logger never goes back.
+         */
         std::optional< uuid > update(
             const uuid& id, index_t current, index_t nb_steps, absl::Time now );
 

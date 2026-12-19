@@ -62,7 +62,9 @@ namespace geode::internal
 
         /*!
          * Current step and number of steps of a logger: its live counters if
-         * any, never lower than the last update.
+         * any, never lower than the last update. The current step is capped
+         * at the number of steps: both live counters are read separately,
+         * so an increment may be seen before its increment_nb_steps.
          */
         struct Progress
         {
@@ -226,8 +228,12 @@ namespace geode::internal
             {
                 return { node.current, node.nb_steps };
             }
-            return { std::max( node.current, node.steps->current() ),
-                std::max( node.nb_steps, node.steps->nb_steps() ) };
+            const auto nb_steps =
+                std::max( node.nb_steps, node.steps->nb_steps() );
+            const auto current =
+                std::max( node.current, node.steps->current() );
+            return { nb_steps == 0 ? current : std::min( current, nb_steps ),
+                nb_steps };
         }
 
         Node* find_node( const uuid& id )

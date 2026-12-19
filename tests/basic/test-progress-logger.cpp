@@ -185,6 +185,9 @@ namespace
         return nullptr;
     }
 
+    /*!
+     * The returned node points into operations: keep them alive.
+     */
     const geode::ProgressNode* find_node_in_any(
         const std::vector< geode::ProgressOperation >& operations,
         const geode::uuid& id )
@@ -311,8 +314,8 @@ namespace
             } ).get();
             root.increment();
         }
-        const auto* child =
-            find_node_in_any( RecordingClient::take(), child_id );
+        const auto operations = RecordingClient::take();
+        const auto* child = find_node_in_any( operations, child_id );
         geode::OpenGeodeBasicException::test(
             child != nullptr && child->parent == root_id
                 && child->kind == geode::PROGRESS_KIND::descendant,
@@ -376,7 +379,8 @@ namespace
             next.increment();
             root.increment();
         }
-        const auto* next = find_node_in_any( RecordingClient::take(), next_id );
+        const auto operations = RecordingClient::take();
+        const auto* next = find_node_in_any( operations, next_id );
         geode::OpenGeodeBasicException::test(
             next != nullptr && next->parent == root_id,
             "[Test] Next logger should skip the ended one and have the root "
@@ -578,29 +582,41 @@ namespace
         RecordingClient::take();
         {
             geode::ProgressLogger root{ geode::ProgressLogger::root,
-                geode::Logger::LEVEL::info, "parent", 2 };
+                geode::Logger::LEVEL::info, "parent", 3 };
             root.set_refresh_interval( absl::Hours( 1 ) );
             RecordingClient::take_updates( root.id() );
             geode::ProgressLogger long_child{ root, geode::Logger::LEVEL::info,
                 "long", 1 };
+            for( const auto quick_index : geode::Range{ 2 } )
             {
-                geode::ProgressLogger quick{ root, geode::Logger::LEVEL::info,
-                    "quick", 1 };
-                quick.increment();
+                geode_unused( quick_index );
+                {
+                    geode::ProgressLogger quick{ root,
+                        geode::Logger::LEVEL::info, "quick", 1 };
+                    quick.increment();
+                }
+                root.increment();
             }
-            root.increment();
+            RecordingClient::take();
+            {
+                geode::ProgressLogger grandchild{ long_child,
+                    geode::Logger::LEVEL::info, "grandchild", 1 };
+                check_last_snapshot( root.id(), 2, 2. / 3.,
+                    "Children ended, parent steps held" );
+                grandchild.increment();
+            }
+            long_child.increment();
             RecordingClient::take();
             {
                 geode::ProgressLogger grandchild{ long_child,
                     geode::Logger::LEVEL::info, "grandchild", 1 };
                 check_last_snapshot(
-                    root.id(), 1, 0.5, "Child ended, parent step held" );
+                    root.id(), 2, 1., "Long child step held as well" );
                 grandchild.increment();
             }
             geode::OpenGeodeBasicException::test(
                 RecordingClient::take_updates( root.id() ) <= 1,
                 "[Test] Held steps should not send logger updates" );
-            long_child.increment();
             root.increment();
         }
         RecordingClient::take();
@@ -872,8 +888,9 @@ namespace
             root.increment();
         }
         client_throws = false;
+        const auto second_operations = RecordingClient::take();
         const auto* parentless =
-            find_node_in_any( RecordingClient::take(), parentless_id );
+            find_node_in_any( second_operations, parentless_id );
         geode::OpenGeodeBasicException::test(
             parentless != nullptr
                 && parentless->kind == geode::PROGRESS_KIND::orphan,

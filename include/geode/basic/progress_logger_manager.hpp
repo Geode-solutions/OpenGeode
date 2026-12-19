@@ -75,41 +75,16 @@ namespace geode
             index_t nb_steps );
 
         /*!
-         * Start a logger with its parent (if any; ignored if not active).
+         * Internal: used by ProgressLogger only.
+         * Start a logger with its parent (if any; ignored if not active) and
+         * its live step counters.
          * A logger marked root without active parent starts an operation; a
          * logger without parent nor marker joins the only active operation
          * as an orphan, if exactly one is active.
+         * The operation snapshots read the live step counters, so that the
+         * steps the logger holds back because of its refresh interval count
+         * in the operation without sending a client update.
          * @see ProgressLogger
-         */
-        static void start( const uuid& progress_logger_id,
-            const std::optional< uuid >& parent,
-            bool root,
-            Logger::LEVEL level,
-            const std::string& message,
-            index_t nb_steps );
-
-        /*!
-         * Start a logger with an explicit parent, first raising the parent's
-         * steps in the operation tree to the given ones: steps the parent
-         * holds back because of its refresh interval then count in the
-         * operation snapshots. The clients get no update event of the
-         * parent.
-         * @see start
-         */
-        static void start( const uuid& progress_logger_id,
-            const uuid& parent,
-            index_t parent_current,
-            index_t parent_nb_steps,
-            bool root,
-            Logger::LEVEL level,
-            const std::string& message,
-            index_t nb_steps );
-
-        /*!
-         * Start a logger with its parent (see the overload with nb_steps) and
-         * its live step counters: the operation snapshots read them, so that
-         * the steps the logger holds back because of its refresh interval
-         * count in the operation without sending a client update.
          */
         static void start( const uuid& progress_logger_id,
             const std::optional< uuid >& parent,

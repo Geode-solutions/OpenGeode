@@ -130,8 +130,11 @@ namespace geode
          * Each increment is a cancellation point: it throws
          * OperationCancelled if a cancellation has been requested.
          * Clients are updated at most once per refresh interval (default
-         * 1 s); the operation snapshots read the live step count, so held
-         * steps count in the operation fraction without extra client update.
+         * 1 s). Held steps (not sent yet) need no client update to count in
+         * the operation: they appear in the next operation snapshot, which
+         * is sent on the next event of the operation (start, update or end
+         * of any of its loggers, throttled by the operation refresh
+         * interval).
          * May be called from any thread.
          * @see Cancellation
          */
