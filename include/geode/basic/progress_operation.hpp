@@ -38,9 +38,9 @@ namespace geode
     /*!
      * Status of a progress operation.
      * The final status is given by the end of the operation root: completed
-     * when it reached its number of steps without exception, cancelled when
-     * it ended by exception while a cancellation was requested, failed
-     * otherwise.
+     * when it reached its number of steps without exception; otherwise
+     * cancelled when a cancellation was requested at its end (whether it
+     * ended by exception or short of its number of steps), failed when not.
      */
     enum struct PROGRESS_STATUS : std::uint8_t
     {

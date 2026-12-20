@@ -53,8 +53,11 @@ namespace geode
      * belong to no operation anymore.
      *
      * Operation. A logger marked root (ProgressLogger::root) starts an
-     * operation unless it is already inside one: with an implicit parent, it
-     * is an ordinary child of that parent. Roots mark an application's
+     * operation unless it is already inside one: when its implicit parent
+     * belongs to an operation, it is an ordinary child of that parent; when
+     * it has no implicit parent, or one outside any operation, it starts a
+     * new operation (and is not linked to that parent). Roots mark an
+     * application's
      * operation: libraries use plain loggers at their entry points, which nest
      * under the application's root or are orphans, because a library may be
      * called from inside a task of an operation, where a library root would
@@ -103,9 +106,11 @@ namespace geode
             Logger::LEVEL level, const std::string& message, index_t nb_steps );
 
         /*!
-         * Logger marked root: starts an operation, unless created under an
-         * active logger of the current thread (its implicit parent), in which
-         * case it is an ordinary child of that logger.
+         * Logger marked root: starts an operation, unless its implicit
+         * parent (the innermost active logger of the current thread) belongs
+         * to an operation, in which case it is an ordinary child of that
+         * logger. Under a logger outside any operation, it starts a new
+         * operation, without parent.
          */
         ProgressLogger( RootTag /*root*/,
             Logger::LEVEL level,

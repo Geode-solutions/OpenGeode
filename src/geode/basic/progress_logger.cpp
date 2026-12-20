@@ -159,9 +159,19 @@ namespace geode
             {
                 parent_id = parent->id();
             }
-            ProgressLoggerManager::start(
-                id(), parent_id, is_root, level, message, steps_ );
+            // Pushed first: once the logger is in the tree, nothing may throw
+            // before its destructor is guaranteed to run.
             thread_loggers().push_back( ThreadLogger{ id(), steps_ } );
+            try
+            {
+                ProgressLoggerManager::start(
+                    id(), parent_id, is_root, level, message, steps_ );
+            }
+            catch( ... )
+            {
+                remove_thread_logger( id() );
+                throw;
+            }
         }
 
         ~Impl()

@@ -526,8 +526,9 @@ namespace geode
                 "Start a progress that starts an operation (see "
                 "add_operation_listener): its descendants are aggregated in "
                 "one progress fraction. Created under an active progress of "
-                "the current thread, it is an ordinary child of that "
-                "progress" )
+                "the current thread that belongs to an operation, it is an "
+                "ordinary child of that progress; under a progress outside "
+                "any operation, it starts a new operation, without parent" )
             .def(
                 "id",
                 []( const ProgressLogger& progress ) {

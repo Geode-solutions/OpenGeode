@@ -23,9 +23,10 @@
 
 #include <geode/basic/progress_logger_manager.hpp>
 
+#include <chrono>
 #include <mutex>
 
-#include <absl/time/clock.h>
+#include <absl/time/time.h>
 
 #include <geode/basic/cancellation.hpp>
 #include <geode/basic/console_progress_logger_client.hpp>
@@ -35,6 +36,22 @@
 #include <geode/basic/progress_logger_client.hpp>
 #include <geode/basic/progress_operation.hpp>
 #include <geode/basic/uuid.hpp>
+
+namespace
+{
+    /*!
+     * Monotonic time for the operation throttle and elapsed time: a wall
+     * clock adjustment must neither stall the snapshots nor skew the
+     * elapsed time. Only differences between two values are meaningful.
+     */
+    absl::Time monotonic_now()
+    {
+        return absl::FromUnixNanos(
+            std::chrono::duration_cast< std::chrono::nanoseconds >(
+                std::chrono::steady_clock::now().time_since_epoch() )
+                .count() );
+    }
+} // namespace
 
 namespace geode
 {
@@ -89,7 +106,7 @@ namespace geode
             std::shared_ptr< const internal::ProgressSteps > steps )
         {
             const std::lock_guard< std::mutex > locking{ lock_ };
-            const auto now = absl::Now();
+            const auto now = monotonic_now();
             const auto operation =
                 steps ? tree_.start( progress_logger_id, parent, root, level,
                             message, std::move( steps ), now )
@@ -107,7 +124,7 @@ namespace geode
             index_t nb_steps )
         {
             const std::lock_guard< std::mutex > locking{ lock_ };
-            const auto now = absl::Now();
+            const auto now = monotonic_now();
             const auto operation =
                 tree_.update( progress_logger_id, current_step, nb_steps, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
@@ -120,7 +137,7 @@ namespace geode
         void completed( const uuid& progress_logger_id, Logger::LEVEL level )
         {
             const std::lock_guard< std::mutex > locking{ lock_ };
-            const auto now = absl::Now();
+            const auto now = monotonic_now();
             const auto operation = tree_.end(
                 progress_logger_id, PROGRESS_STATUS::completed, now );
             dispatch( [&]( ProgressLoggerClient& logger ) {
@@ -132,7 +149,7 @@ namespace geode
         void failed( const uuid& progress_logger_id, Logger::LEVEL level )
         {
             const std::lock_guard< std::mutex > locking{ lock_ };
-            const auto now = absl::Now();
+            const auto now = monotonic_now();
             const auto status = Cancellation::is_requested()
                                     ? PROGRESS_STATUS::cancelled
                                     : PROGRESS_STATUS::failed;
