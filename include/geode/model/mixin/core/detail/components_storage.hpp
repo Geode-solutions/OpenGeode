@@ -124,7 +124,8 @@ namespace geode::detail
     template < typename Factory, typename Mesh >
     void save_component_mesh( const Mesh& mesh, std::string_view filename )
     {
-        const auto& type = mesh.type_name().get();
+        const auto type_name = mesh.type_name();
+        const auto& type = type_name.get();
         try
         {
             geode_object_output_without_progress< Factory >(
