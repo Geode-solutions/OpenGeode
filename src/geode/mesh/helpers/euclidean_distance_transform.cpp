@@ -242,7 +242,7 @@ namespace geode
     template < index_t dimension >
     void EuclideanDistanceTransform< dimension >::compute_squared_distance_map()
     {
-        ProgressLogger logger{ Logger::LEVEL::info,
+        ProgressLogger logger{ Logger::LEVEL::debug,
             absl::StrCat( "Compute ", dimension, "D euclidian distance" ),
             dimension };
         for( const auto d : LRange{ dimension } )
