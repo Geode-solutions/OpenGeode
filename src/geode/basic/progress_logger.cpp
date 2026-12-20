@@ -40,47 +40,56 @@
 #include <geode/basic/progress_logger_manager.hpp>
 #include <geode/basic/uuid.hpp>
 
+namespace geode
+{
+    namespace internal
+    {
+        /*!
+         * Live step counters of a logger, with its id and level. Shared with
+         * the operation tree, which reads the counters when it takes a
+         * snapshot, and with the thread stack, to find implicit parents.
+         */
+        class ProgressLoggerSteps : public ProgressSteps
+        {
+        public:
+            ProgressLoggerSteps(
+                geode::Logger::LEVEL level, geode::index_t nb_steps )
+                : ProgressSteps( nb_steps ), level_( level )
+            {
+            }
+
+            [[nodiscard]] const geode::uuid& id() const
+            {
+                return id_;
+            }
+
+            [[nodiscard]] geode::Logger::LEVEL level() const
+            {
+                return level_;
+            }
+
+            [[nodiscard]] bool is_done() const
+            {
+                const auto total = nb_steps();
+                return total == 0 || current() == total;
+            }
+
+            void send( geode::index_t current ) const
+            {
+                geode::ProgressLoggerManager::update(
+                    id_, level_, current, nb_steps() );
+            }
+
+        private:
+            geode::uuid id_;
+            geode::Logger::LEVEL level_;
+        };
+    } // namespace internal
+} // namespace geode
+
 namespace
 {
-    /*!
-     * Live step counters of a logger, with its id and level. Shared with the
-     * operation tree, which reads the counters when it takes a snapshot, and
-     * with the thread stack, to find implicit parents.
-     */
-    class Steps : public geode::internal::ProgressSteps
-    {
-    public:
-        Steps( geode::Logger::LEVEL level, geode::index_t nb_steps )
-            : geode::internal::ProgressSteps( nb_steps ), level_( level )
-        {
-        }
-
-        [[nodiscard]] const geode::uuid& id() const
-        {
-            return id_;
-        }
-
-        [[nodiscard]] geode::Logger::LEVEL level() const
-        {
-            return level_;
-        }
-
-        [[nodiscard]] bool is_done() const
-        {
-            const auto total = nb_steps();
-            return total == 0 || current() == total;
-        }
-
-        void send( geode::index_t current ) const
-        {
-            geode::ProgressLoggerManager::update(
-                id_, level_, current, nb_steps() );
-        }
-
-    private:
-        geode::uuid id_;
-        geode::Logger::LEVEL level_;
-    };
+    using Steps = geode::internal::ProgressLoggerSteps;
 
     /*!
      * Logger created on a thread. The steps expire when the logger is
