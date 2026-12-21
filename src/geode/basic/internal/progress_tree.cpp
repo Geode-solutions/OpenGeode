@@ -40,20 +40,19 @@ namespace geode::internal
     {
         struct Node
         {
-            std::optional< uuid > parent;
+            /*!
+             * State reported in snapshots. Its current and nb_steps are the
+             * values of the last update, and its kind is only set in the
+             * snapshot copy, since it depends on the operation and parent
+             * the logger has when the snapshot is taken.
+             */
+            ProgressNode logger;
             /*!
              * Active children, in start order.
              */
             std::vector< uuid > children;
             std::optional< uuid > operation;
             std::uint64_t start_order;
-            Logger::LEVEL level;
-            std::string message;
-            /*!
-             * Values of the last update.
-             */
-            index_t current;
-            index_t nb_steps;
             /*!
              * Live counters of the logger, if given.
              */
@@ -102,12 +101,13 @@ namespace geode::internal
             std::shared_ptr< const ProgressSteps > steps,
             absl::Time now )
         {
-            Node node{ std::nullopt, {}, std::nullopt, next_start_order_++,
-                level, std::move( message ), 0, nb_steps, std::move( steps ) };
+            Node node{ ProgressNode{ id, std::nullopt, PROGRESS_KIND::orphan,
+                           level, std::move( message ), 0, nb_steps },
+                {}, std::nullopt, next_start_order_++, std::move( steps ) };
             auto* parent_node = parent ? find_node( *parent ) : nullptr;
             if( parent_node != nullptr && ( !root || parent_node->operation ) )
             {
-                node.parent = parent;
+                node.logger.parent = parent;
                 node.operation = parent_node->operation;
                 parent_node->children.push_back( id );
             }
@@ -142,10 +142,10 @@ namespace geode::internal
             }
             // Updates may arrive out of order from concurrent threads: one
             // with a lower current step is stale, a logger never goes back.
-            if( current >= node->current )
+            if( current >= node->logger.current )
             {
-                node->current = current;
-                node->nb_steps = nb_steps;
+                node->logger.current = current;
+                node->logger.nb_steps = nb_steps;
             }
             return node->operation;
         }
@@ -213,9 +213,10 @@ namespace geode::internal
             {
                 const auto& node = nodes_.at( member );
                 const auto node_progress = progress( node );
-                result.loggers.push_back( ProgressNode{ member, node.parent,
-                    kind( member, node ), node.level, node.message,
-                    node_progress.current, node_progress.nb_steps } );
+                auto& logger = result.loggers.emplace_back( node.logger );
+                logger.kind = kind( node );
+                logger.current = node_progress.current;
+                logger.nb_steps = node_progress.nb_steps;
             }
             result.chain = active_chain( record );
             return result;
@@ -226,12 +227,12 @@ namespace geode::internal
         {
             if( !node.steps )
             {
-                return { node.current, node.nb_steps };
+                return { node.logger.current, node.logger.nb_steps };
             }
             const auto nb_steps =
-                std::max( node.nb_steps, node.steps->nb_steps() );
+                std::max( node.logger.nb_steps, node.steps->nb_steps() );
             const auto current =
-                std::max( node.current, node.steps->current() );
+                std::max( node.logger.current, node.steps->current() );
             return { nb_steps == 0 ? current : std::min( current, nb_steps ),
                 nb_steps };
         }
@@ -336,13 +337,13 @@ namespace geode::internal
             }
         }
 
-        static PROGRESS_KIND kind( const uuid& id, const Node& node )
+        static PROGRESS_KIND kind( const Node& node )
         {
-            if( node.operation == id )
+            if( node.operation == node.logger.id )
             {
                 return PROGRESS_KIND::root;
             }
-            if( !node.parent )
+            if( !node.logger.parent )
             {
                 return PROGRESS_KIND::orphan;
             }
@@ -355,8 +356,9 @@ namespace geode::internal
          */
         void relink_children( const uuid& id, const Node& node )
         {
-            Node* parent_node =
-                node.parent ? find_node( node.parent.value() ) : nullptr;
+            Node* parent_node = node.logger.parent
+                                    ? find_node( node.logger.parent.value() )
+                                    : nullptr;
             if( parent_node != nullptr )
             {
                 auto& siblings = parent_node->children;
@@ -364,7 +366,7 @@ namespace geode::internal
             }
             for( const auto& child : node.children )
             {
-                nodes_.at( child ).parent = node.parent;
+                nodes_.at( child ).logger.parent = node.logger.parent;
                 if( parent_node != nullptr )
                 {
                     parent_node->children.push_back( child );
