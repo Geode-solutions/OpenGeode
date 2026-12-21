@@ -52,7 +52,10 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   `cmake/check_python_stubs.py` (stub gates), `cmake/geode_python_package.py`,
   `cmake/geode_test_env.py`, `cmake/generate_docstrings.py` (writes
   `bindings/python/src/docstrings.hpp` from the header comments of `include/`
-  with doxygen; target `docstrings`, test `docstrings-up-to-date`).
+  with doxygen; target `docstrings`, test `docstrings-up-to-date`; installed
+  with the CMake files), `cmake/migrate_docstrings.py` (moves literal binding
+  docstrings into the header comments: `report`, `apply-headers`,
+  `rewrite-bindings`; `--repo <root>` runs it on another project).
 - Package layout: the wheel puts the extension modules at the root of the
   package (`opengeode.opengeode_py_mesh`), the shared libraries in a subfolder,
   and generates `__init__.py` (docstring, then `from .basic import *`, ...).
@@ -66,10 +69,40 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
 - Every `def` has `pybind11::arg("name")` for each parameter (the stub gate
   rejects `arg0`), and a docstring. Name arguments after the C++ ones
   (`triangle_id`, `vertex_id`, `filename`, ...).
-- Docstrings are verified against the C++ header comment AND the implementation
-  (.cpp): behavior, exceptions, edge cases, units. Never infer from the name.
-  Text shared by a macro instantiated for several classes must be true for all
-  of them (2D/3D, each mesh type). Constructors and surprising operators are
+- Docstrings come from the header comment (`/*! ... */`) of the bound C++
+  entity: pass `DOC( geode, Class, member )` (`doc.hpp`), never a copy of the
+  text. The tokens are the scopes then the member; class templates go by their
+  template name, so `DOC( geode, SurfaceMesh, ... )` works inside
+  `PYTHON_SURFACE_MESH( dimension )`; the class itself is `DOC( geode, Class )`,
+  a free function `DOC( geode, function )`. Overloads whose comments differ
+  take `member__<parameter names joined by _>`
+  (`DOC( geode, SolidMesh, polyhedra_around_vertex__vertex_id )`, `member__`
+  without parameter). A bound member without header comment does not compile
+  (undeclared `GEODE_DOC_...`): write the comment in the header.
+- Header comments are C++ documentation: neutral wording ("Return whether
+  ..."), true for every instantiation, and never about Python (no `IndexError`,
+  numpy, keyword arguments, None/True/False, keep-alive, copy or snapshot
+  semantics). The generator renders `@param`, `@return` and `@exception` as
+  `Args:`, `Returns:` and `Raises:` blocks, drops `@tparam`, and writes true,
+  false, nullptr, std::nullopt and OpenGeodeException as True, False, None,
+  None and OpenGeodeError. Document a C++ throw as `@exception
+  OpenGeodeException if <condition> (data error)` (or `(internal error)`, after
+  the `OpenGeodeException::TYPE` of the throw).
+- Python-only remarks are a literal after `DOC`, concatenated at compile time:
+  `DOC( geode, EdgedCurve, segment ) ", built from copies of the edge points:
+  ..."`. Python-only API (lambdas with no C++ member, dunders, the generated
+  constructors, pure-Python helpers) keeps a plain literal.
+- After editing a header comment, regenerate
+  `bindings/python/src/docstrings.hpp` (`ninja -C build/opengeode docstrings`,
+  or `python3 cmake/generate_docstrings.py` from the repo root; needs doxygen)
+  and commit it. The CI prepare job regenerates and commits it too (once the
+  Geode-solutions/actions change is merged); `docstrings-up-to-date` fails
+  while it is stale (target and test exist only when CMake finds doxygen).
+- Docstrings are verified against the implementation: the header comment is
+  the docstring, so check its behavior, exceptions, edge cases and units
+  against the .cpp. Never infer from the name. Text in a class template or in
+  a macro instantiated for several classes must be true for all of them
+  (2D/3D, each mesh type). Constructors and surprising operators are
   documented. An inaccurate docstring is a bug.
 - Concrete types: a newly bound mesh interface or mesh builder is added to the
   hook lists of `src/mesh/polymorphic_type_hooks.hpp` (most derived first; a
@@ -250,7 +283,8 @@ Editing `opengeode_doc.txt` re-runs CMake (the text is copied into the generated
 - `help(opengeode)` (package docstring) = `bindings/python/opengeode_doc.txt`: the five
   workflows (build, save, load/inspect, attributes, numpy), generic functions,
   errors, logging, pitfalls. Keep the examples (`>>>`) runnable.
-- Every function and class has its own docstring (the reference).
+- Every function and class has its own docstring (the reference), generated
+  from its header comment (see Conventions).
 - Commits use only release-triggering types (`fix(Python): ...`, `feat(Python): ...`);
   no `docs`/`test`/`refactor` types, no `BREAKING CHANGE`. Python renames need no aliases.
 
