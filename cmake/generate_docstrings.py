@@ -40,7 +40,7 @@ with the same parameter names and different texts make the generation fail.
 Text: brief and detailed paragraphs separated by a blank line, whitespace
 collapsed inside a paragraph, @param as an `Args:` block, @return as a
 `Returns:` block, @exception as a `Raises:` block, @tparam dropped, and the
-words true, false and nullptr written True, False and None.
+words true, false, nullptr and std::nullopt written True, False, None and None.
 
 --check writes nothing: it exits with 1 and prints a diff when the output file
 differs from what would be generated. Python standard library only.
@@ -95,8 +95,15 @@ CLASS_KINDS = ("class", "struct", "union")
 MEMBER_KINDS = ("function", "variable", "enum")
 IDENTIFIER = re.compile(r"[A-Za-z_]\w*$")
 TEMPLATE_ARGUMENTS = re.compile(r"\s*<[^<>]*>")
-PYTHON_WORDS = {"true": "True", "false": "False", "nullptr": "None"}
-PYTHON_WORD = re.compile(r"(?<!\w)(true|false|nullptr)(?!\w)")
+PYTHON_WORDS = {
+    "true": "True",
+    "false": "False",
+    "nullptr": "None",
+    "std::nullopt": "None",
+}
+PYTHON_WORD = re.compile(
+    r"(?<!\w)(?:true|false|nullptr)(?!\w)|(?<![\w:])std::nullopt(?!\w)"
+)
 SECTIONS = {
     "note": "Note",
     "warning": "Warning",
@@ -129,6 +136,14 @@ class Entity:
     text: the docstring rendered from the header comment ("" if undocumented).
     file, line: the declaration, file relative to the source directory (an
         enum value has the location of its enum).
+
+    Not compared (relations for the tools editing the headers):
+    refid: the doxygen id of the declaration.
+    types: the parameter types of a function (None for the other kinds).
+    declared_type: the return type of a function, the type of a variable
+        ("" for the other kinds).
+    reimplements: the refids of the base members a member overrides.
+    bases: the refids of the base classes of a class.
     """
 
     kind: str
@@ -138,6 +153,11 @@ class Entity:
     text: str
     file: str
     line: int
+    refid: str = dataclasses.field(default="", compare=False)
+    types: tuple = dataclasses.field(default=None, compare=False)
+    declared_type: str = dataclasses.field(default="", compare=False)
+    reimplements: tuple = dataclasses.field(default=(), compare=False)
+    bases: tuple = dataclasses.field(default=(), compare=False)
 
     def location(self):
         return "%s:%d" % (self.file, self.line)
@@ -238,7 +258,24 @@ def _compound_entities(compound):
         text = render_description(
             compound.find("briefdescription"), compound.find("detaileddescription")
         )
-        entities.append(Entity(kind, tokens[:-1], tokens[-1], None, text, file, line))
+        bases = tuple(
+            base.get("refid")
+            for base in compound.findall("basecompoundref")
+            if base.get("refid")
+        )
+        entities.append(
+            Entity(
+                kind,
+                tokens[:-1],
+                tokens[-1],
+                None,
+                text,
+                file,
+                line,
+                refid=compound.get("id", ""),
+                bases=bases,
+            )
+        )
     for section in compound.findall("sectiondef"):
         for member in section.findall("memberdef"):
             entities.extend(_member_entities(member, tokens))
@@ -258,6 +295,14 @@ def _parameter_name(parameter):
     return words[-1] if words else ""
 
 
+def _parameter_type(element):
+    """The collapsed <type> of a parameter or member ("" if none)."""
+    type_element = element.find("type")
+    if type_element is None:
+        return ""
+    return _collapse("".join(type_element.itertext()))
+
+
 def _member_entities(member, scope):
     kind = member.get("kind")
     if kind not in MEMBER_KINDS or member.get("prot") != "public":
@@ -270,11 +315,34 @@ def _member_entities(member, scope):
         member.find("briefdescription"), member.find("detaileddescription")
     )
     parameters = None
+    types = None
     if kind == "function":
         parameters = tuple(
             _parameter_name(parameter) for parameter in member.findall("param")
         )
-    entities = [Entity(kind, scope, name, parameters, text, file, line)]
+        types = tuple(
+            _parameter_type(parameter) for parameter in member.findall("param")
+        )
+    reimplements = tuple(
+        base.get("refid")
+        for base in member.findall("reimplements")
+        if base.get("refid")
+    )
+    entities = [
+        Entity(
+            kind,
+            scope,
+            name,
+            parameters,
+            text,
+            file,
+            line,
+            refid=member.get("id", ""),
+            types=types,
+            declared_type=_parameter_type(member) if kind != "enum" else "",
+            reimplements=reimplements,
+        )
+    ]
     if kind == "enum":
         for value in member.findall("enumvalue"):
             value_name = value.findtext("name", "")
@@ -294,6 +362,7 @@ def _member_entities(member, scope):
                     value_text,
                     file,
                     line,
+                    refid=value.get("id", ""),
                 )
             )
     return entities
@@ -448,7 +517,7 @@ def render_description(brief, detailed):
             _walk(element, description)
             description.flush()
     return PYTHON_WORD.sub(
-        lambda match: PYTHON_WORDS[match.group(1)], description.text()
+        lambda match: PYTHON_WORDS[match.group(0)], description.text()
     )
 
 

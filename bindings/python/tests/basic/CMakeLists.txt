@@ -90,6 +90,10 @@ add_geode_python_test(
     ARGUMENTS "${PROJECT_SOURCE_DIR}/cmake/generate_docstrings.py"
 )
 add_geode_python_test(
+    SOURCE "test-py-migrate-docstrings.py"
+    ARGUMENTS "${PROJECT_SOURCE_DIR}/cmake/migrate_docstrings.py"
+)
+add_geode_python_test(
     SOURCE "test-py-package-tools.py"
     ARGUMENTS "${PROJECT_SOURCE_DIR}/cmake/geode_python_package.py"
     DEPENDENCIES
