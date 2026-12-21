@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/mesh/core/polygonal_surface.hpp>
 #include <geode/mesh/core/triangulated_surface.hpp>
@@ -32,32 +34,35 @@
     const auto name##dimension =                                               \
         "Surface" + std::to_string( dimension ) + "D";                         \
     pybind11::class_< Surface##dimension##D, Component##dimension##D,          \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Geometric component of a model described by a SurfaceMesh" )          \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( geode, Surface ) )               \
         .def( "mesh",                                                          \
             &Surface##dimension##D::mesh< SurfaceMesh##dimension##D >,         \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the mesh of the surface as its concrete type (e.g. "       \
-            "PolygonalSurface" #dimension                                      \
-            "D or TriangulatedSurface" #dimension                              \
-            "D, SurfaceMesh subclasses); modify it through the "               \
-            "mesh builder given by the model builder (surface_mesh_builder)" ) \
+            DOC( geode, Surface,                                               \
+                mesh ) "\n\nThe mesh is returned as its concrete type (e.g. "  \
+                       "PolygonalSurface" #dimension                           \
+                       "D or TriangulatedSurface" #dimension                   \
+                       "D, SurfaceMesh subclasses)" )                          \
         .def( "polygonal_mesh",                                                \
             &Surface##dimension##D::mesh< PolygonalSurface##dimension##D >,    \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the mesh of the surface as a PolygonalSurface; raise a "   \
-            "RuntimeError (bad cast) if the mesh is of another type" )         \
+            DOC( geode, Surface,                                               \
+                mesh ) "\n\nThe mesh is returned as a PolygonalSurface; "      \
+                       "raise a RuntimeError (bad cast) if the mesh is of "    \
+                       "another type" )                                        \
         .def( "triangulated_mesh",                                             \
             &Surface##dimension##D::mesh< TriangulatedSurface##dimension##D >, \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the mesh of the surface as a TriangulatedSurface; raise "  \
-            "a RuntimeError (bad cast) if the mesh is of another type" )       \
+            DOC( geode, Surface,                                               \
+                mesh ) "\n\nThe mesh is returned as a TriangulatedSurface; "   \
+                       "raise a RuntimeError (bad cast) if the mesh is of "    \
+                       "another type" )                                        \
         .def( "component_id", &Surface##dimension##D::component_id,            \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( geode, Component, component_id ) )                            \
         .def_static( "component_type_static",                                  \
             &Surface##dimension##D::component_type_static,                     \
-            "Return the ComponentType of all the Surfaces, without needing "   \
-            "an instance" )
+            DOC( geode, Surface, component_type_static ) )
 
 namespace geode
 {

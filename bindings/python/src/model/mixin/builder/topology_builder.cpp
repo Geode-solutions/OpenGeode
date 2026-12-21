@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/builder/topology_builder.hpp>
 
@@ -30,9 +32,7 @@ namespace geode
     void define_topology_builder( pybind11::module& module )
     {
         pybind11::class_< TopologyBuilder, RelationshipsBuilder,
-            VertexIdentifierBuilder, ComponentRegistryBuilder >( module,
-            "TopologyBuilder",
-            "Builder modifying the Topology of a model: component registry, "
-            "relationships and unique vertices" );
+            VertexIdentifierBuilder, ComponentRegistryBuilder >(
+            module, "TopologyBuilder", DOC( geode, TopologyBuilder ) );
     }
 } // namespace geode

@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/model_boundary.hpp>
 
@@ -29,18 +31,13 @@
     const auto name##dimension =                                               \
         "ModelBoundary" + std::to_string( dimension ) + "D";                   \
     pybind11::class_< ModelBoundary##dimension##D, Component##dimension##D,    \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Collection component grouping the components (Surfaces in a BRep, "   \
-        "Lines in a Section, Corners in a Wire) that form a boundary of the "  \
-        "model; "                                                              \
-        "its items "                                                           \
-        "are given by model_boundary_items()" )                                \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( geode, ModelBoundary ) )         \
         .def( "component_id", &ModelBoundary##dimension##D::component_id,      \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( geode, Component, component_id ) )                            \
         .def_static( "component_type_static",                                  \
             &ModelBoundary##dimension##D::component_type_static,               \
-            "Return the ComponentType of all the ModelBoundaries, without "    \
-            "needing an instance" )
+            DOC( geode, ModelBoundary, component_type_static ) )
 
 namespace geode
 {

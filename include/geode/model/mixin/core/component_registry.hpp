@@ -42,6 +42,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Registry of the uuids of the components of a model, by component type,
+     * separating the components described by a mesh from the collections
+     */
     class opengeode_model_api ComponentRegistry
     {
     public:
@@ -49,11 +53,23 @@ namespace geode
         using Registry =
             absl::flat_hash_map< ComponentType, std::vector< uuid > >;
 
+        /*!
+         * Build an empty registry
+         */
         ComponentRegistry();
         ~ComponentRegistry();
 
+        /*!
+         * Return the map giving, for each type of mesh component (Corner, Line,
+         * Surface, Block), the list of the uuids of the components of this type
+         */
         const Registry& mesh_components() const;
 
+        /*!
+         * Return the map giving, for each type of collection component
+         * (ModelBoundary and the collections), the list of the uuids of the
+         * components of this type
+         */
         const Registry& collection_components() const;
 
     public:

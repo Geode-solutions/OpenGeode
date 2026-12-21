@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/surface.hpp>
 #include <geode/model/mixin/core/surfaces.hpp>
@@ -30,20 +32,15 @@
     const auto name##dimension =                                               \
         "Surfaces" + std::to_string( dimension ) + "D";                        \
     pybind11::class_< Surfaces##dimension##D, pybind11::smart_holder >(        \
-        module, name##dimension.c_str(),                                       \
-        "Storage of the Surface components of a model, read through the "      \
-        "model class" )                                                        \
+        module, name##dimension.c_str(), DOC( geode, Surfaces ) )              \
         .def( "nb_surfaces", &Surfaces##dimension##D::nb_surfaces,             \
-            "Return the number of Surface components of the model" )           \
+            DOC( geode, Surfaces, nb_surfaces ) )                              \
         .def( "has_surface", &Surfaces##dimension##D::has_surface,             \
-            pybind11::arg( "id" ),                                             \
-            "Return True if the model has a Surface with the given uuid "      \
-            "(False once it is removed)" )                                     \
+            pybind11::arg( "id" ), DOC( geode, Surfaces, has_surface ) )       \
         .def( "surface", &Surfaces##dimension##D::surface,                     \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the Surface with the given uuid; raise an error if the "   \
-            "model has none" )                                                 \
+            DOC( geode, Surfaces, surface ) )                                  \
         .def(                                                                  \
             "surfaces",                                                        \
             []( const Surfaces##dimension##D& self ) {                         \

@@ -46,6 +46,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the ModelBoundary components of a model, read through the
+     * model class
+     */
     template < index_t dimension >
     class ModelBoundaries
     {
@@ -96,13 +100,25 @@ namespace geode
     public:
         ~ModelBoundaries();
 
+        /*!
+         * Return the number of ModelBoundary components of the model
+         */
         [[nodiscard]] index_t nb_model_boundaries() const;
 
         [[nodiscard]] index_t nb_active_model_boundaries() const;
 
+        /*!
+         * Return the ModelBoundary with the given uuid
+         * @exception OpenGeodeException if the model has no ModelBoundary with
+         * this uuid (data error)
+         */
         [[nodiscard]] const ModelBoundary< dimension >& model_boundary(
             const uuid& id ) const;
 
+        /*!
+         * Return true if the model has a ModelBoundary with the given uuid
+         * (false once it is removed)
+         */
         [[nodiscard]] bool has_model_boundary( const uuid& id ) const;
 
         [[nodiscard]] ModelBoundaryRange model_boundaries() const;

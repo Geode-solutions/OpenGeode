@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -32,12 +34,11 @@
     const auto name##dimension =                                               \
         "ModelBoundariesBuilder" + std::to_string( dimension ) + "D";          \
     pybind11::class_< ModelBoundariesBuilder##dimension##D >( module,          \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the ModelBoundaries of a model" )                   \
+        name##dimension.c_str(), DOC( geode, ModelBoundariesBuilder ) )        \
         .def( "set_model_boundary_name",                                       \
             &ModelBoundariesBuilder##dimension##D::set_model_boundary_name,    \
             pybind11::arg( "id" ), pybind11::arg( "name" ),                    \
-            "Set the name of the model boundary" )
+            DOC( geode, ModelBoundariesBuilder, set_model_boundary_name ) )
 
 namespace geode
 {

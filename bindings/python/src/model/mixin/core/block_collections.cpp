@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/block_collection.hpp>
 #include <geode/model/mixin/core/block_collections.hpp>
@@ -30,24 +32,20 @@
     const auto name##dimension =                                               \
         "BlockCollections" + std::to_string( dimension ) + "D";                \
     pybind11::class_< BlockCollections##dimension##D,                          \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Storage of the BlockCollection components of a model, read through "  \
-        "the model class" )                                                    \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( geode, BlockCollections ) )      \
         .def( "nb_block_collections",                                          \
             &BlockCollections##dimension##D::nb_block_collections,             \
-            "Return the number of BlockCollection components of the model" )   \
+            DOC( geode, BlockCollections, nb_block_collections ) )             \
         .def( "has_block_collection",                                          \
             &BlockCollections##dimension##D::has_block_collection,             \
             pybind11::arg( "id" ),                                             \
-            "Return True if the model has a BlockCollection with the given "   \
-            "uuid "                                                            \
-            "(False once it is removed)" )                                     \
+            DOC( geode, BlockCollections, has_block_collection ) )             \
         .def( "block_collection",                                              \
             &BlockCollections##dimension##D::block_collection,                 \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the BlockCollection with the given uuid; raise an error "  \
-            "if the model has none" )                                          \
+            DOC( geode, BlockCollections, block_collection ) )                 \
         .def(                                                                  \
             "block_collections",                                               \
             []( const BlockCollections##dimension##D& self ) {                 \

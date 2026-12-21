@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/corner_collection.hpp>
 #include <geode/model/mixin/core/corner_collections.hpp>
@@ -30,24 +32,20 @@
     const auto name##dimension =                                               \
         "CornerCollections" + std::to_string( dimension ) + "D";               \
     pybind11::class_< CornerCollections##dimension##D,                         \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Storage of the CornerCollection components of a model, read through " \
-        "the model class" )                                                    \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( geode, CornerCollections ) )     \
         .def( "nb_corner_collections",                                         \
             &CornerCollections##dimension##D::nb_corner_collections,           \
-            "Return the number of CornerCollection components of the model" )  \
+            DOC( geode, CornerCollections, nb_corner_collections ) )           \
         .def( "has_corner_collection",                                         \
             &CornerCollections##dimension##D::has_corner_collection,           \
             pybind11::arg( "id" ),                                             \
-            "Return True if the model has a CornerCollection with the given "  \
-            "uuid "                                                            \
-            "(False once it is removed)" )                                     \
+            DOC( geode, CornerCollections, has_corner_collection ) )           \
         .def( "corner_collection",                                             \
             &CornerCollections##dimension##D::corner_collection,               \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the CornerCollection with the given uuid; raise an error " \
-            "if the model has none" )                                          \
+            DOC( geode, CornerCollections, corner_collection ) )               \
         .def(                                                                  \
             "corner_collections",                                              \
             []( const CornerCollections##dimension##D& self ) {                \

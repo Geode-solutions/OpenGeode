@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/block_collection.hpp>
 
@@ -29,15 +31,13 @@
     const auto name##dimension =                                               \
         "BlockCollection" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< BlockCollection##dimension##D, Component##dimension##D,  \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Collection component grouping Blocks; its items are given by "        \
-        "block_collection_items()" )                                           \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( geode, BlockCollection ) )       \
         .def( "component_id", &BlockCollection##dimension##D::component_id,    \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( geode, Component, component_id ) )                            \
         .def_static( "component_type_static",                                  \
             &BlockCollection##dimension##D::component_type_static,             \
-            "Return the ComponentType of all the BlockCollections, without "   \
-            "needing an instance" )
+            DOC( geode, BlockCollection, component_type_static ) )
 
 namespace geode
 {

@@ -48,6 +48,11 @@ namespace geode
 {
     // New values need a file name in PROPERTY_FILE_NAMES
     // (physical_properties.cpp)
+    /*!
+     * Names of the physical properties that can be associated to the components
+     * of a model (porosity, permeability, boundary conditions, mechanical
+     * parameters...)
+     */
     enum struct PHYSICAL_PROPERTY_NAME
     {
         porosity,
@@ -80,20 +85,41 @@ namespace geode
         boundary_normal_traction
     };
 
+    /*!
+     * Association between physical property names and the attributes of the
+     * model component meshes holding their values
+     */
     class opengeode_model_api PhysicalProperties
     {
     public:
         PASSKEY( PhysicalPropertiesBuilder, BuilderKey );
 
+        /*!
+         * Where the values of a physical property are stored: the type of the
+         * components carrying them and the uuid of the attribute holding the
+         * values inside the component meshes
+         */
         struct Info
         {
+            /*!
+             * Build the description of a physical property stored in the
+             * attribute attribute_id of the meshes of the components of the
+             * given type
+             */
             Info( ComponentType component_type_in, uuid attribute_id_in )
                 : component_type( std::move( component_type_in ) ),
                   attribute_id( std::move( attribute_id_in ) )
             {
             }
 
+            /*!
+             * Type of the components carrying the physical property values
+             */
             ComponentType component_type;
+            /*!
+             * Uuid of the attribute storing the physical property values inside
+             * the component meshes
+             */
             uuid attribute_id;
 
         private:
@@ -106,9 +132,17 @@ namespace geode
         PhysicalProperties();
         ~PhysicalProperties();
 
+        /*!
+         * Return true if the physical property has been set
+         */
         [[nodiscard]] bool has_physical_property(
             PHYSICAL_PROPERTY_NAME name ) const;
 
+        /*!
+         * Return the Info of the physical property
+         * @exception OpenGeodeException if the physical property has not been
+         * set (check with has_physical_property) (data error)
+         */
         [[nodiscard]] const Info& physical_property_info(
             PHYSICAL_PROPERTY_NAME name ) const;
 

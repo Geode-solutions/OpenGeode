@@ -61,15 +61,13 @@ namespace geode
 namespace geode
 {
     /*!
-     * Class managing modification of a Wire.
+     * Builder of a Wire: the only way to modify it. It also gives the builders
+     * of the component meshes and inherits the methods of the topology,
+     * component and collection builders
+     *
      * The builder does not enforce that the Wire is a linear chain (no
      * branching, connected): this is meant to be checked afterwards (by the
      * Inspector).
-     * @extends CornersBuilder
-     * @extends LinesBuilder
-     * @extends ModelBoundariesBuilder
-     * @extends CornerCollectionsBuilder1D
-     * @extends LineCollectionsBuilder1D
      */
     class opengeode_model_api WireBuilder : public TopologyBuilder,
                                             public CornersBuilder1D,
@@ -84,9 +82,19 @@ namespace geode
     public:
         static constexpr index_t dim{ 1 };
 
+        /*!
+         * Build a builder of the Wire
+         */
         explicit WireBuilder( Wire& wire );
         WireBuilder( WireBuilder&& other ) = default;
 
+        /*!
+         * Copy the components, relationships, unique vertices and geometry of
+         * wire into the empty Wire, and return the ModelCopyMapping from the
+         * uuids of wire to the new ones; the name of wire is copied too if it
+         * has one
+         * @exception OpenGeodeException if the Wire is not empty (data error)
+         */
         ModelCopyMapping copy( const Wire& wire );
 
         ModelCopyMapping copy_components( const Wire& wire );
@@ -96,18 +104,44 @@ namespace geode
         void copy_component_geometry(
             const ModelCopyMapping& mapping, const Wire& wire );
 
+        /*!
+         * Create a corner with the default mesh implementation, register it in
+         * the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_corner();
 
+        /*!
+         * Create a corner whose mesh uses the given implementation, register it
+         * in the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_corner( const MeshImpl& impl );
 
+        /*!
+         * Create a line with the default mesh implementation, register it in
+         * the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_line();
 
+        /*!
+         * Create a line whose mesh uses the given implementation, register it
+         * in the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_line( const MeshImpl& impl );
 
+        /*!
+         * Create a ModelBoundary, register it in the model and return its uuid
+         */
         [[nodiscard]] const uuid& add_model_boundary();
 
+        /*!
+         * Create a CornerCollection, register it in the model and return its
+         * uuid
+         */
         [[nodiscard]] const uuid& add_corner_collection();
 
+        /*!
+         * Create a LineCollection, register it in the model and return its uuid
+         */
         [[nodiscard]] const uuid& add_line_collection();
 
         void add_corner( const uuid& corner_id );
@@ -130,8 +164,18 @@ namespace geode
         void update_line_mesh(
             const Line1D& line, std::unique_ptr< EdgedCurve1D > mesh );
 
+        /*!
+         * Remove the corner from the model with all its relationships and the
+         * identification of its vertices; the unique vertices left without any
+         * component vertex are kept (delete_isolated_vertices removes them)
+         */
         void remove_corner( const Corner1D& corner );
 
+        /*!
+         * Remove the line from the model with all its relationships and the
+         * identification of its vertices; the unique vertices left without any
+         * component vertex are kept (delete_isolated_vertices removes them)
+         */
         void remove_line( const Line1D& line );
 
         /*!
@@ -144,24 +188,48 @@ namespace geode
          */
         void remove_lines( absl::Span< const uuid > line_ids );
 
+        /*!
+         * Remove the ModelBoundary and its relationships; its items are kept
+         */
         void remove_model_boundary( const ModelBoundary1D& boundary );
 
+        /*!
+         * Remove the CornerCollection and its relationships; its items are kept
+         */
         void remove_corner_collection( const CornerCollection1D& collection );
 
+        /*!
+         * Remove the LineCollection and its relationships; its items are kept
+         */
         void remove_line_collection( const LineCollection1D& collection );
 
+        /*!
+         * Make the Corner a boundary of the Line
+         */
         void add_corner_line_boundary_relationship(
             const Corner1D& corner, const Line1D& line );
 
+        /*!
+         * Make the Corner internal to the Line
+         */
         void add_corner_line_internal_relationship(
             const Corner1D& corner, const Line1D& line );
 
+        /*!
+         * Add the Corner to the ModelBoundary
+         */
         void add_corner_in_model_boundary(
             const Corner1D& corner, const ModelBoundary1D& boundary );
 
+        /*!
+         * Add the Corner to the CornerCollection
+         */
         void add_corner_in_corner_collection(
             const Corner1D& corner, const CornerCollection1D& collection );
 
+        /*!
+         * Add the Line to the LineCollection
+         */
         void add_line_in_line_collection(
             const Line1D& line, const LineCollection1D& collection );
 

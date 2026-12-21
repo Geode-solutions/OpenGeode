@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/geometry/bounding_box.hpp>
 
@@ -41,24 +43,18 @@ namespace geode
             .def( "block_volume", &block_volume, pybind11::arg( "brep" ),
                 pybind11::arg( "block" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return the volume of the Block: the sum of the volumes of its "
-                "mesh polyhedra if it is meshed, otherwise the volume enclosed "
-                "by its boundary Surfaces (0 if it has none)" )
+                DOC( geode, block_volume ) )
             .def( "block_bounding_box", &block_bounding_box,
                 pybind11::arg( "brep" ), pybind11::arg( "block" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return the bounding box of the Block mesh, or if the Block "
-                "has no mesh vertex, of the meshes of its boundary Surfaces "
-                "(an empty box if none has vertices)" )
+                DOC( geode, block_bounding_box ) )
             .def( "surface_area2D", &surface_area< 2 >,
                 pybind11::arg( "surface" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return the area of the 2D Surface: the sum of the areas of "
-                "its polygons" )
+                DOC( geode, surface_area ) )
             .def( "surface_area3D", &surface_area< 3 >,
                 pybind11::arg( "surface" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return the area of the 3D Surface: the sum of the areas of "
-                "its polygons" );
+                DOC( geode, surface_area ) );
     }
 } // namespace geode

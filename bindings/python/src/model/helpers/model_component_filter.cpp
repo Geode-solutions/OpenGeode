@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/model/helpers/model_component_filter.hpp>
 #include <geode/model/representation/core/brep.hpp>
@@ -36,19 +38,12 @@ namespace geode
                 &filter_brep_components_with_regards_to_blocks,
                 pybind11::arg( "brep" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Remove from the BRep the active Surfaces, then Lines, then "
-                "Corners that bound nothing and are internal to nothing (no "
-                "incidence and no embedding), delete the unique vertices left "
-                "isolated, "
-                "and return the list of the removed ComponentIDs" )
+                DOC( geode, filter_brep_components_with_regards_to_blocks ) )
             .def( "filter_section_components_with_regards_to_surfaces",
                 &filter_section_components_with_regards_to_surfaces,
                 pybind11::arg( "section" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Remove from the Section the active Lines, then Corners that "
-                "bound nothing and are internal to nothing (no incidence and "
-                "no embedding), delete the unique vertices left isolated, and "
-                "return the list "
-                "of the removed ComponentIDs" );
+                DOC( geode,
+                    filter_section_components_with_regards_to_surfaces ) );
     }
 } // namespace geode

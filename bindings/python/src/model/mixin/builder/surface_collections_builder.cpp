@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -32,13 +34,13 @@
     const auto name##dimension =                                               \
         "SurfaceCollectionsBuilder" + std::to_string( dimension ) + "D";       \
     pybind11::class_< SurfaceCollectionsBuilder##dimension##D >( module,       \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the SurfaceCollections of a model" )                \
+        name##dimension.c_str(), DOC( geode, SurfaceCollectionsBuilder ) )     \
         .def( "set_surface_collection_name",                                   \
             &SurfaceCollectionsBuilder##dimension##D::                         \
                 set_surface_collection_name,                                   \
             pybind11::arg( "surface_collection" ), pybind11::arg( "name" ),    \
-            "Set the name of the surface collection" )
+            DOC( geode, SurfaceCollectionsBuilder,                             \
+                set_surface_collection_name ) )
 
 namespace geode
 {

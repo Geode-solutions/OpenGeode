@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -33,22 +35,21 @@ namespace geode
     {
         pybind11::class_< PhysicalPropertiesBuilder >( module,
             "PhysicalPropertiesBuilder",
-            "Builder modifying the PhysicalProperties of a model" )
+            DOC( geode, PhysicalPropertiesBuilder ) )
             .def( pybind11::init< PhysicalProperties& >(),
                 pybind11::arg( "physical_properties" ),
                 pybind11::keep_alive< 1, 2 >(),
-                "Build a builder of the given PhysicalProperties, kept alive "
-                "by the builder" )
+                DOC( geode, PhysicalPropertiesBuilder,
+                    PhysicalPropertiesBuilder ) ", kept alive by the builder" )
             .def( "set_physical_property",
                 &PhysicalPropertiesBuilder::set_physical_property,
                 pybind11::arg( "name" ), pybind11::arg( "component_type" ),
                 pybind11::arg( "attribute_id" ),
-                "Associate the physical property to the attribute attribute_id "
-                "stored in the meshes of the components of the given type; "
-                "replace the previous association of this property" )
+                DOC( geode, PhysicalPropertiesBuilder, set_physical_property ) )
             .def( "copy_physical_properties",
                 &PhysicalPropertiesBuilder::copy_physical_properties,
                 pybind11::arg( "other" ),
-                "Replace all the physical properties by the ones of other" );
+                DOC( geode, PhysicalPropertiesBuilder,
+                    copy_physical_properties ) );
     }
 } // namespace geode

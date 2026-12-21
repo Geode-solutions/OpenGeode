@@ -23,6 +23,8 @@
 
 #include "../../../basic/factory.hpp"
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/representation/core/brep.hpp>
 #include <geode/model/representation/io/brep_input.hpp>
@@ -36,54 +38,39 @@ namespace geode
         module.def( "save_brep", &save_brep, pybind11::arg( "brep" ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Save the BRep in the file, whose extension selects the format, "
-            "and return the list of the written files; raise an error if the "
-            "format is not supported" );
+            DOC( geode, save_brep ) );
         module.def( "load_brep", &load_brep, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Load the BRep objects of the file, with the default data "
-            "structure, and return them as a list; raise an error if the file "
-            "cannot be read. A file can hold several objects: "
-            "load_one(objects, filename) returns the only one; "
-            "opengeode.load(BRep, filename) loads it directly" );
+            DOC( geode, load_brep ) "\n\nopengeode.load(BRep, filename) loads "
+                                    "the only object of the file directly" );
         module.def( "brep_object_priority", &brep_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the object priority of the input selected from the "
-            "extension of the file; raise an error if no input handles the "
-            "file" );
+            DOC( geode, brep_object_priority ) );
         module.def( "is_brep_loadable", &is_brep_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return a Percentage of how well the file can be loaded as a BRep, "
-            "0 if it cannot" );
+            DOC( geode, is_brep_loadable ) );
         module.def( "is_brep_saveable", &is_brep_saveable,
             pybind11::arg( "brep" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return True if the BRep can be saved in the file format given by "
-            "the filename" );
+            DOC( geode, is_brep_saveable ) );
         module.def( "brep_additional_files", &brep_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the AdditionalFiles (mandatory and optional) used when "
-            "loading the file; raise an error if no loader handles the file" );
+            DOC( geode, brep_additional_files ) );
         module.def( "load_brep_time_series", &load_brep_time_series,
             pybind11::arg( "brep" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Load the time series of the file onto the BRep: each series is "
-            "stored on the Block meshes (vertex and polyhedron attributes) as "
-            "time step attributes; the loader is chosen from the file "
-            "extension and an error is raised if none handles it" );
+            DOC( geode, load_brep_time_series ) );
         module.def( "is_brep_time_series_loadable",
             &is_brep_time_series_loadable, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return a Percentage of how well the file can be loaded as BRep "
-            "time series, 0 if it cannot" );
+            DOC( geode, is_brep_time_series_loadable ) );
         module.def( "brep_time_series_additional_files",
             &brep_time_series_additional_files, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the additional files used when loading the time series "
-            "file; raise an error if no loader handles the file" );
+            DOC( geode, brep_time_series_additional_files ) );
         PYTHON_FACTORY_CLASS( BRepInputFactory );
         PYTHON_FACTORY_CLASS( BRepOutputFactory );
         PYTHON_FACTORY_CLASS( BRepTimeSeriesInputFactory );

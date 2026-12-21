@@ -42,6 +42,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the SurfaceCollections of a model
+     */
     template < index_t dimension >
     class SurfaceCollectionsBuilder
     {
@@ -50,6 +53,9 @@ namespace geode
 
         void load_surface_collections( const detail::InputFiles& files );
 
+        /*!
+         * Set the name of the surface collection
+         */
         void set_surface_collection_name(
             const SurfaceCollection< dimension >& surface_collection,
             std::string_view name );

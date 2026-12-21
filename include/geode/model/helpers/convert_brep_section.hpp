@@ -35,41 +35,72 @@ namespace geode
 namespace geode
 {
     /*!
-     * Convert a BRep into a Section by removing an axis from its Corner, Line
-     * and Surface meshes (Blocks are not converted). Each component mesh is
-     * converted like a mesh (see convert_surface_mesh3d_into_2d): it keeps
-     * every coordinate reference system (CRS), the 3D ones in its 3D CRS
-     * manager.
+     * Return (Section, ModelCopyMapping): the Corners, Lines and Surfaces of
+     * the BRep with their relationships and unique vertices, projected by
+     * removing the coordinate axis_to_remove (0, 1 or 2); the Blocks are not
+     * converted. The mapping goes from the BRep uuids to the Section ones
+     *
+     * Each component mesh is converted like a mesh (see
+     * convert_surface_mesh3d_into_2d): it keeps every coordinate reference
+     * system (CRS), the 3D ones in its 3D CRS manager.
      */
     [[nodiscard]] std::tuple< Section, ModelCopyMapping >
         opengeode_model_api convert_brep_into_section(
             const BRep& brep, local_index_t axis_to_remove );
 
     /*!
-     * Convert a Section into a BRep by adding an axis of given coordinate to
-     * its Corner, Line and Surface meshes. Each component mesh is converted
-     * like a mesh (see convert_surface_mesh2d_into_3d): it keeps every
-     * coordinate reference system (CRS), the 2D ones in its 2D CRS manager.
+     * Return (BRep, ModelCopyMapping): the Corners, Lines and Surfaces of the
+     * Section with their relationships and unique vertices, embedded in 3D by
+     * inserting the coordinate axis_to_add (0, 1 or 2) set to axis_coordinate
+     * for all points. The mapping goes from the Section uuids to the BRep ones
+     *
+     * Each component mesh is converted like a mesh (see
+     * convert_surface_mesh2d_into_3d): it keeps every coordinate reference
+     * system (CRS), the 2D ones in its 2D CRS manager.
      */
     [[nodiscard]] std::tuple< BRep, ModelCopyMapping >
         opengeode_model_api convert_section_into_brep( const Section& section,
             local_index_t axis_to_add,
             double axis_coordinate );
 
+    /*!
+     * Options of extrude_section_to_brep: the axis along which the Section is
+     * extruded and the two coordinates, on this axis, of the extrusion ends
+     */
     struct SectionExtruderOptions
     {
+        /*!
+         * Build options with no axis to extrude (it must be set), and min and
+         * max coordinates 0
+         */
         SectionExtruderOptions() = default;
+        /*!
+         * Axis (0, 1 or 2) along which the Section is extruded; it must be set
+         */
         local_index_t axis_to_extrude{ NO_LID };
+        /*!
+         * Coordinate on the extrusion axis of the first end of the extrusion
+         */
         double min_coordinate{ 0. };
+        /*!
+         * Coordinate on the extrusion axis of the second end of the extrusion
+         */
         double max_coordinate{ 0. };
     };
 
     /*!
-     * Extrude a Section into a BRep along an axis, between two coordinates.
-     * The component meshes of the BRep only have their points (the active
-     * CRS of their main CRS manager): the other coordinate reference
-     * systems of the Section have no meaningful value on the extruded
-     * vertices and are dropped.
+     * Return a BRep obtained by extruding the Section along
+     * options.axis_to_extrude between options.min_coordinate and
+     * options.max_coordinate: the Section is copied at both ends and each
+     * Corner, Line and Surface is swept into a Line, a Surface and a Block
+     * (hybrid solid mesh)
+     *
+     * The component meshes of the BRep only have their points (the active CRS
+     * of their main CRS manager): the other coordinate reference systems of the
+     * Section have no meaningful value on the extruded vertices and are
+     * dropped.
+     * @exception OpenGeodeException if a Surface has a polygon other than a
+     * triangle or a quadrangle (data error)
      */
     [[nodiscard]] BRep opengeode_model_api extrude_section_to_brep(
         const Section& section, const SectionExtruderOptions& options );

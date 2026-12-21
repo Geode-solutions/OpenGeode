@@ -86,9 +86,13 @@ namespace geode
     };
 
     /*!
-     * Create a BRep of one Block (without mesh) bounded by the six
-     * triangulated faces of a box. The component meshes only have their
-     * points (see SimplicialBRepCreator).
+     * Return a BRep describing the box: 8 Corners, 12 Lines, 6 Surfaces and 1
+     * Block bounded by the 6 Surfaces, with one unique vertex per box corner.
+     * The Surface meshes are triangulated and the Block mesh is a
+     * TetrahedralSolid without polyhedron (its volume comes from its boundary
+     * Surfaces)
+     *
+     * The component meshes only have their points.
      */
     BRep opengeode_model_api create_model_from_bounding_box(
         const BoundingBox3D& box );

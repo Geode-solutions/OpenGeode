@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/physical_properties.hpp>
 
@@ -31,9 +33,7 @@ namespace geode
     {
         pybind11::native_enum< PHYSICAL_PROPERTY_NAME >( module,
             "PhysicalPropertyName", "enum.Enum",
-            "Names of the physical properties that can be associated to the "
-            "components of a model (porosity, permeability, boundary "
-            "conditions, mechanical parameters...)" )
+            DOC( geode, PHYSICAL_PROPERTY_NAME ) )
             .value( "porosity", PHYSICAL_PROPERTY_NAME::porosity )
             .value( "permeability", PHYSICAL_PROPERTY_NAME::permeability )
             .value(
@@ -65,40 +65,31 @@ namespace geode
                 PHYSICAL_PROPERTY_NAME::boundary_normal_traction )
             .finalize();
 
-        auto cls_Info =
-            pybind11::class_< PhysicalProperties::Info >( module, "Info",
-                "Where the values of a physical property are stored: the type "
-                "of the components carrying them and the uuid of the attribute "
-                "holding the values inside the component meshes" )
-                .def( pybind11::init< ComponentType, uuid >(),
-                    pybind11::arg( "component_type" ),
-                    pybind11::arg( "attribute_id" ),
-                    "Build the description of a physical property stored in "
-                    "the attribute attribute_id of the meshes of the "
-                    "components of the given type" )
+        auto cls_Info = pybind11::class_< PhysicalProperties::Info >(
+            module, "Info", DOC( geode, PhysicalProperties, Info ) )
+                            .def( pybind11::init< ComponentType, uuid >(),
+                                pybind11::arg( "component_type" ),
+                                pybind11::arg( "attribute_id" ),
+                                DOC( geode, PhysicalProperties, Info, Info ) )
 
             ;
         def_readwrite_named( cls_Info, "component_type",
             &PhysicalProperties::Info::component_type,
-            "Type of the components carrying the physical property values" );
+            DOC( geode, PhysicalProperties, Info, component_type ) );
         def_readwrite_named( cls_Info, "attribute_id",
             &PhysicalProperties::Info::attribute_id,
-            "Uuid of the attribute storing the physical property values inside "
-            "the component meshes" );
+            DOC( geode, PhysicalProperties, Info, attribute_id ) );
 
-        pybind11::class_< PhysicalProperties, pybind11::smart_holder >( module,
-            "PhysicalProperties",
-            "Association between physical property names and the attributes of "
-            "the model component meshes holding their values" )
+        pybind11::class_< PhysicalProperties, pybind11::smart_holder >(
+            module, "PhysicalProperties", DOC( geode, PhysicalProperties ) )
             .def( "has_physical_property",
                 &PhysicalProperties::has_physical_property,
                 pybind11::arg( "name" ),
-                "Return True if the physical property has been set" )
+                DOC( geode, PhysicalProperties, has_physical_property ) )
             .def( "physical_property_info",
                 &PhysicalProperties::physical_property_info,
                 pybind11::arg( "name" ),
                 pybind11::return_value_policy::reference_internal,
-                "Return the Info of the physical property; raise an error if "
-                "it has not been set (check with has_physical_property)" );
+                DOC( geode, PhysicalProperties, physical_property_info ) );
     }
 } // namespace geode

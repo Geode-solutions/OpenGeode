@@ -46,12 +46,24 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return the unique vertex of each vertex of the polygon of the Surface
+     * mesh, NO_ID for a vertex without unique vertex
+     */
     [[nodiscard]] PolygonVertices opengeode_model_api polygon_unique_vertices(
         const Section& model, const Surface2D& surface, index_t polygon_id );
 
+    /*!
+     * Return the unique vertex of each vertex of the polygon of the Surface
+     * mesh, NO_ID for a vertex without unique vertex
+     */
     [[nodiscard]] PolygonVertices opengeode_model_api polygon_unique_vertices(
         const BRep& model, const Surface3D& surface, index_t polygon_id );
 
+    /*!
+     * Return the unique vertex of each vertex of the polyhedron facet of the
+     * Block mesh, NO_ID for a vertex without unique vertex
+     */
     [[nodiscard]] PolygonVertices opengeode_model_api polygon_unique_vertices(
         const BRep& model, const Block3D& block, const PolyhedronFacet& facet );
 
@@ -95,20 +107,45 @@ namespace geode
             const Block3D& block,
             const PolyhedronFacet& facet );
 
+    /*!
+     * A polyhedron facet of a Block mesh together with the indices of its
+     * vertices in the Block mesh
+     */
     struct BlockPolyhedronFacet
     {
+        /*!
+         * Build an empty BlockPolyhedronFacet
+         */
         BlockPolyhedronFacet() = default;
+        /*!
+         * Build a BlockPolyhedronFacet of the given facet, without vertices yet
+         */
         BlockPolyhedronFacet( PolyhedronFacet facet_in )
             : facet{ std::move( facet_in ) }
         {
         }
 
+        /*!
+         * Polyhedron facet: polyhedron index and facet index in the Block mesh
+         */
         PolyhedronFacet facet;
+        /*!
+         * Block mesh vertices of the facet; in the results of the helpers, they
+         * follow the order of the vertices of the Surface polygon
+         */
         PolygonVertices vertices;
     };
 
+    /*!
+     * The Block polyhedron facets coincident with a Surface polygon: the one
+     * with the same orientation and the one with the opposite orientation, each
+     * possibly std::nullopt
+     */
     struct BlockPolyhedraFacetVertices
     {
+        /*!
+         * Return the number of facets found, between 0 and 2
+         */
         [[nodiscard]] index_t nb_facets() const
         {
             index_t counter{ 0 };
@@ -123,23 +160,57 @@ namespace geode
             return counter;
         }
 
+        /*!
+         * Block facet with the same orientation as the Surface polygon, or
+         * std::nullopt
+         */
         std::optional< BlockPolyhedronFacet > oriented_polyhedron_facet;
+        /*!
+         * Block facet with the opposite orientation to the Surface polygon, or
+         * std::nullopt
+         */
         std::optional< BlockPolyhedronFacet > opposite_polyhedron_facet;
     };
 
+    /*!
+     * A polygon edge of a Surface mesh together with the indices of its two
+     * vertices in the Surface mesh
+     */
     struct SurfacePolygonEdge
     {
+        /*!
+         * Build an empty SurfacePolygonEdge
+         */
         SurfacePolygonEdge() = default;
+        /*!
+         * Build a SurfacePolygonEdge of the given polygon edge, without
+         * vertices yet
+         */
         SurfacePolygonEdge( PolygonEdge edge_in ) : edge{ std::move( edge_in ) }
         {
         }
 
+        /*!
+         * Polygon edge: polygon index and edge index in the Surface mesh
+         */
         PolygonEdge edge;
+        /*!
+         * Surface mesh vertices of the two ends of the edge; in the results of
+         * the helpers, they follow the order of the vertices of the Line edge
+         */
         std::array< index_t, 2 > vertices;
     };
 
+    /*!
+     * The Surface polygon edges coincident with a Line edge: the one with the
+     * same orientation and the one with the opposite orientation, each possibly
+     * std::nullopt
+     */
     struct SurfacePolygonsEdgeVertices
     {
+        /*!
+         * Return the number of edges found, between 0 and 2
+         */
         [[nodiscard]] index_t nb_edges() const
         {
             index_t counter{ 0 };
@@ -154,16 +225,37 @@ namespace geode
             return counter;
         }
 
+        /*!
+         * Surface edge with the same orientation as the Line edge, or
+         * std::nullopt
+         */
         std::optional< SurfacePolygonEdge > oriented_edge;
+        /*!
+         * Surface edge with the opposite orientation to the Line edge, or
+         * std::nullopt
+         */
         std::optional< SurfacePolygonEdge > opposite_edge;
     };
 
+    /*!
+     * Return the polyhedron facets of the Block mesh whose vertices are
+     * identified with those of the Surface polygon (0 to 2 facets)
+     * @exception OpenGeodeException if the polygon is neither a triangle nor a
+     * quadrangle
+     */
     [[nodiscard]] PolyhedraAroundFacet opengeode_model_api
         block_mesh_polyhedra_from_surface_polygon( const BRep& model,
             const Block3D& block,
             const Surface3D& surface,
             index_t polygon_id );
 
+    /*!
+     * Return the BlockPolyhedronFacet coincident with the Surface polygon (0 to
+     * 2): each gives the polyhedron facet and, in 'vertices', the Block mesh
+     * vertices matching the polygon vertices in the polygon order
+     * @exception OpenGeodeException if the polygon is neither a triangle nor a
+     * quadrangle
+     */
     [[nodiscard]] absl::InlinedVector< BlockPolyhedronFacet, 2 >
         opengeode_model_api block_vertices_from_surface_polygon(
             const BRep& model,
@@ -171,24 +263,51 @@ namespace geode
             const Surface3D& surface,
             index_t polygon_id );
 
+    /*!
+     * Same as block_vertices_from_surface_polygon, the facets being sorted:
+     * oriented_polyhedron_facet is the one with the same orientation as the
+     * Surface polygon, opposite_polyhedron_facet the one with the opposite
+     * orientation (std::nullopt if absent)
+     * @exception OpenGeodeException if the polygon is neither a triangle nor a
+     * quadrangle
+     */
     [[nodiscard]] BlockPolyhedraFacetVertices opengeode_model_api
         oriented_block_vertices_from_surface_polygon( const BRep& model,
             const Block3D& block,
             const Surface3D& surface,
             index_t polygon_id );
 
+    /*!
+     * Return the SurfacePolygonEdge of the Surface coincident with the edge of
+     * the Line (0 to 2): each gives the polygon edge and the Surface mesh
+     * vertices matching the Line edge vertices in the edge order; the edge
+     * vertices must be identified with Surface vertices (unique vertices)
+     */
     [[nodiscard]] absl::InlinedVector< SurfacePolygonEdge, 2 >
         opengeode_model_api surface_vertices_from_line_edge( const BRep& model,
             const Surface3D& surface,
             const Line3D& line,
             index_t edge_id );
 
+    /*!
+     * Return the SurfacePolygonEdge of the Surface coincident with the edge of
+     * the Line, sorted: oriented_edge is the one with the same orientation as
+     * the Line edge, opposite_edge the one with the opposite orientation
+     * (std::nullopt if absent); the edge vertices must be identified with
+     * Surface vertices (unique vertices)
+     */
     [[nodiscard]] SurfacePolygonsEdgeVertices opengeode_model_api
         oriented_surface_vertices_from_line_edge( const BRep& model,
             const Surface3D& surface,
             const Line3D& line,
             index_t edge_id );
 
+    /*!
+     * Return the SurfacePolygonEdge of the Surface coincident with the edge of
+     * the Line (0 to 2): each gives the polygon edge and the Surface mesh
+     * vertices matching the Line edge vertices in the edge order; the edge
+     * vertices must be identified with Surface vertices (unique vertices)
+     */
     [[nodiscard]] absl::InlinedVector< SurfacePolygonEdge, 2 >
         opengeode_model_api surface_vertices_from_line_edge(
             const Section& model,
@@ -196,6 +315,13 @@ namespace geode
             const Line2D& line,
             index_t edge_id );
 
+    /*!
+     * Return the SurfacePolygonEdge of the Surface coincident with the edge of
+     * the Line, sorted: oriented_edge is the one with the same orientation as
+     * the Line edge, opposite_edge the one with the opposite orientation
+     * (std::nullopt if absent); the edge vertices must be identified with
+     * Surface vertices (unique vertices)
+     */
     [[nodiscard]] SurfacePolygonsEdgeVertices opengeode_model_api
         oriented_surface_vertices_from_line_edge( const Section& model,
             const Surface2D& surface,

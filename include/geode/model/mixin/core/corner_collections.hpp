@@ -46,6 +46,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the CornerCollection components of a model, read through the
+     * model class
+     */
     template < index_t dimension >
     class CornerCollections
     {
@@ -99,13 +103,25 @@ namespace geode
     public:
         ~CornerCollections();
 
+        /*!
+         * Return the number of CornerCollection components of the model
+         */
         [[nodiscard]] index_t nb_corner_collections() const;
 
         [[nodiscard]] index_t nb_active_corner_collections() const;
 
+        /*!
+         * Return the CornerCollection with the given uuid
+         * @exception OpenGeodeException if the model has no CornerCollection
+         * with this uuid (data error)
+         */
         [[nodiscard]] const CornerCollection< dimension >& corner_collection(
             const uuid& id ) const;
 
+        /*!
+         * Return true if the model has a CornerCollection with the given uuid
+         * (false once it is removed)
+         */
         [[nodiscard]] bool has_corner_collection( const uuid& id ) const;
 
         [[nodiscard]] CornerCollectionRange corner_collections() const;

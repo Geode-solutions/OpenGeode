@@ -50,6 +50,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the Blocks of a model, in particular their meshes
+     */
     template < index_t dimension >
     class BlocksBuilder
     {
@@ -76,6 +79,9 @@ namespace geode
                 typename Mesh::Builder >( dynamic_cast< Mesh& >( mesh ) );
         }
 
+        /*!
+         * Set the name of the block and of its mesh
+         */
         void set_block_name(
             const Block< dimension >& block, std::string_view name );
 

@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/component_registry.hpp>
 
@@ -29,20 +31,17 @@ namespace geode
 {
     void define_component_registry( pybind11::module& module )
     {
-        pybind11::class_< ComponentRegistry, pybind11::smart_holder >( module,
-            "ComponentRegistry",
-            "Registry of the uuids of the components of a model, by component "
-            "type, separating the components described by a mesh from the "
-            "collections" )
-            .def( pybind11::init<>(), "Build an empty registry" )
+        pybind11::class_< ComponentRegistry, pybind11::smart_holder >(
+            module, "ComponentRegistry", DOC( geode, ComponentRegistry ) )
+            .def( pybind11::init<>(),
+                DOC( geode, ComponentRegistry, ComponentRegistry ) )
             .def( "mesh_components", &ComponentRegistry::mesh_components,
-                "Return a dict giving, for each type of mesh component "
-                "(Corner, Line, Surface, Block), the list of the uuids of the "
-                "components of this type" )
+                DOC( geode, ComponentRegistry,
+                    mesh_components ) "\n\nThe map is returned as a dict" )
             .def( "collection_components",
                 &ComponentRegistry::collection_components,
-                "Return a dict giving, for each type of collection component "
-                "(ModelBoundary and the collections), the list of the uuids of "
-                "the components of this type" );
+                DOC( geode, ComponentRegistry,
+                    collection_components ) "\n\nThe map is returned as a "
+                                            "dict" );
     }
 } // namespace geode

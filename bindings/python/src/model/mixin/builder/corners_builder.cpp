@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -34,10 +36,8 @@
 #define PYTHON_CORNERS_BUILDER( dimension )                                    \
     const auto name##dimension =                                               \
         "CornersBuilder" + std::to_string( dimension ) + "D";                  \
-    pybind11::class_< CornersBuilder##dimension##D >( module,                  \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the Corners of a model, in particular their "       \
-        "meshes" )                                                             \
+    pybind11::class_< CornersBuilder##dimension##D >(                          \
+        module, name##dimension.c_str(), DOC( geode, CornersBuilder ) )        \
         .def(                                                                  \
             "corner_mesh_builder",                                             \
             []( CornersBuilder##dimension##D& builder,                         \
@@ -52,7 +52,7 @@
         .def( "set_corner_name",                                               \
             &CornersBuilder##dimension##D::set_corner_name,                    \
             pybind11::arg( "corner" ), pybind11::arg( "name" ),                \
-            "Set the name of the corner and of its mesh" )
+            DOC( geode, CornersBuilder, set_corner_name ) )
 
 namespace geode
 {

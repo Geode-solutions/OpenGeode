@@ -51,15 +51,24 @@ namespace geode
 namespace geode
 {
     /*!
-     * Identify a vertex in a geometric component
+     * Identify a vertex of the mesh of a model component by the component and
+     * the vertex index in its mesh
      */
     struct opengeode_model_api ComponentMeshVertex
     {
+        /*!
+         * Build the identifier of the vertex vertex_id of the mesh of the
+         * component
+         */
         ComponentMeshVertex(
             ComponentID component_id_in, index_t vertex_id_in );
 
         ~ComponentMeshVertex();
 
+        /*!
+         * Return the MeshVertex of this vertex: the uuid of the component (also
+         * the uuid of its mesh) and the vertex index
+         */
         [[nodiscard]] MeshVertex mesh_vertex() const;
 
         [[nodiscard]] bool operator==( const ComponentMeshVertex& other ) const;
@@ -81,7 +90,13 @@ namespace geode
                 std::move( h ), value.component_id, value.vertex );
         }
 
+        /*!
+         * Component whose mesh holds the vertex
+         */
         ComponentID component_id;
+        /*!
+         * Index of the vertex in the mesh of the component
+         */
         index_t vertex{ NO_ID };
 
     private:
@@ -90,18 +105,25 @@ namespace geode
     };
 
     /*!
-     * This class identifies groups of geometric component vertices
-     * as unique vertices.
-     * This is a only topological information.
+     * Identification of the vertices of the component meshes as unique
+     * vertices: component vertices at the same location of the model (for
+     * instance the end of a Line and its Corner, or the vertices shared by two
+     * Surfaces) share one unique vertex. This is purely topological
      */
     class opengeode_model_api VertexIdentifier
     {
     public:
         PASSKEY( VertexIdentifierBuilder, BuilderKey /*key*/ );
+        /*!
+         * Build an empty VertexIdentifier
+         */
         VertexIdentifier();
         VertexIdentifier( BITSERY );
         ~VertexIdentifier();
 
+        /*!
+         * Return the number of unique vertices
+         */
         [[nodiscard]] index_t nb_unique_vertices() const;
 
         [[nodiscard]] bool is_unique_vertex_isolated(

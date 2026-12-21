@@ -42,10 +42,15 @@ namespace geode
     using ComponentType = NamedType< std::string, ComponentTag >;
 
     /*!
-     * Identify a component by its type and a unique index
+     * Identifier of a component of a model: its type (ComponentType) and its
+     * uuid
      */
     struct ComponentID
     {
+        /*!
+         * Build an undefined ComponentID: type 'undefined' and a newly
+         * generated uuid
+         */
         ComponentID() : ComponentID( ComponentType{ "undefined" }, uuid{} ) {}
 
         /*!
@@ -57,6 +62,9 @@ namespace geode
         {
         }
 
+        /*!
+         * Build the identifier of the component of the given type and uuid
+         */
         ComponentID( ComponentType component_type, uuid input_id )
             : type{ std::move( component_type ) },
               id{ std::move( input_id ) } {};
@@ -91,7 +99,13 @@ namespace geode
             return H::combine( std::move( h ), value.type, value.id );
         }
 
+        /*!
+         * Type of the component
+         */
         ComponentType type;
+        /*!
+         * Uuid of the component
+         */
         uuid id;
 
     private:

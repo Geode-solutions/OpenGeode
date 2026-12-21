@@ -59,17 +59,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * A Section is a 2D model composed of
-     * Corners, Lines, and Surfaces.
+     * A 2D model made of Corners, Lines and Surfaces linked by boundary
+     * relationships (a Line is bounded by Corners, a Surface by Lines),
+     * internal relationships, and organized by ModelBoundaries and collections.
+     * A Section is modified through SectionBuilder. Besides its own methods it
+     * inherits those of the Topology and of the component containers
+     *
      * This class provides classes for range-based iteration on Component
      * boundaries and incidences.
-     * @extends Corners
-     * @extends Lines
-     * @extends Surfaces
-     * @extends ModelBoundaries
-     * @extends CornerCollections
-     * @extends LineCollections
-     * @extends SurfaceCollections
      */
     class opengeode_model_api Section : public Topology,
                                         public Corners2D,
@@ -310,6 +307,9 @@ namespace geode
         };
 
     public:
+        /*!
+         * Build an empty Section
+         */
         Section();
         Section( BITSERY );
         Section( Section&& section ) noexcept;
@@ -318,6 +318,12 @@ namespace geode
 
         [[nodiscard]] Section clone() const;
 
+        /*!
+         * Return the component of the Section with the given uuid, whatever its
+         * type
+         * @exception OpenGeodeException if the Section has no component with
+         * this uuid (data error)
+         */
         [[nodiscard]] const Component2D& component( const uuid& id ) const;
 
         [[nodiscard]] BoundaryCornerRange boundaries(
@@ -332,35 +338,56 @@ namespace geode
         [[nodiscard]] IncidentSurfaceRange incidences(
             const Line2D& line ) const;
 
+        /*!
+         * Return the number of Corners internal to the Line, i.e. lying on it
+         * without being one of its boundaries
+         */
         [[nodiscard]] index_t nb_internal_corners( const Line2D& line ) const;
 
         [[nodiscard]] InternalCornerRange internal_corners(
             const Line2D& line ) const;
 
+        /*!
+         * Return the number of Corners internal to the Surface, i.e. lying on
+         * it without bounding any of its Lines
+         */
         [[nodiscard]] index_t nb_internal_corners(
             const Surface2D& surface ) const;
 
         [[nodiscard]] InternalCornerRange internal_corners(
             const Surface2D& surface ) const;
 
+        /*!
+         * Return the number of Lines internal to the Surface, i.e. lying on it
+         * without being one of its boundaries
+         */
         [[nodiscard]] index_t nb_internal_lines(
             const Surface2D& surface ) const;
 
         [[nodiscard]] InternalLineRange internal_lines(
             const Surface2D& surface ) const;
 
+        /*!
+         * Return the number of Lines in which the Corner is internal
+         */
         [[nodiscard]] index_t nb_embedding_lines(
             const Corner2D& corner ) const;
 
         [[nodiscard]] EmbeddingLineRange embedding_lines(
             const Corner2D& corner ) const;
 
+        /*!
+         * Return the number of Surfaces in which the Corner is internal
+         */
         [[nodiscard]] index_t nb_embedding_surfaces(
             const Corner2D& corner ) const;
 
         [[nodiscard]] EmbeddingSurfaceRange embedding_surfaces(
             const Corner2D& corner ) const;
 
+        /*!
+         * Return the number of Surfaces in which the Line is internal
+         */
         [[nodiscard]] index_t nb_embedding_surfaces( const Line2D& line ) const;
 
         [[nodiscard]] EmbeddingSurfaceRange embedding_surfaces(
@@ -378,35 +405,71 @@ namespace geode
         [[nodiscard]] ItemSurfaceRange surface_collection_items(
             const SurfaceCollection2D& collection ) const;
 
+        /*!
+         * Return true if the Line has fewer than two boundary Corners (it is a
+         * loop or has none), false otherwise
+         */
         [[nodiscard]] bool is_closed( const Line2D& line ) const;
 
+        /*!
+         * Return true if the Corner is a boundary of the Line
+         */
         [[nodiscard]] bool is_boundary(
             const Corner2D& corner, const Line2D& line ) const;
 
+        /*!
+         * Return true if the Line is a boundary of the Surface
+         */
         [[nodiscard]] bool is_boundary(
             const Line2D& line, const Surface2D& surface ) const;
 
+        /*!
+         * Return true if the Corner is internal to the Line
+         */
         [[nodiscard]] bool is_internal(
             const Corner2D& corner, const Line2D& line ) const;
 
+        /*!
+         * Return true if the Corner is internal to the Surface
+         */
         [[nodiscard]] bool is_internal(
             const Corner2D& corner, const Surface2D& surface ) const;
 
+        /*!
+         * Return true if the Line is internal to the Surface
+         */
         [[nodiscard]] bool is_internal(
             const Line2D& line, const Surface2D& surface ) const;
 
+        /*!
+         * Return true if the Line belongs to the ModelBoundary
+         */
         [[nodiscard]] bool is_model_boundary_item(
             const Line2D& line, const ModelBoundary2D& boundary ) const;
 
+        /*!
+         * Return true if the Corner belongs to the CornerCollection
+         */
         [[nodiscard]] bool is_corner_collection_item(
             const Corner2D& surface, const CornerCollection2D& boundary ) const;
 
+        /*!
+         * Return true if the Line belongs to the LineCollection
+         */
         [[nodiscard]] bool is_line_collection_item(
             const Line2D& surface, const LineCollection2D& boundary ) const;
 
+        /*!
+         * Return true if the Surface belongs to the SurfaceCollection
+         */
         [[nodiscard]] bool is_surface_collection_item( const Surface2D& surface,
             const SurfaceCollection2D& boundary ) const;
 
+        /*!
+         * Return the bounding box of the meshes of all the components, active
+         * or not
+         * @exception OpenGeodeException if the model has no vertex (data error)
+         */
         [[nodiscard]] BoundingBox2D bounding_box() const;
 
         [[nodiscard]] BoundingBox2D active_components_bounding_box() const;
@@ -429,6 +492,9 @@ namespace geode
             return extension;
         }
 
+        /*!
+         * Return the extension of the native file format of the class
+         */
         [[nodiscard]] std::string_view native_extension() const
         {
             return native_extension_static();

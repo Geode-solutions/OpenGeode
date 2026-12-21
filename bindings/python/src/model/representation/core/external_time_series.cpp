@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/mesh/core/point_set.hpp>
 
@@ -32,48 +34,29 @@ namespace geode
 {
     void define_external_time_series( pybind11::module& module )
     {
-        pybind11::class_< ExternalTimeSeries >( module, "ExternalTimeSeries",
-            "Time series computed outside of a BRep (e.g. by a simulator), "
-            "stored apart from the model and written on it on demand with "
-            "apply_to()" )
-            .def( pybind11::init<>(), "Build empty time series" )
+        pybind11::class_< ExternalTimeSeries >(
+            module, "ExternalTimeSeries", DOC( geode, ExternalTimeSeries ) )
+            .def( pybind11::init<>(),
+                DOC( geode, ExternalTimeSeries, ExternalTimeSeries ) )
             .def_static( "native_extension_static",
                 &ExternalTimeSeries::native_extension_static,
-                "Return the extension of the native file of time series" )
+                DOC( geode, ExternalTimeSeries, native_extension_static ) )
             .def( "native_extension", &ExternalTimeSeries::native_extension,
-                "Return the extension of the native file of time series" )
+                DOC( geode, ExternalTimeSeries, native_extension ) )
             .def( "set_unique_vertices",
                 &ExternalTimeSeries::set_unique_vertices,
                 pybind11::arg( "vertices" ),
-                "Set the simulation unique vertices, a PointSet3D carrying the "
-                "vertex values as vertex attributes; the point set is taken "
-                "over, do not use it afterwards. Raise an error if it is None" )
+                DOC( geode, ExternalTimeSeries,
+                    set_unique_vertices ) "\n\nThe point set is taken over: do "
+                                          "not use it afterwards" )
             .def( "set_cell_barycenters",
                 &ExternalTimeSeries::set_cell_barycenters,
                 pybind11::arg( "barycenters" ),
-                "Set the simulation cell barycenters, a PointSet3D carrying "
-                "the cell values as vertex attributes; the point set is taken "
-                "over, do not use it afterwards. Raise an error if it is None" )
+                DOC( geode, ExternalTimeSeries,
+                    set_cell_barycenters ) "\n\nThe point set is taken over: "
+                                           "do not use it afterwards" )
             .def( "apply_to", &ExternalTimeSeries::apply_to,
                 pybind11::arg( "model" ),
-                "Write the transferable attributes on the Block meshes of the "
-                "BRep: each unique vertex on the closest BRep unique vertex "
-                "(on all its Block vertices), each cell barycenter on the "
-                "Block polyhedron with the closest barycenter. The "
-                "simulation may cover only some Blocks: a Block is "
-                "represented in the cell barycenters when one of its "
-                "polyhedra is matched, in the unique vertices when one of its "
-                "matched vertices belongs to no other Block. Every element of "
-                "a represented Block must be matched with a point, the other "
-                "Blocks are left untouched. Several points matched with the "
-                "same element are accepted with an error log (the closest one "
-                "is kept). A point set without transferable attribute is not "
-                "matched. The tolerance bounds the single precision rounding "
-                "of the largest absolute coordinates of the points (as "
-                "simulators often store them). Raise an error, leaving the "
-                "model unchanged, if a point is farther than the tolerance "
-                "from its closest Block element, if a point is within the "
-                "tolerance of several Block elements, or if an element of a "
-                "represented Block is matched with no point" );
+                DOC( geode, ExternalTimeSeries, apply_to ) );
     }
 } // namespace geode

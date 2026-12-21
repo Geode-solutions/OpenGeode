@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/model_boundaries.hpp>
 #include <geode/model/mixin/core/model_boundary.hpp>
@@ -30,24 +32,19 @@
     const auto name##dimension =                                               \
         "ModelBoundaries" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< ModelBoundaries##dimension##D, pybind11::smart_holder >( \
-        module, name##dimension.c_str(),                                       \
-        "Storage of the ModelBoundary components of a model, read through "    \
-        "the model class" )                                                    \
+        module, name##dimension.c_str(), DOC( geode, ModelBoundaries ) )       \
         .def( "nb_model_boundaries",                                           \
             &ModelBoundaries##dimension##D::nb_model_boundaries,               \
-            "Return the number of ModelBoundary components of the model" )     \
+            DOC( geode, ModelBoundaries, nb_model_boundaries ) )               \
         .def( "has_model_boundary",                                            \
             &ModelBoundaries##dimension##D::has_model_boundary,                \
             pybind11::arg( "id" ),                                             \
-            "Return True if the model has a ModelBoundary with the given "     \
-            "uuid "                                                            \
-            "(False once it is removed)" )                                     \
+            DOC( geode, ModelBoundaries, has_model_boundary ) )                \
         .def( "model_boundary",                                                \
             &ModelBoundaries##dimension##D::model_boundary,                    \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the ModelBoundary with the given uuid; raise an error if " \
-            "the model has none" )                                             \
+            DOC( geode, ModelBoundaries, model_boundary ) )                    \
         .def(                                                                  \
             "model_boundaries",                                                \
             []( const ModelBoundaries##dimension##D& self ) {                  \

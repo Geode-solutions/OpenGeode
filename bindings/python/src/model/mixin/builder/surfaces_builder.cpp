@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -35,10 +37,8 @@
 #define PYTHON_SURFACES_BUILDER( dimension )                                   \
     const auto name##dimension =                                               \
         "SurfacesBuilder" + std::to_string( dimension ) + "D";                 \
-    pybind11::class_< SurfacesBuilder##dimension##D >( module,                 \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the Surfaces of a model, in particular their "      \
-        "meshes" )                                                             \
+    pybind11::class_< SurfacesBuilder##dimension##D >(                         \
+        module, name##dimension.c_str(), DOC( geode, SurfacesBuilder ) )       \
         .def(                                                                  \
             "surface_mesh_builder",                                            \
             []( SurfacesBuilder##dimension##D& builder,                        \
@@ -57,7 +57,7 @@
         .def( "set_surface_name",                                              \
             &SurfacesBuilder##dimension##D::set_surface_name,                  \
             pybind11::arg( "surface" ), pybind11::arg( "name" ),               \
-            "Set the name of the surface and of its mesh" )
+            DOC( geode, SurfacesBuilder, set_surface_name ) )
 
 namespace geode
 {

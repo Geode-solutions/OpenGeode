@@ -34,9 +34,21 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Remove from the BRep the active Surfaces, then Lines, then Corners that
+     * bound nothing and are internal to nothing (no incidence and no
+     * embedding), delete the unique vertices left isolated, and return the list
+     * of the removed ComponentIDs
+     */
     std::vector< ComponentID > opengeode_model_api
         filter_brep_components_with_regards_to_blocks( BRep& brep );
 
+    /*!
+     * Remove from the Section the active Lines, then Corners that bound nothing
+     * and are internal to nothing (no incidence and no embedding), delete the
+     * unique vertices left isolated, and return the list of the removed
+     * ComponentIDs
+     */
     std::vector< ComponentID > opengeode_model_api
         filter_section_components_with_regards_to_surfaces( Section& section );
 } // namespace geode
