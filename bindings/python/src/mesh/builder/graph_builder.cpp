@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/mesh/builder/graph_builder.hpp>
@@ -31,48 +33,42 @@ namespace geode
     void define_graph_builder( pybind11::module& module )
     {
         pybind11::class_< GraphBuilder, VertexSetBuilder >(
-            module, "GraphBuilder", "Builder to modify a graph" )
+            module, "GraphBuilder", DOC( geode, GraphBuilder ) )
             .def_static( "create",
                 geode::builder_creator( &GraphBuilder::create ),
                 pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),
-                "Return the builder to modify the graph, which keeps the mesh "
-                "alive" )
+                DOC( geode, GraphBuilder,
+                    create ) "\n\nThe builder keeps the mesh alive" )
             .def( "create_edge",
                 static_cast< index_t ( GraphBuilder::* )() >(
                     &GraphBuilder::create_edge ),
-                "Create an edge without vertices and return its index" )
+                DOC( geode, GraphBuilder, create_edge__ ) )
             .def( "create_edge_with_vertices",
                 geode::checked_builder< GraphBuilder, Graph >(
                     "create_edge_with_vertices",
                     static_cast< index_t ( GraphBuilder::* )(
                         index_t, index_t ) >( &GraphBuilder::create_edge ),
                     geode::VertexCheck{}, geode::VertexCheck{} ),
-                "Create an edge between two vertices and return its index",
+                DOC( geode, GraphBuilder, create_edge__v0_id_v1_id ),
                 pybind11::arg( "v0_id" ), pybind11::arg( "v1_id" ) )
             .def( "create_edges", &GraphBuilder::create_edges,
-                "Create several edges and return the index of the first one",
+                DOC( geode, GraphBuilder, create_edges ),
                 pybind11::arg( "nb" ) )
             .def( "set_edge_vertex",
                 geode::checked_builder< GraphBuilder, Graph >(
                     "set_edge_vertex", &GraphBuilder::set_edge_vertex,
                     geode::EdgeVertexCheck{}, geode::VertexCheck{} ),
-                "Set the vertex at an edge endpoint",
+                DOC( geode, GraphBuilder, set_edge_vertex ),
                 pybind11::arg( "edge_vertex" ), pybind11::arg( "vertex_id" ) )
             .def( "delete_edges", &GraphBuilder::delete_edges,
-                "Delete the edges whose flag is True and return the mapping "
-                "from the old edge indices to the new ones, NO_ID for a "
-                "deleted edge; to_delete has one flag per edge",
+                DOC( geode, GraphBuilder, delete_edges ),
                 pybind11::arg( "to_delete" ) )
             .def( "permute_edges", &GraphBuilder::permute_edges,
-                "Reorder the edges so that the edge at position i is the old "
-                "edge permutation[i], and return the mapping from the old edge "
-                "indices to the new ones",
+                DOC( geode, GraphBuilder, permute_edges ),
                 pybind11::arg( "permutation" ) )
             .def( "delete_isolated_vertices",
                 static_cast< std::vector< index_t > ( GraphBuilder::* )() >(
                     &GraphBuilder::delete_isolated_vertices ),
-                "Delete the vertices that are not an edge endpoint and return "
-                "the mapping from the old vertex indices to the new ones, "
-                "NO_ID for a deleted vertex" );
+                DOC( geode, GraphBuilder, delete_isolated_vertices__ ) );
     }
 } // namespace geode

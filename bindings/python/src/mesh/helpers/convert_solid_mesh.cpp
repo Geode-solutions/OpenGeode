@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/geometry/octree.hpp>
 
@@ -40,22 +42,14 @@ namespace geode
                 &convert_solid_mesh_into_tetrahedral_solid,
                 pybind11::arg( "solid" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return the solid converted into a tetrahedral solid, or None "
-                "if some polyhedron is not a tetrahedron" )
+                DOC( geode, convert_solid_mesh_into_tetrahedral_solid ) )
             .def( "convert_grid_into_tetrahedral_solid",
                 &convert_grid_into_tetrahedral_solid, pybind11::arg( "grid" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return a tetrahedral solid obtained by splitting every cell "
-                "of the 3D grid into tetrahedra" )
+                DOC( geode, convert_grid_into_tetrahedral_solid ) )
             .def( "convert_octree_into_hybrid_solid",
                 &convert_octree_into_hybrid_solid, pybind11::arg( "octree" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                "Return a hybrid solid with one hexahedron per leaf of the 3D "
-                "octree (in the order of Octree3D.leaves()), vertices shared "
-                "between leaves at the same lattice position, and the cell "
-                "attributes of the leaves transferred to the polyhedra. The "
-                "mesh is non-conforming at level jumps (no hanging vertex in "
-                "the coarser cells, missing adjacencies): it is meant for "
-                "visualization and export" );
+                DOC( geode, convert_octree_into_hybrid_solid ) );
     }
 } // namespace geode

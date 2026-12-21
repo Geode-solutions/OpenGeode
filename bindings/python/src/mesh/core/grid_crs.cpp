@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/geometry/coordinate_system.hpp>
 
@@ -37,55 +39,53 @@ namespace
         const auto crs_name =
             absl::StrCat( "GridCoordinateReferenceSystem", dimension, "D" );
         pybind11::class_< CRS, pybind11::smart_holder >( module,
-            crs_name.c_str(),
-            "Coordinate reference system of a light regular grid: the grid "
-            "geometry (origin and directions) expressed in this reference "
-            "system" )
+            crs_name.c_str(), DOC( geode, GridCoordinateReferenceSystem ) )
             .def( pybind11::init< geode::CoordinateSystem< dimension > >(),
-                "Build a grid coordinate reference system from the coordinate "
-                "system (origin and directions) of the grid",
+                DOC( geode, GridCoordinateReferenceSystem,
+                    GridCoordinateReferenceSystem ),
                 pybind11::arg( "coordinate_system" ) )
             .def( "type_name", &CRS::type_name,
-                "Return the type of the coordinate reference system" )
+                DOC( geode, GridCoordinateReferenceSystem, type_name ) )
             .def_static( "type_name_static", &CRS::type_name_static,
-                "Return the type of the grid coordinate reference system" )
+                DOC( geode, GridCoordinateReferenceSystem, type_name_static ) )
             .def( "coordinate_system", &CRS::coordinate_system,
                 pybind11::return_value_policy::reference_internal,
-                "Return the grid coordinate system (origin and directions) "
-                "expressed in this coordinate reference system" );
+                DOC(
+                    geode, GridCoordinateReferenceSystem, coordinate_system ) );
 
         using Manager =
             geode::GridCoordinateReferenceSystemManager< dimension >;
         const auto manager_name = absl::StrCat(
             "GridCoordinateReferenceSystemManager", dimension, "D" );
         pybind11::class_< Manager >( module, manager_name.c_str(),
-            "Named grid coordinate reference systems of a light regular grid, "
-            "one of which is active" )
+            DOC( geode, GridCoordinateReferenceSystemManager ) )
             .def( "nb_coordinate_reference_systems",
                 &Manager::nb_coordinate_reference_systems,
-                "Return the number of registered coordinate reference systems" )
+                DOC( geode, GridCoordinateReferenceSystemManager,
+                    nb_coordinate_reference_systems ) )
             .def( "find_coordinate_reference_system",
                 &Manager::find_coordinate_reference_system,
                 pybind11::arg( "name" ),
                 pybind11::return_value_policy::reference_internal,
-                "Return the coordinate reference system with this name; raise "
-                "an error if there is none" )
+                DOC( geode, GridCoordinateReferenceSystemManager,
+                    find_coordinate_reference_system ) )
             .def( "active_coordinate_reference_system",
                 &Manager::active_coordinate_reference_system,
                 pybind11::return_value_policy::reference_internal,
-                "Return the active coordinate reference system; raise an error "
-                "if none is active" )
+                DOC( geode, GridCoordinateReferenceSystemManager,
+                    active_coordinate_reference_system ) )
             .def( "active_coordinate_reference_system_name",
                 &Manager::active_coordinate_reference_system_name,
-                "Return the name of the active coordinate reference system, "
-                "empty if none is active" )
+                DOC( geode, GridCoordinateReferenceSystemManager,
+                    active_coordinate_reference_system_name ) )
             .def( "coordinate_reference_system_names",
                 &Manager::coordinate_reference_system_names,
-                "Return the names of the registered coordinate reference "
-                "systems, in no particular order" )
+                DOC( geode, GridCoordinateReferenceSystemManager,
+                    coordinate_reference_system_names ) )
             .def( "coordinate_reference_system_exists",
                 &Manager::coordinate_reference_system_exists,
-                "Return True if a coordinate reference system has this name",
+                DOC( geode, GridCoordinateReferenceSystemManager,
+                    coordinate_reference_system_exists ),
                 pybind11::arg( "name" ) );
     }
 } // namespace

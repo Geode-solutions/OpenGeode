@@ -23,6 +23,8 @@
 
 #include "../../basic/factory.hpp"
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/vertex_set.hpp>
 #include <geode/mesh/io/vertex_set_input.hpp>
@@ -35,40 +37,32 @@ namespace geode
         module.def( "save_vertex_set", &save_vertex_set,
             pybind11::arg( "vertex_set" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Save the vertex set in the file, whose extension selects the "
-            "format, and return the list of the written files; raise an error "
-            "if the format is not supported" );
+            DOC( geode, save_vertex_set ) );
         module.def( "load_vertex_set",
             static_cast< std::vector< std::unique_ptr< VertexSet > > ( * )(
                 std::string_view ) >( &load_vertex_set ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Load the vertex set objects of the file, with the default data "
-            "structure, and return them as a list; raise an error if the file "
-            "cannot be read. A file can hold several objects: "
-            "load_one(objects, filename) returns the only one; "
-            "opengeode.load(VertexSet, filename) loads it directly" );
+            DOC( geode,
+                load_vertex_set__filename ) "\n\nopengeode.load(VertexSet, "
+                                            "filename) loads the only object "
+                                            "of the file directly" );
         module.def( "vertex_set_object_priority", &vertex_set_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the priority of the loader chosen for the file, used to "
-            "select the geode object type when several can load it; raise an "
-            "error if no loader handles the file" );
+            DOC( geode, vertex_set_object_priority ) );
         module.def( "is_vertex_set_loadable", &is_vertex_set_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return a Percentage of how well the file can be loaded as a "
-            "vertex set, 0 if it cannot" );
+            DOC( geode, is_vertex_set_loadable ) );
         module.def( "is_vertex_set_saveable", &is_vertex_set_saveable,
             pybind11::arg( "vertex_set" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return True if the vertex set can be saved in the file format "
-            "given by the filename" );
+            DOC( geode, is_vertex_set_saveable ) );
         module.def( "vertex_set_additional_files", &vertex_set_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the additional files used when loading the file; raise an "
-            "error if no loader handles the file" );
+            DOC( geode, vertex_set_additional_files ) );
         PYTHON_FACTORY_CLASS( VertexSetInputFactory );
         PYTHON_FACTORY_CLASS( VertexSetOutputFactory );
     }

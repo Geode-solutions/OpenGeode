@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/mesh/builder/tetrahedral_solid_builder.hpp>
@@ -32,20 +34,21 @@
         "TetrahedralSolidBuilder" + std::to_string( dimension ) + "D";         \
     pybind11::class_< TetrahedralSolidBuilder##dimension##D,                   \
         SolidMeshBuilder##dimension##D >( module, name##dimension.c_str(),     \
-        "Builder to modify a tetrahedral solid" )                              \
+        DOC( geode, TetrahedralSolidBuilder ) )                                \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &TetrahedralSolidBuilder##dimension##D::create ),              \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            "Return the builder to modify the tetrahedral solid, which keeps " \
-            "the mesh alive" )                                                 \
+            DOC( geode, TetrahedralSolidBuilder,                               \
+                create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "create_tetrahedron",                                            \
             geode::checked_builder< TetrahedralSolidBuilder##dimension##D,     \
                 SolidMesh< dimension > >( "create_tetrahedron",                \
                 &TetrahedralSolidBuilder##dimension##D::create_tetrahedron,    \
                 geode::VertexCheck{} ),                                        \
-            "Create a tetrahedron from its four vertices and return its "      \
-            "index. Raise IndexError if a vertex is not in [0, nb_vertices)",  \
+            DOC( geode, TetrahedralSolidBuilder,                               \
+                create_tetrahedron ) "\n\nRaise IndexError if a vertex is "    \
+                                     "not in [0, nb_vertices)",                \
             pybind11::arg( "vertices" ) )
 
 namespace geode

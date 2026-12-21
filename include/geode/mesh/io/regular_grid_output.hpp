@@ -40,10 +40,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a RegularGrid.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the regular grid in the file, whose extension selects the format,
+     * and return the list of the written files
      * @param[in] regular_grid RegularGrid to save.
      * @param[in] filename Path to the file where save the RegularGrid.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     template < index_t dimension >
     std::vector< std::string > save_regular_grid(
@@ -61,6 +63,10 @@ namespace geode
     };
     ALIAS_2D_AND_3D( RegularGridOutput );
 
+    /*!
+     * Return true if the regular grid can be saved in the file format given by
+     * the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_regular_grid_saveable(
         const RegularGrid< dimension >& regular_grid,

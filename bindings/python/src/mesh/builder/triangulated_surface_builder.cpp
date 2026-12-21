@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/mesh/builder/triangulated_surface_builder.hpp>
@@ -32,20 +34,21 @@
         "TriangulatedSurfaceBuilder" + std::to_string( dimension ) + "D";      \
     pybind11::class_< TriangulatedSurfaceBuilder##dimension##D,                \
         SurfaceMeshBuilder##dimension##D >( module, name##dimension.c_str(),   \
-        "Builder to modify a triangulated surface" )                           \
+        DOC( geode, TriangulatedSurfaceBuilder ) )                             \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &TriangulatedSurfaceBuilder##dimension##D::create ),           \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            "Return the builder to modify the triangulated surface, which "    \
-            "keeps the mesh alive" )                                           \
+            DOC( geode, TriangulatedSurfaceBuilder,                            \
+                create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "create_triangle",                                               \
             geode::checked_builder< TriangulatedSurfaceBuilder##dimension##D,  \
                 SurfaceMesh< dimension > >( "create_triangle",                 \
                 &TriangulatedSurfaceBuilder##dimension##D::create_triangle,    \
                 geode::VertexCheck{} ),                                        \
-            "Create a triangle from its three vertices and return its index. " \
-            "Raise IndexError if a vertex is not in [0, nb_vertices)",         \
+            DOC( geode, TriangulatedSurfaceBuilder,                            \
+                create_triangle ) "\n\nRaise IndexError if a vertex is not "   \
+                                  "in [0, nb_vertices)",                       \
             pybind11::arg( "vertices" ) )
 
 namespace geode

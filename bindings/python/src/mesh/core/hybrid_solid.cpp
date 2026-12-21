@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/hybrid_solid.hpp>
 
@@ -29,16 +31,15 @@
     const auto name##dimension =                                               \
         "HybridSolid" + std::to_string( dimension ) + "D";                     \
     pybind11::class_< HybridSolid##dimension##D, SolidMesh##dimension##D,      \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Solid mesh made of tetrahedra, hexahedra, prisms and pyramids" )      \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( geode, HybridSolid ) )           \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< HybridSolid##dimension##D > ( * )() >(        \
                 &HybridSolid##dimension##D::create ),                          \
-            "Create an empty hybrid solid with the default data structure" )   \
+            DOC( geode, HybridSolid, create__ ) )                              \
         .def( "clone", &HybridSolid##dimension##D::clone,                      \
-            "Return a copy of the hybrid solid, with the same data "           \
-            "structure, name and identifier" )
+            DOC( geode, HybridSolid, clone ) )
 
 namespace geode
 {

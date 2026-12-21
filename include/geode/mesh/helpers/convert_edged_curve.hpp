@@ -37,6 +37,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return a 2D edged curve built from the 3D one by removing the coordinate
+     * along the axis axis_to_remove
+     */
     [[nodiscard]] std::unique_ptr< EdgedCurve2D >
         opengeode_mesh_api convert_edged_curve3d_into_2d(
             const EdgedCurve3D& curve3d, local_index_t axis_to_remove );

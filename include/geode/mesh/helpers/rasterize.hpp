@@ -40,9 +40,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * Rasterize the segment in the grid cells. The segment may extend outside
-     * the grid: only its part inside the grid is rasterized, and the result is
-     * empty if the segment is fully outside.
+     * Return the indices of the cells of the grid crossed by the segment; only
+     * its part inside the grid is rasterized, and the result is empty if the
+     * segment is fully outside
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< typename Grid< dimension >::CellIndices >
@@ -50,9 +50,9 @@ namespace geode
             const Segment< dimension >& segment );
 
     /*!
-     * Conservatively rasterize the segment in the grid cells. The segment may
-     * extend outside the grid: only its part inside the grid is rasterized, and
-     * the result is empty if the segment is fully outside.
+     * Return the indices of all the cells of the grid touched by the segment;
+     * only its part inside the grid is rasterized, and the result is empty if
+     * the segment is fully outside
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< typename Grid< dimension >::CellIndices >
@@ -60,19 +60,27 @@ namespace geode
             const Segment< dimension >& segment );
 
     /*!
-     * Conservatively rasterize the triangle in the grid cells. The triangle
-     * may extend outside the grid: only its part inside the grid is
-     * rasterized, and the result is empty if the triangle is fully outside.
+     * Return the indices of all the cells of the grid touched by the triangle;
+     * only its part inside the grid is rasterized, and the result is empty if
+     * the triangle is fully outside
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< typename Grid< dimension >::CellIndices >
         conservative_rasterize_triangle( const Grid< dimension >& grid,
             const Triangle< dimension >& triangle );
 
+    /*!
+     * Return the indices of the cells of the 3D grid occupied by the
+     * tetrahedron
+     */
     [[nodiscard]] std::vector< typename Grid3D::CellIndices >
         opengeode_mesh_api rasterize_tetrahedron(
             const Grid3D& grid, const Tetrahedron& tetrahedron );
 
+    /*!
+     * Return the indices of the cells of the 3D grid covered by the closed
+     * triangulated surface, its interior included
+     */
     [[nodiscard]] std::vector< Grid3D::CellIndices >
         opengeode_mesh_api rasterize_closed_surface(
             const Grid3D& grid, const TriangulatedSurface3D& closed_surface );

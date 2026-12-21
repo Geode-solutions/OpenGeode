@@ -41,10 +41,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a LightRegularGrid.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the light regular grid in the file, whose extension selects the
+     * format, and return the list of the written files
      * @param[in] light_regular_grid LightRegularGrid to save.
      * @param[in] filename Path to the file where save the LightRegularGrid.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     template < index_t dimension >
     std::vector< std::string > save_light_regular_grid(
@@ -66,6 +68,10 @@ namespace geode
     };
     ALIAS_2D_AND_3D( LightRegularGridOutput );
 
+    /*!
+     * Return true if the light regular grid can be saved in the file format
+     * given by the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_light_regular_grid_saveable(
         const LightRegularGrid< dimension >& light_regular_grid,

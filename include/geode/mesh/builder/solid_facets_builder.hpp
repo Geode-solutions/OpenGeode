@@ -37,7 +37,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a SolidFacets
+     * Builder to modify the facets of a solid mesh
      */
     template < index_t dimension >
     class SolidFacetsBuilder
@@ -48,7 +48,9 @@ namespace geode
         SolidFacetsBuilder( SolidFacetsBuilder&& ) noexcept = default;
 
         /*!
-         * Delete all the isolated facets (not used as polyhedron facets)
+         * Delete the facets that are not used by any polyhedron and return the
+         * mapping from the old facet indices to the new ones, NO_ID for a
+         * deleted facet
          * @return the mapping between old facet indices to new ones.
          * Deleted facets new index is NO_ID
          */

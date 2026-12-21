@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/polyhedral_solid.hpp>
 
@@ -30,16 +32,14 @@
         "PolyhedralSolid" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< PolyhedralSolid##dimension##D, SolidMesh##dimension##D,  \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), "Solid mesh made of polyhedra" )      \
+        module, name##dimension.c_str(), DOC( geode, PolyhedralSolid ) )       \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< PolyhedralSolid##dimension##D > ( * )() >(    \
                 &PolyhedralSolid##dimension##D::create ),                      \
-            "Create an empty polyhedral solid with the default data "          \
-            "structure" )                                                      \
+            DOC( geode, PolyhedralSolid, create__ ) )                          \
         .def( "clone", &PolyhedralSolid##dimension##D::clone,                  \
-            "Return a copy of the polyhedral solid, with the same data "       \
-            "structure, name and identifier" )
+            DOC( geode, PolyhedralSolid, clone ) )
 
 namespace geode
 {

@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/geometry/coordinate_system.hpp>
 
@@ -44,10 +46,7 @@
         pybind11::arg( "new_coordinate_system_name" ),                         \
         pybind11::arg( "input" ), pybind11::arg( "output" ),                   \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Register and activate a coordinate reference system named "           \
-        "new_coordinate_system_name, whose points are the mesh points with "   \
-        "their first two coordinates converted from the input coordinate "     \
-        "system to the output one" )
+        DOC( geode, create_##mesh##_coordinate_system ) )
 
 namespace geode
 {

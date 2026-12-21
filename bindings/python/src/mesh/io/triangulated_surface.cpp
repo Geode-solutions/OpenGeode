@@ -25,6 +25,8 @@
 
 #include "../../basic/factory.hpp"
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/triangulated_surface.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
@@ -37,9 +39,7 @@
         &save_triangulated_surface< dimension >,                               \
         pybind11::arg( "triangulated_surface" ), pybind11::arg( "filename" ),  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Save the triangulated surface in the file, whose extension selects "  \
-        "the format, and return the list of the written files; raise an "      \
-        "error if the format is not supported" );                              \
+        DOC( geode, save_triangulated_surface ) );                             \
     const auto load##dimension =                                               \
         "load_triangulated_surface" + std::to_string( dimension ) + "D";       \
     module.def( load##dimension.c_str(),                                       \
@@ -48,45 +48,41 @@
             &load_triangulated_surface< dimension > ),                         \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Load the triangulated surface objects of the file, with the default " \
-        "data structure, and return them as a list; raise an error if the "    \
-        "file cannot be read. A file can hold several objects: "               \
-        "load_one(objects, filename) returns the only one; "                   \
-        "opengeode.load(TriangulatedSurface" #dimension                        \
-        "D, filename) loads it directly" );                                    \
+        DOC( geode,                                                            \
+            load_triangulated_surface__filename ) "\n\nopengeode.load("        \
+                                                  "TriangulatedSurfac"         \
+                                                  "e" #dimension               \
+                                                  "D, filename) loads the "    \
+                                                  "only object of the file "   \
+                                                  "directly" );                \
     const auto priority##dimension = "triangulated_surface_object_priority"    \
                                      + std::to_string( dimension ) + "D";      \
     module.def( priority##dimension.c_str(),                                   \
         &triangulated_surface_object_priority< dimension >,                    \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return the priority of the loader chosen for the file, used to "      \
-        "select the geode object type when several can load it; raise an "     \
-        "error if no loader handles the file" );                               \
+        DOC( geode, triangulated_surface_object_priority ) );                  \
     const auto loadable##dimension = "is_triangulated_surface_loadable"        \
                                      + std::to_string( dimension ) + "D";      \
     module.def( loadable##dimension.c_str(),                                   \
         &is_triangulated_surface_loadable< dimension >,                        \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return a Percentage of how well the file can be loaded as a "         \
-        "triangulated surface, 0 if it cannot" );                              \
+        DOC( geode, is_triangulated_surface_loadable ) );                      \
     const auto check##dimension = "triangulated_surface_additional_files"      \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &triangulated_surface_additional_files< dimension >,                   \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return the additional files used when loading the file; raise an "    \
-        "error if no loader handles the file" );                               \
+        DOC( geode, triangulated_surface_additional_files ) );                 \
     const auto saveable##dimension = "is_triangulated_surface_saveable"        \
                                      + std::to_string( dimension ) + "D";      \
     module.def( saveable##dimension.c_str(),                                   \
         &is_triangulated_surface_saveable< dimension >,                        \
         pybind11::arg( "triangulated_surface" ), pybind11::arg( "filename" ),  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return True if the triangulated surface can be saved in the file "    \
-        "format given by the filename" );                                      \
+        DOC( geode, is_triangulated_surface_saveable ) );                      \
     PYTHON_FACTORY_CLASS( TriangulatedSurfaceInputFactory##dimension##D );     \
     PYTHON_FACTORY_CLASS( TriangulatedSurfaceOutputFactory##dimension##D )
 

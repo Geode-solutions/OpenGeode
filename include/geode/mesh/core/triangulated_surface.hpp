@@ -37,8 +37,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class for Surface of arbitrary dimension made up with triangles
-     * only.
+     * Surface mesh made of triangles only
      */
     template < index_t dimension >
     class TriangulatedSurface : public SurfaceMesh< dimension >
@@ -50,7 +49,7 @@ namespace geode
         TriangulatedSurface( BITSERY );
 
         /*!
-         * Create a new TriangulatedSurface using default data structure.
+         * Create an empty triangulated surface with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< TriangulatedSurface< dimension > >
             create();
@@ -64,9 +63,16 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the triangulated surface, with the same data
+         * structure, name and identifier
+         */
         [[nodiscard]] std::unique_ptr< TriangulatedSurface< dimension > >
             clone() const;
 
+        /*!
+         * Return the geometric triangle of the given triangle of the mesh
+         */
         [[nodiscard]] Triangle< dimension > triangle(
             index_t triangle_id ) const;
 

@@ -39,6 +39,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Solid mesh made of tetrahedra only
+     */
     template < index_t dimension >
     class TetrahedralSolid : public SolidMesh< dimension >
     {
@@ -51,7 +54,7 @@ namespace geode
         TetrahedralSolid( BITSERY );
 
         /*!
-         * Create a new TetrahedralSolid using default data structure.
+         * Create an empty tetrahedral solid with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< TetrahedralSolid< dimension > >
             create();
@@ -65,6 +68,10 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the tetrahedral solid, with the same data structure,
+         * name and identifier
+         */
         [[nodiscard]] std::unique_ptr< TetrahedralSolid< dimension > >
             clone() const;
 
@@ -140,12 +147,14 @@ namespace geode
                 const std::array< index_t, 2 >& edge_vertices ) const;
 
         /*!
-         * Return a geometrical Tetra from an element of the mesh.
+         * Return the geometric tetrahedron of the given tetrahedron of the
+         * mesh
          */
         [[nodiscard]] Tetrahedron tetrahedron( index_t tetrahedron_id ) const;
 
         /*!
-         * Return a geometrical Triangle from a tetrahedron facet of the mesh.
+         * Return the geometric triangle of the given tetrahedron facet of the
+         * mesh
          */
         [[nodiscard]] Triangle< dimension > triangle(
             const PolyhedronFacet& facet ) const;

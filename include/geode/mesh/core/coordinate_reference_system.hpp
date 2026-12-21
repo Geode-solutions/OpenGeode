@@ -41,6 +41,10 @@ namespace geode
 
     using CRSType = NamedType< std::string, CRSTag >;
 
+    /*!
+     * Coordinate reference system of a mesh: it gives the coordinates of the
+     * mesh vertices
+     */
     template < index_t dimension >
     class CoordinateReferenceSystem
     {
@@ -49,6 +53,9 @@ namespace geode
     public:
         virtual ~CoordinateReferenceSystem() = default;
 
+        /*!
+         * Return the type of the coordinate reference system
+         */
         [[nodiscard]] virtual CRSType type_name() const = 0;
 
         [[nodiscard]] virtual const Point< dimension >& point(

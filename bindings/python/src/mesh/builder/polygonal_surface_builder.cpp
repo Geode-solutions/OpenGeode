@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/builder/polygonal_surface_builder.hpp>
 #include <geode/mesh/core/polygonal_surface.hpp>
@@ -31,13 +33,13 @@
         "PolygonalSurfaceBuilder" + std::to_string( dimension ) + "D";         \
     pybind11::class_< PolygonalSurfaceBuilder##dimension##D,                   \
         SurfaceMeshBuilder##dimension##D >( module, name##dimension.c_str(),   \
-        "Builder to modify a polygonal surface" )                              \
+        DOC( geode, PolygonalSurfaceBuilder ) )                                \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &PolygonalSurfaceBuilder##dimension##D::create ),              \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            "Return the builder to modify the polygonal surface, which keeps " \
-            "the mesh alive" )
+            DOC( geode, PolygonalSurfaceBuilder,                               \
+                create ) "\n\nThe builder keeps the mesh alive" )
 
 namespace geode
 {

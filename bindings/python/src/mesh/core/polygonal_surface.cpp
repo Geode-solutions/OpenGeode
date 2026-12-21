@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/polygonal_surface.hpp>
 
@@ -29,18 +31,15 @@
     const auto name##dimension =                                               \
         "PolygonalSurface" + std::to_string( dimension ) + "D";                \
     pybind11::class_< PolygonalSurface##dimension##D,                          \
-        SurfaceMesh##dimension##D, pybind11::smart_holder >( module,           \
-        name##dimension.c_str(),                                               \
-        "Surface mesh made of polygons (triangles, quads, ...)" )              \
+        SurfaceMesh##dimension##D, pybind11::smart_holder >(                   \
+        module, name##dimension.c_str(), DOC( geode, PolygonalSurface ) )      \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< PolygonalSurface##dimension##D > ( * )() >(   \
                 &PolygonalSurface##dimension##D::create ),                     \
-            "Create an empty polygonal surface with the default data "         \
-            "structure" )                                                      \
+            DOC( geode, PolygonalSurface, create__ ) )                         \
         .def( "clone", &PolygonalSurface##dimension##D::clone,                 \
-            "Return a copy of the polygonal surface, with the same data "      \
-            "structure, name and identifier" )
+            DOC( geode, PolygonalSurface, clone ) )
 
 namespace geode
 {

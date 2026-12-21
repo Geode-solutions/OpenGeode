@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/geometry/basic_objects/triangle.hpp>
@@ -31,25 +33,23 @@
     const auto name##dimension =                                               \
         "TriangulatedSurface" + std::to_string( dimension ) + "D";             \
     pybind11::class_< TriangulatedSurface##dimension##D,                       \
-        SurfaceMesh##dimension##D, pybind11::smart_holder >( module,           \
-        name##dimension.c_str(), "Surface mesh made of triangles only" )       \
+        SurfaceMesh##dimension##D, pybind11::smart_holder >(                   \
+        module, name##dimension.c_str(), DOC( geode, TriangulatedSurface ) )   \
         .def_static( "create",                                                 \
             static_cast< std::unique_ptr<                                      \
                 TriangulatedSurface##dimension##D > ( * )() >(                 \
                 &TriangulatedSurface##dimension##D::create ),                  \
-            "Create an empty triangulated surface with the default data "      \
-            "structure" )                                                      \
+            DOC( geode, TriangulatedSurface, create__ ) )                      \
         .def( "clone", &TriangulatedSurface##dimension##D::clone,              \
-            "Return a copy of the triangulated surface, with the same data "   \
-            "structure, name and identifier" )                                 \
+            DOC( geode, TriangulatedSurface, clone ) )                         \
         .def( "triangle",                                                      \
             geode::checked_snapshot( "triangle",                               \
                 &TriangulatedSurface##dimension##D::triangle,                  \
                 geode::PolygonCheck{} ),                                       \
             pybind11::arg( "triangle_id" ),                                    \
-            "Return the geometric triangle of the given triangle of the "      \
-            "mesh, built from copies of the triangle points: later changes "   \
-            "of the mesh do not modify it" )
+            DOC( geode, TriangulatedSurface,                                   \
+                triangle ) ", built from copies of the triangle points: "      \
+                           "later changes of the mesh do not modify it" )
 
 namespace geode
 {

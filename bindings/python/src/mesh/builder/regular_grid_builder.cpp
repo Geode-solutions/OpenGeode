@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/geometry/vector.hpp>
 
@@ -34,21 +36,21 @@
     const auto name##dimension =                                               \
         "RegularGridBuilder" + std::to_string( dimension ) + "D";              \
     pybind11::class_< RegularGridBuilder##dimension##D,                        \
-        Base##Builder##dimension##D >( module, name##dimension.c_str(),        \
-        "Builder to initialize and modify a regular grid" )                    \
+        Base##Builder##dimension##D >(                                         \
+        module, name##dimension.c_str(), DOC( geode, RegularGridBuilder ) )    \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &RegularGridBuilder##dimension##D::create ),                   \
             pybind11::arg( "grid" ), pybind11::keep_alive< 0, 1 >(),           \
-            "Return the builder to modify the regular grid, which keeps the "  \
-            "grid alive" )                                                     \
+            DOC( geode, RegularGridBuilder,                                    \
+                create ) "\n\nThe builder keeps the grid alive" )              \
         .def( "initialize_grid",                                               \
             static_cast< void ( RegularGridBuilder##dimension##D::* )(         \
                 const Point##dimension##D&, std::array< index_t, dimension >,  \
                 std::array< double, dimension > ) >(                           \
                 &RegularGridBuilder##dimension##D::initialize_grid ),          \
-            "Create the vertices and the cells of the grid from its origin, "  \
-            "the number of cells and the cell length in each direction",       \
+            DOC( geode, RegularGridBuilder,                                    \
+                initialize_grid__origin_cells_number_cells_length ),           \
             pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),        \
             pybind11::arg( "cells_length" ) )                                  \
         .def( "initialize_cartesian_grid",                                     \
@@ -56,9 +58,8 @@
                 const Point##dimension##D&, std::array< index_t, dimension >,  \
                 double ) >(                                                    \
                 &RegularGridBuilder##dimension##D::initialize_grid ),          \
-            "Create the vertices and the cells of the grid from its origin, "  \
-            "the number of cells in each direction and one cell length "       \
-            "shared by all the directions",                                    \
+            DOC( geode, RegularGridBuilder,                                    \
+                initialize_grid__origin_cells_number_cells_length ),           \
             pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),        \
             pybind11::arg( "cells_length" ) )                                  \
         .def( "initialize_grid_with_directions",                               \
@@ -66,15 +67,13 @@
                 Point##dimension##D, std::array< index_t, dimension >,         \
                 std::array< Vector##dimension##D, dimension > ) >(             \
                 &RegularGridBuilder##dimension##D::initialize_grid ),          \
-            "Create the vertices and the cells of the grid from its origin, "  \
-            "the number of cells in each direction and the vector of a cell "  \
-            "along each direction",                                            \
+            DOC( geode, RegularGridBuilder,                                    \
+                initialize_grid__origin_cells_number_cell_directions ),        \
             pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),        \
             pybind11::arg( "cell_directions" ) )                               \
         .def( "update_origin",                                                 \
             &RegularGridBuilder##dimension##D::update_origin,                  \
-            "Move the grid so that its origin is the given point, updating "   \
-            "its vertices",                                                    \
+            DOC( geode, RegularGridBuilder, update_origin ),                   \
             pybind11::arg( "origin" ) )
 
 namespace geode

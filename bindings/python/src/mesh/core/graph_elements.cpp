@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/basic/attribute_manager.hpp>
 
@@ -32,28 +34,26 @@ namespace geode
     void define_graph_elements( pybind11::module& module )
     {
         auto edge_vertex = define_string_representation(
-            pybind11::class_< EdgeVertex >( module, "EdgeVertex",
-                "Endpoint of a graph edge: the edge index and the endpoint "
-                "(0 or 1)" ),
+            pybind11::class_< EdgeVertex >(
+                module, "EdgeVertex", DOC( geode, EdgeVertex ) ),
             []( const EdgeVertex& value ) {
                 return python_call_repr( "EdgeVertex",
                     { "edge_id=" + python_repr( value.edge_id ),
                         "vertex_id=" + python_repr( value.vertex_id ) } );
             } );
         edge_vertex
-            .def( pybind11::init<>(),
-                "Build an edge endpoint with invalid indices (NO_ID, NO_LID)" )
+            .def( pybind11::init<>(), DOC( geode, EdgeVertex, EdgeVertex__ ) )
             .def( pybind11::init< index_t, index_t >(),
                 pybind11::arg( "edge_id" ), pybind11::arg( "vertex_id" ),
-                "Build the endpoint vertex_id (0 or 1) of the edge edge_id" )
+                DOC( geode, EdgeVertex, EdgeVertex__edge_id_in_vertex_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__", []( const EdgeVertex& value ) {
                 return absl::HashOf( value.edge_id, value.vertex_id );
             } );
-        def_readwrite_named(
-            edge_vertex, "edge_id", &EdgeVertex::edge_id, "Index of the edge" );
+        def_readwrite_named( edge_vertex, "edge_id", &EdgeVertex::edge_id,
+            DOC( geode, EdgeVertex, edge_id ) );
         def_readwrite_named( edge_vertex, "vertex_id", &EdgeVertex::vertex_id,
-            "Endpoint of the edge (0 or 1)" );
+            DOC( geode, EdgeVertex, vertex_id ) );
     }
 } // namespace geode

@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/geometry/point.hpp>
@@ -34,8 +36,7 @@
                                  + std::to_string( dimension ) + "D";          \
     pybind11::class_< CoordinateReferenceSystemManagers##dimension##D,         \
         pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Coordinate reference system managers of a mesh, one per dimension "   \
-        "(1D, 2D, 3D): the main one has the dimension of the mesh" )           \
+        DOC( geode, CoordinateReferenceSystemManagers ) )                      \
         .def( "coordinate_reference_system_manager1D",                         \
             static_cast< const CoordinateReferenceSystemManager1D& (           \
                 CoordinateReferenceSystemManagers##dimension##D::*) ()         \
@@ -43,7 +44,8 @@
                 &CoordinateReferenceSystemManagers##dimension##D::             \
                     coordinate_reference_system_manager1D ),                   \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the 1D coordinate reference system manager" )              \
+            DOC( geode, CoordinateReferenceSystemManagers,                     \
+                coordinate_reference_system_manager1D ) )                      \
         .def( "coordinate_reference_system_manager2D",                         \
             static_cast< const CoordinateReferenceSystemManager2D& (           \
                 CoordinateReferenceSystemManagers##dimension##D::*) ()         \
@@ -51,7 +53,8 @@
                 &CoordinateReferenceSystemManagers##dimension##D::             \
                     coordinate_reference_system_manager2D ),                   \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the 2D coordinate reference system manager" )              \
+            DOC( geode, CoordinateReferenceSystemManagers,                     \
+                coordinate_reference_system_manager2D ) )                      \
         .def( "coordinate_reference_system_manager3D",                         \
             static_cast< const CoordinateReferenceSystemManager3D& (           \
                 CoordinateReferenceSystemManagers##dimension##D::*) ()         \
@@ -59,7 +62,8 @@
                 &CoordinateReferenceSystemManagers##dimension##D::             \
                     coordinate_reference_system_manager3D ),                   \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the 3D coordinate reference system manager" )              \
+            DOC( geode, CoordinateReferenceSystemManagers,                     \
+                coordinate_reference_system_manager3D ) )                      \
         .def( "main_coordinate_reference_system_manager",                      \
             static_cast<                                                       \
                 const CoordinateReferenceSystemManager##dimension##D& (        \
@@ -68,8 +72,8 @@
                 &CoordinateReferenceSystemManagers##dimension##D::             \
                     main_coordinate_reference_system_manager ),                \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the coordinate reference system manager with the "         \
-            "dimension of the mesh" )                                          \
+            DOC( geode, CoordinateReferenceSystemManagers,                     \
+                main_coordinate_reference_system_manager ) )                   \
         .def(                                                                  \
             "point",                                                           \
             []( const CoordinateReferenceSystemManagers##dimension##D&         \

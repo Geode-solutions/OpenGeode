@@ -42,7 +42,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a VertexSet
+     * Builder to modify a vertex set
      */
     class opengeode_mesh_api VertexSetBuilder : public IdentifierBuilder
     {
@@ -55,28 +55,30 @@ namespace geode
         virtual ~VertexSetBuilder() = default;
 
         /*!
-         * Create the builder associated with a VertexSet.
+         * Return the builder to modify the vertex set
          * @param[in] mesh The VertexSet to build/modify
          */
         [[nodiscard]] static std::unique_ptr< VertexSetBuilder > create(
             VertexSet& mesh );
 
         /*!
-         * Create a new vertex.
+         * Create a vertex and return its index
          * @return the index of the created vertex
          */
         index_t create_vertex();
 
         /*!
-         * Create a set of vertices.
+         * Create several vertices and return the index of the first one
          * @param[in] nb Number of vertices to create.
          * @return the index of the first created vertex
          */
         index_t create_vertices( index_t nb );
 
         /*!
-         * Delete a set of vertices.
-         * @param[in] to_delete Vector of size vertex_set_.nb_vertices(). If
+         * Delete the vertices whose flag is true and return the mapping from
+         * the old vertex indices to the new ones, NO_ID for a deleted vertex;
+         * to_delete has one flag per vertex
+         * @param[in] to_delete Vector of size nb_vertices(). If
          * to_delete[i] is true the vertex of index i is deleted, else it is
          * kept.
          * @return the mapping between old vertex indices to new ones.
@@ -86,12 +88,15 @@ namespace geode
             const std::vector< bool >& to_delete );
 
         /*!
-         * Permute vertices to match the given order.
-         * @param[in] permutation Vector of size vertex_set_.nb_vertices().
+         * Reorder the vertices so that the vertex at position i is the old
+         * vertex permutation[i], and return the mapping from the old vertex
+         * indices to the new ones
+         * @param[in] permutation Vector of size nb_vertices().
          * permutation[new_index] is the old index of the vertex that is moved
-         * to new_index. It must be a permutation of the indices, otherwise an
-         * OpenGeodeException of type data is thrown.
-         * @return  the mapping between old vertex indices to new ones.
+         * to new_index. It must be a permutation of the indices.
+         * @return the mapping between old vertex indices to new ones.
+         * @exception OpenGeodeException if a value of permutation is out of
+         * range or duplicated (data error); the mesh is then left unchanged
          */
         std::vector< index_t > permute_vertices(
             absl::Span< const index_t > permutation );

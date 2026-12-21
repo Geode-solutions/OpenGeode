@@ -55,12 +55,19 @@ namespace geode
 namespace geode
 {
     /*!
-     * This struct represents a local vertex in a polyhedron
+     * Local vertex of a polyhedron: the polyhedron index and the index of the
+     * vertex in the polyhedron
      */
     struct opengeode_mesh_api PolyhedronVertex
     {
+        /*!
+         * Build a polyhedron vertex with invalid indices (NO_ID, NO_LID)
+         */
         PolyhedronVertex() = default;
         explicit PolyhedronVertex( const PolyhedronFacet& facet );
+        /*!
+         * Build the local vertex vertex_id of the polyhedron polyhedron_id
+         */
         PolyhedronVertex( index_t polyhedron_id_in, local_index_t vertex_id_in )
             : polyhedron_id( polyhedron_id_in ), vertex_id( vertex_id_in )
         {
@@ -96,17 +103,30 @@ namespace geode
                 std::move( h ), value.polyhedron_id, value.vertex_id );
         }
 
+        /*!
+         * Index of the polyhedron
+         */
         index_t polyhedron_id{ NO_ID };
+        /*!
+         * Index of the vertex in the polyhedron
+         */
         local_index_t vertex_id{ NO_LID };
     };
 
     /*!
-     * This struct represents a facet in a polyhedron
+     * Local facet of a polyhedron: the polyhedron index and the index of the
+     * facet in the polyhedron
      */
     struct opengeode_mesh_api PolyhedronFacet
     {
+        /*!
+         * Build a polyhedron facet with invalid indices (NO_ID, NO_LID)
+         */
         PolyhedronFacet() = default;
         explicit PolyhedronFacet( const PolyhedronVertex& vertex );
+        /*!
+         * Build the local facet facet_id of the polyhedron polyhedron_id
+         */
         PolyhedronFacet( index_t polyhedron_id_in, local_index_t facet_id_in )
             : polyhedron_id( polyhedron_id_in ), facet_id( facet_id_in )
         {
@@ -142,13 +162,29 @@ namespace geode
                 std::move( h ), value.polyhedron_id, value.facet_id );
         }
 
+        /*!
+         * Index of the polyhedron
+         */
         index_t polyhedron_id{ NO_ID };
+        /*!
+         * Index of the facet in the polyhedron
+         */
         local_index_t facet_id{ NO_LID };
     };
 
+    /*!
+     * Local vertex of a polyhedron facet: the polyhedron facet and the index of
+     * the vertex in the facet
+     */
     struct opengeode_mesh_api PolyhedronFacetVertex
     {
+        /*!
+         * Build a polyhedron facet vertex with invalid indices
+         */
         PolyhedronFacetVertex() = default;
+        /*!
+         * Build the local vertex vertex_id of the polyhedron facet
+         */
         PolyhedronFacetVertex(
             PolyhedronFacet facet, local_index_t vertex_id_in )
             : polyhedron_facet( std::move( facet ) ), vertex_id( vertex_id_in )
@@ -188,13 +224,29 @@ namespace geode
                 std::move( h ), value.polyhedron_facet, value.vertex_id );
         }
 
+        /*!
+         * Polyhedron facet containing the vertex
+         */
         PolyhedronFacet polyhedron_facet;
+        /*!
+         * Index of the vertex in the facet
+         */
         local_index_t vertex_id{ NO_LID };
     };
 
+    /*!
+     * Local edge of a polyhedron facet: the polyhedron facet and the index of
+     * the edge in the facet
+     */
     struct opengeode_mesh_api PolyhedronFacetEdge
     {
+        /*!
+         * Build a polyhedron facet edge with invalid indices
+         */
         PolyhedronFacetEdge() = default;
+        /*!
+         * Build the local edge edge_id of the polyhedron facet
+         */
         PolyhedronFacetEdge( PolyhedronFacet facet, local_index_t edge_id_in )
             : polyhedron_facet( std::move( facet ) ), edge_id( edge_id_in )
         {
@@ -231,7 +283,13 @@ namespace geode
                 std::move( h ), value.polyhedron_facet, value.edge_id );
         }
 
+        /*!
+         * Polyhedron facet containing the edge
+         */
         PolyhedronFacet polyhedron_facet;
+        /*!
+         * Index of the edge in the facet
+         */
         local_index_t edge_id{ NO_LID };
     };
 
@@ -262,8 +320,7 @@ namespace geode
     using PolyhedraAroundFacet = absl::InlinedVector< PolyhedronFacet, 2 >;
 
     /*!
-     * This class represents a 3D Solid made up with polyhedra and provides mesh
-     * functionnalities.
+     * Solid made of polyhedra whose vertices have coordinates
      */
     template < index_t dimension >
     class SolidMesh : public VertexSet,
@@ -283,7 +340,7 @@ namespace geode
         ~SolidMesh();
 
         /*!
-         * Create a new SolidMesh using default data structure.
+         * Create an empty solid mesh with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< SolidMesh< dimension > > create();
 
@@ -294,39 +351,46 @@ namespace geode
         [[nodiscard]] static std::unique_ptr< SolidMesh< dimension > > create(
             const MeshImpl& impl );
 
+        /*!
+         * Return a copy of the solid mesh, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< SolidMesh< dimension > > clone() const;
+        /*!
+         * Return the number of polyhedra
+         */
         index_t nb_polyhedra() const;
 
         [[nodiscard]] bool is_vertex_isolated( index_t vertex_id ) const;
 
         /*!
-         * Return the number of vertices in a polyhedron.
+         * Return the number of vertices of the polyhedron
          */
         [[nodiscard]] local_index_t nb_polyhedron_vertices(
             index_t polyhedron_id ) const;
 
         /*!
-         * Return the number of facets in a polyhedron.
+         * Return the number of facets of the polyhedron
          */
         [[nodiscard]] local_index_t nb_polyhedron_facets(
             index_t polyhedron_id ) const;
 
         /*!
-         * Return the number of vertices in polyhedron facet.
+         * Return the number of vertices of the polyhedron facet
          * @param[in] polyhedron_facet Local index of the facet in polyhedron.
          */
         [[nodiscard]] local_index_t nb_polyhedron_facet_vertices(
             const PolyhedronFacet& polyhedron_facet ) const;
 
         /*!
-         * Return the index in the mesh of a local vertex in a polyhedron.
+         * Return the index in the mesh of a local vertex of a polyhedron
          * @param[in] polyhedron_vertex Local index of vertex in polyhedron.
          */
         [[nodiscard]] index_t polyhedron_vertex(
             const PolyhedronVertex& polyhedron_vertex ) const;
 
         /*!
-         * Return all the indices in the mesh of polyhedron vertices.
+         * Return the indices in the mesh of all the vertices of the polyhedron
          * @param[in] polyhedron_id Index of polyhedron.
          */
         [[nodiscard]] PolyhedronVertices polyhedron_vertices(
@@ -343,7 +407,7 @@ namespace geode
             index_t polyhedron_id, index_t vertex_id ) const;
 
         /*!
-         * Return the index in the mesh of a given polyhedron facet vertex.
+         * Return the index in the mesh of a local vertex of a polyhedron facet
          * @param[in] polyhedron_facet_vertex Local index of the vertex in the
          * facet of a polyhedron.
          */
@@ -381,6 +445,10 @@ namespace geode
                 PolyhedronFacetVertices polyhedron_facet_vertices,
                 index_t polyhedron_id ) const;
 
+        /*!
+         * Return the indices in the mesh of all the vertices of the polyhedron
+         * facet
+         */
         [[nodiscard]] PolyhedronFacetVertices polyhedron_facet_vertices(
             const PolyhedronFacet& polyhedron_facet ) const;
 
@@ -394,7 +462,8 @@ namespace geode
             const PolyhedronVertex& polyhedron_vertex ) const;
 
         /*!
-         * Return the index of the polyhedron adjacent through a facet.
+         * Return the index of the polyhedron adjacent through the facet, or
+         * std::nullopt if there is none
          * @param[in] polyhedron_facet Local index of facet in polyhedron.
          * @return the index of the adjacent polyhedron if it exists.
          */
@@ -402,8 +471,8 @@ namespace geode
             const PolyhedronFacet& polyhedron_facet ) const;
 
         /*!
-         * Return the index of the facet of the adjacent polyhedron through
-         * which polyhedra are adjacent.
+         * Return the facet of the adjacent polyhedron through which the
+         * polyhedra are adjacent, or std::nullopt if there is none
          * @param[in] polyhedron_facet Local index of facet in polyhedron.
          * @return the index of the adjacent polyhedron facet if it exists.
          */
@@ -412,8 +481,8 @@ namespace geode
                 const PolyhedronFacet& polyhedron_facet ) const;
 
         /*!
-         * Return true if the facet is on border, i.e. if the polyhedron has no
-         * adjacent through the specified facet.
+         * Return true if the polyhedron has no adjacent polyhedron through the
+         * facet
          * @param[in] polyhedron_facet Local index of facet in polyhedron.
          */
         [[nodiscard]] bool is_polyhedron_facet_on_border(
@@ -436,42 +505,42 @@ namespace geode
             const std::array< index_t, 2 >& edge_vertices ) const;
 
         /*!
-         * Return all the facets of a polyhedron that are on border
+         * Return the facets of the polyhedron that are on the border
          * @param[in] polyhedron_id Index of a polyhedron
          */
         [[nodiscard]] PolyhedronFacetsOnBorder polyhedron_facets_on_border(
             index_t polyhedron_id ) const;
 
         /*!
-         * Return the length of a given edge.
+         * Return the length of the edge between the two given vertices
          * @param[in] edge_vertices Indices of edge vertices.
          */
         [[nodiscard]] double edge_length(
             const std::array< index_t, 2 >& edge_vertices ) const;
 
         /*!
-         * Return the barycenter of a polyhedron
+         * Return the barycenter of the polyhedron
          * @param[in] polyhedron_id Index of a polyhedron
          */
         [[nodiscard]] Point< dimension > polyhedron_barycenter(
             index_t polyhedron_id ) const;
 
         /*!
-         * Return the barycenter coordinates of a given facet.
+         * Return the barycenter of the facet defined by the given vertices
          * @param[in] facet_vertices Vertex indices of the facet.
          */
         [[nodiscard]] Point< dimension > facet_barycenter(
             const PolyhedronFacetVertices& facet_vertices ) const;
 
         /*!
-         * Return the coordinates of the barycenter of a given edge.
+         * Return the barycenter of the edge between the two given vertices
          * @param[in] edge_vertices Indices of edge vertices.
          */
         [[nodiscard]] Point< dimension > edge_barycenter(
             const std::array< index_t, 2 >& edge_vertices ) const;
 
         /*!
-         * Return the volume of a given polyhedron.
+         * Return the volume of the polyhedron
          * @param[in] polyhedron_id Index of a polyhedron.
          */
         [[nodiscard]] double polyhedron_volume( index_t polyhedron_id ) const;
@@ -484,8 +553,8 @@ namespace geode
             const PolyhedronFacet& polyhedron_facet ) const;
 
         /*!
-         * Return the normal of a given PolyhedronFacet (in the geode
-         * convention, it is oriented towards the inside of the polyhedron).
+         * Return the normal of the polyhedron facet, oriented towards the
+         * inside of the polyhedron, or std::nullopt if the facet is degenerated
          * @param[in] polyhedron_facet Local index of facet in polyhedron.
          */
         [[nodiscard]] std::optional< Vector3D > polyhedron_facet_normal(
@@ -499,13 +568,15 @@ namespace geode
             index_t polyhedron_id ) const;
 
         /*!
-         * Returns the vertices linked by an edge to the given mesh vertex.
+         * Return the vertices linked to the vertex by a polyhedron edge; the
+         * polyhedron adjacencies must be computed
          */
         [[nodiscard]] virtual VerticesAroundVertex vertices_around_vertex(
             index_t vertex_id ) const;
 
         /*!
-         * Get all the polyhedra with one of the vertices matching given vertex.
+         * Return all the polyhedron vertices located at the vertex; the
+         * polyhedron adjacencies must be computed
          * @param[in] vertex_id Index of the vertex.
          * @pre This function needs that polyhedron adjacencies are computed
          */
@@ -513,8 +584,8 @@ namespace geode
             index_t vertex_id ) const;
 
         /*!
-         * Get all the polyhedra with one of the vertices matching given
-         * polyhedron vertex.
+         * Return all the polyhedron vertices located at the vertex of the given
+         * polyhedron vertex; the polyhedron adjacencies must be computed
          * @param[in] polyhedron_vertex Local index of vertex in polyhedron.
          * @pre This function needs that polyhedron adjacencies are computed
          */
@@ -522,8 +593,8 @@ namespace geode
             const PolyhedronVertex& polyhedron_vertex ) const;
 
         /*!
-         * Return true if at least one of the polyhedron facets around the
-         * vertex is on border.
+         * Return true if a polyhedron facet around the vertex is on the border;
+         * the polyhedron adjacencies must be computed
          * @param[in] vertex_id Index of the vertex.
          * @pre This function needs that polyhedron adjacencies are computed
          */
@@ -548,7 +619,8 @@ namespace geode
             index_t first_polyhedron ) const;
 
         /*!
-         * Get all the polyhedra with both edge vertices.
+         * Return the indices of all the polyhedra that contain both vertices of
+         * the edge; the polyhedron adjacencies must be computed
          * @param[in] vertices Indices of edge vertices.
          * @pre This function needs that polyhedron adjacencies are computed
          */
@@ -572,7 +644,12 @@ namespace geode
             const std::array< index_t, 2 >& vertices ) const;
 
         /*!
-         * Get all the polyhedra with both edge vertices.
+         * Return the indices of all the polyhedra that contain both vertices of
+         * the edge, starting the search from the polyhedron first_polyhedron,
+         * which must contain the edge: the result always contains
+         * first_polyhedron, even if it does not contain the edge (no polyhedron
+         * is then reliably found around the edge); the polyhedron adjacencies
+         * must be computed
          * @param[in] vertices Indices of edge vertices.
          * @param[in] first_polyhedron One polyhedron index to begin research.
          * @pre This function needs that polyhedron adjacencies are computed
@@ -582,53 +659,85 @@ namespace geode
             index_t first_polyhedron ) const;
 
         /*!
-         * Return all polyhedra facets made with the given facet vertices.
+         * Return all the polyhedron facets made of the given vertices; the
+         * polyhedron adjacencies must be computed
          * @param[in] facet_vertices Vertex indices of the facet.
          */
         [[nodiscard]] PolyhedraAroundFacet polyhedra_from_facet_vertices(
             PolyhedronFacetVertices facet_vertices ) const;
 
         /*!
-         * Get the local indices in the polyhedra of both edge vertices.
+         * Return the local indices in the polyhedron of the two given vertices,
+         * NO_LID for a vertex that is not in the polyhedron
          * @param[in] polyhedron_id Index of polyhedron.
          * @param[in] edge_vertices Global indices of the two edge vertices.
-         * @details If the vertices are not in the polyhedron, NO_LID is
-         * returned.
          */
         [[nodiscard]] std::array< local_index_t, 2 >
             edge_vertices_in_polyhedron( index_t polyhedron_id,
                 const std::array< index_t, 2 >& edge_vertices ) const;
 
+        /*!
+         * Return true if the edges of the solid are enabled
+         */
         [[nodiscard]] bool are_edges_enabled() const;
 
+        /*!
+         * Compute and enable the edges of the solid, which are then available
+         * through edges()
+         */
         void enable_edges() const;
 
+        /*!
+         * Disable the edges of the solid and free them
+         */
         void disable_edges() const;
 
+        /*!
+         * Return the edges of the solid
+         * @exception OpenGeodeException if they are not enabled
+         */
         [[nodiscard]] const SolidEdges< dimension >& edges() const;
 
+        /*!
+         * Return true if the facets of the solid are enabled
+         */
         [[nodiscard]] bool are_facets_enabled() const;
 
+        /*!
+         * Compute and enable the facets of the solid, which are then available
+         * through facets()
+         */
         void enable_facets() const;
 
+        /*!
+         * Disable the facets of the solid and free them
+         */
         void disable_facets() const;
 
+        /*!
+         * Return the facets of the solid
+         * @exception OpenGeodeException if they are not enabled
+         */
         [[nodiscard]] const SolidFacets< dimension >& facets() const;
 
         /*!
-         * Access to the manager of attributes associated with polyhedra.
+         * Return the manager of the attributes associated with the polyhedra
          */
         [[nodiscard]] AttributeManager& polyhedron_attribute_manager() const;
 
+        /*!
+         * Return the manager of the textures of the solid mesh
+         */
         [[nodiscard]] TextureManager3D texture_manager() const;
 
         /*!
-         * Compute the bounding box from mesh vertices
+         * Return the bounding box of the vertices of the solid mesh
          */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
 
         /*!
-         * Return one polyhedron with one of the vertices matching given vertex.
+         * Return one polyhedron vertex located at the vertex, or std::nullopt
+         * if no polyhedron uses it
          * @param[in] vertex_id Index of the vertex.
          */
         [[nodiscard]] std::optional< PolyhedronVertex >

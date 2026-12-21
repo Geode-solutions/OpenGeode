@@ -39,21 +39,22 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for creating and computing the euclidean distance
-     * map from rasterized objects.
-     * It computes the exact euclidean distance map.
+     * Compute the exact euclidean distance, in the units of the grid, from
+     * every cell of the grid to the nearest cell of grid_cell_ids, store it in
+     * a new cell attribute named distance_map_name and return the attribute;
+     * cells keep the maximum double value if grid_cell_ids is empty
      *
      * @param[in] grid Regular grid on which the euclidean distance map is
      * computed.
      * @param[in] grid_cell_ids Rasterization of every objects from which the
      * distance will be computed.
      * @param[in] distance_map_name Name of the attribute to store the map on
-     * the \param grid.
-     * @exception OpenGeodeException if the attribute named \param
-     * distance_map_name cannot be accessed.
+     * the grid.
+     * @exception OpenGeodeException if the attribute named distance_map_name
+     * cannot be accessed.
      * @return the created attribute. Its no_value is
-     * std::numeric_limits< double >::max(): when \param grid_cell_ids is
-     * empty, every cell keeps this value and has_value() is false.
+     * std::numeric_limits< double >::max(): when grid_cell_ids is empty, every
+     * cell keeps this value and has_value() is false.
      */
     template < index_t dimension >
     [[nodiscard]] std::shared_ptr< VariableAttribute< double > >

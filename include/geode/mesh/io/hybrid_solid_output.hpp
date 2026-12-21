@@ -40,10 +40,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a HybridSolid.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the hybrid solid in the file, whose extension selects the format,
+     * and return the list of the written files
      * @param[in] hybrid_solid HybridSolid to save.
      * @param[in] filename Path to the file where save the HybridSolid.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     template < index_t dimension >
     std::vector< std::string > save_hybrid_solid(
@@ -63,6 +65,10 @@ namespace geode
     };
     ALIAS_3D( HybridSolidOutput );
 
+    /*!
+     * Return true if the hybrid solid can be saved in the file format given by
+     * the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_hybrid_solid_saveable(
         const HybridSolid< dimension >& hybrid_solid,

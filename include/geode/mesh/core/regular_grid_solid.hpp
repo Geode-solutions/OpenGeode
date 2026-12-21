@@ -40,6 +40,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Regular grid stored as a mesh: a surface mesh in 2D, a solid mesh in 3D,
+     * with one cell per polygon or polyhedron
+     */
     template <>
     class opengeode_mesh_api RegularGrid< 3 > : public SolidMesh< 3 >,
                                                 public Grid< 3 >
@@ -53,7 +57,7 @@ namespace geode
         RegularGrid( BITSERY );
 
         /*!
-         * Create a new RegularGrid using default data structure.
+         * Create an empty regular grid with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< RegularGrid3D > create();
 
@@ -82,6 +86,10 @@ namespace geode
         [[nodiscard]] AttributeManager&
             grid_vertex_attribute_manager() const override;
 
+        /*!
+         * Return a copy of the regular grid, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< RegularGrid3D > clone() const;
 
         [[nodiscard]] SolidMesh< 3 >::VerticesAroundVertex

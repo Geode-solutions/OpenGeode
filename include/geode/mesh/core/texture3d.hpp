@@ -40,6 +40,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Texture of a mesh: a raster image with texture coordinates for the
+     * vertices of the mesh elements
+     */
     template <>
     class opengeode_mesh_api Texture< 3 >
     {
@@ -51,6 +55,9 @@ namespace geode
         Texture( Texture&& other ) noexcept;
         ~Texture();
 
+        /*!
+         * Return the raster image of the texture
+         */
         [[nodiscard]] const RasterImage3D& image() const;
 
         void set_image( RasterImage3D&& image );

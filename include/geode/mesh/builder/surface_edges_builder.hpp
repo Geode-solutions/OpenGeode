@@ -39,7 +39,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a SurfaceEdges
+     * Builder to modify the edges of a surface mesh
      */
     template < index_t dimension >
     class SurfaceEdgesBuilder
@@ -50,7 +50,9 @@ namespace geode
         SurfaceEdgesBuilder( SurfaceEdgesBuilder&& ) noexcept = default;
 
         /*!
-         * Delete all the isolated edges (not used as polygon edges)
+         * Delete the edges that are not used by any polygon and return the
+         * mapping from the old edge indices to the new ones, NO_ID for a
+         * deleted edge
          * @return the mapping between old edge indices to new ones.
          * Deleted edges new index is NO_ID
          */

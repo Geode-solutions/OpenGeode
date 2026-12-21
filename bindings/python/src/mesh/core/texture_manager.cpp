@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/texture1d.hpp>
 #include <geode/mesh/core/texture2d.hpp>
@@ -57,7 +59,7 @@ namespace geode
         "TextureManager" + std::to_string( dimension ) + "D";                  \
     pybind11::class_< TextureManager< dimension > >( module,                   \
         name##dimension.c_str(), pybind11::dynamic_attr(),                     \
-        "Named textures of a mesh" )                                           \
+        DOC( geode, TextureManager ) )                                         \
         .def(                                                                  \
             "find_or_create_texture",                                          \
             []( const TypedObject< TextureManager< dimension > >& self,        \
@@ -81,13 +83,12 @@ namespace geode
             "Return the texture with this name; raise an error if there is "   \
             "none. The texture keeps the manager alive" )                      \
         .def( "texture_names", &TextureManager< dimension >::texture_names,    \
-            "Return the names of the textures" )                               \
+            DOC( geode, TextureManager, texture_names ) )                      \
         .def( "texture_exists", &TextureManager< dimension >::texture_exists,  \
-            "Return True if a texture has this name",                          \
+            DOC( geode, TextureManager, texture_exists ),                      \
             pybind11::arg( "name" ) )                                          \
         .def( "delete_texture", &TextureManager< dimension >::delete_texture,  \
-            "Delete the texture with this name and its attribute; raise an "   \
-            "error if there is none",                                          \
+            DOC( geode, TextureManager, delete_texture ),                      \
             pybind11::arg( "name" ) )
 
 namespace geode

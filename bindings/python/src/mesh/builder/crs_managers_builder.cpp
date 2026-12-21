@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/geometry/point.hpp>
@@ -36,37 +38,51 @@
     pybind11::class_<                                                          \
         CoordinateReferenceSystemManagersBuilder##dimension##D >( module,      \
         name##dimension.c_str(),                                               \
-        "Builder to modify the coordinate reference system managers of a "     \
-        "mesh" )                                                               \
+        DOC( geode, CoordinateReferenceSystemManagersBuilder ) )               \
         .def( pybind11::init<                                                  \
                   CoordinateReferenceSystemManagers< dimension >& >(),         \
             pybind11::arg( "crs_managers" ), pybind11::keep_alive< 1, 2 >(),   \
-            "Build the builder of coordinate reference system managers, "      \
-            "which is kept alive by the builder" )                             \
+            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+                CoordinateReferenceSystemManagersBuilder ) ", which is kept "  \
+                                                           "alive by the "     \
+                                                           "builder" )         \
         .def( "coordinate_reference_system_manager_builder1D",                 \
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 coordinate_reference_system_manager_builder1D,                 \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            "Return the builder of the 1D coordinate reference system "        \
-            "manager, which keeps this builder alive" )                        \
+            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+                coordinate_reference_system_manager_builder1D ) ", which "     \
+                                                                "keeps this "  \
+                                                                "builder "     \
+                                                                "alive" )      \
         .def( "coordinate_reference_system_manager_builder2D",                 \
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 coordinate_reference_system_manager_builder2D,                 \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            "Return the builder of the 2D coordinate reference system "        \
-            "manager, which keeps this builder alive" )                        \
+            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+                coordinate_reference_system_manager_builder2D ) ", which "     \
+                                                                "keeps this "  \
+                                                                "builder "     \
+                                                                "alive" )      \
         .def( "coordinate_reference_system_manager_builder3D",                 \
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 coordinate_reference_system_manager_builder3D,                 \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            "Return the builder of the 3D coordinate reference system "        \
-            "manager, which keeps this builder alive" )                        \
+            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+                coordinate_reference_system_manager_builder3D ) ", which "     \
+                                                                "keeps this "  \
+                                                                "builder "     \
+                                                                "alive" )      \
         .def( "main_coordinate_reference_system_manager_builder",              \
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 main_coordinate_reference_system_manager_builder,              \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            "Return the builder of the coordinate reference system manager "   \
-            "with the dimension of the mesh, which keeps this builder alive" ) \
+            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+                main_coordinate_reference_system_manager_builder ) ", which "  \
+                                                                   "keeps "    \
+                                                                   "this "     \
+                                                                   "builder "  \
+                                                                   "alive" )   \
         .def(                                                                  \
             "set_point",                                                       \
             []( CoordinateReferenceSystemManagersBuilder##dimension##D&        \

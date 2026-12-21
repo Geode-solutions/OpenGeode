@@ -38,7 +38,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent set of vertices.
+     * Set of vertices, the base of every mesh
      */
     class opengeode_mesh_api VertexSet : public Identifier
     {
@@ -51,7 +51,7 @@ namespace geode
         virtual ~VertexSet();
 
         /*!
-         * Create a new VertexSet
+         * Create an empty vertex set with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< VertexSet > create();
 
@@ -64,20 +64,35 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the vertex set, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< VertexSet > clone() const;
 
+        /*!
+         * Return the file extension of the native format of the mesh
+         */
         [[nodiscard]] virtual std::string_view native_extension() const = 0;
 
+        /*!
+         * Return the number of vertices
+         */
         [[nodiscard]] index_t nb_vertices() const;
 
         /*!
-         * Access to the attribute manager.
-         * Attributes are associated with vertices.
+         * Return the manager of the attributes associated with the vertices
          */
         [[nodiscard]] AttributeManager& vertex_attribute_manager() const;
 
+        /*!
+         * Return the name of the data structure implementing the mesh
+         */
         [[nodiscard]] virtual MeshImpl impl_name() const = 0;
 
+        /*!
+         * Return the type of the mesh
+         */
         [[nodiscard]] virtual MeshType type_name() const = 0;
 
     protected:

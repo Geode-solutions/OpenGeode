@@ -46,7 +46,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a SurfaceMesh
+     * Builder to modify a surface mesh
      */
     template < index_t dimension >
     class SurfaceMeshBuilder
@@ -61,23 +61,26 @@ namespace geode
         virtual ~SurfaceMeshBuilder();
 
         /*!
-         * Create the builder associated with a SurfaceMesh.
+         * Return the builder to modify the surface mesh
          * @param[in] mesh The SurfaceMesh to build/modify
          */
         [[nodiscard]] static std::unique_ptr< SurfaceMeshBuilder< dimension > >
             create( SurfaceMesh< dimension >& mesh );
 
+        /*!
+         * Return the builder of the edges of the surface
+         */
         SurfaceEdgesBuilder< dimension > edges_builder();
 
         /*!
-         * Create a new point with associated coordinates.
+         * Create a vertex with these coordinates and return its index
          * @param[in] point The point to create
          * @return the index of the created point
          */
         index_t create_point( Point< dimension > point );
 
         /*!
-         * Create a new polygon from vertices.
+         * Create a polygon from its ordered vertices and return its index
          * @param[in] vertices The ordered vertices defining the polygon to
          * create
          * @return the index of the created polygon
@@ -85,7 +88,7 @@ namespace geode
         index_t create_polygon( absl::Span< const index_t > vertices );
 
         /*!
-         * Modify a polygon vertex.
+         * Set the mesh vertex of a local vertex of a polygon
          * @param[in] polygon_vertex The index of the polygon vertex to modify
          * @param[in] vertex_id Index of the mesh vertex to set as polygon
          * vertex
@@ -113,7 +116,7 @@ namespace geode
             const GenericMapping< index_t >& vertices_mapping );
 
         /*!
-         * Set a polygon adjacent through an edge.
+         * Set the polygon adjacent through a polygon edge
          * @param[in] polygon_edge The index of the polygon edge
          * @param[in] adjacent_id Index of the adjacent polygon
          */
@@ -127,7 +130,7 @@ namespace geode
         void unset_polygon_adjacent( const PolygonEdge& polygon_edge );
 
         /*!
-         * Compute all the adjacencies between the surface polygons
+         * Compute the adjacencies between all the polygons
          */
         void compute_polygon_adjacencies();
 
@@ -140,8 +143,10 @@ namespace geode
             absl::Span< const index_t > polygons_to_connect );
 
         /*!
-         * Delete a set of surface polygons
-         * @param[in] to_delete Vector of size surface_mesh_.nb_polygons().
+         * Delete the polygons whose flag is true and return the mapping from
+         * the old polygon indices to the new ones, NO_ID for a deleted polygon;
+         * to_delete has one flag per polygon
+         * @param[in] to_delete Vector of size nb_polygons().
          * If to_delete[i] is true the polygon of index i is deleted, else it is
          * kept.
          * @return the mapping between old polygon indices to new ones.
@@ -150,18 +155,23 @@ namespace geode
         std::vector< index_t > delete_polygons(
             const std::vector< bool >& to_delete );
         /*!
-         * Permute polygons to match the given order.
-         * @param[in] permutation Vector of size surface_mesh_.nb_polygons().
+         * Reorder the polygons so that the polygon at position i is the old
+         * polygon permutation[i], and return the mapping from the old polygon
+         * indices to the new ones
+         * @param[in] permutation Vector of size nb_polygons().
          * permutation[new_index] is the old index of the polygon that is moved
-         * to new_index. It must be a permutation of the indices, otherwise an
-         * OpenGeodeException of type data is thrown.
+         * to new_index. It must be a permutation of the indices.
          * @return the mapping between old polygon indices to new ones.
+         * @exception OpenGeodeException if permutation is not a permutation
+         * of the indices (data error); the mesh is then left unchanged
          */
         std::vector< index_t > permute_polygons(
             absl::Span< const index_t > permutation );
 
         /*!
-         * Delete all the isolated vertices (not used as polygon vertices)
+         * Delete the vertices that are not used by any polygon and return the
+         * mapping from the old vertex indices to the new ones, NO_ID for a
+         * deleted vertex
          * @return the mapping between old vertex indices to new ones.
          * Deleted vertices new index is NO_ID
          */
