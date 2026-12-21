@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -311,12 +313,9 @@ namespace geode
     {
         pybind11::class_< Logger,
             std::unique_ptr< Logger, pybind11::nodelete > >
-            logger( module, "Logger",
-                "Static logging functions: messages are sent to the "
-                "registered clients (console by default) when their level is "
-                "enabled" );
+            logger( module, "Logger", DOC( geode, Logger ) );
         pybind11::native_enum< Logger::LEVEL >(
-            logger, "Level", "enum.Enum", "Severity of a log message" )
+            logger, "Level", "enum.Enum", DOC( geode, Logger, LEVEL ) )
             .value( "trace", Logger::LEVEL::trace )
             .value( "debug", Logger::LEVEL::debug )
             .value( "info", Logger::LEVEL::info )
@@ -326,35 +325,26 @@ namespace geode
             .value( "off", Logger::LEVEL::off )
             .finalize();
         logger
-            .def_static( "level", &Logger::level,
-                "Return the current minimum level of the displayed messages" )
+            .def_static( "level", &Logger::level, DOC( geode, Logger, level ) )
             .def_static( "set_level", &Logger::set_level,
                 pybind11::arg( "level" ),
-                "Set the minimum level of the messages to display, e.g. "
-                "Logger.set_level(Logger.Level.warning) to hide info "
-                "messages" )
+                DOC( geode, Logger,
+                    set_level ) ", e.g. Logger.set_level(Logger.Level.warning) "
+                                "to hide info messages" )
             .def_static( "is_enabled", &Logger::is_enabled,
-                pybind11::arg( "level" ),
-                "Return True if the messages of the given level are "
-                "displayed" )
+                pybind11::arg( "level" ), DOC( geode, Logger, is_enabled ) )
             .def_static( "trace", &Logger::trace< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the trace level" )
+                pybind11::arg( "message" ), DOC( geode, Logger, trace ) )
             .def_static( "debug", &Logger::debug< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the debug level" )
+                pybind11::arg( "message" ), DOC( geode, Logger, debug ) )
             .def_static( "info", &Logger::info< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the info level" )
+                pybind11::arg( "message" ), DOC( geode, Logger, info ) )
             .def_static( "warning", &Logger::warning< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the warning level" )
+                pybind11::arg( "message" ), DOC( geode, Logger, warning ) )
             .def_static( "error", &Logger::error< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the error level" )
+                pybind11::arg( "message" ), DOC( geode, Logger, error ) )
             .def_static( "critical", &Logger::critical< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the critical level" )
+                pybind11::arg( "message" ), DOC( geode, Logger, critical ) )
             .def_static( "_set_console_output",
                 &LoggerManager::set_console_output, pybind11::arg( "enabled" ),
                 "Internal: enable or disable the console output" )
@@ -419,36 +409,31 @@ namespace geode
                 "_drain) and make the next waits return at once; called at "
                 "interpreter exit to end the bridge thread" );
 
-        pybind11::class_< ProgressLogger >( module, "ProgressLogger",
-            "Report the progress of a long task to the registered clients" )
+        pybind11::class_< ProgressLogger >(
+            module, "ProgressLogger", DOC( geode, ProgressLogger ) )
             .def(
                 pybind11::init< Logger::LEVEL, const std::string&, index_t >(),
                 pybind11::arg( "level" ), pybind11::arg( "message" ),
                 pybind11::arg( "nb_steps" ),
-                "Start a progress of nb_steps steps described by message" )
+                DOC( geode, ProgressLogger, ProgressLogger ) )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment ),
-                "Advance the progress by one step and return the current "
-                "step. Raise OperationCancelled if a cancellation has "
-                "been requested (see Cancellation)" )
+                DOC( geode, ProgressLogger, increment__ ) )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment ),
                 pybind11::arg( "nb_increments" ),
-                "Advance the progress by nb_increments steps and return the "
-                "current step. Raise OperationCancelled if a "
-                "cancellation has been requested (see Cancellation)" )
+                DOC( geode, ProgressLogger, increment__nb_increments ) )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment_nb_steps ),
-                "Add one step to the total number of steps and return it" )
+                DOC( geode, ProgressLogger, increment_nb_steps__ ) )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment_nb_steps ),
                 pybind11::arg( "nb_steps" ),
-                "Add nb_steps steps to the total number of steps and return "
-                "it" )
+                DOC( geode, ProgressLogger, increment_nb_steps__nb_steps ) )
             .def(
                 "set_refresh_interval",
                 []( ProgressLogger& progress, double seconds ) {

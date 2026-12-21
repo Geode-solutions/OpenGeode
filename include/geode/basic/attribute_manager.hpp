@@ -41,24 +41,35 @@
 namespace geode
 {
     /*!
-     * One step of a time series: the attribute holding the values at the
-     * given time.
+     * Step of a time series: a time and the attribute holding its values
      */
     struct AttributeTimeStep
     {
+        /*!
+         * Time of the step
+         */
         double time;
+        /*!
+         * Uuid of the attribute holding the values of the step
+         */
         uuid attribute_id;
     };
 
     /*!
-     * This class manages all its associated Attributes.
-     * Each Attribute is registered and can be retrieved by a given name.
+     * Container of the attributes of a set of elements (vertices, polygons...).
+     * All the attributes have one value per element
+     *
+     * Each attribute is registered with an id and a name: it is retrieved by
+     * its id, and attribute_ids_matching_name gives the ids of a name.
      */
     class opengeode_basic_api AttributeManager
     {
         OPENGEODE_DISABLE_COPY( AttributeManager );
 
     public:
+        /*!
+         * Build a manager without attributes nor elements
+         */
         AttributeManager();
         AttributeManager( AttributeManager&& other ) noexcept;
         AttributeManager& operator=( AttributeManager&& other ) noexcept;
@@ -79,10 +90,11 @@ namespace geode
         }
 
         /*!
-         * Recover the typed Attribute from the attribute name
-         * @param[in] name The associated attribute name to look for
-         * @tparam T The type to of the ReadOnlyAttribute element
-         * @exception OpenGeodeException if no Attribute found
+         * Return the attribute with the given id as a read-only attribute
+         * @param[in] attribute_id The id of the attribute to look for
+         * @tparam T The type of the ReadOnlyAttribute element
+         * @exception OpenGeodeException if no attribute has this id or if it
+         * has another type
          */
         template < typename T >
         [[nodiscard]] std::shared_ptr< ReadOnlyAttribute< T > >
@@ -104,6 +116,9 @@ namespace geode
             return attribute;
         }
 
+        /*!
+         * Return the attribute with the given id.
+         */
         template < template < typename > class Attribute, typename T >
         [[nodiscard]] std::shared_ptr< Attribute< T > > find_attribute(
             const geode::uuid& attribute_id )
@@ -122,6 +137,10 @@ namespace geode
             return attribute;
         }
 
+        /*!
+         * Create an attribute with the given uuid from its name, default values
+         * and properties
+         */
         template < template < typename > class Attribute, typename T >
         void create_attribute( std::string_view attribute_name,
             const geode::uuid& attribute_id,
@@ -134,6 +153,10 @@ namespace geode
                 std::move( properties ) );
         }
 
+        /*!
+         * Create an attribute from its name, default values and properties and
+         * return its uuid
+         */
         template < template < typename > class Attribute, typename T >
         [[nodiscard]] geode::uuid create_attribute(
             std::string_view attribute_name,
@@ -147,7 +170,9 @@ namespace geode
         }
 
         /*!
-         * Create one step of a time series.
+         * Create an attribute which is the step at the given time of the time
+         * series called attribute_name and return its uuid
+         *
          * A time series is the set of attributes sharing a name and having a
          * time in their AttributeProperties.
          * @param[in] attribute_name The name of the series.
@@ -174,26 +199,30 @@ namespace geode
         }
 
         /*!
-         * Get the steps of the time series with the given name, sorted by
-         * time. Empty if no attribute with this name has a time.
+         * Return the steps (time and attribute id) of the time series called
+         * attribute_name, ordered by increasing time
+         *
+         * Empty if no attribute with this name has a time.
          */
         [[nodiscard]] std::vector< AttributeTimeStep > time_steps(
             std::string_view attribute_name ) const;
 
         /*!
-         * Get the distinct names of the attributes having a time.
+         * Return the names of all the time series
+         *
+         * These are the distinct names of the attributes having a time.
          */
         [[nodiscard]] std::vector< std::string > time_series_names() const;
 
         /*!
-         * Resize all the attributes to the given size
+         * Set the number of elements of all the attributes
          * @param[in] size The new attribute size
          */
         void resize( index_t size );
 
         /*!
-         * Reserve all the attributes to the given capacity
-         * @param[in] size The new attribute capacity
+         * Reserve memory for capacity elements
+         * @param[in] capacity The new attribute capacity
          */
         void reserve( index_t capacity );
 
@@ -229,62 +258,65 @@ namespace geode
         [[nodiscard]] bool has_interpolable_attributes() const;
 
         /*!
-         * Get all the associated attribute ids
+         * Return the ids of all the attributes
          */
         [[nodiscard]] absl::FixedArray< geode::uuid > attribute_ids() const;
 
         /*!
-         * Return true if an attribute matching the given id.
-         * @param[in] id The attribute id to use
+         * Return true if an attribute has the given id
          */
         [[nodiscard]] bool attribute_exists( const geode::uuid& ) const;
 
         /*!
-         * Delete the attribute matching the given id.
-         * Do nothing if the id does not exist.
-         * @param[in] id The attribute id to delete
+         * Delete the attribute with the given id, if it exists
          */
         void delete_attribute( const geode::uuid& );
 
         /*!
-         * Create a new attribute with the given id by copying the values
-         * of an existing attribute of this manager.
+         * Create the attribute new_attribute_id as a copy of the attribute
+         * attribute_id
          * @param[in] attribute_id The id of the attribute to copy.
          * @param[in] new_attribute_id The id to give to the new attribute.
-         * @exception OpenGeodeException if the attribute is a time series step.
+         * @exception OpenGeodeException if attribute_id does not exist,
+         * new_attribute_id already exists or attribute_id is a step of a time
+         * series.
          */
         void copy_attribute( const geode::uuid& attribute_id,
             const geode::uuid& new_attribute_id );
 
         /*!
-         * Get the typeid id of the attribute type
-         * @param[in] id The attribute id to use
+         * Return the C++ type id name of the values of the attribute (for
+         * example "i" for int), or "undefined" if there is no such attribute
          */
         [[nodiscard]] std::string_view attribute_type(
             const geode::uuid& ) const;
 
         /*!
-         * Replace all the properties of the attribute.
+         * Replace all the properties of the attribute, time included
          * @warning The time is replaced too: passing properties with an empty
          * time removes the attribute from its time series.
+         * @exception OpenGeodeException if the attribute does not exist, or if
+         * the new time is not finite or is already used by another step of the
+         * same time series.
          */
         void set_attribute_properties( geode::uuid attribute_id,
             const AttributeProperties& new_properties );
 
         /*!
-         * Remove all the attributes in the manager
+         * Delete all the attributes and set the number of elements to 0
          */
         void clear();
 
         /*!
-         * Clear all the attribute content.
-         * This is equivalent to calling resize( 0 ).
+         * Remove all the elements of all the attributes, which are kept, and
+         * set the number of elements to 0
          */
         void clear_attributes();
 
         /*!
-         * Delete a set of attribute elements.
-         * @param[in] to_delete a vector of size @function nb_elements().
+         * Delete the elements e for which to_delete[e] is true and shift the
+         * following ones. to_delete must have nb_elements() items
+         * @param[in] to_delete a vector of size nb_elements().
          * If to_delete[e] is true, then the element e will be destroyed.
          */
         void delete_elements( const std::vector< bool >& to_delete );
@@ -298,10 +330,14 @@ namespace geode
         void permute_elements( absl::Span< const index_t > permutation );
 
         /*!
-         * Get the number of elements in each attribute
+         * Return the number of elements of the attributes
          */
         [[nodiscard]] index_t nb_elements() const;
 
+        /*!
+         * Return the ids of the attributes called name, or std::nullopt if
+         * there is none
+         */
         [[nodiscard]] std::optional< std::vector< uuid > >
             attribute_ids_matching_name( std::string_view name ) const;
 

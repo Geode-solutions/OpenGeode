@@ -47,7 +47,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Base class defining the virtual API used by the AttributeManager.
+     * Common interface of the attributes, whatever their value type
      */
     class AttributeBase : public Identifier
     {
@@ -64,14 +64,26 @@ namespace geode
         [[nodiscard]] virtual float generic_item_value(
             index_t element, local_index_t item ) const = 0;
 
+        /*!
+         * Return true if the values can be converted to floats
+         */
         [[nodiscard]] virtual bool is_genericable() const = 0;
 
+        /*!
+         * Return the number of components of one value
+         */
         [[nodiscard]] virtual local_index_t nb_items() const = 0;
 
+        /*!
+         * Return the C++ type id name of the values (for example "i" for int)
+         */
         [[nodiscard]] virtual std::string_view type() = 0;
 
         [[nodiscard]] virtual bool has_value( index_t element ) const = 0;
 
+        /*!
+         * Return the properties of the attribute
+         */
         [[nodiscard]] const AttributeProperties& properties() const
         {
             return properties_;
@@ -160,8 +172,7 @@ namespace geode
     };
 
     /*!
-     * Read only attribute interface that does not need to know
-     * the underlying attribute storage type.
+     * Attribute whose values can only be read
      */
     template < typename T >
     class ReadOnlyAttribute : public AttributeBase

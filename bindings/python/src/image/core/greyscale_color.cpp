@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/image/core/greyscale_color.hpp>
 
@@ -30,19 +32,21 @@ namespace geode
     void define_greyscale_color( pybind11::module& module )
     {
         define_string_representation(
-            pybind11::class_< GreyscaleColor >( module, "GreyscaleColor",
-                "Grey level of a pixel, between 0 and 255" ),
+            pybind11::class_< GreyscaleColor >(
+                module, "GreyscaleColor", DOC( geode, GreyscaleColor ) ),
             []( const GreyscaleColor& color ) {
                 return python_call_repr(
                     "GreyscaleColor", { python_repr( color.value() ) } );
             } )
-            .def( pybind11::init<>(), "Build a black color" )
+            .def( pybind11::init<>(),
+                DOC( geode, GreyscaleColor, GreyscaleColor__ ) )
             .def( pybind11::init< local_index_t >(), pybind11::arg( "value" ),
-                "Build a color from its grey level (0 to 255)" )
+                DOC( geode, GreyscaleColor, GreyscaleColor__value ) )
             .def( "value", &GreyscaleColor::value,
-                "Return the grey level (0 to 255)" )
+                DOC( geode, GreyscaleColor, value ) )
             .def( "set_value", &GreyscaleColor::set_value,
-                pybind11::arg( "greyscale" ), "Set the grey level (0 to 255)" )
+                pybind11::arg( "greyscale" ),
+                DOC( geode, GreyscaleColor, set_value ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__",

@@ -35,13 +35,20 @@
 namespace geode
 {
     /*!
-     * Custom OpenGeode logger. Can be used with several levels:
-     *    Logger::info( "My information is ", 42 );
-     *    Logger::warning( "My warning is ", 42, " or more" );
+     * Static logging functions: messages are sent to the registered clients
+     * (console by default) when their level is enabled
+     *
+     * In C++, the logging functions take any number of arguments,
+     * concatenated into the message:
+     * Logger::info( "My information is ", 42 );
+     * Logger::warning( "My warning is ", 42, " or more" );
      */
     class opengeode_basic_api Logger
     {
     public:
+        /*!
+         * Severity of a log message
+         */
         enum struct LEVEL : std::uint8_t
         {
             trace,
@@ -53,12 +60,18 @@ namespace geode
             off
         };
 
+        /*!
+         * Return the current minimum level of the displayed messages
+         */
         [[nodiscard]] static LEVEL level();
 
+        /*!
+         * Set the minimum level of the messages to display
+         */
         static void set_level( LEVEL level );
 
         /*!
-         * Return true if a message of the given level would be logged.
+         * Return true if the messages of the given level are displayed
          */
         [[nodiscard]] static bool is_enabled( LEVEL level );
 
@@ -71,6 +84,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Log a message with the trace level
+         */
         template < typename... Args >
         static void trace( const Args &...args )
         {
@@ -80,6 +96,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Log a message with the debug level
+         */
         template < typename... Args >
         static void debug( const Args &...args )
         {
@@ -89,6 +108,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Log a message with the info level
+         */
         template < typename... Args >
         static void info( const Args &...args )
         {
@@ -98,6 +120,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Log a message with the warning level
+         */
         template < typename... Args >
         static void warning( const Args &...args )
         {
@@ -107,6 +132,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Log a message with the error level
+         */
         template < typename... Args >
         static void error( const Args &...args )
         {
@@ -116,6 +144,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Log a message with the critical level
+         */
         template < typename... Args >
         static void critical( const Args &...args )
         {

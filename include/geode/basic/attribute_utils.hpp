@@ -42,11 +42,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * Struct holding Attribute flags used by the AttributeManager for
-     * updating/computing attribute values
+     * Behavior of an attribute when its elements are modified
      */
     struct AttributeProperties
     {
+        /*!
+         * Build properties: not assignable, not interpolable, transferable and
+         * without time
+         */
         AttributeProperties() = default;
 
         template < typename Archive >
@@ -77,15 +80,34 @@ namespace geode
                         } } } );
         }
 
+        /*!
+         * true if the value can be assigned to a new element
+         */
         bool assignable{ false };
+        /*!
+         * true if the value can be interpolated between elements
+         */
         bool interpolable{ false };
+        /*!
+         * true if the value is transferred when the attributes are imported
+         * into another manager
+         */
         bool transferable{ true };
+        /*!
+         * Time of the attribute when it is a step of a time series
+         */
         std::optional< double > time{};
     };
 
+    /*!
+     * Default value and no-value marker of an attribute
+     */
     template < typename AttributeType >
     struct AttributeValues
     {
+        /*!
+         * Build values with the default value of the type and no no-value
+         */
         AttributeValues() = default;
 
         template < typename Archive >
@@ -109,7 +131,13 @@ namespace geode
                         } } } );
         }
 
+        /*!
+         * Value given to the elements which are not explicitly set
+         */
         AttributeType default_value{};
+        /*!
+         * Value meaning that an element has no value
+         */
         std::optional< AttributeType > no_value{};
     };
 

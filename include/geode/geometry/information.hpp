@@ -27,6 +27,10 @@
 
 namespace geode
 {
+    /*!
+     * Side of an oriented object on which a point lies, or sign of a quantity:
+     * positive, negative, or zero when on the object
+     */
     enum struct SIDE
     {
         positive,
@@ -36,6 +40,12 @@ namespace geode
 
     using SIGN = SIDE;
 
+    /*!
+     * Position of a point relative to a segment, triangle or tetrahedron:
+     * strictly outside, strictly inside, on a vertex, an edge or a facet
+     * (numbered as the vertices of the object), or parallel for a parallel or
+     * coplanar configuration
+     */
     enum struct POSITION
     {
         // Strictly outside

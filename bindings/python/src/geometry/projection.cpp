@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/basic_objects/infinite_line.hpp>
 #include <geode/geometry/basic_objects/plane.hpp>
@@ -35,20 +37,17 @@
         "point_segment_projection" + std::to_string( dimension ) + "D";        \
     module.def( point_segment_projection##dimension.c_str(),                   \
         &point_segment_projection< dimension >, pybind11::arg( "point" ),      \
-        pybind11::arg( "segment" ),                                            \
-        "Return the projection of a point on a segment" );                     \
+        pybind11::arg( "segment" ), DOC( geode, point_segment_projection ) );  \
     const auto point_line_projection##dimension =                              \
         "point_line_projection" + std::to_string( dimension ) + "D";           \
     module.def( point_line_projection##dimension.c_str(),                      \
         &point_line_projection< dimension >, pybind11::arg( "point" ),         \
-        pybind11::arg( "line" ),                                               \
-        "Return the projection of a point on an infinite line" );              \
+        pybind11::arg( "line" ), DOC( geode, point_line_projection ) );        \
     const auto point_triangle_projection##dimension =                          \
         "point_triangle_projection" + std::to_string( dimension ) + "D";       \
     module.def( point_triangle_projection##dimension.c_str(),                  \
         &point_triangle_projection< dimension >, pybind11::arg( "point" ),     \
-        pybind11::arg( "triangle" ),                                           \
-        "Return the projection of a point on a triangle" )
+        pybind11::arg( "triangle" ), DOC( geode, point_triangle_projection ) )
 
 namespace geode
 {
@@ -58,6 +57,6 @@ namespace geode
         PYTHON_PROJECTION( 3 );
         module.def( "point_plane_projection", &point_plane_projection,
             pybind11::arg( "point" ), pybind11::arg( "plane" ),
-            "Return the projection of a point on a plane" );
+            DOC( geode, point_plane_projection ) );
     }
 } // namespace geode

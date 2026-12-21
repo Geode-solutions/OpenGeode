@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/coordinate_system.hpp>
 
@@ -30,9 +32,8 @@
         "CoordinateSystem" + std::to_string( dimension ) + "D";                \
     define_string_representation(                                              \
         pybind11::class_< CoordinateSystem##dimension##D,                      \
-            pybind11::smart_holder >( module, name##dimension.c_str(),         \
-            "Coordinate system defined by an origin and one direction per "    \
-            "axis" ),                                                          \
+            pybind11::smart_holder >(                                          \
+            module, name##dimension.c_str(), DOC( geode, CoordinateSystem ) ), \
         []( const CoordinateSystem##dimension##D& system ) {                   \
             std::array< Vector< dimension >, dimension > directions;           \
             for( const auto i : LRange{ dimension } )                          \
@@ -44,31 +45,33 @@
                     "origin=" + python_repr( system.origin() ) } );            \
         } )                                                                    \
         .def( pybind11::init<>(),                                              \
-            "Build the canonical coordinate system, centered on the origin" )  \
+            DOC( geode, CoordinateSystem, CoordinateSystem__ ) )               \
         .def( pybind11::init< std::array< Vector< dimension >, dimension >,    \
                   Point< dimension > >(),                                      \
             pybind11::arg( "directions" ), pybind11::arg( "origin" ),          \
-            "Build a coordinate system from the directions of its axes and "   \
-            "its origin. Raise an error if the directions are colinear" )      \
+            DOC( geode, CoordinateSystem,                                      \
+                CoordinateSystem__directions_origin ) " Raise an error if "    \
+                                                      "the directions are "    \
+                                                      "colinear" )             \
         .def( pybind11::init< Point< dimension >,                              \
                   const std::array< Point< dimension >, dimension >& >(),      \
             pybind11::arg( "origin" ), pybind11::arg( "other_points" ),        \
-            "Build a coordinate system from its origin and one point on each " \
-            "axis. Raise an error if the axes are colinear" )                  \
+            DOC( geode, CoordinateSystem,                                      \
+                CoordinateSystem__origin_other_points ) " Raise an error if "  \
+                                                        "the axes are "        \
+                                                        "colinear" )           \
         .def( "origin", &CoordinateSystem##dimension##D::origin,               \
-            "Return the origin of the coordinate system" )                     \
+            DOC( geode, CoordinateSystem, origin ) )                           \
         .def( "set_origin", &CoordinateSystem##dimension##D::set_origin,       \
             pybind11::arg( "origin" ),                                         \
-            "Set the origin of the coordinate system" )                        \
+            DOC( geode, CoordinateSystem, set_origin ) )                       \
         .def( "coordinates", &CoordinateSystem##dimension##D::coordinates,     \
             pybind11::arg( "global_coordinates" ),                             \
-            "Return the coordinates in this coordinate system of a point "     \
-            "given in the global one" )                                        \
+            DOC( geode, CoordinateSystem, coordinates ) )                      \
         .def( "global_coordinates",                                            \
             &CoordinateSystem##dimension##D::global_coordinates,               \
             pybind11::arg( "coordinates" ),                                    \
-            "Return the global coordinates of a point given in this "          \
-            "coordinate system" )
+            DOC( geode, CoordinateSystem, global_coordinates ) )
 
 namespace geode
 {

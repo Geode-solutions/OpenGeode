@@ -40,7 +40,8 @@ with the same parameter names and different texts make the generation fail.
 Text: brief and detailed paragraphs separated by a blank line, whitespace
 collapsed inside a paragraph, @param as an `Args:` block, @return as a
 `Returns:` block, @exception as a `Raises:` block, @tparam dropped, and the
-words true, false, nullptr and std::nullopt written True, False, None and None.
+words true, false, nullptr, std::nullopt and OpenGeodeException written True,
+False, None, None and OpenGeodeError (the base class of the Python errors).
 
 --check writes nothing: it exits with 1 and prints a diff when the output file
 differs from what would be generated. Python standard library only.
@@ -100,9 +101,11 @@ PYTHON_WORDS = {
     "false": "False",
     "nullptr": "None",
     "std::nullopt": "None",
+    "OpenGeodeException": "OpenGeodeError",
 }
 PYTHON_WORD = re.compile(
-    r"(?<!\w)(?:true|false|nullptr)(?!\w)|(?<![\w:])std::nullopt(?!\w)"
+    r"(?<!\w)(?:true|false|nullptr|OpenGeodeException)(?!\w)"
+    r"|(?<![\w:])std::nullopt(?!\w)"
 )
 SECTIONS = {
     "note": "Note",

@@ -54,7 +54,14 @@ namespace geode
         GenericLine< PointType, dimension >& operator=(
             GenericLine< PointType, dimension >&& other ) noexcept;
 
+        /*!
+         * Return the origin: a point of the line, or the point where the ray
+         * starts
+         */
         [[nodiscard]] const Point< dimension >& origin() const;
+        /*!
+         * Return the direction of the line or ray, normalized to length 1
+         */
         [[nodiscard]] const Vector< dimension >& direction() const;
         template < index_t T = dimension >
         [[nodiscard]] std::enable_if_t< T == 2, double > line_constant() const;
@@ -102,14 +109,25 @@ namespace geode
     };
     ALIAS_1D_AND_2D_AND_3D( OwnerRay );
 
+    /*!
+     * Infinite line defined by a direction and an origin
+     */
     template < index_t dimension >
     class InfiniteLine : public GenericLine< RefPoint< dimension >, dimension >
     {
         using Base = GenericLine< RefPoint< dimension >, dimension >;
 
     public:
+        /*!
+         * Build a line through the origin point with the given direction
+         * (normalized).
+         */
         InfiniteLine( const Vector< dimension >& direction,
             const Point< dimension >& origin );
+        /*!
+         * Build the line supporting the segment, whose origin is its first
+         * point.
+         */
         explicit InfiniteLine( const Segment< dimension >& segment );
 
         InfiniteLine( const InfiniteLine< dimension >& other );
@@ -122,14 +140,25 @@ namespace geode
     };
     ALIAS_1D_AND_2D_AND_3D( InfiniteLine );
 
+    /*!
+     * Half line defined by a direction and an origin
+     */
     template < index_t dimension >
     class Ray : public GenericLine< RefPoint< dimension >, dimension >
     {
         using Base = GenericLine< RefPoint< dimension >, dimension >;
 
     public:
+        /*!
+         * Build the ray starting at the origin point with the given direction
+         * (normalized).
+         */
         Ray( const Vector< dimension >& direction,
             const Point< dimension >& origin );
+        /*!
+         * Build the ray starting at the first point of the segment and going
+         * toward the second.
+         */
         Ray( const Segment< dimension >& segment );
 
         Ray( const Ray< dimension >& other );

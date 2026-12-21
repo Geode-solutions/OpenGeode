@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/basic/percentage.hpp>
 
@@ -55,23 +57,26 @@ namespace geode
     void define_percentage( pybind11::module& module )
     {
         pybind11::class_< Percentage > percentage( module, "Percentage",
-            "Ratio between 0 and 1 (e.g. how well a file can be loaded). "
-            "A Percentage is falsy at 0 and truthy above (if "
-            "is_brep_loadable(filename): ...), converts to float and compares "
-            "by value with another Percentage or a number. It is mutable "
-            "(set_value), hence unhashable" );
+            DOC( geode,
+                Percentage ) " A Percentage is falsy at 0 and truthy above (if "
+                             "is_brep_loadable(filename): ...), converts to "
+                             "float and "
+                             "compares by value with another Percentage or a "
+                             "number. It is "
+                             "mutable (set_value), hence unhashable" );
         define_string_representation( percentage,
             []( const Percentage& self ) {
                 return python_call_repr(
                     "Percentage", { python_repr( self.value() ) } );
             } )
             .def( pybind11::init< double >(), pybind11::arg( "value" ),
-                "Build a percentage from a value in [0, 1] (raise an "
-                "OpenGeodeDataError outside)" )
-            .def( "value", &Percentage::value, "Return the value in [0, 1]" )
+                DOC( geode, Percentage,
+                    Percentage ) " (raise an OpenGeodeDataError outside)" )
+            .def( "value", &Percentage::value, DOC( geode, Percentage, value ) )
             .def( "set_value", &Percentage::set_value, pybind11::arg( "value" ),
-                "Set the value, in [0, 1] (raise an OpenGeodeDataError "
-                "outside, keeping the previous value)" )
+                DOC( geode, Percentage,
+                    set_value ) " (raise an OpenGeodeDataError outside, "
+                                "keeping the previous value)" )
             .def(
                 "__bool__",
                 []( const Percentage& self ) {

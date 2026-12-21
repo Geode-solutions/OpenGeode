@@ -86,10 +86,21 @@ namespace geode
         GenericTriangle< PointType, dimension >& operator=(
             GenericTriangle< PointType, dimension >&& other ) noexcept;
 
+        /*!
+         * Return the centroid of the triangle (mean of its vertices)
+         */
         [[nodiscard]] Point< dimension > barycenter() const;
+        /*!
+         * Return the normal of the triangle, or std::nullopt if it is
+         * degenerated
+         */
         template < index_t T = dimension >
         [[nodiscard]]
         std::enable_if_t< T == 3, std::optional< Vector3D > > normal() const;
+        /*!
+         * Return the supporting plane of the triangle, or std::nullopt if it is
+         * degenerated
+         */
         template < index_t T = dimension >
         [[nodiscard]]
         std::enable_if_t< T == 3, std::optional< Plane > > plane() const;
@@ -107,14 +118,31 @@ namespace geode
             pivot_and_normal() const;
         void set_point( local_index_t vertex, PointType point );
         [[nodiscard]] const std::array< PointType, 3 >& vertices() const;
+        /*!
+         * Return the bounding box of the triangle
+         */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
+        /*!
+         * Return the index of the longest edge (edge i goes from vertex i to
+         * vertex i+1)
+         */
         [[nodiscard]] local_index_t longest_edge_index() const;
+        /*!
+         * Return the index of the smallest edge (edge i goes from vertex i to
+         * vertex i+1)
+         */
         [[nodiscard]] local_index_t smallest_edge_index() const;
+        /*!
+         * Return the smallest height of the triangle: the distance from the
+         * vertex opposite to the longest edge to this edge
+         */
         [[nodiscard]] double minimum_height() const;
         /*!
-         * A triangle is degenerated if all its vertices lie in a strip
-         * (thick line) of thickness GLOBAL_EPSILON, i.e. if its minimum
-         * height is below GLOBAL_EPSILON.
+         * Return true if the smallest height of the triangle is below the
+         * global epsilon
+         *
+         * That is, all its vertices lie in a strip (thick line) of thickness
+         * GLOBAL_EPSILON.
          */
         [[nodiscard]] bool is_degenerated() const;
         [[nodiscard]] std::string string() const;
@@ -142,12 +170,18 @@ namespace geode
             OwnerTriangle< dimension >&& other ) noexcept;
     };
     ALIAS_2D_AND_3D( OwnerTriangle );
+    /*!
+     * Triangle defined by its three vertices
+     */
     template < index_t dimension >
     class Triangle : public GenericTriangle< RefPoint< dimension >, dimension >
     {
         using Base = GenericTriangle< RefPoint< dimension >, dimension >;
 
     public:
+        /*!
+         * Build a triangle from its three vertices.
+         */
         Triangle( const Point< dimension >& point0,
             const Point< dimension >& point1,
             const Point< dimension >& point2 ) noexcept;

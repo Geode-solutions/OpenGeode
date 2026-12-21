@@ -24,6 +24,8 @@
 #pragma once
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 #include "../numpy_access.hpp"
 
 #include <algorithm>
@@ -197,8 +199,8 @@ namespace geode
     {
         const auto read_name = absl::StrCat( "ReadOnlyAttribute", typestr );
         pybind11::class_< ReadOnlyAttribute< type >, AttributeBase,
-            std::shared_ptr< ReadOnlyAttribute< type > > >( module,
-            read_name.c_str(), "Attribute whose values can only be read" )
+            std::shared_ptr< ReadOnlyAttribute< type > > >(
+            module, read_name.c_str(), DOC( geode, ReadOnlyAttribute ) )
             .def(
                 "value",
                 []( const ReadOnlyAttribute< type >& attribute,
@@ -222,23 +224,22 @@ namespace geode
                 "attribute: one numpy call instead of a Python loop" );
         const auto constant_name = absl::StrCat( "ConstantAttribute", typestr );
         pybind11::class_< ConstantAttribute< type >, ReadOnlyAttribute< type >,
-            std::shared_ptr< ConstantAttribute< type > > >( module,
-            constant_name.c_str(),
-            "Attribute with the same value for all the elements" )
+            std::shared_ptr< ConstantAttribute< type > > >(
+            module, constant_name.c_str(), DOC( geode, ConstantAttribute ) )
             .def( "constant_value",
                 static_cast< const type& (ConstantAttribute< type >::*) ()
                         const >( &ConstantAttribute< type >::value ),
-                "Return the value shared by all the elements" )
+                DOC( geode, ConstantAttribute, value ) )
             .def( "set_value", &ConstantAttribute< type >::set_value,
                 pybind11::arg( "value" ),
-                "Set the value shared by all the elements" )
+                DOC( geode, ConstantAttribute, set_value ) )
             .def( "default_value", &ConstantAttribute< type >::default_value,
-                "Return the value shared by all the elements (same as "
-                "constant_value)" );
+                DOC( geode, ConstantAttribute,
+                    default_value ) " (same as constant_value)" );
         const auto variable_name = absl::StrCat( "VariableAttribute", typestr );
         pybind11::class_< VariableAttribute< type >, ReadOnlyAttribute< type >,
-            std::shared_ptr< VariableAttribute< type > > >( module,
-            variable_name.c_str(), "Attribute storing one value per element" )
+            std::shared_ptr< VariableAttribute< type > > >(
+            module, variable_name.c_str(), DOC( geode, VariableAttribute ) )
             .def(
                 "set_value",
                 []( VariableAttribute< type >& attribute, index_t element,
@@ -253,8 +254,7 @@ namespace geode
                 "element, call set_values_array(values) once instead of "
                 "looping" )
             .def( "default_values", &VariableAttribute< type >::default_values,
-                "Return the default value and the no-value marker of the "
-                "attribute" )
+                DOC( geode, VariableAttribute, default_values ) )
             .def( "values_array", &attribute_values_array< type >,
                 "Return the values of all the elements as a new numpy array: "
                 "shape (n,) for a value that is a number or a boolean "
@@ -284,16 +284,13 @@ namespace geode
                 "to set_value(i, v) in a Python loop" );
         const auto sparse_name = absl::StrCat( "SparseAttribute", typestr );
         pybind11::class_< SparseAttribute< type >, ReadOnlyAttribute< type >,
-            std::shared_ptr< SparseAttribute< type > > >( module,
-            sparse_name.c_str(),
-            "Attribute storing only the values different from the default "
-            "one" )
+            std::shared_ptr< SparseAttribute< type > > >(
+            module, sparse_name.c_str(), DOC( geode, SparseAttribute ) )
             .def( "set_value", &SparseAttribute< type >::set_value,
                 pybind11::arg( "element" ), pybind11::arg( "value" ),
-                "Set the value of the element at the given index" )
+                DOC( geode, SparseAttribute, set_value ) )
             .def( "default_values", &SparseAttribute< type >::default_values,
-                "Return the default value and the no-value marker of the "
-                "attribute" );
+                DOC( geode, SparseAttribute, default_values ) );
     }
 
     template < typename type >
@@ -301,17 +298,16 @@ namespace geode
         pybind11::module& module, const std::string& typestr )
     {
         const auto values_name = absl::StrCat( "AttributeValues", typestr );
-        pybind11::class_< AttributeValues< type > > values( module,
-            values_name.c_str(),
-            "Default value and no-value marker of an attribute" );
+        pybind11::class_< AttributeValues< type > > values(
+            module, values_name.c_str(), DOC( geode, AttributeValues ) );
         values.def( pybind11::init<>(),
-            "Build values with the default value of the type and no no-value" );
+            DOC( geode, AttributeValues, AttributeValues ) );
         def_readwrite_named( values, "default_value",
             &AttributeValues< type >::default_value,
-            "Value given to the elements which are not explicitly set" );
+            DOC( geode, AttributeValues, default_value ) );
         def_readwrite_named( values, "no_value",
             &AttributeValues< type >::no_value,
-            "Value meaning that an element has no value" );
+            DOC( geode, AttributeValues, no_value ) );
     }
 
     template < template < typename > class Attribute, typename type >
@@ -348,16 +344,16 @@ namespace geode
                 &AttributeManager::create_attribute< Attribute, type > ),
             pybind11::arg( "attribute_name" ),
             pybind11::arg( "default_values" ), pybind11::arg( "properties" ),
-            "Create an attribute from its name, default values and "
-            "properties and return its uuid" );
+            DOC( geode, AttributeManager,
+                create_attribute__attribute_name_default_values_properties ) );
         manager.def( create_suffix.c_str(),
             static_cast< void ( AttributeManager::* )( std::string_view,
                 const uuid&, AttributeValues< type >, AttributeProperties ) >(
                 &AttributeManager::create_attribute< Attribute, type > ),
             pybind11::arg( "attribute_name" ), pybind11::arg( "attribute_id" ),
             pybind11::arg( "default_values" ), pybind11::arg( "properties" ),
-            "Create an attribute with the given uuid from its name, default "
-            "values and properties" );
+            DOC( geode, AttributeManager,
+                create_attribute__attribute_name_attribute_id_default_values_properties ) );
         python_attribute_creation_from_default_value< Attribute, type >(
             manager, create_suffix );
         const auto find_suffix =
@@ -367,16 +363,16 @@ namespace geode
                 AttributeManager::* )( const geode::uuid& ) >(
                 &AttributeManager::find_attribute< Attribute, type > ),
             pybind11::arg( "attribute_id" ),
-            "Return the attribute with the given id. Raise an error if it "
-            "does not exist or is not of this kind and type" );
+            DOC( geode, AttributeManager,
+                find_attribute ) " Raise an error if it does not exist or is "
+                                 "not of this kind and type" );
         const auto time_step_suffix =
             absl::StrCat( "create_time_step_attribute_", kind, "_", suffix );
         manager.def( time_step_suffix.c_str(),
             &AttributeManager::create_time_step_attribute< Attribute, type >,
             pybind11::arg( "attribute_name" ), pybind11::arg( "time" ),
             pybind11::arg( "default_values" ), pybind11::arg( "properties" ),
-            "Create an attribute which is the step at the given time of the "
-            "time series called attribute_name and return its uuid" );
+            DOC( geode, AttributeManager, create_time_step_attribute ) );
     }
 
     template < typename type >
@@ -389,9 +385,7 @@ namespace geode
         manager.def( read_suffix.c_str(),
             &AttributeManager::find_read_only_attribute< type >,
             pybind11::arg( "attribute_id" ),
-            "Return the attribute with the given id as a read-only "
-            "attribute. Raise an error if it does not exist or has another "
-            "type" );
+            DOC( geode, AttributeManager, find_read_only_attribute ) );
         python_attribute_kind< ConstantAttribute, type >(
             manager, "constant", suffix );
         python_attribute_kind< VariableAttribute, type >(
@@ -423,13 +417,13 @@ namespace geode
         pybind11::module& module, const std::string& typestr )
     {
         const auto name = absl::StrCat( "AttributeTimeSeries", typestr );
-        pybind11::class_< AttributeTimeSeries< type > >( module, name.c_str(),
-            "Values of the attributes of a time series, ordered by time" )
+        pybind11::class_< AttributeTimeSeries< type > >(
+            module, name.c_str(), DOC( geode, AttributeTimeSeries ) )
             .def( pybind11::init< const AttributeManager&, std::string_view >(),
                 pybind11::arg( "manager" ), pybind11::arg( "name" ),
-                "Gather the steps of the time series called name in manager" )
+                DOC( geode, AttributeTimeSeries, AttributeTimeSeries ) )
             .def( "nb_time_steps", &AttributeTimeSeries< type >::nb_time_steps,
-                "Return the number of time steps" )
+                DOC( geode, AttributeTimeSeries, nb_time_steps ) )
             .def(
                 "time",
                 []( const AttributeTimeSeries< type >& series, index_t step ) {

@@ -34,13 +34,19 @@
 
 namespace geode
 {
+    /*!
+     * Universally unique identifier of an object
+     */
     struct opengeode_basic_api uuid
     {
     public:
         /*!
-         * Generate a new unique identifier (UUIDv7).
+         * Generate a new unique uuid (version 7, ordered by creation time)
          */
         uuid();
+        /*!
+         * Build a uuid from its 36 characters string representation.
+         */
         explicit uuid( std::string_view string );
         /*!
          * Nil uuid (all bytes zero), without generating a new identifier: for

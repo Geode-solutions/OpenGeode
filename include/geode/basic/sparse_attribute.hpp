@@ -53,8 +53,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Read and write interface for sparse attribute storage.
-     * Only store what you use!
+     * Attribute storing only the values different from the default one
      */
     template < typename T >
     class SparseAttribute : public ReadOnlyAttribute< T >
@@ -108,11 +107,17 @@ namespace geode
             return value( element ) != no_value.value();
         }
 
+        /*!
+         * Set the value of the element at the given index
+         */
         void set_value( index_t element, T value )
         {
             values_[element] = std::move( value );
         }
 
+        /*!
+         * Return the default value and the no-value marker of the attribute
+         */
         [[nodiscard]] const AttributeValues< T >& default_values() const
         {
             return default_values_;

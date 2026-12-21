@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <chrono>
 #include <optional>
@@ -64,8 +66,7 @@ namespace geode
                 "cleared when a CancellationScope is entered or exited: a "
                 "request made before the scope is entered is dropped" )
             .def_static( "is_requested", &Cancellation::is_requested,
-                "Return True if a CancellationScope is active and a "
-                "cancellation has been requested in it" )
+                DOC( geode, Cancellation, is_requested ) )
             .def_static( "check", &Cancellation::check,
                 "Raise OperationCancelled if a CancellationScope is "
                 "active and a cancellation has been requested in it, do "

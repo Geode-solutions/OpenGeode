@@ -48,6 +48,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Unique id and optional name of an object
+     */
     class opengeode_basic_api Identifier
     {
         friend class bitsery::Access;
@@ -58,8 +61,14 @@ namespace geode
         Identifier( Identifier&& other ) noexcept;
         ~Identifier();
 
+        /*!
+         * Return the uuid of the object
+         */
         [[nodiscard]] const uuid& id() const;
 
+        /*!
+         * Return the name of the object, or std::nullopt if it has none
+         */
         [[nodiscard]] const std::optional< std::string >& name() const;
 
         void save_identifier( std::string_view directory ) const;

@@ -26,6 +26,8 @@
 #include "../../common.hpp"
 
 #include "../../basic/factory.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/basic/percentage.hpp>
 
@@ -39,49 +41,46 @@
     module.def( save##dimension.c_str(), &save_raster_image< dimension >,      \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
         pybind11::arg( "raster" ), pybind11::arg( "filename" ),                \
-        "Save the raster image in the file, whose extension selects the "      \
-        "format, and return the list of the written files" );                  \
+        DOC( geode, save_raster_image ) );                                     \
     const auto load##dimension =                                               \
         "load_raster_image" + std::to_string( dimension ) + "D";               \
     module.def( load##dimension.c_str(), &load_raster_image< dimension >,      \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
         pybind11::arg( "filename" ),                                           \
-        "Load the raster images of the file and return them as a list. Raise " \
-        "an error if the file cannot be read. A file can hold several "        \
-        "objects: load_one(objects, filename) returns the only one; "          \
-        "opengeode.load(RasterImage" #dimension                                \
-        "D, filename) loads it directly" );                                    \
+        DOC(                                                                   \
+            geode, load_raster_image ) "\n\nRaise an error if the file "       \
+                                       "cannot be read. A file can hold "      \
+                                       "several objects: load_one(objects, "   \
+                                       "filename) returns the only one; "      \
+                                       "opengeode.load(RasterImage" #dimension \
+                                       "D, filename) loads it directly" );     \
     const auto priority##dimension =                                           \
         "raster_image_object_priority" + std::to_string( dimension ) + "D";    \
     module.def( priority##dimension.c_str(),                                   \
         &raster_image_object_priority< dimension >,                            \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
         pybind11::arg( "filename" ),                                           \
-        "Return the priority of the loader chosen for the file, used to "      \
-        "select the geode object type when several can load it" );             \
+        DOC( geode, raster_image_object_priority ) );                          \
     const auto loadable##dimension =                                           \
         "is_raster_image_loadable" + std::to_string( dimension ) + "D";        \
     module.def( loadable##dimension.c_str(),                                   \
         &is_raster_image_loadable< dimension >,                                \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        pybind11::arg( "filename" ),                                           \
-        "Return a Percentage of how well the file can be loaded as a raster "  \
-        "image, 0 if it cannot" );                                             \
+        pybind11::arg( "filename" ), DOC( geode, is_raster_image_loadable ) ); \
     const auto check##dimension =                                              \
         "raster_image_additional_files" + std::to_string( dimension ) + "D";   \
     module.def( check##dimension.c_str(),                                      \
         &raster_image_additional_files< dimension >,                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
         pybind11::arg( "filename" ),                                           \
-        "Return the additional files used when loading the file" );            \
+        DOC( geode, raster_image_additional_files ) );                         \
     const auto saveable##dimension =                                           \
         "is_raster_image_saveable" + std::to_string( dimension ) + "D";        \
     module.def( saveable##dimension.c_str(),                                   \
         &is_raster_image_saveable< dimension >,                                \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
         pybind11::arg( "raster" ), pybind11::arg( "filename" ),                \
-        "Return True if the raster image can be saved in the file format "     \
-        "given by the filename" );                                             \
+        DOC( geode, is_raster_image_saveable ) );                              \
     PYTHON_FACTORY_CLASS( RasterImageInputFactory##dimension##D );             \
     PYTHON_FACTORY_CLASS( RasterImageOutputFactory##dimension##D )
 

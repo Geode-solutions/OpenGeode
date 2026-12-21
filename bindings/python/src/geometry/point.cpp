@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/point.hpp>
 
@@ -37,20 +39,17 @@ namespace
 #define PYTHON_POINT( dimension )                                              \
     const auto name##dimension = "Point" + std::to_string( dimension ) + "D";  \
     define_string_representation(                                              \
-        pybind11::class_< Point##dimension##D >( module,                       \
-            name##dimension.c_str(),                                           \
-            "Point of the space, defined by its coordinates" ),                \
+        pybind11::class_< Point##dimension##D >(                               \
+            module, name##dimension.c_str(), DOC( geode, Point ) ),            \
         []( const Point##dimension##D& point ) {                               \
             return python_call_repr(                                           \
                 "Point" #dimension "D", { coordinates_repr( point ) } );       \
         } )                                                                    \
-        .def( pybind11::init<>(), "Build a point at the origin" )              \
+        .def( pybind11::init<>(), DOC( geode, Point, Point__ ) )               \
         .def( pybind11::init< std::array< double, dimension > >(),             \
-            pybind11::arg( "values" ), "Build a point from its coordinates" )  \
+            pybind11::arg( "values" ), DOC( geode, Point, Point__values ) )    \
         .def( "inexact_equal", &Point##dimension##D::inexact_equal,            \
-            pybind11::arg( "other" ),                                          \
-            "Return True if the two points are identical up to the global "    \
-            "epsilon" )                                                        \
+            pybind11::arg( "other" ), DOC( geode, Point, inexact_equal ) )     \
         .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )     \
         .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )     \
         .def( "__hash__", &point_hash< dimension > )                           \

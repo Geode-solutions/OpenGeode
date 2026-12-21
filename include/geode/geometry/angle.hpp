@@ -33,23 +33,51 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Angle stored in radians
+     */
     class opengeode_geometry_api Angle
     {
     public:
         Angle() = default;
 
+        /*!
+         * Build an angle from a value in radians
+         */
         [[nodiscard]] static Angle create_from_radians( double radians );
+        /*!
+         * Build an angle from a value in degrees
+         */
         [[nodiscard]] static Angle create_from_degrees( double degrees );
         [[nodiscard]] static Angle create_from_vectors(
             const Vector3D& vector1, const Vector3D& vector2 );
 
+        /*!
+         * Return the angle in radians
+         */
         [[nodiscard]] double radians() const;
+        /*!
+         * Return the angle in degrees
+         */
         [[nodiscard]] double degrees() const;
 
+        /*!
+         * Return the sine of the angle
+         */
         [[nodiscard]] double sin() const;
+        /*!
+         * Return the cosine of the angle
+         */
         [[nodiscard]] double cos() const;
+        /*!
+         * Return the tangent of the angle
+         */
         [[nodiscard]] double tan() const;
 
+        /*!
+         * Return true if the two angles are equal up to the global angular
+         * epsilon
+         */
         [[nodiscard]] bool inexact_equal( const Angle& other ) const;
         [[nodiscard]] bool operator==( const Angle& other ) const;
         [[nodiscard]] bool operator<( const Angle& other ) const;
@@ -60,10 +88,19 @@ namespace geode
         [[nodiscard]] Angle operator/( double scalar ) const;
 
         // 2pi excluded
+        /*!
+         * Return the equivalent angle in [0, 2 pi[
+         */
         [[nodiscard]] Angle normalized_between_0_and_2pi() const;
         // minus pi excluded
+        /*!
+         * Return the equivalent angle in ]-pi, pi]
+         */
         [[nodiscard]] Angle normalized_between_minuspi_and_pi() const;
         // pi excluded
+        /*!
+         * Return the equivalent angle in [0, pi[ (the angle modulo pi)
+         */
         [[nodiscard]] Angle normalized_between_0_and_pi() const;
 
     private:

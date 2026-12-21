@@ -49,8 +49,17 @@ namespace geode
         GenericCircle( GenericCircle&& other ) noexcept;
         GenericCircle& operator=( GenericCircle&& other ) noexcept;
 
+        /*!
+         * Return the supporting plane of the circle
+         */
         [[nodiscard]] const PlaneType& plane() const;
+        /*!
+         * Return the radius of the circle
+         */
         [[nodiscard]] double radius() const;
+        /*!
+         * Return the bounding box of the circle
+         */
         [[nodiscard]] BoundingBox3D bounding_box() const;
 
     private:
@@ -73,11 +82,17 @@ namespace geode
     };
     using OwnerDisk = OwnerCircle;
 
+    /*!
+     * Circle of the 3D space defined by its supporting plane and radius
+     */
     class opengeode_geometry_api Circle : public GenericCircle< Plane >
     {
         using Base = GenericCircle< Plane >;
 
     public:
+        /*!
+         * Build a circle from its supporting plane and its radius.
+         */
         Circle( Plane plane, double radius );
 
         Circle( const Circle& other );

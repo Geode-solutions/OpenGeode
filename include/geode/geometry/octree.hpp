@@ -45,34 +45,30 @@ namespace geode
 namespace geode
 {
     /*!
-     * Adaptive octree (quadtree in 2D) covering an axis-aligned domain.
+     * Adaptive octree (quadtree in 2D) covering an axis-aligned box. The box is
+     * split into a grid of root cells (along each axis, round( side / smallest
+     * side ) cells, at least 1), then each leaf can be refined into NB_CHILDREN
+     * children. Cells have stable indices: roots first (axis 0 varying
+     * fastest), then children appended by blocks of NB_CHILDREN each time a
+     * leaf is refined; there is no coarsening. Each cell has an integer anchor
+     * (its minimal corner) on the finest lattice: a cell at level L spans
+     * 2^(max_depth() - L) lattice units along each axis
      *
-     * The domain is first split into a grid of root cells, built from a
-     * BoundingBox: along each axis, the number of root cells is
-     * max( 1, round( side / smallest_side ) ) and the root cell length is
-     * side / nb, so that the root cells fit the box exactly and have an
-     * aspect ratio in [1, 2).
-     * Each leaf cell can then be refined into 2^dimension children.
+     * The root cell length along an axis is side / nb, nb being the number
+     * of root cells along this axis, so that the root cells fit the box
+     * exactly and have an aspect ratio in [1, 2). All cells (roots, internal
+     * cells and leaves) share the same indexing: root cells take indices 0 to
+     * nb_roots - 1 in row-major order. Within a block of children, bit d of
+     * the local child index (0 to NB_CHILDREN - 1) is set when the child is in
+     * the upper half of its parent along axis d.
      *
-     * Cells are identified by stable indices: all cells (roots, internal
-     * cells and leaves) are stored in a single vector. Root cells come first
-     * (indices 0 to nb_roots - 1, row-major with axis 0 varying fastest),
-     * then children are appended by blocks of 2^dimension contiguous cells
-     * each time a leaf is refined. Indices never change (no coarsening).
-     * Within a block of children, bit d of the local child index (0 to
-     * 2^dimension - 1) is set when the child is in the upper half of its
-     * parent along axis d.
-     *
-     * Each cell has an integer anchor (its minimal corner) in the finest
-     * lattice. The lattice uses B bits per axis: B = 21 in 3D and B = 31 in
-     * 2D (32 bits would overflow the 64-bit locational code: 1 sentinel bit +
-     * 2 * 32 bits). The root grid uses root_bits = ceil( log2( max number of
-     * root cells along an axis ) ) of these bits, so max_depth() = B -
-     * root_bits. A cell at level L (roots are at level 0) spans 2^(
-     * max_depth() - L ) lattice units along each axis.
-     *
+     * The lattice uses B bits per axis: B = 21 in 3D and B = 31 in 2D, so that
+     * the 64-bit locational code holds 1 sentinel bit plus B bits per axis.
+     * The root grid uses root_bits = ceil( log2( max number of root cells
+     * along an axis ) ) of these bits, so max_depth() = B - root_bits.
      * @note The finest cell size is about the largest domain side times
-     * 2^-B. Refining a cell at max_depth() throws. This structure bounds the
+     * 2^-B, B being the number of bits per axis of the lattice (21 in 3D, 31
+     * in 2D). Refining a cell at max_depth() throws. This structure bounds the
      * resolution, not the memory: refining everywhere down to max_depth() is
      * not possible in practice.
      */
@@ -89,14 +85,14 @@ namespace geode
         static constexpr index_t NB_FACE_CHILDREN{ 1u << ( dimension - 1 ) };
 
         /*!
-         * Identifies, with an axis, one of the 2 * dimension faces of a cell:
-         * the face of minimal coordinate along the axis (lower) or of maximal
-         * coordinate (upper). face_neighbor_leaves( cell, axis, side ) uses
-         * it to select the face whose neighbors are returned: lower gives the
-         * leaves on the side of decreasing coordinates, upper on the side of
-         * increasing coordinates. Looping over every axis and both sides
-         * visits all the face neighbors of a cell, e.g. to propagate values
-         * between adjacent leaves.
+         * With an axis, one of the 2 * dimension faces of a cell: the face of
+         * minimal (lower) or maximal (upper) coordinate along the axis
+         *
+         * face_neighbor_leaves( cell, axis, side ) uses it to select the face
+         * whose neighbors are returned: lower gives the leaves on the side of
+         * decreasing coordinates, upper on the side of increasing coordinates.
+         * Looping over every axis and both sides visits all the face neighbors
+         * of a cell, e.g. to propagate values between adjacent leaves.
          */
         enum struct FACE_SIDE
         {
@@ -105,15 +101,14 @@ namespace geode
         };
 
         /*!
-         * Adjacency enforced by balance(), which refines leaves until any
-         * two adjacent leaves differ by at most one level:
-         * - faces: leaves sharing a face (an edge in 2D). It bounds the
-         * level jump across faces only, which is enough for algorithms
-         * walking from leaf to leaf through faces: face_neighbor_leaves() of
-         * a leaf then returns at most NB_FACE_CHILDREN finer leaves.
-         * - full: leaves sharing a face, an edge or a vertex (in 2D: an
-         * edge or a vertex). It also bounds the level jump along edges and
-         * at vertices, for algorithms using these neighbors too.
+         * Adjacency enforced by balance(): faces (leaves sharing a face, an
+         * edge in 2D) or full (leaves sharing a face, an edge or a vertex)
+         *
+         * faces bounds the level jump across faces only, which is enough for
+         * algorithms walking from leaf to leaf through faces:
+         * face_neighbor_leaves() of a leaf then returns at most
+         * NB_FACE_CHILDREN finer leaves. full also bounds the level jump along
+         * edges and at vertices, for algorithms using these neighbors too.
          */
         enum struct BALANCE_TYPE
         {
@@ -134,7 +129,7 @@ namespace geode
         using RootCells = absl::InlinedVector< index_t, NB_CHILDREN >;
 
         /*!
-         * Creates an empty octree (no cell).
+         * Create an empty octree (no cell)
          */
         Octree();
 
@@ -151,15 +146,18 @@ namespace geode
         Octree& operator=( Octree&& other ) noexcept;
 
         /*!
-         * Maximal level a cell can have (roots are at level 0).
+         * Return the maximal level a cell can have (roots are at level 0)
          */
         [[nodiscard]] local_index_t max_depth() const;
 
         /*!
-         * Number of cells, including roots and internal (refined) cells.
+         * Return the number of cells, roots and refined cells included
          */
         [[nodiscard]] index_t nb_cells() const;
 
+        /*!
+         * Return the number of root cells along each axis
+         */
         [[nodiscard]] const std::array< index_t, dimension >&
             nb_root_cells() const;
 
@@ -205,7 +203,9 @@ namespace geode
             index_t cell ) const;
 
         /*!
-         * Finds the cell with the given level and anchor.
+         * Return the cell with the given level and anchor, std::nullopt if it
+         * does not exist (not created, level above max_depth(), anchor outside
+         * the domain or not aligned on the cell size of this level)
          * @return std::nullopt if such a cell does not exist (not created,
          * level above max_depth(), anchor outside the domain or not aligned
          * on the cell size of this level).
@@ -214,7 +214,7 @@ namespace geode
             const std::array< index_t, dimension >& anchor ) const;
 
         /*!
-         * All the leaf cells, sorted by cell index.
+         * Return all the leaf cells, sorted by cell index
          */
         [[nodiscard]] std::vector< index_t > leaves() const;
 
@@ -225,18 +225,21 @@ namespace geode
         [[nodiscard]] std::vector< index_t > leaves( index_t cell ) const;
 
         /*!
-         * Domain covered by the root cells: exactly the bounding box given at
-         * construction.
+         * Return the domain covered by the root cells: exactly the bounding box
+         * given at construction
          */
         [[nodiscard]] BoundingBox< dimension > domain_bounding_box() const;
 
         /*!
-         * Finds the leaf containing the point.
-         * Cells are considered as closed boxes. When a point lies on a face
-         * (or edge/corner) shared by several leaves, the leaf on the upper
-         * side along each such axis is returned, unless the point is on the
-         * upper border of the domain, in which case the last leaf along this
-         * axis is returned.
+         * Return the leaf containing the point, std::nullopt if the point is
+         * outside domain_bounding_box() (no tolerance). Cells are closed: on a
+         * face shared by several leaves, the leaf on the upper side is
+         * returned, except on the domain upper border
+         *
+         * When the point lies on a face, edge or corner shared by several
+         * leaves, the leaf on the upper side along each such axis is returned,
+         * unless the point is on the upper border of the domain, in which case
+         * the last leaf along this axis is returned.
          * @return std::nullopt if the point is outside domain_bounding_box()
          * (BoundingBox::contains semantics, no tolerance).
          */
@@ -295,17 +298,20 @@ namespace geode
             index_t cell, local_index_t axis, FACE_SIDE side ) const;
 
         /*!
-         * Refines leaves until any two adjacent leaves (see BALANCE_TYPE)
-         * differ by at most one level (2:1 balance). Only coarser leaves are
-         * refined, never coarsened: existing indices are unchanged and new
-         * cells are appended and inherit attribute values as in refine().
-         * Leaves are processed in a FIFO queue seeded in index order, hence
-         * the result is deterministic.
+         * Refine leaves until any two adjacent leaves (adjacency given by type)
+         * differ by at most one level. Existing indices are unchanged, new
+         * cells inherit attribute values as in refine(); the result is
+         * deterministic
+         *
+         * This is a 2:1 balance: only coarser leaves are refined, never
+         * coarsened, and new cells are appended. Leaves are processed in a FIFO
+         * queue seeded in index order, hence the determinism.
          */
         void balance( BALANCE_TYPE type );
 
         /*!
-         * Attributes on all cells (internal cells included).
+         * Return the manager of the attributes on all the cells (refined cells
+         * included); refine() copies the values of a leaf to its children
          */
         [[nodiscard]] AttributeManager& cell_attribute_manager() const;
 

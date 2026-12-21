@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/image/core/rgb_color.hpp>
 
@@ -29,32 +31,30 @@ namespace geode
 {
     void define_rgb_color( pybind11::module& module )
     {
-        define_string_representation(
-            pybind11::class_< RGBColor >( module, "RGBColor",
-                "Color of a pixel given by its red, green and blue levels, "
-                "between 0 and 255" ),
+        define_string_representation( pybind11::class_< RGBColor >( module,
+                                          "RGBColor", DOC( geode, RGBColor ) ),
             []( const RGBColor& color ) {
                 return python_call_repr( "RGBColor",
                     { python_repr( color.red() ), python_repr( color.green() ),
                         python_repr( color.blue() ) } );
             } )
-            .def( pybind11::init<>(), "Build a black color" )
+            .def( pybind11::init<>(), DOC( geode, RGBColor, RGBColor__ ) )
             .def(
                 pybind11::init< local_index_t, local_index_t, local_index_t >(),
                 pybind11::arg( "red" ), pybind11::arg( "green" ),
                 pybind11::arg( "blue" ),
-                "Build a color from its red, green and blue levels (0 to 255)" )
-            .def( "red", &RGBColor::red, "Return the red level (0 to 255)" )
-            .def(
-                "green", &RGBColor::green, "Return the green level (0 to 255)" )
-            .def( "blue", &RGBColor::blue, "Return the blue level (0 to 255)" )
+                DOC( geode, RGBColor, RGBColor__red_green_blue ) )
+            .def( "red", &RGBColor::red, DOC( geode, RGBColor, red ) )
+            .def( "green", &RGBColor::green, DOC( geode, RGBColor, green ) )
+            .def( "blue", &RGBColor::blue, DOC( geode, RGBColor, blue ) )
             .def( "set_red", &RGBColor::set_red, pybind11::arg( "red_scale" ),
-                "Set the red level (0 to 255)" )
+                DOC( geode, RGBColor, set_red ) )
             .def( "set_green", &RGBColor::set_green,
                 pybind11::arg( "green_scale" ),
-                "Set the green level (0 to 255)" )
+                DOC( geode, RGBColor, set_green ) )
             .def( "set_blue", &RGBColor::set_blue,
-                pybind11::arg( "blue_scale" ), "Set the blue level (0 to 255)" )
+                pybind11::arg( "blue_scale" ),
+                DOC( geode, RGBColor, set_blue ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__",

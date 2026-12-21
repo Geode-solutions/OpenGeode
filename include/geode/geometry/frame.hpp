@@ -28,26 +28,48 @@
 
 namespace geode
 {
+    /*!
+     * Set of one direction vector per axis
+     */
     template < index_t dimension >
     class Frame
     {
     public:
+        /*!
+         * Build the canonical frame
+         */
         Frame();
+        /*!
+         * Build a frame from the directions of its axes
+         */
         explicit Frame(
             std::array< Vector< dimension >, dimension > directions );
 
+        /*!
+         * Return the direction of the given axis
+         */
         [[nodiscard]] const Vector< dimension >& direction(
             local_index_t index ) const;
 
+        /*!
+         * Set the direction of the given axis
+         */
         void set_direction(
             local_index_t index, Vector< dimension > direction );
 
+        /*!
+         * Return the inverse frame.
+         */
         [[nodiscard]] Frame inverse() const;
 
         Frame operator+( const Frame& rhs ) const;
 
         Vector< dimension > operator*( const Vector< dimension >& rhs ) const;
 
+        /*!
+         * Return the frame whose directions are all multiplied by the given
+         * factor (length)
+         */
         [[nodiscard]] Frame rescale( double length ) const;
 
         [[nodiscard]] std::string string() const;

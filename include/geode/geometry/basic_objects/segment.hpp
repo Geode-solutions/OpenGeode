@@ -55,11 +55,23 @@ namespace geode
         GenericSegment< PointType, dimension >& operator=(
             GenericSegment< PointType, dimension >&& other ) noexcept;
 
+        /*!
+         * Return the unit vector going from the first to the second point.
+         */
         [[nodiscard]] Vector< dimension > direction() const;
+        /*!
+         * Return the middle point of the segment
+         */
         [[nodiscard]] Point< dimension > barycenter() const;
+        /*!
+         * Return the length of the segment
+         */
         [[nodiscard]] double length() const;
         void set_point( local_index_t vertex, PointType point );
         [[nodiscard]] const std::array< PointType, 2 >& vertices() const;
+        /*!
+         * Return the bounding box of the segment
+         */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
         [[nodiscard]] bool is_degenerated() const;
         [[nodiscard]] std::string string() const;
@@ -86,12 +98,18 @@ namespace geode
     };
     ALIAS_1D_AND_2D_AND_3D( OwnerSegment );
 
+    /*!
+     * Segment between two points
+     */
     template < index_t dimension >
     class Segment : public GenericSegment< RefPoint< dimension >, dimension >
     {
         using Base = GenericSegment< RefPoint< dimension >, dimension >;
 
     public:
+        /*!
+         * Build a segment from its two end points.
+         */
         Segment( const Point< dimension >& point0,
             const Point< dimension >& point1 ) noexcept;
 

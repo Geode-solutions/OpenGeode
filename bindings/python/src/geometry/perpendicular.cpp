@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/perpendicular.hpp>
 #include <geode/geometry/vector.hpp>
@@ -31,10 +33,9 @@ namespace geode
     void define_perpendicular( pybind11::module& module )
     {
         module.def( "perpendicular", &perpendicular, pybind11::arg( "v" ),
-            "Return a 2D vector perpendicular to the given one" );
+            DOC( geode, perpendicular ) );
         module.def( "dot_perpendicular", &dot_perpendicular,
             pybind11::arg( "v0" ), pybind11::arg( "v1" ),
-            "Return the dot product between v0 and a 2D vector perpendicular "
-            "to v1" );
+            DOC( geode, dot_perpendicular ) );
     }
 } // namespace geode

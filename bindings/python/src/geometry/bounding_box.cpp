@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/basic_objects/infinite_line.hpp>
 #include <geode/geometry/basic_objects/segment.hpp>
@@ -33,62 +35,54 @@
         "BoundingBox" + std::to_string( dimension ) + "D";                     \
     define_string_representation(                                              \
         pybind11::class_< BoundingBox##dimension##D >(                         \
-            module, name##dimension.c_str(), "Axis-aligned bounding box" ),    \
+            module, name##dimension.c_str(), DOC( geode, BoundingBox ) ),      \
         []( const BoundingBox##dimension##D& box ) {                           \
             return python_call_repr( "BoundingBox" #dimension "D",             \
                 { "min=" + python_repr( box.min() ),                           \
                     "max=" + python_repr( box.max() ) } );                     \
         } )                                                                    \
-        .def( pybind11::init<>(), "Build an empty bounding box" )              \
+        .def( pybind11::init<>(), DOC( geode, BoundingBox, BoundingBox ) )     \
         .def( "add_box", &BoundingBox##dimension##D::add_box,                  \
-            pybind11::arg( "box" ),                                            \
-            "Extend the bounding box to contain the given box" )               \
+            pybind11::arg( "box" ), DOC( geode, BoundingBox, add_box ) )       \
         .def( "add_point", &BoundingBox##dimension##D::add_point,              \
-            pybind11::arg( "point" ),                                          \
-            "Extend the bounding box to contain the given point" )             \
+            pybind11::arg( "point" ), DOC( geode, BoundingBox, add_point ) )   \
         .def( "extends", &BoundingBox##dimension##D::extends,                  \
-            pybind11::arg( "length" ),                                         \
-            "Move each face of the bounding box outwards by length, i.e. "     \
-            "grow it by length on both sides in every direction" )             \
+            pybind11::arg( "length" ), DOC( geode, BoundingBox, extends ) )    \
         .def( "contains_point",                                                \
             static_cast< bool ( BoundingBox##dimension##D::* )(                \
                 const Point< dimension >& ) const >(                           \
                 &BoundingBox##dimension##D::contains ),                        \
             pybind11::arg( "point" ),                                          \
-            "Return True if the point is inside the bounding box" )            \
+            DOC( geode, BoundingBox, contains__point ) )                       \
         .def( "contains_bbox",                                                 \
             static_cast< bool ( BoundingBox##dimension##D::* )(                \
                 const BoundingBox< dimension >& ) const >(                     \
                 &BoundingBox##dimension##D::contains ),                        \
             pybind11::arg( "bbox" ),                                           \
-            "Return True if the given box is inside the bounding box" )        \
+            DOC( geode, BoundingBox, contains__bbox ) )                        \
         .def( "intersects_bounding_box",                                       \
             static_cast< bool ( BoundingBox##dimension##D::* )(                \
                 const BoundingBox< dimension >& ) const >(                     \
                 &BoundingBox##dimension##D::intersects ),                      \
             pybind11::arg( "bbox" ),                                           \
-            "Return True if the two bounding boxes intersect" )                \
+            DOC( geode, BoundingBox, intersects__bbox ) )                      \
         .def( "signed_distance", &BoundingBox##dimension##D::signed_distance,  \
             pybind11::arg( "point" ),                                          \
-            "Return the distance from the point to the bounding box: 0 if "    \
-            "the point is inside" )                                            \
+            DOC( geode, BoundingBox, signed_distance ) )                       \
         .def( "min", &BoundingBox##dimension##D::min,                          \
-            "Return the corner with the smallest coordinates" )                \
+            DOC( geode, BoundingBox, min ) )                                   \
         .def( "max", &BoundingBox##dimension##D::max,                          \
-            "Return the corner with the largest coordinates" )                 \
+            DOC( geode, BoundingBox, max ) )                                   \
         .def( "center", &BoundingBox##dimension##D::center,                    \
-            "Return the center of the bounding box" )                          \
+            DOC( geode, BoundingBox, center ) )                                \
         .def( "diagonal", &BoundingBox##dimension##D::diagonal,                \
-            "Return the vector from the min to the max corner" )               \
+            DOC( geode, BoundingBox, diagonal ) )                              \
         .def( "smallest_length", &BoundingBox##dimension##D::smallest_length,  \
-            "Return the axis and the length of the smallest side of the "      \
-            "bounding box" )                                                   \
+            DOC( geode, BoundingBox, smallest_length ) )                       \
         .def( "largest_length", &BoundingBox##dimension##D::largest_length,    \
-            "Return the axis and the length of the largest side of the "       \
-            "bounding box" )                                                   \
+            DOC( geode, BoundingBox, largest_length ) )                        \
         .def( "n_volume", &BoundingBox##dimension##D::n_volume,                \
-            "Return the length (1D), area (2D) or volume (3D) of the "         \
-            "bounding box" )
+            DOC( geode, BoundingBox, n_volume ) )
 
 namespace geode
 {

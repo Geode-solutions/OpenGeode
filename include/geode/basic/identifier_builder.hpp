@@ -38,13 +38,25 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Modifier of the id and name of an Identifier
+     */
     class opengeode_basic_api IdentifierBuilder
     {
     public:
+        /*!
+         * Build a builder modifying the given identifier.
+         */
         IdentifierBuilder( Identifier& identifier );
 
+        /*!
+         * Set the uuid of the object
+         */
         void set_id( const uuid& unique_id );
 
+        /*!
+         * Set the name of the object
+         */
         void set_name( std::string_view name );
 
         void copy_identifier( const Identifier& other );

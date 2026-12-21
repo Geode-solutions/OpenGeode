@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/rotation.hpp>
 
@@ -31,7 +33,6 @@ namespace geode
     {
         module.def( "rotate", &rotate, pybind11::arg( "point" ),
             pybind11::arg( "axis" ), pybind11::arg( "angle" ),
-            "Rotate a 3D point around an axis (not necessarily normalized) by "
-            "an angle in radians" );
+            DOC( geode, rotate ) );
     }
 } // namespace geode

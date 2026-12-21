@@ -32,19 +32,38 @@
 
 namespace geode
 {
+    /*!
+     * Coordinate system defined by an origin and one direction per axis
+     */
     template < index_t dimension >
     class CoordinateSystem : public Frame< dimension >
     {
     public:
+        /*!
+         * Build the canonical coordinate system, centered on the origin
+         */
         CoordinateSystem();
+        /*!
+         * Build a coordinate system from the directions of its axes and its
+         * origin.
+         */
         CoordinateSystem(
             std::array< Vector< dimension >, dimension > directions,
             Point< dimension > origin );
+        /*!
+         * Build a coordinate system from its origin and one point on each axis.
+         */
         CoordinateSystem( Point< dimension > origin,
             const std::array< Point< dimension >, dimension >& other_points );
 
+        /*!
+         * Return the origin of the coordinate system
+         */
         [[nodiscard]] const Point< dimension >& origin() const;
 
+        /*!
+         * Set the origin of the coordinate system
+         */
         void set_origin( Point< dimension > origin );
 
         void set_directions(
@@ -53,9 +72,17 @@ namespace geode
         void set_direction(
             local_index_t index, Vector< dimension > direction );
 
+        /*!
+         * Return the coordinates in this coordinate system of a point given in
+         * the global one
+         */
         [[nodiscard]] Point< dimension > coordinates(
             const Point< dimension >& global_coordinates ) const;
 
+        /*!
+         * Return the global coordinates of a point given in this coordinate
+         * system
+         */
         [[nodiscard]] Point< dimension > global_coordinates(
             const Point< dimension >& coordinates ) const;
 
