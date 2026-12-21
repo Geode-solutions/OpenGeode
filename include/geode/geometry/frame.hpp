@@ -59,6 +59,8 @@ namespace geode
 
         /*!
          * Return the inverse frame.
+         * @exception OpenGeodeException if the frame is not invertible
+         * (internal error)
          */
         [[nodiscard]] Frame inverse() const;
 

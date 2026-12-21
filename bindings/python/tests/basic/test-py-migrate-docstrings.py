@@ -24,7 +24,8 @@ directory (headers, bindings, an installed helper): the report gives the
 status of every binding docstring, apply-headers writes the expected header
 comments and review file, rewrite-bindings the expected DOC( ... ) calls and
 includes, CRLF files stay CRLF and running each command twice changes nothing.
-Skipped without doxygen. Argument: the path of migrate_docstrings.py."""
+Skipped without doxygen (exit code SKIPPED, the SKIP_RETURN_CODE of the ctest
+test). Argument: the path of migrate_docstrings.py."""
 
 import geode_test_env
 
@@ -36,6 +37,7 @@ import sys
 import tempfile
 
 SCRIPT = os.path.abspath(sys.argv[1])
+SKIPPED = 77
 CLANG_FORMAT = os.path.join(os.path.dirname(os.path.dirname(SCRIPT)), ".clang-format")
 sys.path.insert(0, os.path.dirname(SCRIPT))
 import generate_docstrings  # noqa: E402
@@ -602,7 +604,7 @@ def check_downstream_include(migrator):
 if __name__ == "__main__":
     if shutil.which("doxygen") is None:
         print("doxygen not found: test skipped")
-        sys.exit(0)
+        sys.exit(SKIPPED)
     with tempfile.TemporaryDirectory() as project:
         write_project(project)
         check_report(project)

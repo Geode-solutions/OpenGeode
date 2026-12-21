@@ -44,9 +44,7 @@ namespace geode
             } )
             .def( pybind11::init<>(), DOC( geode, uuid, uuid__ ) )
             .def( pybind11::init< std::string_view >(),
-                pybind11::arg( "string" ),
-                DOC( geode, uuid, uuid__string ) " Raise an error if the "
-                                                 "string is not a valid uuid" )
+                pybind11::arg( "string" ), DOC( geode, uuid, uuid__string ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self < pybind11::self, pybind11::arg( "other" ) )

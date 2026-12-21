@@ -78,7 +78,11 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   take `member__<parameter names joined by _>`
   (`DOC( geode, SolidMesh, polyhedra_around_vertex__vertex_id )`, `member__`
   without parameter). A bound member without header comment does not compile
-  (undeclared `GEODE_DOC_...`): write the comment in the header.
+  (undeclared `GEODE_DOC_...`): write the comment in the header. Commenting
+  an overload with a text different from the other overloads replaces the
+  plain `GEODE_DOC_...__member` macro by `member__<parameters>` ones, and
+  renaming a parameter of such overloads renames their macro: the `DOC` calls
+  using the old name stop compiling and must be updated.
 - Header comments are C++ documentation: neutral wording ("Return whether
   ..."), true for every instantiation, and never about Python (no `IndexError`,
   numpy, keyword arguments, None/True/False, keep-alive, copy or snapshot
@@ -87,7 +91,8 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   false, nullptr, std::nullopt and OpenGeodeException as True, False, None,
   None and OpenGeodeError. Document a C++ throw as `@exception
   OpenGeodeException if <condition> (data error)` (or `(internal error)`, after
-  the `OpenGeodeException::TYPE` of the throw).
+  the `OpenGeodeException::TYPE` of the throw): the type is required on a new
+  `@exception` line, and added to an existing one when it is known.
 - Python-only remarks are a literal after `DOC`, concatenated at compile time:
   `DOC( geode, EdgedCurve, segment ) ", built from copies of the edge points:
   ..."`. Python-only API (lambdas with no C++ member, dunders, the generated
@@ -95,9 +100,11 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
 - After editing a header comment, regenerate
   `bindings/python/src/docstrings.hpp` (`ninja -C build/opengeode docstrings`,
   or `python3 cmake/generate_docstrings.py` from the repo root; needs doxygen)
-  and commit it. The CI prepare job regenerates and commits it too (once the
-  Geode-solutions/actions change is merged); `docstrings-up-to-date` fails
-  while it is stale (target and test exist only when CMake finds doxygen).
+  and commit it. The CI prepare job regenerates and commits it too;
+  `docstrings-up-to-date` fails while it is stale (target and test exist only
+  when CMake finds doxygen, the test only with the doxygen version of the CI,
+  `GEODE_DOCSTRINGS_DOXYGEN_VERSION` in `cmake/PythonTargets.cmake`; another
+  version makes the target warn that its output may differ).
 - Docstrings are verified against the implementation: the header comment is
   the docstring, so check its behavior, exceptions, edge cases and units
   against the .cpp. Never infer from the name. Text in a class template or in

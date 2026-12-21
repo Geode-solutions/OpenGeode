@@ -33,9 +33,15 @@
  * <member>__<parameter names> for overloads with different texts. An entity
  * without header comment has no macro: its DOC does not compile. Being a
  * string literal, it concatenates: DOC( geode, Foo, bar ) " Raise ...".
+ *
+ * Limits: one name gives an undeclared GEODE_DOC_needs_2_to_6_names__<name>;
+ * 7 names or more select a wrong macro, which is not guaranteed to fail to
+ * compile. The names are macro-expanded before being pasted: a name also
+ * defined as an object-like macro would be replaced by its value.
  */
 #define GEODE_DOC_EXPAND( tokens ) tokens
 #define GEODE_DOC_SELECT( _1, _2, _3, _4, _5, _6, name, ... ) name
+#define GEODE_DOC_1( a ) GEODE_DOC_needs_2_to_6_names__##a
 #define GEODE_DOC_2( a, b ) GEODE_DOC_##a##__##b
 #define GEODE_DOC_3( a, b, c ) GEODE_DOC_##a##__##b##__##c
 #define GEODE_DOC_4( a, b, c, d ) GEODE_DOC_##a##__##b##__##c##__##d

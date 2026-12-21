@@ -53,8 +53,7 @@
             pybind11::arg( "index" ), pybind11::arg( "direction" ),            \
             DOC( geode, Frame, set_direction ) )                               \
         .def( "inverse", &Frame##dimension##D::inverse,                        \
-            DOC( geode, Frame,                                                 \
-                inverse ) " Raise an error if the frame is not invertible" )   \
+            DOC( geode, Frame, inverse ) )                                     \
         .def( "rescale", &Frame##dimension##D::rescale,                        \
             pybind11::arg( "length" ), DOC( geode, Frame, rescale ) )
 

@@ -141,7 +141,7 @@ namespace geode
         /*!
          * Return the Info of the physical property
          * @exception OpenGeodeException if the physical property has not been
-         * set (check with has_physical_property) (data error)
+         * set, which has_physical_property tells (data error)
          */
         [[nodiscard]] const Info& physical_property_info(
             PHYSICAL_PROPERTY_NAME name ) const;

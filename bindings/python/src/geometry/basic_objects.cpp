@@ -82,8 +82,7 @@ namespace
             DOC( geode, Segment,                                               \
                 Segment ) " The points are kept alive by the segment" )        \
         .def( "direction", &Segment##dimension##D::direction,                  \
-            DOC( geode, GenericSegment,                                        \
-                direction ) " Raise an error if the segment is too short" )    \
+            DOC( geode, GenericSegment, direction ) )                          \
         .def( "barycenter", &Segment##dimension##D::barycenter,                \
             DOC( geode, GenericSegment, barycenter ) )                         \
         .def( "length", &Segment##dimension##D::length,                        \

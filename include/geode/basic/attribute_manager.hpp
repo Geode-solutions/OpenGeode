@@ -118,6 +118,8 @@ namespace geode
 
         /*!
          * Return the attribute with the given id.
+         * @exception OpenGeodeException if no attribute has this id or if it
+         * is not of kind Attribute and type T (data error)
          */
         template < template < typename > class Attribute, typename T >
         [[nodiscard]] std::shared_ptr< Attribute< T > > find_attribute(

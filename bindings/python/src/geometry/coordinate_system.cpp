@@ -50,16 +50,12 @@
                   Point< dimension > >(),                                      \
             pybind11::arg( "directions" ), pybind11::arg( "origin" ),          \
             DOC( geode, CoordinateSystem,                                      \
-                CoordinateSystem__directions_origin ) " Raise an error if "    \
-                                                      "the directions are "    \
-                                                      "colinear" )             \
+                CoordinateSystem__directions_origin ) )                        \
         .def( pybind11::init< Point< dimension >,                              \
                   const std::array< Point< dimension >, dimension >& >(),      \
             pybind11::arg( "origin" ), pybind11::arg( "other_points" ),        \
             DOC( geode, CoordinateSystem,                                      \
-                CoordinateSystem__origin_other_points ) " Raise an error if "  \
-                                                        "the axes are "        \
-                                                        "colinear" )           \
+                CoordinateSystem__origin_other_points ) )                      \
         .def( "origin", &CoordinateSystem##dimension##D::origin,               \
             DOC( geode, CoordinateSystem, origin ) )                           \
         .def( "set_origin", &CoordinateSystem##dimension##D::set_origin,       \

@@ -53,7 +53,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * Attribute storing only the values different from the default one
+     * Attribute storing a value only for the elements that were set or
+     * modified, the other ones having the default value
      */
     template < typename T >
     class SparseAttribute : public ReadOnlyAttribute< T >

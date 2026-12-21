@@ -172,7 +172,7 @@ namespace geode
     };
 
     /*!
-     * Attribute whose values can only be read
+     * Interface to read the values of an attribute, whatever its storage
      */
     template < typename T >
     class ReadOnlyAttribute : public AttributeBase

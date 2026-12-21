@@ -241,7 +241,7 @@ namespace geode
      * Return the polyhedron facets of the Block mesh whose vertices are
      * identified with those of the Surface polygon (0 to 2 facets)
      * @exception OpenGeodeException if the polygon is neither a triangle nor a
-     * quadrangle
+     * quadrangle (internal error)
      */
     [[nodiscard]] PolyhedraAroundFacet opengeode_model_api
         block_mesh_polyhedra_from_surface_polygon( const BRep& model,
@@ -254,7 +254,7 @@ namespace geode
      * 2): each gives the polyhedron facet and, in 'vertices', the Block mesh
      * vertices matching the polygon vertices in the polygon order
      * @exception OpenGeodeException if the polygon is neither a triangle nor a
-     * quadrangle
+     * quadrangle (internal error)
      */
     [[nodiscard]] absl::InlinedVector< BlockPolyhedronFacet, 2 >
         opengeode_model_api block_vertices_from_surface_polygon(
@@ -269,7 +269,7 @@ namespace geode
      * Surface polygon, opposite_polyhedron_facet the one with the opposite
      * orientation (std::nullopt if absent)
      * @exception OpenGeodeException if the polygon is neither a triangle nor a
-     * quadrangle
+     * quadrangle (internal error)
      */
     [[nodiscard]] BlockPolyhedraFacetVertices opengeode_model_api
         oriented_block_vertices_from_surface_polygon( const BRep& model,

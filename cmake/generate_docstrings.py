@@ -48,7 +48,9 @@ differs from what would be generated. Python standard library only.
 
 The functions are public for the tools working on the header comments:
 run_doxygen, parse_entities (Entity: kind, scope, name, parameters, text, file
-and line of the declaration), assign_identifiers, docstrings, render_header.
+and line of the declaration, and the relations refid, types, declared_type,
+reimplements and bases), assign_identifiers, macro_name, docstrings,
+c_string, render_header, generate and strip_template_arguments.
 """
 
 import argparse

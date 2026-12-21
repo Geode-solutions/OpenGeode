@@ -57,6 +57,8 @@ namespace geode
 
         /*!
          * Return the unit vector going from the first to the second point.
+         * @exception OpenGeodeException if the segment length is not greater
+         * than GLOBAL_EPSILON (data error)
          */
         [[nodiscard]] Vector< dimension > direction() const;
         /*!

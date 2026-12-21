@@ -509,28 +509,52 @@ function(add_geode_python_stub_test)
     )
 endfunction()
 
+# Doxygen version (major.minor) generating the committed docstrings.hpp, the
+# one of the CI prepare job: other versions may parse the headers differently.
+if(NOT DEFINED GEODE_DOCSTRINGS_DOXYGEN_VERSION)
+    set(GEODE_DOCSTRINGS_DOXYGEN_VERSION "1.15")
+endif()
+
 # Docstrings of the bindings generated from the header comments of include/
 # by generate_docstrings.py (doxygen needed): the target docstrings rewrites
-# bindings/python/src/docstrings.hpp, the test docstrings-up-to-date fails when
-# that file is stale. Neither is added without doxygen.
+# bindings/python/src/docstrings.hpp (with a warning when doxygen is not
+# GEODE_DOCSTRINGS_DOXYGEN_VERSION), the test docstrings-up-to-date fails when
+# that file is stale (only with that doxygen version). Neither is added without
+# doxygen.
 function(add_geode_python_docstrings)
-    find_program(DOXYGEN_EXECUTABLE doxygen)
+    find_package(Doxygen QUIET)
     if(NOT DOXYGEN_EXECUTABLE)
         message(STATUS
             "Doxygen not found: no docstrings target nor docstrings-up-to-date test"
         )
         return()
     endif()
+    string(REGEX MATCH "^[0-9]+\\.[0-9]+" doxygen_version "${DOXYGEN_VERSION}")
     set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/generate_docstrings.py")
     set(arguments
         --source-dir "${PROJECT_SOURCE_DIR}" --doxygen "${DOXYGEN_EXECUTABLE}"
     )
+    set(version_warning)
+    if(NOT doxygen_version STREQUAL GEODE_DOCSTRINGS_DOXYGEN_VERSION)
+        set(mismatch
+            "Doxygen ${DOXYGEN_VERSION} is not ${GEODE_DOCSTRINGS_DOXYGEN_VERSION}, the version of the CI generating docstrings.hpp"
+        )
+        set(version_warning
+            COMMAND ${CMAKE_COMMAND} -E echo
+                "Warning: ${mismatch}: the generated file may differ from the CI one"
+        )
+    endif()
     add_custom_target(docstrings
+        ${version_warning}
         COMMAND ${PYTHON_EXECUTABLE} "${script}" ${arguments}
         COMMENT "Generating the docstrings of the bindings from the headers"
         VERBATIM
     )
     set_target_properties(docstrings PROPERTIES FOLDER "Bindings/Python")
+    if(NOT doxygen_version STREQUAL GEODE_DOCSTRINGS_DOXYGEN_VERSION)
+        message(STATUS "${mismatch}: no docstrings-up-to-date test")
+        return()
+    endif()
     add_geode_python_test(
         SOURCE "${script}"
         NAME docstrings-up-to-date

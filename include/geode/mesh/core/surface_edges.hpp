@@ -78,7 +78,7 @@ namespace geode
         /*!
          * Return the index of the edge between the two given vertices, in any
          * order, or std::nullopt if there is none
-         * @param[in] vertices Ordered vertex indices
+         * @param[in] vertices Indices of the two vertices
          */
         [[nodiscard]] std::optional< index_t > edge_from_vertices(
             const std::array< index_t, 2 >& vertices ) const;

@@ -46,6 +46,10 @@ namespace geode
         uuid();
         /*!
          * Build a uuid from its 36 characters string representation.
+         * @exception OpenGeodeException if the string is not 36 characters
+         * long or has no dash at positions 8, 13, 18 and 23 (internal error)
+         * @exception OpenGeodeException if another character is not
+         * hexadecimal (data error)
          */
         explicit uuid( std::string_view string );
         /*!

@@ -363,9 +363,7 @@ namespace geode
                 AttributeManager::* )( const geode::uuid& ) >(
                 &AttributeManager::find_attribute< Attribute, type > ),
             pybind11::arg( "attribute_id" ),
-            DOC( geode, AttributeManager,
-                find_attribute ) " Raise an error if it does not exist or is "
-                                 "not of this kind and type" );
+            DOC( geode, AttributeManager, find_attribute ) );
         const auto time_step_suffix =
             absl::StrCat( "create_time_step_attribute_", kind, "_", suffix );
         manager.def( time_step_suffix.c_str(),

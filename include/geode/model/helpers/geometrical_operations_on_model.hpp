@@ -84,7 +84,7 @@ namespace geode
 
     /*!
      * Multiply the coordinates of every vertex of every component mesh of the
-     * BRep by the scale factor of the matching axis (scale: 3 floats), keeping
+     * BRep by the scale factor of the matching axis (scale: 3 values), keeping
      * together the component mesh vertices of each unique vertex (see
      * transform_brep). Only the active coordinate reference system of each
      * component mesh is read and modified: the other coordinate reference
@@ -141,7 +141,7 @@ namespace geode
 
     /*!
      * Multiply the coordinates of every vertex of every component mesh of the
-     * Section by the scale factor of the matching axis (scale: 2 floats),
+     * Section by the scale factor of the matching axis (scale: 2 values),
      * keeping together the component mesh vertices of each unique vertex (see
      * transform_section). Only the active coordinate reference system of each
      * component mesh is read and modified: the other coordinate reference

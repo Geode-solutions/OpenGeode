@@ -46,12 +46,16 @@ namespace geode
         /*!
          * Build a coordinate system from the directions of its axes and its
          * origin.
+         * @exception OpenGeodeException if, in 2D or 3D, two directions are
+         * (almost) colinear or one of them is null (data error)
          */
         CoordinateSystem(
             std::array< Vector< dimension >, dimension > directions,
             Point< dimension > origin );
         /*!
          * Build a coordinate system from its origin and one point on each axis.
+         * @exception OpenGeodeException if, in 2D or 3D, two axes are (almost)
+         * colinear or a point is on the origin (data error)
          */
         CoordinateSystem( Point< dimension > origin,
             const std::array< Point< dimension >, dimension >& other_points );

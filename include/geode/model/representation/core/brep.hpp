@@ -680,8 +680,8 @@ namespace geode
          * @param[in] unique_vertex Index of the unique vertex.
          * @pre unique_vertex < nb_unique_vertices(). This is only checked by an
          * assertion (debug builds): otherwise the behavior is undefined.
-         * @exception OpenGeodeException of type data if the unique vertex has
-         * no component mesh vertex.
+         * @exception OpenGeodeException if the unique vertex has no component
+         * mesh vertex (data error)
          */
         [[nodiscard]] const Point3D& point( index_t unique_vertex ) const;
 

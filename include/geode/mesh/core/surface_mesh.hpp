@@ -334,10 +334,9 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return true if the vertex is on the border, i.e. an edge incident to
-         * it has no adjacent polygon (the fan of polygons around the vertex is
-         * open), or if no polygon uses the vertex; the polygon adjacencies
-         * must be computed
+         * Return true if the vertex is on the border (the fan of polygons
+         * around the vertex is open), or if no polygon uses the vertex; the
+         * polygon adjacencies must be computed
          * @param[in] vertex_id Index the vertex.
          */
         [[nodiscard]] bool is_vertex_on_border( index_t vertex_id ) const;
