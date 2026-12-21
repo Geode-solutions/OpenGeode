@@ -39,7 +39,7 @@
         &save_light_regular_grid< dimension >,                                 \
         pybind11::arg( "light_regular_grid" ), pybind11::arg( "filename" ),    \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_light_regular_grid ) );                               \
+        DOC( save_light_regular_grid ) );                                      \
     const auto load##dimension =                                               \
         "load_light_regular_grid" + std::to_string( dimension ) + "D";         \
     module.def( load##dimension.c_str(),                                       \
@@ -47,38 +47,38 @@
             std::string_view ) >( &load_light_regular_grid< dimension > ),     \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, load_light_regular_grid ) "\n\nopengeode.load("            \
-                                              "LightRegularGrid" #dimension    \
-                                              "D, filename) loads the only "   \
-                                              "object of the file directly" ); \
+        DOC( load_light_regular_grid ) "\n\nopengeode.load("                   \
+                                       "LightRegularGrid" #dimension           \
+                                       "D, filename) loads the only "          \
+                                       "object of the file directly" );        \
     const auto priority##dimension = "light_regular_grid_object_priority"      \
                                      + std::to_string( dimension ) + "D";      \
     module.def( priority##dimension.c_str(),                                   \
         &light_regular_grid_object_priority< dimension >,                      \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, light_regular_grid_object_priority ) );                    \
+        DOC( light_regular_grid_object_priority ) );                           \
     const auto loadable##dimension =                                           \
         "is_light_regular_grid_loadable" + std::to_string( dimension ) + "D";  \
     module.def( loadable##dimension.c_str(),                                   \
         &is_light_regular_grid_loadable< dimension >,                          \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_light_regular_grid_loadable ) );                        \
+        DOC( is_light_regular_grid_loadable ) );                               \
     const auto check##dimension = "light_regular_grid_additional_files"        \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &light_regular_grid_additional_files< dimension >,                     \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, light_regular_grid_additional_files ) );                   \
+        DOC( light_regular_grid_additional_files ) );                          \
     const auto saveable##dimension =                                           \
         "is_light_regular_grid_saveable" + std::to_string( dimension ) + "D";  \
     module.def( saveable##dimension.c_str(),                                   \
         &is_light_regular_grid_saveable< dimension >,                          \
         pybind11::arg( "light_regular_grid" ), pybind11::arg( "filename" ),    \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_light_regular_grid_saveable ) );                        \
+        DOC( is_light_regular_grid_saveable ) );                               \
     PYTHON_FACTORY_CLASS( LightRegularGridInputFactory##dimension##D );        \
     PYTHON_FACTORY_CLASS( LightRegularGridOutputFactory##dimension##D )
 

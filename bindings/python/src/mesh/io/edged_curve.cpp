@@ -38,7 +38,7 @@
     module.def( save##dimension.c_str(), &save_edged_curve< dimension >,       \
         pybind11::arg( "edged_curve" ), pybind11::arg( "filename" ),           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_edged_curve ) );                                      \
+        DOC( save_edged_curve ) );                                             \
     const auto load##dimension =                                               \
         "load_edged_curve" + std::to_string( dimension ) + "D";                \
     module.def( load##dimension.c_str(),                                       \
@@ -47,7 +47,7 @@
                 std::string_view ) >( &load_edged_curve< dimension > ),        \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
+        DOC(                                                                   \
             load_edged_curve__filename ) "\n\nopengeode.load("                 \
                                          "EdgedCurve" #dimension               \
                                          "D, filename) loads the only object " \
@@ -58,27 +58,27 @@
         &edged_curve_object_priority< dimension >,                             \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, edged_curve_object_priority ) );                           \
+        DOC( edged_curve_object_priority ) );                                  \
     const auto loadable##dimension =                                           \
         "is_edged_curve_loadable" + std::to_string( dimension ) + "D";         \
     module.def( loadable##dimension.c_str(),                                   \
         &is_edged_curve_loadable< dimension >, pybind11::arg( "filename" ),    \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_edged_curve_loadable ) );                               \
+        DOC( is_edged_curve_loadable ) );                                      \
     const auto check##dimension =                                              \
         "edged_curve_additional_files" + std::to_string( dimension ) + "D";    \
     module.def( check##dimension.c_str(),                                      \
         &edged_curve_additional_files< dimension >,                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, edged_curve_additional_files ) );                          \
+        DOC( edged_curve_additional_files ) );                                 \
     const auto saveable##dimension =                                           \
         "is_edged_curve_saveable" + std::to_string( dimension ) + "D";         \
     module.def( saveable##dimension.c_str(),                                   \
         &is_edged_curve_saveable< dimension >, pybind11::arg( "edged_curve" ), \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_edged_curve_saveable ) );                               \
+        DOC( is_edged_curve_saveable ) );                                      \
     PYTHON_FACTORY_CLASS( EdgedCurveInputFactory##dimension##D );              \
     PYTHON_FACTORY_CLASS( EdgedCurveOutputFactory##dimension##D )
 

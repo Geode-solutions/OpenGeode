@@ -37,21 +37,21 @@
     pybind11::class_< PointSet##dimension##D, VertexSet,                       \
         CoordinateReferenceSystemManagers##dimension##D,                       \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, PointSet ) )              \
+        module, name##dimension.c_str(), DOC( PointSet ) )                     \
         .def_static( "create",                                                 \
             static_cast< std::unique_ptr< PointSet##dimension##D > ( * )() >(  \
                 &PointSet##dimension##D::create ),                             \
-            DOC( geode, PointSet, create__ ) )                                 \
+            DOC( PointSet, create__ ) )                                        \
         .def( "point",                                                         \
             geode::checked_as< PointSet##dimension##D >( "point",              \
                 &CoordinateReferenceSystemManagers< dimension >::point,        \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, CoordinateReferenceSystemManagers, point ),            \
+            DOC( CoordinateReferenceSystemManagers, point ),                   \
             pybind11::arg( "vertex_id" ) )                                     \
-        .def( "clone", &PointSet##dimension##D::clone,                         \
-            DOC( geode, PointSet, clone ) )                                    \
+        .def(                                                                  \
+            "clone", &PointSet##dimension##D::clone, DOC( PointSet, clone ) )  \
         .def( "bounding_box", &PointSet##dimension##D::bounding_box,           \
-            DOC( geode, PointSet, bounding_box ) )
+            DOC( PointSet, bounding_box ) )
 
 namespace geode
 {

@@ -39,10 +39,10 @@ namespace
         const auto name = absl::StrCat(
             "GridCoordinateReferenceSystemManagerBuilder", dimension, "D" );
         pybind11::class_< Builder >( module, name.c_str(),
-            DOC( geode, GridCoordinateReferenceSystemManagerBuilder ) )
+            DOC( GridCoordinateReferenceSystemManagerBuilder ) )
             .def( pybind11::init< geode::LightRegularGrid< dimension >& >(),
                 pybind11::arg( "grid" ), pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, GridCoordinateReferenceSystemManagerBuilder,
+                DOC( GridCoordinateReferenceSystemManagerBuilder,
                     GridCoordinateReferenceSystemManagerBuilder ) ", which is "
                                                                   "kept alive "
                                                                   "by the "
@@ -60,12 +60,12 @@ namespace
                 pybind11::arg( "name" ), pybind11::arg( "crs" ) )
             .def( "delete_coordinate_reference_system",
                 &Builder::delete_coordinate_reference_system,
-                DOC( geode, GridCoordinateReferenceSystemManagerBuilder,
+                DOC( GridCoordinateReferenceSystemManagerBuilder,
                     delete_coordinate_reference_system ),
                 pybind11::arg( "name" ) )
             .def( "set_active_coordinate_reference_system",
                 &Builder::set_active_coordinate_reference_system,
-                DOC( geode, GridCoordinateReferenceSystemManagerBuilder,
+                DOC( GridCoordinateReferenceSystemManagerBuilder,
                     set_active_coordinate_reference_system ),
                 pybind11::arg( "name" ) );
     }

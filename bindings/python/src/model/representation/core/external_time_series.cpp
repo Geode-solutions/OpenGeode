@@ -35,28 +35,27 @@ namespace geode
     void define_external_time_series( pybind11::module& module )
     {
         pybind11::class_< ExternalTimeSeries >(
-            module, "ExternalTimeSeries", DOC( geode, ExternalTimeSeries ) )
+            module, "ExternalTimeSeries", DOC( ExternalTimeSeries ) )
             .def( pybind11::init<>(),
-                DOC( geode, ExternalTimeSeries, ExternalTimeSeries ) )
+                DOC( ExternalTimeSeries, ExternalTimeSeries ) )
             .def_static( "native_extension_static",
                 &ExternalTimeSeries::native_extension_static,
-                DOC( geode, ExternalTimeSeries, native_extension_static ) )
+                DOC( ExternalTimeSeries, native_extension_static ) )
             .def( "native_extension", &ExternalTimeSeries::native_extension,
-                DOC( geode, ExternalTimeSeries, native_extension ) )
+                DOC( ExternalTimeSeries, native_extension ) )
             .def( "set_unique_vertices",
                 &ExternalTimeSeries::set_unique_vertices,
                 pybind11::arg( "vertices" ),
-                DOC( geode, ExternalTimeSeries,
+                DOC( ExternalTimeSeries,
                     set_unique_vertices ) "\n\nThe point set is taken over: do "
                                           "not use it afterwards" )
             .def( "set_cell_barycenters",
                 &ExternalTimeSeries::set_cell_barycenters,
                 pybind11::arg( "barycenters" ),
-                DOC( geode, ExternalTimeSeries,
+                DOC( ExternalTimeSeries,
                     set_cell_barycenters ) "\n\nThe point set is taken over: "
                                            "do not use it afterwards" )
             .def( "apply_to", &ExternalTimeSeries::apply_to,
-                pybind11::arg( "model" ),
-                DOC( geode, ExternalTimeSeries, apply_to ) );
+                pybind11::arg( "model" ), DOC( ExternalTimeSeries, apply_to ) );
     }
 } // namespace geode

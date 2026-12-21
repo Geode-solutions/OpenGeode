@@ -82,27 +82,24 @@ namespace geode
             "component meshes before and after an operation",
             "MeshVertexMapping" );
         pybind11::class_< ModelMappings >(
-            module, "ModelMappings", DOC( geode, ModelMappings ) )
+            module, "ModelMappings", DOC( ModelMappings ) )
             .def( pybind11::init<>(), "Build empty mappings" )
             .def_readonly( "component_mapping",
                 &ModelMappings::component_mapping,
-                DOC( geode, ModelMappings, component_mapping ) ", modifiable" )
+                DOC( ModelMappings, component_mapping ) ", modifiable" )
             .def_readonly( "added_components", &ModelMappings::added_components,
-                DOC( geode, ModelMappings, added_components ) ", modifiable" )
+                DOC( ModelMappings, added_components ) ", modifiable" )
             .def_readonly( "removed_components",
                 &ModelMappings::removed_components,
-                DOC( geode, ModelMappings, removed_components ) ", modifiable" )
+                DOC( ModelMappings, removed_components ) ", modifiable" )
             .def_readonly( "unchanged_components",
                 &ModelMappings::unchanged_components,
-                DOC( geode, ModelMappings,
-                    unchanged_components ) ", modifiable" )
+                DOC( ModelMappings, unchanged_components ) ", modifiable" )
             .def_readonly( "mesh_element_mapping",
                 &ModelMappings::mesh_element_mapping,
-                DOC( geode, ModelMappings,
-                    mesh_element_mapping ) ", modifiable" )
+                DOC( ModelMappings, mesh_element_mapping ) ", modifiable" )
             .def_readonly( "mesh_vertices_mapping",
                 &ModelMappings::mesh_vertices_mapping,
-                DOC( geode, ModelMappings,
-                    mesh_vertices_mapping ) ", modifiable" );
+                DOC( ModelMappings, mesh_vertices_mapping ) ", modifiable" );
     }
 } // namespace geode

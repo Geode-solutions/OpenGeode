@@ -37,6 +37,6 @@ namespace geode
         module.def( "create_brep_from_bounding_box",
             &create_model_from_bounding_box, pybind11::arg( "box" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, create_model_from_bounding_box ) );
+            DOC( create_model_from_bounding_box ) );
     }
 } // namespace geode

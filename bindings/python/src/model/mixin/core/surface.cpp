@@ -35,11 +35,11 @@
         "Surface" + std::to_string( dimension ) + "D";                         \
     pybind11::class_< Surface##dimension##D, Component##dimension##D,          \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, Surface ) )               \
+        module, name##dimension.c_str(), DOC( Surface ) )                      \
         .def( "mesh",                                                          \
             &Surface##dimension##D::mesh< SurfaceMesh##dimension##D >,         \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Surface,                                               \
+            DOC( Surface,                                                      \
                 mesh ) "\n\nThe mesh is returned as its concrete type (e.g. "  \
                        "PolygonalSurface" #dimension                           \
                        "D or TriangulatedSurface" #dimension                   \
@@ -47,22 +47,22 @@
         .def( "polygonal_mesh",                                                \
             &Surface##dimension##D::mesh< PolygonalSurface##dimension##D >,    \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Surface,                                               \
+            DOC( Surface,                                                      \
                 mesh ) "\n\nThe mesh is returned as a PolygonalSurface; "      \
                        "raise a RuntimeError (bad cast) if the mesh is of "    \
                        "another type" )                                        \
         .def( "triangulated_mesh",                                             \
             &Surface##dimension##D::mesh< TriangulatedSurface##dimension##D >, \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Surface,                                               \
+            DOC( Surface,                                                      \
                 mesh ) "\n\nThe mesh is returned as a TriangulatedSurface; "   \
                        "raise a RuntimeError (bad cast) if the mesh is of "    \
                        "another type" )                                        \
         .def( "component_id", &Surface##dimension##D::component_id,            \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &Surface##dimension##D::component_type_static,                     \
-            DOC( geode, Surface, component_type_static ) )
+            DOC( Surface, component_type_static ) )
 
 namespace geode
 {

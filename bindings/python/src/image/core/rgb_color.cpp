@@ -31,30 +31,28 @@ namespace geode
 {
     void define_rgb_color( pybind11::module& module )
     {
-        define_string_representation( pybind11::class_< RGBColor >( module,
-                                          "RGBColor", DOC( geode, RGBColor ) ),
+        define_string_representation(
+            pybind11::class_< RGBColor >( module, "RGBColor", DOC( RGBColor ) ),
             []( const RGBColor& color ) {
                 return python_call_repr( "RGBColor",
                     { python_repr( color.red() ), python_repr( color.green() ),
                         python_repr( color.blue() ) } );
             } )
-            .def( pybind11::init<>(), DOC( geode, RGBColor, RGBColor__ ) )
+            .def( pybind11::init<>(), DOC( RGBColor, RGBColor__ ) )
             .def(
                 pybind11::init< local_index_t, local_index_t, local_index_t >(),
                 pybind11::arg( "red" ), pybind11::arg( "green" ),
                 pybind11::arg( "blue" ),
-                DOC( geode, RGBColor, RGBColor__red_green_blue ) )
-            .def( "red", &RGBColor::red, DOC( geode, RGBColor, red ) )
-            .def( "green", &RGBColor::green, DOC( geode, RGBColor, green ) )
-            .def( "blue", &RGBColor::blue, DOC( geode, RGBColor, blue ) )
+                DOC( RGBColor, RGBColor__red_green_blue ) )
+            .def( "red", &RGBColor::red, DOC( RGBColor, red ) )
+            .def( "green", &RGBColor::green, DOC( RGBColor, green ) )
+            .def( "blue", &RGBColor::blue, DOC( RGBColor, blue ) )
             .def( "set_red", &RGBColor::set_red, pybind11::arg( "red_scale" ),
-                DOC( geode, RGBColor, set_red ) )
+                DOC( RGBColor, set_red ) )
             .def( "set_green", &RGBColor::set_green,
-                pybind11::arg( "green_scale" ),
-                DOC( geode, RGBColor, set_green ) )
+                pybind11::arg( "green_scale" ), DOC( RGBColor, set_green ) )
             .def( "set_blue", &RGBColor::set_blue,
-                pybind11::arg( "blue_scale" ),
-                DOC( geode, RGBColor, set_blue ) )
+                pybind11::arg( "blue_scale" ), DOC( RGBColor, set_blue ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__",

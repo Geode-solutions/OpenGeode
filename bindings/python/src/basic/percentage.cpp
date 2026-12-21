@@ -57,7 +57,7 @@ namespace geode
     void define_percentage( pybind11::module& module )
     {
         pybind11::class_< Percentage > percentage( module, "Percentage",
-            DOC( geode,
+            DOC(
                 Percentage ) " A Percentage is falsy at 0 and truthy above (if "
                              "is_brep_loadable(filename): ...), converts to "
                              "float and "
@@ -70,11 +70,11 @@ namespace geode
                     "Percentage", { python_repr( self.value() ) } );
             } )
             .def( pybind11::init< double >(), pybind11::arg( "value" ),
-                DOC( geode, Percentage,
+                DOC( Percentage,
                     Percentage ) " (raise an OpenGeodeDataError outside)" )
-            .def( "value", &Percentage::value, DOC( geode, Percentage, value ) )
+            .def( "value", &Percentage::value, DOC( Percentage, value ) )
             .def( "set_value", &Percentage::set_value, pybind11::arg( "value" ),
-                DOC( geode, Percentage,
+                DOC( Percentage,
                     set_value ) " (raise an OpenGeodeDataError outside, "
                                 "keeping the previous value)" )
             .def(

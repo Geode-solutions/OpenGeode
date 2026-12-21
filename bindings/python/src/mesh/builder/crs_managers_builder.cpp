@@ -38,11 +38,11 @@
     pybind11::class_<                                                          \
         CoordinateReferenceSystemManagersBuilder##dimension##D >( module,      \
         name##dimension.c_str(),                                               \
-        DOC( geode, CoordinateReferenceSystemManagersBuilder ) )               \
+        DOC( CoordinateReferenceSystemManagersBuilder ) )                      \
         .def( pybind11::init<                                                  \
                   CoordinateReferenceSystemManagers< dimension >& >(),         \
             pybind11::arg( "crs_managers" ), pybind11::keep_alive< 1, 2 >(),   \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+            DOC( CoordinateReferenceSystemManagersBuilder,                     \
                 CoordinateReferenceSystemManagersBuilder ) ", which is kept "  \
                                                            "alive by the "     \
                                                            "builder" )         \
@@ -50,7 +50,7 @@
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 coordinate_reference_system_manager_builder1D,                 \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+            DOC( CoordinateReferenceSystemManagersBuilder,                     \
                 coordinate_reference_system_manager_builder1D ) ", which "     \
                                                                 "keeps this "  \
                                                                 "builder "     \
@@ -59,7 +59,7 @@
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 coordinate_reference_system_manager_builder2D,                 \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+            DOC( CoordinateReferenceSystemManagersBuilder,                     \
                 coordinate_reference_system_manager_builder2D ) ", which "     \
                                                                 "keeps this "  \
                                                                 "builder "     \
@@ -68,7 +68,7 @@
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 coordinate_reference_system_manager_builder3D,                 \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+            DOC( CoordinateReferenceSystemManagersBuilder,                     \
                 coordinate_reference_system_manager_builder3D ) ", which "     \
                                                                 "keeps this "  \
                                                                 "builder "     \
@@ -77,7 +77,7 @@
             &CoordinateReferenceSystemManagersBuilder##dimension##D::          \
                 main_coordinate_reference_system_manager_builder,              \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder,              \
+            DOC( CoordinateReferenceSystemManagersBuilder,                     \
                 main_coordinate_reference_system_manager_builder ) ", which "  \
                                                                    "keeps "    \
                                                                    "this "     \

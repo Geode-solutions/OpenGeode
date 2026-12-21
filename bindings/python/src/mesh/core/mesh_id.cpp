@@ -67,11 +67,10 @@ namespace geode
             "Build the name of a mesh type from a string" );
         pybind11::class_< MeshFactory,
             std::unique_ptr< MeshFactory, pybind11::nodelete > >(
-            module, "MeshFactory", DOC( geode, MeshFactory ) )
-            .def_static( "type", &MeshFactory::type,
-                DOC( geode, MeshFactory, type ), pybind11::arg( "key" ) )
+            module, "MeshFactory", DOC( MeshFactory ) )
+            .def_static( "type", &MeshFactory::type, DOC( MeshFactory, type ),
+                pybind11::arg( "key" ) )
             .def_static( "default_impl", &MeshFactory::default_impl,
-                DOC( geode, MeshFactory, default_impl ),
-                pybind11::arg( "type" ) );
+                DOC( MeshFactory, default_impl ), pybind11::arg( "type" ) );
     }
 } // namespace geode

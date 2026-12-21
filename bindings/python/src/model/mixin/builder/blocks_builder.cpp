@@ -38,7 +38,7 @@
     const auto name##dimension =                                               \
         "BlocksBuilder" + std::to_string( dimension ) + "D";                   \
     pybind11::class_< BlocksBuilder##dimension##D >(                           \
-        module, name##dimension.c_str(), DOC( geode, BlocksBuilder ) )         \
+        module, name##dimension.c_str(), DOC( BlocksBuilder ) )                \
         .def(                                                                  \
             "block_mesh_builder",                                              \
             []( BlocksBuilder##dimension##D& builder,                          \
@@ -54,7 +54,7 @@
             "SolidMeshBuilder subclass); it keeps the model builder alive" )   \
         .def( "set_block_name", &BlocksBuilder##dimension##D::set_block_name,  \
             pybind11::arg( "block" ), pybind11::arg( "name" ),                 \
-            DOC( geode, BlocksBuilder, set_block_name ) )
+            DOC( BlocksBuilder, set_block_name ) )
 
 namespace geode
 {

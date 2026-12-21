@@ -38,7 +38,7 @@
     module.def( save##dimension.c_str(), &save_tetrahedral_solid< dimension >, \
         pybind11::arg( "tetrahedral_solid" ), pybind11::arg( "filename" ),     \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_tetrahedral_solid ) );                                \
+        DOC( save_tetrahedral_solid ) );                                       \
     const auto load##dimension =                                               \
         "load_tetrahedral_solid" + std::to_string( dimension ) + "D";          \
     module.def( load##dimension.c_str(),                                       \
@@ -47,40 +47,39 @@
             &load_tetrahedral_solid< dimension > ),                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
-            load_tetrahedral_solid__filename ) "\n\nopengeode.load("           \
-                                               "TetrahedralSolid" #dimension   \
-                                               "D, filename) loads the only "  \
-                                               "object of the file "           \
-                                               "directly" );                   \
+        DOC( load_tetrahedral_solid__filename ) "\n\nopengeode.load("          \
+                                                "TetrahedralSolid" #dimension  \
+                                                "D, filename) loads the only " \
+                                                "object of the file "          \
+                                                "directly" );                  \
     const auto priority##dimension = "tetrahedral_solid_object_priority"       \
                                      + std::to_string( dimension ) + "D";      \
     module.def( priority##dimension.c_str(),                                   \
         &tetrahedral_solid_object_priority< dimension >,                       \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, tetrahedral_solid_object_priority ) );                     \
+        DOC( tetrahedral_solid_object_priority ) );                            \
     const auto loadable##dimension =                                           \
         "is_tetrahedral_solid_loadable" + std::to_string( dimension ) + "D";   \
     module.def( loadable##dimension.c_str(),                                   \
         &is_tetrahedral_solid_loadable< dimension >,                           \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_tetrahedral_solid_loadable ) );                         \
+        DOC( is_tetrahedral_solid_loadable ) );                                \
     const auto check##dimension = "tetrahedral_solid_additional_files"         \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &tetrahedral_solid_additional_files< dimension >,                      \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, tetrahedral_solid_additional_files ) );                    \
+        DOC( tetrahedral_solid_additional_files ) );                           \
     const auto saveable##dimension =                                           \
         "is_tetrahedral_solid_saveable" + std::to_string( dimension ) + "D";   \
     module.def( saveable##dimension.c_str(),                                   \
         &is_tetrahedral_solid_saveable< dimension >,                           \
         pybind11::arg( "tetrahedral_solid" ), pybind11::arg( "filename" ),     \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_tetrahedral_solid_saveable ) );                         \
+        DOC( is_tetrahedral_solid_saveable ) );                                \
     PYTHON_FACTORY_CLASS( TetrahedralSolidInputFactory##dimension##D );        \
     PYTHON_FACTORY_CLASS( TetrahedralSolidOutputFactory##dimension##D )
 

@@ -31,7 +31,7 @@ namespace geode
 {
     void define_angle( pybind11::module& module )
     {
-        pybind11::class_< Angle >( module, "Angle", DOC( geode, Angle ) )
+        pybind11::class_< Angle >( module, "Angle", DOC( Angle ) )
             .def(
                 "__repr__",
                 []( const Angle& angle ) {
@@ -41,18 +41,16 @@ namespace geode
                 "Return an expression building the angle from its value in "
                 "radians" )
             .def_static( "create_from_radians", &Angle::create_from_radians,
-                pybind11::arg( "radians" ),
-                DOC( geode, Angle, create_from_radians ) )
+                pybind11::arg( "radians" ), DOC( Angle, create_from_radians ) )
             .def_static( "create_from_degrees", &Angle::create_from_degrees,
-                pybind11::arg( "degrees" ),
-                DOC( geode, Angle, create_from_degrees ) )
-            .def( "radians", &Angle::radians, DOC( geode, Angle, radians ) )
-            .def( "degrees", &Angle::degrees, DOC( geode, Angle, degrees ) )
-            .def( "sin", &Angle::sin, DOC( geode, Angle, sin ) )
-            .def( "cos", &Angle::cos, DOC( geode, Angle, cos ) )
-            .def( "tan", &Angle::tan, DOC( geode, Angle, tan ) )
+                pybind11::arg( "degrees" ), DOC( Angle, create_from_degrees ) )
+            .def( "radians", &Angle::radians, DOC( Angle, radians ) )
+            .def( "degrees", &Angle::degrees, DOC( Angle, degrees ) )
+            .def( "sin", &Angle::sin, DOC( Angle, sin ) )
+            .def( "cos", &Angle::cos, DOC( Angle, cos ) )
+            .def( "tan", &Angle::tan, DOC( Angle, tan ) )
             .def( "inexact_equal", &Angle::inexact_equal,
-                pybind11::arg( "other" ), DOC( geode, Angle, inexact_equal ) )
+                pybind11::arg( "other" ), DOC( Angle, inexact_equal ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__",
                 []( const Angle& value ) {
@@ -66,12 +64,12 @@ namespace geode
             .def( pybind11::self / double(), pybind11::arg( "scalar" ) )
             .def( "normalized_between_0_and_2pi",
                 &Angle::normalized_between_0_and_2pi,
-                DOC( geode, Angle, normalized_between_0_and_2pi ) )
+                DOC( Angle, normalized_between_0_and_2pi ) )
             .def( "normalized_between_minuspi_and_pi",
                 &Angle::normalized_between_minuspi_and_pi,
-                DOC( geode, Angle, normalized_between_minuspi_and_pi ) )
+                DOC( Angle, normalized_between_minuspi_and_pi ) )
             .def( "normalized_between_0_and_pi",
                 &Angle::normalized_between_0_and_pi,
-                DOC( geode, Angle, normalized_between_0_and_pi ) );
+                DOC( Angle, normalized_between_0_and_pi ) );
     }
 } // namespace geode

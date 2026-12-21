@@ -36,8 +36,8 @@ namespace geode
     {
         auto cls_ComponentMeshVertex =
             define_string_representation(
-                pybind11::class_< ComponentMeshVertex >( module,
-                    "ComponentMeshVertex", DOC( geode, ComponentMeshVertex ) ),
+                pybind11::class_< ComponentMeshVertex >(
+                    module, "ComponentMeshVertex", DOC( ComponentMeshVertex ) ),
                 []( const ComponentMeshVertex& vertex ) {
                     return python_call_repr( "ComponentMeshVertex",
                         { "component_id=" + python_repr( vertex.component_id ),
@@ -46,11 +46,11 @@ namespace geode
                 .def( pybind11::init< ComponentID, index_t >(),
                     pybind11::arg( "component_id" ),
                     pybind11::arg( "vertex_id" ),
-                    DOC( geode, ComponentMeshVertex, ComponentMeshVertex ) )
+                    DOC( ComponentMeshVertex, ComponentMeshVertex ) )
                 .def(
                     pybind11::self == pybind11::self, pybind11::arg( "other" ) )
                 .def( "mesh_vertex", &ComponentMeshVertex::mesh_vertex,
-                    DOC( geode, ComponentMeshVertex, mesh_vertex ) )
+                    DOC( ComponentMeshVertex, mesh_vertex ) )
                 .def( "__hash__",
                     []( const ComponentMeshVertex& value ) {
                         return absl::HashOf(
@@ -61,17 +61,16 @@ namespace geode
             ;
         def_readwrite_named( cls_ComponentMeshVertex, "component_id",
             &ComponentMeshVertex::component_id,
-            DOC( geode, ComponentMeshVertex, component_id ) );
+            DOC( ComponentMeshVertex, component_id ) );
         def_readwrite_named( cls_ComponentMeshVertex, "vertex",
-            &ComponentMeshVertex::vertex,
-            DOC( geode, ComponentMeshVertex, vertex ) );
+            &ComponentMeshVertex::vertex, DOC( ComponentMeshVertex, vertex ) );
 
         pybind11::class_< VertexIdentifier, pybind11::smart_holder >(
-            module, "VertexIdentifier", DOC( geode, VertexIdentifier ) )
-            .def( pybind11::init<>(),
-                DOC( geode, VertexIdentifier, VertexIdentifier ) )
+            module, "VertexIdentifier", DOC( VertexIdentifier ) )
+            .def(
+                pybind11::init<>(), DOC( VertexIdentifier, VertexIdentifier ) )
             .def( "nb_unique_vertices", &VertexIdentifier::nb_unique_vertices,
-                DOC( geode, VertexIdentifier, nb_unique_vertices ) )
+                DOC( VertexIdentifier, nb_unique_vertices ) )
             .def(
                 "component_mesh_vertices",
                 []( const VertexIdentifier& identifier,

@@ -38,7 +38,7 @@
     module.def( save##dimension.c_str(), &save_polygonal_surface< dimension >, \
         pybind11::arg( "polygonal_surface" ), pybind11::arg( "filename" ),     \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_polygonal_surface ) );                                \
+        DOC( save_polygonal_surface ) );                                       \
     const auto load##dimension =                                               \
         "load_polygonal_surface" + std::to_string( dimension ) + "D";          \
     module.def( load##dimension.c_str(),                                       \
@@ -47,40 +47,39 @@
             &load_polygonal_surface< dimension > ),                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
-            load_polygonal_surface__filename ) "\n\nopengeode.load("           \
-                                               "PolygonalSurface" #dimension   \
-                                               "D, filename) loads the only "  \
-                                               "object of the file "           \
-                                               "directly" );                   \
+        DOC( load_polygonal_surface__filename ) "\n\nopengeode.load("          \
+                                                "PolygonalSurface" #dimension  \
+                                                "D, filename) loads the only " \
+                                                "object of the file "          \
+                                                "directly" );                  \
     const auto priority##dimension = "polygonal_surface_object_priority"       \
                                      + std::to_string( dimension ) + "D";      \
     module.def( priority##dimension.c_str(),                                   \
         &polygonal_surface_object_priority< dimension >,                       \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, polygonal_surface_object_priority ) );                     \
+        DOC( polygonal_surface_object_priority ) );                            \
     const auto loadable##dimension =                                           \
         "is_polygonal_surface_loadable" + std::to_string( dimension ) + "D";   \
     module.def( loadable##dimension.c_str(),                                   \
         &is_polygonal_surface_loadable< dimension >,                           \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_polygonal_surface_loadable ) );                         \
+        DOC( is_polygonal_surface_loadable ) );                                \
     const auto check##dimension = "polygonal_surface_additional_files"         \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &polygonal_surface_additional_files< dimension >,                      \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, polygonal_surface_additional_files ) );                    \
+        DOC( polygonal_surface_additional_files ) );                           \
     const auto saveable##dimension =                                           \
         "is_polygonal_surface_saveable" + std::to_string( dimension ) + "D";   \
     module.def( saveable##dimension.c_str(),                                   \
         &is_polygonal_surface_saveable< dimension >,                           \
         pybind11::arg( "polygonal_surface" ), pybind11::arg( "filename" ),     \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_polygonal_surface_saveable ) );                         \
+        DOC( is_polygonal_surface_saveable ) );                                \
     PYTHON_FACTORY_CLASS( PolygonalSurfaceInputFactory##dimension##D );        \
     PYTHON_FACTORY_CLASS( PolygonalSurfaceOutputFactory##dimension##D )
 

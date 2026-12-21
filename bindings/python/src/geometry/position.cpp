@@ -40,14 +40,14 @@
         static_cast< POSITION ( * )( const Point< dimension >&,                \
             const Segment< dimension >& ) >( &point_segment_position ),        \
         pybind11::arg( "point" ), pybind11::arg( "segment" ),                  \
-        DOC( geode, point_segment_position ) );                                \
+        DOC( point_segment_position ) );                                       \
     const auto point_triangle##dimension =                                     \
         "point_triangle_position" + std::to_string( dimension ) + "D";         \
     module.def( point_triangle##dimension.c_str(),                             \
         static_cast< POSITION ( * )( const Point< dimension >&,                \
             const Triangle< dimension >& ) >( &point_triangle_position ),      \
         pybind11::arg( "point" ), pybind11::arg( "triangle" ),                 \
-        DOC( geode, point_triangle_position ) )
+        DOC( point_triangle_position ) )
 
 namespace geode
 {
@@ -57,18 +57,18 @@ namespace geode
         PYTHON_POSITION( 3 );
         module.def( "point_side_to_segment2D", &point_side_to_segment,
             pybind11::arg( "point" ), pybind11::arg( "segment" ),
-            DOC( geode, point_side_to_segment ) );
+            DOC( point_side_to_segment ) );
         module.def( "point_side_to_line2D", &point_side_to_line,
             pybind11::arg( "point" ), pybind11::arg( "line" ),
-            DOC( geode, point_side_to_line ) );
+            DOC( point_side_to_line ) );
         module.def( "point_side_to_plane3D", &point_side_to_plane,
             pybind11::arg( "point" ), pybind11::arg( "plane" ),
-            DOC( geode, point_side_to_plane ) );
+            DOC( point_side_to_plane ) );
         module.def( "point_side_to_triangle3D", &point_side_to_triangle,
             pybind11::arg( "point" ), pybind11::arg( "triangle" ),
-            DOC( geode, point_side_to_triangle ) );
+            DOC( point_side_to_triangle ) );
         module.def( "point_tetrahedron_position3D", &point_tetrahedron_position,
             pybind11::arg( "point" ), pybind11::arg( "tetra" ),
-            DOC( geode, point_tetrahedron_position ) );
+            DOC( point_tetrahedron_position ) );
     }
 } // namespace geode

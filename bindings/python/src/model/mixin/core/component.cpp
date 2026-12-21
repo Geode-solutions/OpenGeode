@@ -32,13 +32,13 @@
         "Component" + std::to_string( dimension ) + "D";                       \
     pybind11::class_< Component##dimension##D, Identifier,                     \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, Component ) )             \
+        module, name##dimension.c_str(), DOC( Component ) )                    \
         .def( "component_type", &Component##dimension##D::component_type,      \
-            DOC( geode, Component, component_type ) )                          \
+            DOC( Component, component_type ) )                                 \
         .def( "component_id", &Component##dimension##D::component_id,          \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def( "is_active", &Component##dimension##D::is_active,                \
-            DOC( geode, Component, is_active ) )
+            DOC( Component, is_active ) )
 
 namespace geode
 {

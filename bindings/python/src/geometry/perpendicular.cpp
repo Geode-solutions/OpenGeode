@@ -33,9 +33,9 @@ namespace geode
     void define_perpendicular( pybind11::module& module )
     {
         module.def( "perpendicular", &perpendicular, pybind11::arg( "v" ),
-            DOC( geode, perpendicular ) );
+            DOC( perpendicular ) );
         module.def( "dot_perpendicular", &dot_perpendicular,
             pybind11::arg( "v0" ), pybind11::arg( "v1" ),
-            DOC( geode, dot_perpendicular ) );
+            DOC( dot_perpendicular ) );
     }
 } // namespace geode

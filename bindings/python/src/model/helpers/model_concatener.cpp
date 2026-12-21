@@ -35,25 +35,25 @@ namespace geode
     void define_model_concatener( pybind11::module& module )
     {
         pybind11::class_< BRepConcatener >(
-            module, "BRepConcatener", DOC( geode, ModelConcatener ) )
+            module, "BRepConcatener", DOC( ModelConcatener ) )
             .def( pybind11::init< BRep& >(), pybind11::arg( "model" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, ModelConcatener,
+                DOC( ModelConcatener,
                     ModelConcatener ) ", which is kept alive by it" )
             .def( "concatenate", &BRepConcatener::concatenate,
                 pybind11::arg( "other_model" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, ModelConcatener, concatenate ) );
+                DOC( ModelConcatener, concatenate ) );
 
         pybind11::class_< SectionConcatener >(
-            module, "SectionConcatener", DOC( geode, ModelConcatener ) )
+            module, "SectionConcatener", DOC( ModelConcatener ) )
             .def( pybind11::init< Section& >(), pybind11::arg( "model" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, ModelConcatener,
+                DOC( ModelConcatener,
                     ModelConcatener ) ", which is kept alive by it" )
             .def( "concatenate", &SectionConcatener::concatenate,
                 pybind11::arg( "other_model" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, ModelConcatener, concatenate ) );
+                DOC( ModelConcatener, concatenate ) );
     }
 } // namespace geode

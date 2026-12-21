@@ -33,19 +33,19 @@
         "SurfaceCollections" + std::to_string( dimension ) + "D";              \
     pybind11::class_< SurfaceCollections##dimension##D,                        \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, SurfaceCollections ) )    \
+        module, name##dimension.c_str(), DOC( SurfaceCollections ) )           \
         .def( "nb_surface_collections",                                        \
             &SurfaceCollections##dimension##D::nb_surface_collections,         \
-            DOC( geode, SurfaceCollections, nb_surface_collections ) )         \
+            DOC( SurfaceCollections, nb_surface_collections ) )                \
         .def( "has_surface_collection",                                        \
             &SurfaceCollections##dimension##D::has_surface_collection,         \
             pybind11::arg( "id" ),                                             \
-            DOC( geode, SurfaceCollections, has_surface_collection ) )         \
+            DOC( SurfaceCollections, has_surface_collection ) )                \
         .def( "surface_collection",                                            \
             &SurfaceCollections##dimension##D::surface_collection,             \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, SurfaceCollections, surface_collection ) )             \
+            DOC( SurfaceCollections, surface_collection ) )                    \
         .def(                                                                  \
             "surface_collections",                                             \
             []( const SurfaceCollections##dimension##D& self ) {               \

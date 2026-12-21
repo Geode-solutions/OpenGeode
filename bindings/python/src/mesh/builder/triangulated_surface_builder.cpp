@@ -33,20 +33,20 @@
     const auto name##dimension =                                               \
         "TriangulatedSurfaceBuilder" + std::to_string( dimension ) + "D";      \
     pybind11::class_< TriangulatedSurfaceBuilder##dimension##D,                \
-        SurfaceMeshBuilder##dimension##D >( module, name##dimension.c_str(),   \
-        DOC( geode, TriangulatedSurfaceBuilder ) )                             \
+        SurfaceMeshBuilder##dimension##D >(                                    \
+        module, name##dimension.c_str(), DOC( TriangulatedSurfaceBuilder ) )   \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &TriangulatedSurfaceBuilder##dimension##D::create ),           \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, TriangulatedSurfaceBuilder,                            \
+            DOC( TriangulatedSurfaceBuilder,                                   \
                 create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "create_triangle",                                               \
             geode::checked_builder< TriangulatedSurfaceBuilder##dimension##D,  \
                 SurfaceMesh< dimension > >( "create_triangle",                 \
                 &TriangulatedSurfaceBuilder##dimension##D::create_triangle,    \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, TriangulatedSurfaceBuilder,                            \
+            DOC( TriangulatedSurfaceBuilder,                                   \
                 create_triangle ) "\n\nRaise IndexError if a vertex is not "   \
                                   "in [0, nb_vertices)",                       \
             pybind11::arg( "vertices" ) )

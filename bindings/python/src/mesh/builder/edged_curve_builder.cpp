@@ -36,12 +36,12 @@
         "EdgedCurveBuilder" + std::to_string( dimension ) + "D";               \
     pybind11::class_< EdgedCurveBuilder##dimension##D, GraphBuilder,           \
         CoordinateReferenceSystemManagersBuilder##dimension##D >(              \
-        module, name##dimension.c_str(), DOC( geode, EdgedCurveBuilder ) )     \
+        module, name##dimension.c_str(), DOC( EdgedCurveBuilder ) )            \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &EdgedCurveBuilder##dimension##D::create ),                    \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, EdgedCurveBuilder,                                     \
+            DOC( EdgedCurveBuilder,                                            \
                 create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "set_point",                                                     \
             geode::checked_builder< EdgedCurveBuilder##dimension##D,           \
@@ -49,11 +49,10 @@
                 &CoordinateReferenceSystemManagersBuilder<                     \
                     dimension >::set_point,                                    \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder, set_point ), \
+            DOC( CoordinateReferenceSystemManagersBuilder, set_point ),        \
             pybind11::arg( "vertex" ), pybind11::arg( "point" ) )              \
         .def( "create_point", &EdgedCurveBuilder##dimension##D::create_point,  \
-            DOC( geode, EdgedCurveBuilder, create_point ),                     \
-            pybind11::arg( "point" ) )
+            DOC( EdgedCurveBuilder, create_point ), pybind11::arg( "point" ) )
 
 namespace geode
 {

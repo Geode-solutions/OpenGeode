@@ -40,8 +40,8 @@ namespace geode
     {
         pybind11::class_< Wire, Topology, Corners1D, Lines1D, ModelBoundaries1D,
             CornerCollections1D, LineCollections1D, Identifier,
-            pybind11::smart_holder >( module, "Wire", DOC( geode, Wire ) )
-            .def( pybind11::init<>(), DOC( geode, Wire, Wire ) )
+            pybind11::smart_holder >( module, "Wire", DOC( Wire ) )
+            .def( pybind11::init<>(), DOC( Wire, Wire ) )
             .def(
                 "__repr__",
                 []( const Wire& model ) {
@@ -78,8 +78,7 @@ namespace geode
                 pybind11::return_value_policy::reference_internal,
                 "Return the Lines bounded by the Corner" )
             .def( "nb_internal_corners_of_line", &Wire::nb_internal_corners,
-                pybind11::arg( "line" ),
-                DOC( geode, Wire, nb_internal_corners ) )
+                pybind11::arg( "line" ), DOC( Wire, nb_internal_corners ) )
             .def(
                 "internal_corners_of_line",
                 []( const Wire& wire, const Line1D& line ) {
@@ -95,8 +94,7 @@ namespace geode
                 "Return the Corners internal to the Line, i.e. lying on it "
                 "without being one of its boundaries" )
             .def( "nb_embedding_lines_of_corner", &Wire::nb_embedding_lines,
-                pybind11::arg( "corner" ),
-                DOC( geode, Wire, nb_embedding_lines ) )
+                pybind11::arg( "corner" ), DOC( Wire, nb_embedding_lines ) )
             .def(
                 "embedding_lines_of_corner",
                 []( const Wire& wire, const Corner1D& corner ) {
@@ -155,27 +153,27 @@ namespace geode
                 "Return the Lines belonging to the LineCollection" )
             .def( "is_line_boundary", &Wire::is_boundary,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, Wire, is_boundary ) )
+                DOC( Wire, is_boundary ) )
             .def( "is_corner_in_line_internals", &Wire::is_internal,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, Wire, is_internal ) )
+                DOC( Wire, is_internal ) )
             .def( "is_model_boundary_item", &Wire::is_model_boundary_item,
                 pybind11::arg( "corner" ), pybind11::arg( "boundary" ),
-                DOC( geode, Wire, is_model_boundary_item ) )
+                DOC( Wire, is_model_boundary_item ) )
             .def( "is_corner_collection_item", &Wire::is_corner_collection_item,
                 pybind11::arg( "corner" ), pybind11::arg( "corner_collection" ),
-                DOC( geode, Wire, is_corner_collection_item ) )
+                DOC( Wire, is_corner_collection_item ) )
             .def( "is_line_collection_item", &Wire::is_line_collection_item,
                 pybind11::arg( "line" ), pybind11::arg( "line_collection" ),
-                DOC( geode, Wire, is_line_collection_item ) )
-            .def( "bounding_box", &Wire::bounding_box,
-                DOC( geode, Wire, bounding_box ) )
+                DOC( Wire, is_line_collection_item ) )
+            .def(
+                "bounding_box", &Wire::bounding_box, DOC( Wire, bounding_box ) )
             .def( "native_extension", &Wire::native_extension,
-                DOC( geode, Wire, native_extension ) )
+                DOC( Wire, native_extension ) )
             .def( "wire_component", &Wire::component,
                 pybind11::arg( "component_id" ),
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, Wire,
+                DOC( Wire,
                     component ) "\n\nThe component is returned as an instance "
                                 "of its own class (Corner1D, Line1D, ...)" );
     }

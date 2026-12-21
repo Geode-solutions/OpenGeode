@@ -33,15 +33,15 @@
     const auto name##dimension = "Corner" + std::to_string( dimension ) + "D"; \
     pybind11::class_< Corner##dimension##D, Component##dimension##D,           \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, Corner ) )                \
+        module, name##dimension.c_str(), DOC( Corner ) )                       \
         .def( "mesh", &Corner##dimension##D::mesh,                             \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Corner, mesh ) )                                       \
+            DOC( Corner, mesh ) )                                              \
         .def( "component_id", &Corner##dimension##D::component_id,             \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &Corner##dimension##D::component_type_static,                      \
-            DOC( geode, Corner, component_type_static ) )
+            DOC( Corner, component_type_static ) )
 
 namespace geode
 {

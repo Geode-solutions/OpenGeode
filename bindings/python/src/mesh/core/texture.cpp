@@ -101,10 +101,10 @@ namespace geode
     const auto name##dimension =                                               \
         "Texture" + std::to_string( dimension ) + "D";                         \
     pybind11::class_< Texture< dimension > >( module, name##dimension.c_str(), \
-        pybind11::dynamic_attr(), DOC( geode, Texture ) )                      \
+        pybind11::dynamic_attr(), DOC( Texture ) )                             \
         .def( "image", &Texture< dimension >::image,                           \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Texture, image ) )                                     \
+            DOC( Texture, image ) )                                            \
         .def(                                                                  \
             "set_image",                                                       \
             []( Texture< dimension >& texture,                                 \

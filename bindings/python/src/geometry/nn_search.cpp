@@ -30,51 +30,50 @@
 #define PYTHON_NN_SEARCH( dimension )                                          \
     const auto info##dimension =                                               \
         "ColocatedInfo" + std::to_string( dimension ) + "D";                   \
-    pybind11::class_< NNSearch##dimension##D::ColocatedInfo >( module,         \
-        info##dimension.c_str(), DOC( geode, NNSearch, ColocatedInfo ) )       \
+    pybind11::class_< NNSearch##dimension##D::ColocatedInfo >(                 \
+        module, info##dimension.c_str(), DOC( NNSearch, ColocatedInfo ) )      \
         .def_readonly( "colocated_mapping",                                    \
             &NNSearch##dimension##D::ColocatedInfo::colocated_mapping,         \
-            DOC( geode, NNSearch, ColocatedInfo, colocated_mapping ) )         \
+            DOC( NNSearch, ColocatedInfo, colocated_mapping ) )                \
         .def_readonly( "unique_points",                                        \
             &NNSearch##dimension##D::ColocatedInfo::unique_points,             \
-            DOC( geode, NNSearch, ColocatedInfo, unique_points ) )             \
+            DOC( NNSearch, ColocatedInfo, unique_points ) )                    \
         .def( "nb_unique_points",                                              \
             &NNSearch##dimension##D::ColocatedInfo::nb_unique_points,          \
-            DOC( geode, NNSearch, ColocatedInfo, nb_unique_points ) )          \
+            DOC( NNSearch, ColocatedInfo, nb_unique_points ) )                 \
         .def( "nb_colocated_points",                                           \
             &NNSearch##dimension##D::ColocatedInfo::nb_colocated_points,       \
-            DOC( geode, NNSearch, ColocatedInfo, nb_colocated_points ) );      \
+            DOC( NNSearch, ColocatedInfo, nb_colocated_points ) );             \
                                                                                \
     const auto name##dimension =                                               \
         "NNSearch" + std::to_string( dimension ) + "D";                        \
     pybind11::class_< NNSearch##dimension##D >(                                \
-        module, name##dimension.c_str(), DOC( geode, NNSearch ) )              \
+        module, name##dimension.c_str(), DOC( NNSearch ) )                     \
         .def( pybind11::init< std::vector< Point< dimension > > >(),           \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
-            pybind11::arg( "points" ), DOC( geode, NNSearch, NNSearch ) )      \
+            pybind11::arg( "points" ), DOC( NNSearch, NNSearch ) )             \
         .def( "nb_points", &NNSearch##dimension##D::nb_points,                 \
-            DOC( geode, NNSearch, nb_points ) )                                \
+            DOC( NNSearch, nb_points ) )                                       \
         .def( "point", &NNSearch##dimension##D::point,                         \
-            pybind11::arg( "index" ), DOC( geode, NNSearch, point ) )          \
+            pybind11::arg( "index" ), DOC( NNSearch, point ) )                 \
         .def( "closest_neighbor", &NNSearch##dimension##D::closest_neighbor,   \
-            pybind11::arg( "point" ),                                          \
-            DOC( geode, NNSearch, closest_neighbor ) )                         \
+            pybind11::arg( "point" ), DOC( NNSearch, closest_neighbor ) )      \
         .def( "radius_neighbors", &NNSearch##dimension##D::radius_neighbors,   \
             pybind11::arg( "point" ), pybind11::arg( "threshold_distance" ),   \
-            DOC( geode, NNSearch, radius_neighbors ) )                         \
+            DOC( NNSearch, radius_neighbors ) )                                \
         .def( "frame_neighbors", &NNSearch##dimension##D::frame_neighbors,     \
             pybind11::arg( "point" ), pybind11::arg( "epsilons_frame" ),       \
-            DOC( geode, NNSearch, frame_neighbors ) )                          \
+            DOC( NNSearch, frame_neighbors ) )                                 \
         .def( "neighbors", &NNSearch##dimension##D::neighbors,                 \
             pybind11::arg( "point" ), pybind11::arg( "nb_neighbors" ),         \
-            DOC( geode, NNSearch, neighbors ) )                                \
+            DOC( NNSearch, neighbors ) )                                       \
         .def( "radius_colocated_index_mapping",                                \
             static_cast< NNSearch##dimension##D::ColocatedInfo (               \
                 NNSearch##dimension##D::* )( double ) const >(                 \
                 &NNSearch##dimension##D::colocated_index_mapping ),            \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
             pybind11::arg( "epsilon" ),                                        \
-            DOC( geode, NNSearch, colocated_index_mapping ) )                  \
+            DOC( NNSearch, colocated_index_mapping ) )                         \
         .def( "frame_colocated_index_mapping",                                 \
             static_cast< NNSearch##dimension##D::ColocatedInfo (               \
                 NNSearch##dimension##D::* )( const Frame##dimension##D& )      \
@@ -82,7 +81,7 @@
                 &NNSearch##dimension##D::colocated_index_mapping ),            \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
             pybind11::arg( "epsilon" ),                                        \
-            DOC( geode, NNSearch, colocated_index_mapping ) )
+            DOC( NNSearch, colocated_index_mapping ) )
 
 namespace geode
 {

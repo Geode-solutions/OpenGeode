@@ -41,39 +41,39 @@ namespace geode
         module.def( "rasterize_segment2D", &rasterize_segment< 2 >,
             pybind11::arg( "grid" ), pybind11::arg( "segment" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, rasterize_segment ) );
+            DOC( rasterize_segment ) );
         module.def( "rasterize_segment3D", &rasterize_segment< 3 >,
             pybind11::arg( "grid" ), pybind11::arg( "segment" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, rasterize_segment ) );
+            DOC( rasterize_segment ) );
         module.def( "conservative_rasterize_segment2D",
             &conservative_rasterize_segment< 2 >, pybind11::arg( "grid" ),
             pybind11::arg( "segment" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, conservative_rasterize_segment ) );
+            DOC( conservative_rasterize_segment ) );
         module.def( "conservative_rasterize_segment3D",
             &conservative_rasterize_segment< 3 >, pybind11::arg( "grid" ),
             pybind11::arg( "segment" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, conservative_rasterize_segment ) );
+            DOC( conservative_rasterize_segment ) );
         module.def( "conservative_rasterize_triangle2D",
             &conservative_rasterize_triangle< 2 >, pybind11::arg( "grid" ),
             pybind11::arg( "triangle" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, conservative_rasterize_triangle ) );
+            DOC( conservative_rasterize_triangle ) );
         module.def( "conservative_rasterize_triangle3D",
             &conservative_rasterize_triangle< 3 >, pybind11::arg( "grid" ),
             pybind11::arg( "triangle" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, conservative_rasterize_triangle ) );
+            DOC( conservative_rasterize_triangle ) );
         module.def( "rasterize_tetrahedron", &rasterize_tetrahedron,
             pybind11::arg( "grid" ), pybind11::arg( "tetrahedron" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, rasterize_tetrahedron ) );
+            DOC( rasterize_tetrahedron ) );
         module.def( "rasterize_closed_surface", &rasterize_closed_surface,
             pybind11::arg( "grid" ), pybind11::arg( "closed_surface" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, rasterize_closed_surface ) );
+            DOC( rasterize_closed_surface ) );
     }
 
 } // namespace geode

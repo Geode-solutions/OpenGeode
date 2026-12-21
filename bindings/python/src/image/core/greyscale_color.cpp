@@ -33,20 +33,18 @@ namespace geode
     {
         define_string_representation(
             pybind11::class_< GreyscaleColor >(
-                module, "GreyscaleColor", DOC( geode, GreyscaleColor ) ),
+                module, "GreyscaleColor", DOC( GreyscaleColor ) ),
             []( const GreyscaleColor& color ) {
                 return python_call_repr(
                     "GreyscaleColor", { python_repr( color.value() ) } );
             } )
-            .def( pybind11::init<>(),
-                DOC( geode, GreyscaleColor, GreyscaleColor__ ) )
+            .def( pybind11::init<>(), DOC( GreyscaleColor, GreyscaleColor__ ) )
             .def( pybind11::init< local_index_t >(), pybind11::arg( "value" ),
-                DOC( geode, GreyscaleColor, GreyscaleColor__value ) )
-            .def( "value", &GreyscaleColor::value,
-                DOC( geode, GreyscaleColor, value ) )
+                DOC( GreyscaleColor, GreyscaleColor__value ) )
+            .def(
+                "value", &GreyscaleColor::value, DOC( GreyscaleColor, value ) )
             .def( "set_value", &GreyscaleColor::set_value,
-                pybind11::arg( "greyscale" ),
-                DOC( geode, GreyscaleColor, set_value ) )
+                pybind11::arg( "greyscale" ), DOC( GreyscaleColor, set_value ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__",

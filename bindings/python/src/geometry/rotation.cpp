@@ -32,7 +32,6 @@ namespace geode
     void define_rotation( pybind11::module& module )
     {
         module.def( "rotate", &rotate, pybind11::arg( "point" ),
-            pybind11::arg( "axis" ), pybind11::arg( "angle" ),
-            DOC( geode, rotate ) );
+            pybind11::arg( "axis" ), pybind11::arg( "angle" ), DOC( rotate ) );
     }
 } // namespace geode

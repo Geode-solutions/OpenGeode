@@ -44,46 +44,44 @@ namespace geode
             LinesBuilder1D, ModelBoundariesBuilder1D,
             CornerCollectionsBuilder1D, LineCollectionsBuilder1D,
             IdentifierBuilder >( module, "WireBuilder",
-            pybind11::dynamic_attr(), DOC( geode, WireBuilder ) )
+            pybind11::dynamic_attr(), DOC( WireBuilder ) )
             .def( pybind11::init< Wire& >(), pybind11::arg( "wire" ),
                 pybind11::keep_alive< 1, 2 >(), remember_model(),
-                DOC( geode, WireBuilder,
+                DOC( WireBuilder,
                     WireBuilder ) ", which is kept alive by the builder" )
             .def( "copy", &WireBuilder::copy, pybind11::arg( "wire" ),
-                DOC( geode, WireBuilder, copy ) )
+                DOC( WireBuilder, copy ) )
             .def( "add_corner",
                 static_cast< const uuid& (WireBuilder::*) () >(
                     &WireBuilder::add_corner ),
-                DOC( geode, WireBuilder, add_corner__ ) )
+                DOC( WireBuilder, add_corner__ ) )
             .def( "add_line",
                 static_cast< const uuid& (WireBuilder::*) () >(
                     &WireBuilder::add_line ),
-                DOC( geode, WireBuilder, add_line__ ) )
+                DOC( WireBuilder, add_line__ ) )
             .def( "add_corner",
                 static_cast< const uuid& (WireBuilder::*) ( const MeshImpl& ) >(
                     &WireBuilder::add_corner ),
-                pybind11::arg( "impl" ),
-                DOC( geode, WireBuilder, add_corner__impl ) )
+                pybind11::arg( "impl" ), DOC( WireBuilder, add_corner__impl ) )
             .def( "add_line",
                 static_cast< const uuid& (WireBuilder::*) ( const MeshImpl& ) >(
                     &WireBuilder::add_line ),
-                pybind11::arg( "impl" ),
-                DOC( geode, WireBuilder, add_line__impl ) )
+                pybind11::arg( "impl" ), DOC( WireBuilder, add_line__impl ) )
             .def( "add_model_boundary",
                 static_cast< const uuid& (WireBuilder::*) () >(
                     &WireBuilder::add_model_boundary ),
-                DOC( geode, WireBuilder, add_model_boundary ) )
+                DOC( WireBuilder, add_model_boundary ) )
             .def( "add_corner_collection",
                 static_cast< const uuid& (WireBuilder::*) () >(
                     &WireBuilder::add_corner_collection ),
-                DOC( geode, WireBuilder, add_corner_collection ) )
+                DOC( WireBuilder, add_corner_collection ) )
             .def( "add_line_collection",
                 static_cast< const uuid& (WireBuilder::*) () >(
                     &WireBuilder::add_line_collection ),
-                DOC( geode, WireBuilder, add_line_collection ) )
+                DOC( WireBuilder, add_line_collection ) )
             .def( "remove_corner", &WireBuilder::remove_corner,
                 pybind11::arg( "corner" ),
-                DOC( geode, WireBuilder,
+                DOC( WireBuilder,
                     remove_corner ) ". The object passed, and every other "
                                     "Python object of this Corner or of its "
                                     "mesh (from corner(), corners(), "
@@ -92,7 +90,7 @@ namespace geode
                                     "uuid instead (has_corner)" )
             .def( "remove_line", &WireBuilder::remove_line,
                 pybind11::arg( "line" ),
-                DOC( geode, WireBuilder,
+                DOC( WireBuilder,
                     remove_line ) ". The object passed, and every other Python "
                                   "object of this Line or of its mesh (from "
                                   "line(), lines(), mesh()...), refer to freed "
@@ -127,7 +125,7 @@ namespace geode
                 "afterwards and must not be used" )
             .def( "remove_model_boundary", &WireBuilder::remove_model_boundary,
                 pybind11::arg( "boundary" ),
-                DOC( geode, WireBuilder,
+                DOC( WireBuilder,
                     remove_model_boundary ) ". The object passed, and every "
                                             "other Python object of this "
                                             "ModelBoundary (from "
@@ -139,7 +137,7 @@ namespace geode
             .def( "remove_corner_collection",
                 &WireBuilder::remove_corner_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, WireBuilder,
+                DOC( WireBuilder,
                     remove_corner_collection ) ". The object passed, and every "
                                                "other Python object of this "
                                                "CornerCollection (from "
@@ -152,7 +150,7 @@ namespace geode
             .def( "remove_line_collection",
                 &WireBuilder::remove_line_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, WireBuilder,
+                DOC( WireBuilder,
                     remove_line_collection ) ". The object passed, and every "
                                              "other Python object of this "
                                              "LineCollection (from "
@@ -164,24 +162,22 @@ namespace geode
             .def( "add_corner_line_boundary_relationship",
                 &WireBuilder::add_corner_line_boundary_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, WireBuilder,
-                    add_corner_line_boundary_relationship ) )
+                DOC( WireBuilder, add_corner_line_boundary_relationship ) )
             .def( "add_corner_line_internal_relationship",
                 &WireBuilder::add_corner_line_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, WireBuilder,
-                    add_corner_line_internal_relationship ) )
+                DOC( WireBuilder, add_corner_line_internal_relationship ) )
             .def( "add_corner_in_model_boundary",
                 &WireBuilder::add_corner_in_model_boundary,
                 pybind11::arg( "corner" ), pybind11::arg( "boundary" ),
-                DOC( geode, WireBuilder, add_corner_in_model_boundary ) )
+                DOC( WireBuilder, add_corner_in_model_boundary ) )
             .def( "add_corner_in_corner_collection",
                 &WireBuilder::add_corner_in_corner_collection,
                 pybind11::arg( "corner" ), pybind11::arg( "collection" ),
-                DOC( geode, WireBuilder, add_corner_in_corner_collection ) )
+                DOC( WireBuilder, add_corner_in_corner_collection ) )
             .def( "add_line_in_line_collection",
                 &WireBuilder::add_line_in_line_collection,
                 pybind11::arg( "line" ), pybind11::arg( "collection" ),
-                DOC( geode, WireBuilder, add_line_in_line_collection ) );
+                DOC( WireBuilder, add_line_in_line_collection ) );
     }
 } // namespace geode

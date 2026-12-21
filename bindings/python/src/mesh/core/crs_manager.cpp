@@ -33,39 +33,39 @@
                                  + std::to_string( dimension ) + "D";          \
     pybind11::class_< CoordinateReferenceSystemManager##dimension##D >(        \
         module, name##dimension.c_str(),                                       \
-        DOC( geode, CoordinateReferenceSystemManager ) )                       \
+        DOC( CoordinateReferenceSystemManager ) )                              \
         .def( "nb_coordinate_reference_systems",                               \
             &CoordinateReferenceSystemManager<                                 \
                 dimension >::nb_coordinate_reference_systems,                  \
-            DOC( geode, CoordinateReferenceSystemManager,                      \
+            DOC( CoordinateReferenceSystemManager,                             \
                 nb_coordinate_reference_systems ) )                            \
         .def( "find_coordinate_reference_system",                              \
             &CoordinateReferenceSystemManager<                                 \
                 dimension >::find_coordinate_reference_system,                 \
             pybind11::arg( "name" ),                                           \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, CoordinateReferenceSystemManager,                      \
+            DOC( CoordinateReferenceSystemManager,                             \
                 find_coordinate_reference_system ) )                           \
         .def( "active_coordinate_reference_system",                            \
             &CoordinateReferenceSystemManager<                                 \
                 dimension >::active_coordinate_reference_system,               \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, CoordinateReferenceSystemManager,                      \
+            DOC( CoordinateReferenceSystemManager,                             \
                 active_coordinate_reference_system ) )                         \
         .def( "active_coordinate_reference_system_name",                       \
             &CoordinateReferenceSystemManager<                                 \
                 dimension >::active_coordinate_reference_system_name,          \
-            DOC( geode, CoordinateReferenceSystemManager,                      \
+            DOC( CoordinateReferenceSystemManager,                             \
                 active_coordinate_reference_system_name ) )                    \
         .def( "coordinate_reference_system_names",                             \
             &CoordinateReferenceSystemManager<                                 \
                 dimension >::coordinate_reference_system_names,                \
-            DOC( geode, CoordinateReferenceSystemManager,                      \
+            DOC( CoordinateReferenceSystemManager,                             \
                 coordinate_reference_system_names ) )                          \
         .def( "coordinate_reference_system_exists",                            \
             &CoordinateReferenceSystemManager<                                 \
                 dimension >::coordinate_reference_system_exists,               \
-            DOC( geode, CoordinateReferenceSystemManager,                      \
+            DOC( CoordinateReferenceSystemManager,                             \
                 coordinate_reference_system_exists ),                          \
             pybind11::arg( "name" ) )
 

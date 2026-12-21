@@ -39,7 +39,7 @@
     module.def( save##dimension.c_str(), &save_regular_grid< dimension >,      \
         pybind11::arg( "regular_grid" ), pybind11::arg( "filename" ),          \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_regular_grid ) );                                     \
+        DOC( save_regular_grid ) );                                            \
     const auto load##dimension =                                               \
         "load_regular_grid" + std::to_string( dimension ) + "D";               \
     module.def( load##dimension.c_str(),                                       \
@@ -48,38 +48,37 @@
                 std::string_view ) >( &load_regular_grid< dimension > ),       \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
-            load_regular_grid__filename ) "\n\nopengeode.load("                \
-                                          "RegularGrid" #dimension             \
-                                          "D, filename) loads the only "       \
-                                          "object of the file directly" );     \
+        DOC( load_regular_grid__filename ) "\n\nopengeode.load("               \
+                                           "RegularGrid" #dimension            \
+                                           "D, filename) loads the only "      \
+                                           "object of the file directly" );    \
     const auto priority##dimension =                                           \
         "regular_grid_object_priority" + std::to_string( dimension ) + "D";    \
     module.def( priority##dimension.c_str(),                                   \
         &regular_grid_object_priority< dimension >,                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, regular_grid_object_priority ) );                          \
+        DOC( regular_grid_object_priority ) );                                 \
     const auto loadable##dimension =                                           \
         "is_regular_grid_loadable" + std::to_string( dimension ) + "D";        \
     module.def( loadable##dimension.c_str(),                                   \
         &is_regular_grid_loadable< dimension >, pybind11::arg( "filename" ),   \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_regular_grid_loadable ) );                              \
+        DOC( is_regular_grid_loadable ) );                                     \
     const auto check##dimension =                                              \
         "regular_grid_additional_files" + std::to_string( dimension ) + "D";   \
     module.def( check##dimension.c_str(),                                      \
         &regular_grid_additional_files< dimension >,                           \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, regular_grid_additional_files ) );                         \
+        DOC( regular_grid_additional_files ) );                                \
     const auto saveable##dimension =                                           \
         "is_regular_grid_saveable" + std::to_string( dimension ) + "D";        \
     module.def( saveable##dimension.c_str(),                                   \
         &is_regular_grid_saveable< dimension >,                                \
         pybind11::arg( "regular_grid" ), pybind11::arg( "filename" ),          \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_regular_grid_saveable ) );                              \
+        DOC( is_regular_grid_saveable ) );                                     \
     PYTHON_FACTORY_CLASS( RegularGridInputFactory##dimension##D );             \
     PYTHON_FACTORY_CLASS( RegularGridOutputFactory##dimension##D )
 

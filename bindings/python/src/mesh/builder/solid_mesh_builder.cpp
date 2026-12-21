@@ -37,33 +37,32 @@
         "SolidMeshBuilder" + std::to_string( dimension ) + "D";                \
     pybind11::class_< SolidMeshBuilder##dimension##D, VertexSetBuilder,        \
         CoordinateReferenceSystemManagersBuilder##dimension##D >(              \
-        module, name##dimension.c_str(), DOC( geode, SolidMeshBuilder ) )      \
+        module, name##dimension.c_str(), DOC( SolidMeshBuilder ) )             \
         .def_static( "create",                                                 \
             geode::builder_creator( &SolidMeshBuilder##dimension##D::create ), \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, SolidMeshBuilder,                                      \
+            DOC( SolidMeshBuilder,                                             \
                 create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "create_point", &SolidMeshBuilder##dimension##D::create_point,   \
-            DOC( geode, SolidMeshBuilder, create_point ),                      \
-            pybind11::arg( "point" ) )                                         \
+            DOC( SolidMeshBuilder, create_point ), pybind11::arg( "point" ) )  \
         .def( "set_point",                                                     \
             geode::checked_builder< SolidMeshBuilder##dimension##D,            \
                 VertexSet >( "set_point",                                      \
                 &CoordinateReferenceSystemManagersBuilder<                     \
                     dimension >::set_point,                                    \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder, set_point ), \
+            DOC( CoordinateReferenceSystemManagersBuilder, set_point ),        \
             pybind11::arg( "vertex" ), pybind11::arg( "point" ) )              \
         .def( "create_polyhedron",                                             \
             &SolidMeshBuilder##dimension##D::create_polyhedron,                \
-            DOC( geode, SolidMeshBuilder, create_polyhedron ),                 \
+            DOC( SolidMeshBuilder, create_polyhedron ),                        \
             pybind11::arg( "vertices" ), pybind11::arg( "facets" ) )           \
         .def( "set_polyhedron_vertex",                                         \
             geode::checked_builder< SolidMeshBuilder##dimension##D,            \
                 SolidMesh< dimension > >( "set_polyhedron_vertex",             \
                 &SolidMeshBuilder##dimension##D::set_polyhedron_vertex,        \
                 geode::PolyhedronVertexCheck{}, geode::VertexCheck{} ),        \
-            DOC( geode, SolidMeshBuilder, set_polyhedron_vertex ),             \
+            DOC( SolidMeshBuilder, set_polyhedron_vertex ),                    \
             pybind11::arg( "polyhedron_vertex" ),                              \
             pybind11::arg( "vertex_id" ) )                                     \
         .def( "set_polyhedron_adjacent",                                       \
@@ -71,7 +70,7 @@
                 SolidMesh< dimension > >( "set_polyhedron_adjacent",           \
                 &SolidMeshBuilder##dimension##D::set_polyhedron_adjacent,      \
                 geode::PolyhedronFacetCheck{}, geode::PolyhedronCheck{} ),     \
-            DOC( geode, SolidMeshBuilder, set_polyhedron_adjacent ),           \
+            DOC( SolidMeshBuilder, set_polyhedron_adjacent ),                  \
             pybind11::arg( "polyhedron_facet" ),                               \
             pybind11::arg( "adjacent_id" ) )                                   \
         .def( "compute_polyhedron_adjacencies",                                \
@@ -79,26 +78,26 @@
                 &SolidMeshBuilder##dimension##D::                              \
                     compute_polyhedron_adjacencies ),                          \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
-            DOC( geode, SolidMeshBuilder, compute_polyhedron_adjacencies__ ) ) \
+            DOC( SolidMeshBuilder, compute_polyhedron_adjacencies__ ) )        \
         .def( "delete_polyhedra",                                              \
             &SolidMeshBuilder##dimension##D::delete_polyhedra,                 \
-            DOC( geode, SolidMeshBuilder, delete_polyhedra ),                  \
+            DOC( SolidMeshBuilder, delete_polyhedra ),                         \
             pybind11::arg( "to_delete" ) )                                     \
         .def( "permute_polyhedra",                                             \
             &SolidMeshBuilder##dimension##D::permute_polyhedra,                \
-            DOC( geode, SolidMeshBuilder, permute_polyhedra ),                 \
+            DOC( SolidMeshBuilder, permute_polyhedra ),                        \
             pybind11::arg( "permutation" ) )                                   \
         .def( "delete_isolated_vertices",                                      \
             &SolidMeshBuilder##dimension##D::delete_isolated_vertices,         \
-            DOC( geode, SolidMeshBuilder, delete_isolated_vertices ) )         \
+            DOC( SolidMeshBuilder, delete_isolated_vertices ) )                \
         .def( "edges_builder", &SolidMeshBuilder##dimension##D::edges_builder, \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, SolidMeshBuilder,                                      \
+            DOC( SolidMeshBuilder,                                             \
                 edges_builder ) ", which keeps this builder alive" )           \
         .def( "facets_builder",                                                \
             &SolidMeshBuilder##dimension##D::facets_builder,                   \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, SolidMeshBuilder,                                      \
+            DOC( SolidMeshBuilder,                                             \
                 facets_builder ) ", which keeps this builder alive" )          \
         .def( "associate_polyhedron_vertex_to_vertex",                         \
             geode::checked_builder< SolidMeshBuilder##dimension##D,            \
@@ -107,7 +106,7 @@
                 &SolidMeshBuilder##dimension##D::                              \
                     associate_polyhedron_vertex_to_vertex,                     \
                 geode::PolyhedronVertexCheck{}, geode::VertexCheck{} ),        \
-            DOC( geode, SolidMeshBuilder,                                      \
+            DOC( SolidMeshBuilder,                                             \
                 associate_polyhedron_vertex_to_vertex ) "\n\nRaise "           \
                                                         "IndexError if the "   \
                                                         "polyhedron vertex "   \

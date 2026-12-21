@@ -43,8 +43,8 @@ namespace geode
         pybind11::class_< Section, Topology, Corners2D, Lines2D, Surfaces2D,
             ModelBoundaries2D, CornerCollections2D, LineCollections2D,
             SurfaceCollections2D, Identifier, pybind11::smart_holder >(
-            module, "Section", DOC( geode, Section ) )
-            .def( pybind11::init<>(), DOC( geode, Section, Section ) )
+            module, "Section", DOC( Section ) )
+            .def( pybind11::init<>(), DOC( Section, Section ) )
             .def(
                 "__repr__",
                 []( const Section& model ) {
@@ -112,7 +112,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Line2D& ) const >(
                     &Section::nb_internal_corners ),
                 pybind11::arg( "line" ),
-                DOC( geode, Section, nb_internal_corners__line ) )
+                DOC( Section, nb_internal_corners__line ) )
             .def(
                 "internal_corners_of_line",
                 []( const Section& section, const Line2D& line ) {
@@ -132,7 +132,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Surface2D& ) const >(
                     &Section::nb_internal_corners ),
                 pybind11::arg( "surface" ),
-                DOC( geode, Section, nb_internal_corners__surface ) )
+                DOC( Section, nb_internal_corners__surface ) )
             .def(
                 "internal_corners_of_surface",
                 []( const Section& section, const Surface2D& surface ) {
@@ -149,8 +149,7 @@ namespace geode
                 "Return the Corners internal to the Surface, i.e. lying on it "
                 "without bounding any of its Lines" )
             .def( "nb_internal_lines_of_surface", &Section::nb_internal_lines,
-                pybind11::arg( "surface" ),
-                DOC( geode, Section, nb_internal_lines ) )
+                pybind11::arg( "surface" ), DOC( Section, nb_internal_lines ) )
             .def(
                 "internal_lines_of_surface",
                 []( const Section& section, const Surface2D& surface ) {
@@ -169,8 +168,7 @@ namespace geode
             .def( "nb_embedding_lines_of_corner",
                 static_cast< index_t ( Section::* )( const Corner2D& ) const >(
                     &Section::nb_embedding_lines ),
-                pybind11::arg( "corner" ),
-                DOC( geode, Section, nb_embedding_lines ) )
+                pybind11::arg( "corner" ), DOC( Section, nb_embedding_lines ) )
             .def(
                 "embedding_lines_of_corner",
                 []( const Section& section, const Corner2D& corner ) {
@@ -189,7 +187,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Corner2D& ) const >(
                     &Section::nb_embedding_surfaces ),
                 pybind11::arg( "corner" ),
-                DOC( geode, Section, nb_embedding_surfaces__corner ) )
+                DOC( Section, nb_embedding_surfaces__corner ) )
             .def(
                 "embedding_surfaces_of_corner",
                 []( const Section& section, const Corner2D& corner ) {
@@ -208,7 +206,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Line2D& ) const >(
                     &Section::nb_embedding_surfaces ),
                 pybind11::arg( "line" ),
-                DOC( geode, Section, nb_embedding_surfaces__line ) )
+                DOC( Section, nb_embedding_surfaces__line ) )
             .def(
                 "embedding_surfaces_of_line",
                 []( const Section& section, const Line2D& line ) {
@@ -283,49 +281,49 @@ namespace geode
                 pybind11::return_value_policy::reference_internal,
                 "Return the Surfaces belonging to the SurfaceCollection" )
             .def( "is_line_closed", &Section::is_closed,
-                pybind11::arg( "line" ), DOC( geode, Section, is_closed ) )
+                pybind11::arg( "line" ), DOC( Section, is_closed ) )
             .def( "is_line_boundary",
                 static_cast< bool ( Section::* )( const Corner2D&,
                     const Line2D& ) const >( &Section::is_boundary ),
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, Section, is_boundary__corner_line ) )
+                DOC( Section, is_boundary__corner_line ) )
             .def( "is_surface_boundary",
                 static_cast< bool ( Section::* )( const Line2D&,
                     const Surface2D& ) const >( &Section::is_boundary ),
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                DOC( geode, Section, is_boundary__line_surface ) )
+                DOC( Section, is_boundary__line_surface ) )
             .def( "is_corner_in_line_internals",
                 static_cast< bool ( Section::* )( const Corner2D&,
                     const Line2D& ) const >( &Section::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, Section, is_internal__corner_line ) )
+                DOC( Section, is_internal__corner_line ) )
             .def( "is_corner_in_surface_internals",
                 static_cast< bool ( Section::* )( const Corner2D&,
                     const Surface2D& ) const >( &Section::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "surface" ),
-                DOC( geode, Section, is_internal__corner_surface ) )
+                DOC( Section, is_internal__corner_surface ) )
             .def( "is_line_in_surface_internals",
                 static_cast< bool ( Section::* )( const Line2D&,
                     const Surface2D& ) const >( &Section::is_internal ),
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                DOC( geode, Section, is_internal__line_surface ) )
+                DOC( Section, is_internal__line_surface ) )
             .def( "is_model_boundary_item", &Section::is_model_boundary_item,
                 pybind11::arg( "line" ), pybind11::arg( "boundary" ),
-                DOC( geode, Section, is_model_boundary_item ) )
+                DOC( Section, is_model_boundary_item ) )
             .def( "is_corner_collection_item",
                 &Section::is_corner_collection_item, pybind11::arg( "corner" ),
                 pybind11::arg( "corner_collection" ),
-                DOC( geode, Section, is_corner_collection_item ) )
+                DOC( Section, is_corner_collection_item ) )
             .def( "is_line_collection_item", &Section::is_line_collection_item,
                 pybind11::arg( "line" ), pybind11::arg( "line_collection" ),
-                DOC( geode, Section, is_line_collection_item ) )
+                DOC( Section, is_line_collection_item ) )
             .def( "is_surface_collection_item",
                 &Section::is_surface_collection_item,
                 pybind11::arg( "surface" ),
                 pybind11::arg( "surface_collection" ),
-                DOC( geode, Section, is_surface_collection_item ) )
+                DOC( Section, is_surface_collection_item ) )
             .def( "bounding_box", &Section::bounding_box,
-                DOC( geode, Section, bounding_box ) )
+                DOC( Section, bounding_box ) )
             .def(
                 "point",
                 []( const Section& model, index_t unique_vertex_id ) {
@@ -342,11 +340,11 @@ namespace geode
                 "OpenGeodeDataError if the unique vertex has no component "
                 "mesh vertex" )
             .def( "native_extension", &Section::native_extension,
-                DOC( geode, Section, native_extension ) )
+                DOC( Section, native_extension ) )
             .def( "section_component", &Section::component,
                 pybind11::arg( "component_id" ),
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, Section,
+                DOC( Section,
                     component ) "\n\nThe component is returned as an instance "
                                 "of its own class (Corner2D, Surface2D, ...)" );
     }

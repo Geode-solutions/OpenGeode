@@ -46,7 +46,7 @@
         pybind11::arg( "new_coordinate_system_name" ),                         \
         pybind11::arg( "input" ), pybind11::arg( "output" ),                   \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, create_##mesh##_coordinate_system ) )
+        DOC( create_##mesh##_coordinate_system ) )
 
 namespace geode
 {

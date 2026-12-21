@@ -33,7 +33,7 @@ namespace geode
     {
         auto vertex = define_string_representation(
             pybind11::class_< PolyhedronVertex >(
-                module, "PolyhedronVertex", DOC( geode, PolyhedronVertex ) ),
+                module, "PolyhedronVertex", DOC( PolyhedronVertex ) ),
             []( const PolyhedronVertex& value ) {
                 return python_call_repr( "PolyhedronVertex",
                     { "polyhedron_id=" + python_repr( value.polyhedron_id ),
@@ -41,23 +41,23 @@ namespace geode
             } );
         auto facet = define_string_representation(
             pybind11::class_< PolyhedronFacet >(
-                module, "PolyhedronFacet", DOC( geode, PolyhedronFacet ) ),
+                module, "PolyhedronFacet", DOC( PolyhedronFacet ) ),
             []( const PolyhedronFacet& value ) {
                 return python_call_repr( "PolyhedronFacet",
                     { "polyhedron_id=" + python_repr( value.polyhedron_id ),
                         "facet_id=" + python_repr( value.facet_id ) } );
             } );
         auto facet_vertex = define_string_representation(
-            pybind11::class_< PolyhedronFacetVertex >( module,
-                "PolyhedronFacetVertex", DOC( geode, PolyhedronFacetVertex ) ),
+            pybind11::class_< PolyhedronFacetVertex >(
+                module, "PolyhedronFacetVertex", DOC( PolyhedronFacetVertex ) ),
             []( const PolyhedronFacetVertex& value ) {
                 return python_call_repr( "PolyhedronFacetVertex",
                     { "facet=" + python_repr( value.polyhedron_facet ),
                         "vertex_id=" + python_repr( value.vertex_id ) } );
             } );
         auto facet_edge = define_string_representation(
-            pybind11::class_< PolyhedronFacetEdge >( module,
-                "PolyhedronFacetEdge", DOC( geode, PolyhedronFacetEdge ) ),
+            pybind11::class_< PolyhedronFacetEdge >(
+                module, "PolyhedronFacetEdge", DOC( PolyhedronFacetEdge ) ),
             []( const PolyhedronFacetEdge& value ) {
                 return python_call_repr( "PolyhedronFacetEdge",
                     { "facet=" + python_repr( value.polyhedron_facet ),
@@ -65,10 +65,10 @@ namespace geode
             } );
         vertex
             .def( pybind11::init<>(),
-                DOC( geode, PolyhedronVertex, PolyhedronVertex__ ) )
+                DOC( PolyhedronVertex, PolyhedronVertex__ ) )
             .def( pybind11::init< index_t, index_t >(),
                 pybind11::arg( "polyhedron_id" ), pybind11::arg( "vertex_id" ),
-                DOC( geode, PolyhedronVertex,
+                DOC( PolyhedronVertex,
                     PolyhedronVertex__polyhedron_id_in_vertex_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
@@ -77,15 +77,15 @@ namespace geode
             } );
         def_readwrite_named( vertex, "polyhedron_id",
             &PolyhedronVertex::polyhedron_id,
-            DOC( geode, PolyhedronVertex, polyhedron_id ) );
+            DOC( PolyhedronVertex, polyhedron_id ) );
         def_readwrite_named( vertex, "vertex_id", &PolyhedronVertex::vertex_id,
-            DOC( geode, PolyhedronVertex, vertex_id ) );
+            DOC( PolyhedronVertex, vertex_id ) );
         facet
-            .def( pybind11::init<>(),
-                DOC( geode, PolyhedronFacet, PolyhedronFacet__ ) )
+            .def(
+                pybind11::init<>(), DOC( PolyhedronFacet, PolyhedronFacet__ ) )
             .def( pybind11::init< index_t, index_t >(),
                 pybind11::arg( "polyhedron_id" ), pybind11::arg( "facet_id" ),
-                DOC( geode, PolyhedronFacet,
+                DOC( PolyhedronFacet,
                     PolyhedronFacet__polyhedron_id_in_facet_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
@@ -94,15 +94,15 @@ namespace geode
             } );
         def_readwrite_named( facet, "polyhedron_id",
             &PolyhedronFacet::polyhedron_id,
-            DOC( geode, PolyhedronFacet, polyhedron_id ) );
+            DOC( PolyhedronFacet, polyhedron_id ) );
         def_readwrite_named( facet, "facet_id", &PolyhedronFacet::facet_id,
-            DOC( geode, PolyhedronFacet, facet_id ) );
+            DOC( PolyhedronFacet, facet_id ) );
         facet_vertex
             .def( pybind11::init<>(),
-                DOC( geode, PolyhedronFacetVertex, PolyhedronFacetVertex__ ) )
+                DOC( PolyhedronFacetVertex, PolyhedronFacetVertex__ ) )
             .def( pybind11::init< PolyhedronFacet, index_t >(),
                 pybind11::arg( "facet" ), pybind11::arg( "vertex_id" ),
-                DOC( geode, PolyhedronFacetVertex,
+                DOC( PolyhedronFacetVertex,
                     PolyhedronFacetVertex__facet_vertex_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
@@ -112,16 +112,16 @@ namespace geode
             } );
         def_readwrite_named( facet_vertex, "polyhedron_facet",
             &PolyhedronFacetVertex::polyhedron_facet,
-            DOC( geode, PolyhedronFacetVertex, polyhedron_facet ) );
+            DOC( PolyhedronFacetVertex, polyhedron_facet ) );
         def_readwrite_named( facet_vertex, "vertex_id",
             &PolyhedronFacetVertex::vertex_id,
-            DOC( geode, PolyhedronFacetVertex, vertex_id ) );
+            DOC( PolyhedronFacetVertex, vertex_id ) );
         facet_edge
             .def( pybind11::init<>(),
-                DOC( geode, PolyhedronFacetEdge, PolyhedronFacetEdge__ ) )
+                DOC( PolyhedronFacetEdge, PolyhedronFacetEdge__ ) )
             .def( pybind11::init< PolyhedronFacet, local_index_t >(),
                 pybind11::arg( "facet" ), pybind11::arg( "edge_id" ),
-                DOC( geode, PolyhedronFacetEdge,
+                DOC( PolyhedronFacetEdge,
                     PolyhedronFacetEdge__facet_edge_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
@@ -131,9 +131,9 @@ namespace geode
             } );
         def_readwrite_named( facet_edge, "polyhedron_facet",
             &PolyhedronFacetEdge::polyhedron_facet,
-            DOC( geode, PolyhedronFacetEdge, polyhedron_facet ) );
+            DOC( PolyhedronFacetEdge, polyhedron_facet ) );
         def_readwrite_named( facet_edge, "edge_id",
             &PolyhedronFacetEdge::edge_id,
-            DOC( geode, PolyhedronFacetEdge, edge_id ) );
+            DOC( PolyhedronFacetEdge, edge_id ) );
     }
 } // namespace geode

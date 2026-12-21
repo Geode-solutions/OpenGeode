@@ -71,12 +71,12 @@ namespace geode
     const auto name##dimension = "Grid" + std::to_string( dimension ) + "D";   \
     pybind11::class_< Grid##dimension##D, CellArray##dimension##D,             \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, Grid ) )                  \
+        module, name##dimension.c_str(), DOC( Grid ) )                         \
         .def( "grid_coordinate_system",                                        \
             &Grid##dimension##D::grid_coordinate_system,                       \
-            DOC( geode, Grid, grid_coordinate_system ) )                       \
+            DOC( Grid, grid_coordinate_system ) )                              \
         .def( "nb_cell_vertices", &Grid##dimension##D::nb_cell_vertices,       \
-            DOC( geode, Grid, nb_cell_vertices ) )                             \
+            DOC( Grid, nb_cell_vertices ) )                                    \
         .def(                                                                  \
             "cell_length_in_direction",                                        \
             []( const Grid##dimension##D& grid, index_t direction ) {          \
@@ -88,7 +88,7 @@ namespace geode
             "IndexError if the direction is not in [0, dimension)",            \
             pybind11::arg( "direction" ) )                                     \
         .def( "cell_size", &Grid##dimension##D::cell_size,                     \
-            DOC( geode, Grid, cell_size ) )                                    \
+            DOC( Grid, cell_size ) )                                           \
         .def(                                                                  \
             "grid_point",                                                      \
             []( const Grid##dimension##D& grid,                                \
@@ -101,7 +101,7 @@ namespace geode
             "nb_vertices_in_direction)",                                       \
             pybind11::arg( "index" ) )                                         \
         .def( "nb_grid_vertices", &Grid##dimension##D::nb_grid_vertices,       \
-            DOC( geode, Grid, nb_grid_vertices ) )                             \
+            DOC( Grid, nb_grid_vertices ) )                                    \
         .def(                                                                  \
             "nb_vertices_in_direction",                                        \
             []( const Grid##dimension##D& grid, index_t direction ) {          \
@@ -115,7 +115,7 @@ namespace geode
             pybind11::arg( "direction" ) )                                     \
         .def( "nb_vertices_on_borders",                                        \
             &Grid##dimension##D::nb_vertices_on_borders,                       \
-            DOC( geode, Grid, nb_vertices_on_borders ) )                       \
+            DOC( Grid, nb_vertices_on_borders ) )                              \
         .def(                                                                  \
             "vertex_index",                                                    \
             []( const Grid##dimension##D& grid,                                \
@@ -213,21 +213,21 @@ namespace geode
             "is not in [0, nb_cells_in_direction)",                            \
             pybind11::arg( "cell_id" ) )                                       \
         .def( "contains", &Grid##dimension##D::contains,                       \
-            DOC( geode, Grid, contains ), pybind11::arg( "query" ) )           \
+            DOC( Grid, contains ), pybind11::arg( "query" ) )                  \
         .def( "closest_vertex", &Grid##dimension##D::closest_vertex,           \
-            DOC( geode, Grid, closest_vertex ), pybind11::arg( "query" ) )     \
-        .def( "cells", &Grid##dimension##D::cells, DOC( geode, Grid, cells ),  \
+            DOC( Grid, closest_vertex ), pybind11::arg( "query" ) )            \
+        .def( "cells", &Grid##dimension##D::cells, DOC( Grid, cells ),         \
             pybind11::arg( "query" ) )                                         \
         .def( "cell_attribute_manager",                                        \
             &Grid##dimension##D::cell_attribute_manager,                       \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Grid, cell_attribute_manager ) )                       \
+            DOC( Grid, cell_attribute_manager ) )                              \
         .def( "grid_vertex_attribute_manager",                                 \
             &Grid##dimension##D::grid_vertex_attribute_manager,                \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Grid, grid_vertex_attribute_manager ) )                \
+            DOC( Grid, grid_vertex_attribute_manager ) )                       \
         .def( "grid_bounding_box", &Grid##dimension##D::grid_bounding_box,     \
-            DOC( geode, Grid, grid_bounding_box ) )
+            DOC( Grid, grid_bounding_box ) )
 
 namespace geode
 {

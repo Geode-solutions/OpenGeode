@@ -32,13 +32,13 @@
     const auto name##dimension =                                               \
         "PolygonalSurfaceBuilder" + std::to_string( dimension ) + "D";         \
     pybind11::class_< PolygonalSurfaceBuilder##dimension##D,                   \
-        SurfaceMeshBuilder##dimension##D >( module, name##dimension.c_str(),   \
-        DOC( geode, PolygonalSurfaceBuilder ) )                                \
+        SurfaceMeshBuilder##dimension##D >(                                    \
+        module, name##dimension.c_str(), DOC( PolygonalSurfaceBuilder ) )      \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &PolygonalSurfaceBuilder##dimension##D::create ),              \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, PolygonalSurfaceBuilder,                               \
+            DOC( PolygonalSurfaceBuilder,                                      \
                 create ) "\n\nThe builder keeps the mesh alive" )
 
 namespace geode

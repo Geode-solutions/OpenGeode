@@ -40,16 +40,16 @@ namespace
     const auto name##dimension = "Point" + std::to_string( dimension ) + "D";  \
     define_string_representation(                                              \
         pybind11::class_< Point##dimension##D >(                               \
-            module, name##dimension.c_str(), DOC( geode, Point ) ),            \
+            module, name##dimension.c_str(), DOC( Point ) ),                   \
         []( const Point##dimension##D& point ) {                               \
             return python_call_repr(                                           \
                 "Point" #dimension "D", { coordinates_repr( point ) } );       \
         } )                                                                    \
-        .def( pybind11::init<>(), DOC( geode, Point, Point__ ) )               \
+        .def( pybind11::init<>(), DOC( Point, Point__ ) )                      \
         .def( pybind11::init< std::array< double, dimension > >(),             \
-            pybind11::arg( "values" ), DOC( geode, Point, Point__values ) )    \
+            pybind11::arg( "values" ), DOC( Point, Point__values ) )           \
         .def( "inexact_equal", &Point##dimension##D::inexact_equal,            \
-            pybind11::arg( "other" ), DOC( geode, Point, inexact_equal ) )     \
+            pybind11::arg( "other" ), DOC( Point, inexact_equal ) )            \
         .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )     \
         .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )     \
         .def( "__hash__", &point_hash< dimension > )                           \

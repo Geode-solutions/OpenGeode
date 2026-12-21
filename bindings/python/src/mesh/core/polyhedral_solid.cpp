@@ -32,14 +32,14 @@
         "PolyhedralSolid" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< PolyhedralSolid##dimension##D, SolidMesh##dimension##D,  \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, PolyhedralSolid ) )       \
+        module, name##dimension.c_str(), DOC( PolyhedralSolid ) )              \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< PolyhedralSolid##dimension##D > ( * )() >(    \
                 &PolyhedralSolid##dimension##D::create ),                      \
-            DOC( geode, PolyhedralSolid, create__ ) )                          \
+            DOC( PolyhedralSolid, create__ ) )                                 \
         .def( "clone", &PolyhedralSolid##dimension##D::clone,                  \
-            DOC( geode, PolyhedralSolid, clone ) )
+            DOC( PolyhedralSolid, clone ) )
 
 namespace geode
 {

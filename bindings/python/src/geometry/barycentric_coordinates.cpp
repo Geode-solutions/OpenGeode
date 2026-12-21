@@ -38,13 +38,13 @@
     module.def( triangle_barycentric_coordinates##dimension.c_str(),           \
         &triangle_barycentric_coordinates< dimension >,                        \
         pybind11::arg( "point" ), pybind11::arg( "triangle" ),                 \
-        DOC( geode, triangle_barycentric_coordinates ) );                      \
+        DOC( triangle_barycentric_coordinates ) );                             \
     const auto segment_barycentric_coordinates##dimension =                    \
         "segment_barycentric_coordinates" + std::to_string( dimension ) + "D"; \
     module.def( segment_barycentric_coordinates##dimension.c_str(),            \
         &segment_barycentric_coordinates< dimension >,                         \
         pybind11::arg( "point" ), pybind11::arg( "segment" ),                  \
-        DOC( geode, segment_barycentric_coordinates ) )
+        DOC( segment_barycentric_coordinates ) )
 
 namespace geode
 {
@@ -55,6 +55,6 @@ namespace geode
         module.def( "tetrahedron_barycentric_coordinates",
             &tetrahedron_barycentric_coordinates, pybind11::arg( "point" ),
             pybind11::arg( "tetrahedron" ),
-            DOC( geode, tetrahedron_barycentric_coordinates ) );
+            DOC( tetrahedron_barycentric_coordinates ) );
     }
 } // namespace geode

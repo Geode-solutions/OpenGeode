@@ -32,12 +32,12 @@
         "SurfaceCollection" + std::to_string( dimension ) + "D";               \
     pybind11::class_< SurfaceCollection##dimension##D,                         \
         Component##dimension##D, pybind11::smart_holder >(                     \
-        module, name##dimension.c_str(), DOC( geode, SurfaceCollection ) )     \
+        module, name##dimension.c_str(), DOC( SurfaceCollection ) )            \
         .def( "component_id", &SurfaceCollection##dimension##D::component_id,  \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &SurfaceCollection##dimension##D::component_type_static,           \
-            DOC( geode, SurfaceCollection, component_type_static ) )
+            DOC( SurfaceCollection, component_type_static ) )
 
 namespace geode
 {

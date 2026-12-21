@@ -33,7 +33,7 @@
     const auto triangle_area##dimension =                                      \
         "triangle_area" + std::to_string( dimension ) + "D";                   \
     module.def( triangle_area##dimension.c_str(), &triangle_area< dimension >, \
-        pybind11::arg( "triangle" ), DOC( geode, triangle_area ) )
+        pybind11::arg( "triangle" ), DOC( triangle_area ) )
 
 namespace geode
 {
@@ -45,15 +45,15 @@ namespace geode
             static_cast< double ( * )( const Triangle2D& ) >(
                 &triangle_signed_area ),
             pybind11::arg( "triangle" ),
-            DOC( geode, triangle_signed_area__triangle ) );
+            DOC( triangle_signed_area__triangle ) );
         module.def( "triangle_signed_area3D",
             static_cast< double ( * )( const Triangle3D&, const Vector3D& ) >(
                 &triangle_signed_area ),
             pybind11::arg( "triangle" ), pybind11::arg( "direction" ),
-            DOC( geode, triangle_signed_area__triangle_direction ) );
+            DOC( triangle_signed_area__triangle_direction ) );
         module.def( "tetrahedron_signed_volume", &tetrahedron_signed_volume,
-            pybind11::arg( "tetra" ), DOC( geode, tetrahedron_signed_volume ) );
+            pybind11::arg( "tetra" ), DOC( tetrahedron_signed_volume ) );
         module.def( "tetrahedron_volume", &tetrahedron_volume,
-            pybind11::arg( "tetra" ), DOC( geode, tetrahedron_volume ) );
+            pybind11::arg( "tetra" ), DOC( tetrahedron_volume ) );
     }
 } // namespace geode

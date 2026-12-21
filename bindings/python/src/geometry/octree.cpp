@@ -45,32 +45,30 @@ namespace
         using Octree = geode::Octree< dimension >;
         const auto name = absl::StrCat( "Octree", dimension, "D" );
         pybind11::class_< Octree > octree(
-            module, name.c_str(), DOC( geode, Octree ) );
+            module, name.c_str(), DOC( Octree ) );
         octree.attr( "NB_CHILDREN" ) = Octree::NB_CHILDREN;
         octree.attr( "NB_FACE_CHILDREN" ) = Octree::NB_FACE_CHILDREN;
         pybind11::native_enum< typename Octree::FACE_SIDE >(
-            octree, "FaceSide", "enum.Enum", DOC( geode, Octree, FACE_SIDE ) )
+            octree, "FaceSide", "enum.Enum", DOC( Octree, FACE_SIDE ) )
             .value( "lower", Octree::FACE_SIDE::lower )
             .value( "upper", Octree::FACE_SIDE::upper )
             .finalize();
-        pybind11::native_enum< typename Octree::BALANCE_TYPE >( octree,
-            "BalanceType", "enum.Enum", DOC( geode, Octree, BALANCE_TYPE ) )
+        pybind11::native_enum< typename Octree::BALANCE_TYPE >(
+            octree, "BalanceType", "enum.Enum", DOC( Octree, BALANCE_TYPE ) )
             .value( "faces", Octree::BALANCE_TYPE::faces )
             .value( "full", Octree::BALANCE_TYPE::full )
             .finalize();
-        octree.def( pybind11::init<>(), DOC( geode, Octree, Octree__ ) )
+        octree.def( pybind11::init<>(), DOC( Octree, Octree__ ) )
             .def( pybind11::init< const geode::BoundingBox< dimension >& >(),
                 pybind11::arg( "bbox" ),
                 "Create an octree covering the box with only root cells. "
                 "Raise an OpenGeodeDataError if a box side is not larger "
                 "than GLOBAL_EPSILON or if the box is too elongated (more "
                 "root cells than the lattice can hold)" )
-            .def( "max_depth", &Octree::max_depth,
-                DOC( geode, Octree, max_depth ) )
-            .def(
-                "nb_cells", &Octree::nb_cells, DOC( geode, Octree, nb_cells ) )
+            .def( "max_depth", &Octree::max_depth, DOC( Octree, max_depth ) )
+            .def( "nb_cells", &Octree::nb_cells, DOC( Octree, nb_cells ) )
             .def( "nb_root_cells", &Octree::nb_root_cells,
-                DOC( geode, Octree, nb_root_cells ) )
+                DOC( Octree, nb_root_cells ) )
             .def(
                 "is_leaf",
                 []( const Octree& self, geode::index_t cell ) {
@@ -141,10 +139,10 @@ namespace
                 "Return the minimal corner of the cell on the finest lattice "
                 "(a copy)" )
             .def( "cell", &Octree::cell, pybind11::arg( "level" ),
-                pybind11::arg( "anchor" ), DOC( geode, Octree, cell ) )
+                pybind11::arg( "anchor" ), DOC( Octree, cell ) )
             .def( "leaves",
                 pybind11::overload_cast<>( &Octree::leaves, pybind11::const_ ),
-                DOC( geode, Octree, leaves__ ) )
+                DOC( Octree, leaves__ ) )
             .def(
                 "leaves",
                 []( const Octree& self, geode::index_t cell ) {
@@ -156,10 +154,9 @@ namespace
                 "itself if it is a leaf), in depth-first order, children in "
                 "index order" )
             .def( "domain_bounding_box", &Octree::domain_bounding_box,
-                DOC( geode, Octree, domain_bounding_box ) )
+                DOC( Octree, domain_bounding_box ) )
             .def( "leaf_containing", &Octree::leaf_containing,
-                pybind11::arg( "point" ),
-                DOC( geode, Octree, leaf_containing ) )
+                pybind11::arg( "point" ), DOC( Octree, leaf_containing ) )
             .def(
                 "root_cells_intersecting",
                 []( const Octree& self,
@@ -227,10 +224,10 @@ namespace
                 "on the domain border" )
             .def( "balance", &Octree::balance,
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                pybind11::arg( "type" ), DOC( geode, Octree, balance ) )
+                pybind11::arg( "type" ), DOC( Octree, balance ) )
             .def( "cell_attribute_manager", &Octree::cell_attribute_manager,
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, Octree, cell_attribute_manager ) );
+                DOC( Octree, cell_attribute_manager ) );
     }
 } // namespace
 

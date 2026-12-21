@@ -37,85 +37,78 @@ namespace geode
 {
     void define_vertex_identifier_builder( pybind11::module& module )
     {
-        pybind11::class_< VertexIdentifierBuilder >( module,
-            "VertexIdentifierBuilder", DOC( geode, VertexIdentifierBuilder ) )
+        pybind11::class_< VertexIdentifierBuilder >(
+            module, "VertexIdentifierBuilder", DOC( VertexIdentifierBuilder ) )
             .def( pybind11::init< VertexIdentifier& >(),
                 pybind11::arg( "vertex_identifier" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, VertexIdentifierBuilder,
+                DOC( VertexIdentifierBuilder,
                     VertexIdentifierBuilder ) ", kept alive by the builder" )
             .def( "register_block3D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Block3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "register_corner2D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Corner2D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "register_corner3D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Corner3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "register_line2D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Line2D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "register_line3D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Line3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "register_surface2D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Surface2D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "register_surface3D_component",
                 &VertexIdentifierBuilder::register_mesh_component< Surface3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder, register_mesh_component ) )
+                DOC( VertexIdentifierBuilder, register_mesh_component ) )
             .def( "unregister_block3D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component< Block3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "unregister_corner2D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component< Corner2D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "unregister_corner3D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component< Corner3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "unregister_line2D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component< Line2D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "unregister_line3D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component< Line3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "unregister_surface2D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component<
                     Surface2D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "unregister_surface3D_component",
                 &VertexIdentifierBuilder::unregister_mesh_component<
                     Surface3D >,
                 pybind11::arg( "component" ),
-                DOC( geode, VertexIdentifierBuilder,
-                    unregister_mesh_component ) )
+                DOC( VertexIdentifierBuilder, unregister_mesh_component ) )
             .def( "create_unique_vertex",
                 &VertexIdentifierBuilder::create_unique_vertex,
-                DOC( geode, VertexIdentifierBuilder, create_unique_vertex ) )
+                DOC( VertexIdentifierBuilder, create_unique_vertex ) )
             .def( "create_unique_vertices",
                 &VertexIdentifierBuilder::create_unique_vertices,
                 pybind11::arg( "nb" ),
-                DOC( geode, VertexIdentifierBuilder, create_unique_vertices ) )
+                DOC( VertexIdentifierBuilder, create_unique_vertices ) )
             .def(
                 "set_unique_vertex",
                 []( TypedObject< VertexIdentifierBuilder > self,
@@ -150,11 +143,10 @@ namespace geode
                     absl::Span< const index_t > >(
                     &VertexIdentifierBuilder::update_unique_vertices ),
                 pybind11::arg( "component_id" ), pybind11::arg( "old2new" ),
-                DOC( geode, VertexIdentifierBuilder,
+                DOC( VertexIdentifierBuilder,
                     update_unique_vertices__component_id_old2new ) )
             .def( "delete_isolated_vertices",
                 &VertexIdentifierBuilder::delete_isolated_vertices,
-                DOC( geode, VertexIdentifierBuilder,
-                    delete_isolated_vertices ) );
+                DOC( VertexIdentifierBuilder, delete_isolated_vertices ) );
     }
 } // namespace geode

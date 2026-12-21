@@ -37,7 +37,7 @@
     const auto name##dimension =                                               \
         "CornersBuilder" + std::to_string( dimension ) + "D";                  \
     pybind11::class_< CornersBuilder##dimension##D >(                          \
-        module, name##dimension.c_str(), DOC( geode, CornersBuilder ) )        \
+        module, name##dimension.c_str(), DOC( CornersBuilder ) )               \
         .def(                                                                  \
             "corner_mesh_builder",                                             \
             []( CornersBuilder##dimension##D& builder,                         \
@@ -52,7 +52,7 @@
         .def( "set_corner_name",                                               \
             &CornersBuilder##dimension##D::set_corner_name,                    \
             pybind11::arg( "corner" ), pybind11::arg( "name" ),                \
-            DOC( geode, CornersBuilder, set_corner_name ) )
+            DOC( CornersBuilder, set_corner_name ) )
 
 namespace geode
 {

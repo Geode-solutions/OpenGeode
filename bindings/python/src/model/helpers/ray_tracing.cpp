@@ -38,7 +38,7 @@ namespace geode
     {
         auto cls_RayTracingResult =
             pybind11::class_< RayTracingResult >(
-                module, "RayTracingResult", DOC( geode, RayTracingResult ) )
+                module, "RayTracingResult", DOC( RayTracingResult ) )
                 .def(
                     "__repr__",
                     []( const RayTracingResult& object ) {
@@ -55,31 +55,30 @@ namespace geode
                 .def( "__bool__", &RayTracingResult::operator bool );
         pybind11::native_enum< RayTracingResult::POSITION >(
             cls_RayTracingResult, "Position", "enum.Enum",
-            DOC( geode, RayTracingResult, POSITION ) )
+            DOC( RayTracingResult, POSITION ) )
             .value( "outside", RayTracingResult::POSITION::outside )
             .value( "inside", RayTracingResult::POSITION::inside )
             .value( "on_border", RayTracingResult::POSITION::on_border )
             .finalize();
 
         def_readwrite_named( cls_RayTracingResult, "position",
-            &RayTracingResult::position,
-            DOC( geode, RayTracingResult, position ) );
+            &RayTracingResult::position, DOC( RayTracingResult, position ) );
 
         pybind11::class_< BRepRayTracing >(
-            module, "BRepRayTracing", DOC( geode, BRepRayTracing ) )
+            module, "BRepRayTracing", DOC( BRepRayTracing ) )
             .def( pybind11::init< const BRep& >(), pybind11::arg( "brep" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, BRepRayTracing,
+                DOC( BRepRayTracing,
                     BRepRayTracing ) ", which is kept alive by the object" )
             .def( "is_point_inside_block",
                 &BRepRayTracing::is_point_inside_block,
                 pybind11::arg( "point" ), pybind11::arg( "block" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, BRepRayTracing, is_point_inside_block ) )
+                DOC( BRepRayTracing, is_point_inside_block ) )
             .def( "block_containing_point",
                 &BRepRayTracing::block_containing_point,
                 pybind11::arg( "point" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, BRepRayTracing, block_containing_point ) );
+                DOC( BRepRayTracing, block_containing_point ) );
     }
 } // namespace geode

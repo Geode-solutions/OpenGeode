@@ -32,14 +32,14 @@
         "HybridSolid" + std::to_string( dimension ) + "D";                     \
     pybind11::class_< HybridSolid##dimension##D, SolidMesh##dimension##D,      \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, HybridSolid ) )           \
+        module, name##dimension.c_str(), DOC( HybridSolid ) )                  \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< HybridSolid##dimension##D > ( * )() >(        \
                 &HybridSolid##dimension##D::create ),                          \
-            DOC( geode, HybridSolid, create__ ) )                              \
+            DOC( HybridSolid, create__ ) )                                     \
         .def( "clone", &HybridSolid##dimension##D::clone,                      \
-            DOC( geode, HybridSolid, clone ) )
+            DOC( HybridSolid, clone ) )
 
 namespace geode
 {

@@ -313,9 +313,9 @@ namespace geode
     {
         pybind11::class_< Logger,
             std::unique_ptr< Logger, pybind11::nodelete > >
-            logger( module, "Logger", DOC( geode, Logger ) );
+            logger( module, "Logger", DOC( Logger ) );
         pybind11::native_enum< Logger::LEVEL >(
-            logger, "Level", "enum.Enum", DOC( geode, Logger, LEVEL ) )
+            logger, "Level", "enum.Enum", DOC( Logger, LEVEL ) )
             .value( "trace", Logger::LEVEL::trace )
             .value( "debug", Logger::LEVEL::debug )
             .value( "info", Logger::LEVEL::info )
@@ -324,27 +324,26 @@ namespace geode
             .value( "critical", Logger::LEVEL::critical )
             .value( "off", Logger::LEVEL::off )
             .finalize();
-        logger
-            .def_static( "level", &Logger::level, DOC( geode, Logger, level ) )
+        logger.def_static( "level", &Logger::level, DOC( Logger, level ) )
             .def_static( "set_level", &Logger::set_level,
                 pybind11::arg( "level" ),
-                DOC( geode, Logger,
+                DOC( Logger,
                     set_level ) ", e.g. Logger.set_level(Logger.Level.warning) "
                                 "to hide info messages" )
             .def_static( "is_enabled", &Logger::is_enabled,
-                pybind11::arg( "level" ), DOC( geode, Logger, is_enabled ) )
+                pybind11::arg( "level" ), DOC( Logger, is_enabled ) )
             .def_static( "trace", &Logger::trace< std::string >,
-                pybind11::arg( "message" ), DOC( geode, Logger, trace ) )
+                pybind11::arg( "message" ), DOC( Logger, trace ) )
             .def_static( "debug", &Logger::debug< std::string >,
-                pybind11::arg( "message" ), DOC( geode, Logger, debug ) )
+                pybind11::arg( "message" ), DOC( Logger, debug ) )
             .def_static( "info", &Logger::info< std::string >,
-                pybind11::arg( "message" ), DOC( geode, Logger, info ) )
+                pybind11::arg( "message" ), DOC( Logger, info ) )
             .def_static( "warning", &Logger::warning< std::string >,
-                pybind11::arg( "message" ), DOC( geode, Logger, warning ) )
+                pybind11::arg( "message" ), DOC( Logger, warning ) )
             .def_static( "error", &Logger::error< std::string >,
-                pybind11::arg( "message" ), DOC( geode, Logger, error ) )
+                pybind11::arg( "message" ), DOC( Logger, error ) )
             .def_static( "critical", &Logger::critical< std::string >,
-                pybind11::arg( "message" ), DOC( geode, Logger, critical ) )
+                pybind11::arg( "message" ), DOC( Logger, critical ) )
             .def_static( "_set_console_output",
                 &LoggerManager::set_console_output, pybind11::arg( "enabled" ),
                 "Internal: enable or disable the console output" )
@@ -410,30 +409,30 @@ namespace geode
                 "interpreter exit to end the bridge thread" );
 
         pybind11::class_< ProgressLogger >(
-            module, "ProgressLogger", DOC( geode, ProgressLogger ) )
+            module, "ProgressLogger", DOC( ProgressLogger ) )
             .def(
                 pybind11::init< Logger::LEVEL, const std::string&, index_t >(),
                 pybind11::arg( "level" ), pybind11::arg( "message" ),
                 pybind11::arg( "nb_steps" ),
-                DOC( geode, ProgressLogger, ProgressLogger ) )
+                DOC( ProgressLogger, ProgressLogger ) )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment ),
-                DOC( geode, ProgressLogger, increment__ ) )
+                DOC( ProgressLogger, increment__ ) )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment ),
                 pybind11::arg( "nb_increments" ),
-                DOC( geode, ProgressLogger, increment__nb_increments ) )
+                DOC( ProgressLogger, increment__nb_increments ) )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment_nb_steps ),
-                DOC( geode, ProgressLogger, increment_nb_steps__ ) )
+                DOC( ProgressLogger, increment_nb_steps__ ) )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment_nb_steps ),
                 pybind11::arg( "nb_steps" ),
-                DOC( geode, ProgressLogger, increment_nb_steps__nb_steps ) )
+                DOC( ProgressLogger, increment_nb_steps__nb_steps ) )
             .def(
                 "set_refresh_interval",
                 []( ProgressLogger& progress, double seconds ) {

@@ -37,28 +37,27 @@ namespace geode
         module.def( "save_section", &save_section, pybind11::arg( "section" ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, save_section ) );
+            DOC( save_section ) );
         module.def( "load_section", &load_section, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode,
-                load_section ) "\n\nopengeode.load(Section, filename) loads "
-                               "the only object of the file directly" );
+            DOC( load_section ) "\n\nopengeode.load(Section, filename) loads "
+                                "the only object of the file directly" );
         module.def( "section_object_priority", &section_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, section_object_priority ) );
+            DOC( section_object_priority ) );
         module.def( "is_section_loadable", &is_section_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_section_loadable ) );
+            DOC( is_section_loadable ) );
         module.def( "is_section_saveable", &is_section_saveable,
             pybind11::arg( "section" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_section_saveable ) );
+            DOC( is_section_saveable ) );
         module.def( "section_additional_files", &section_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, section_additional_files ) );
+            DOC( section_additional_files ) );
         PYTHON_FACTORY_CLASS( SectionInputFactory );
         PYTHON_FACTORY_CLASS( SectionOutputFactory );
     }

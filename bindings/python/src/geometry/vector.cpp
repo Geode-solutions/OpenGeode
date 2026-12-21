@@ -30,7 +30,7 @@
 #define PYTHON_VECTOR( dimension )                                             \
     const auto name##dimension = "Vector" + std::to_string( dimension ) + "D"; \
     pybind11::class_< Vector##dimension##D, Point##dimension##D >(             \
-        module, name##dimension.c_str(), DOC( geode, Vector ) )                \
+        module, name##dimension.c_str(), DOC( Vector ) )                       \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const Vector##dimension##D& vector ) {                         \
@@ -39,21 +39,20 @@
             },                                                                 \
             "Return an unambiguous description of the vector: its type and "   \
             "its coordinates" )                                                \
-        .def( pybind11::init<>(), DOC( geode, Vector, Vector__ ) )             \
+        .def( pybind11::init<>(), DOC( Vector, Vector__ ) )                    \
         .def( pybind11::init< std::array< double, dimension > >(),             \
-            pybind11::arg( "values" ), DOC( geode, Vector, Vector__values ) )  \
+            pybind11::arg( "values" ), DOC( Vector, Vector__values ) )         \
         .def( pybind11::init< const Point##dimension##D&,                      \
                   const Point##dimension##D& >(),                              \
             pybind11::arg( "from_point" ), pybind11::arg( "to_point" ),        \
-            DOC( geode, Vector, Vector__from_to ) )                            \
-        .def( "length", &Vector##dimension##D::length,                         \
-            DOC( geode, Vector, length ) )                                     \
+            DOC( Vector, Vector__from_to ) )                                   \
+        .def( "length", &Vector##dimension##D::length, DOC( Vector, length ) ) \
         .def( "length2", &Vector##dimension##D::length2,                       \
-            DOC( geode, Vector, length2 ) )                                    \
+            DOC( Vector, length2 ) )                                           \
         .def( "normalize", &Vector##dimension##D::normalize,                   \
-            DOC( geode, Vector, normalize ) )                                  \
+            DOC( Vector, normalize ) )                                         \
         .def( "dot", &Vector##dimension##D::dot, pybind11::arg( "other" ),     \
-            DOC( geode, Vector, dot ) )
+            DOC( Vector, dot ) )
 
 namespace geode
 {
@@ -62,6 +61,6 @@ namespace geode
         PYTHON_VECTOR( 1 );
         PYTHON_VECTOR( 2 );
         PYTHON_VECTOR( 3 ).def( "cross", &Vector3D::cross,
-            pybind11::arg( "other" ), DOC( geode, Vector, cross ) );
+            pybind11::arg( "other" ), DOC( Vector, cross ) );
     }
 } // namespace geode

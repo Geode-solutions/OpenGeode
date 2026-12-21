@@ -38,7 +38,7 @@
     const auto name##dimension =                                               \
         "SurfacesBuilder" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< SurfacesBuilder##dimension##D >(                         \
-        module, name##dimension.c_str(), DOC( geode, SurfacesBuilder ) )       \
+        module, name##dimension.c_str(), DOC( SurfacesBuilder ) )              \
         .def(                                                                  \
             "surface_mesh_builder",                                            \
             []( SurfacesBuilder##dimension##D& builder,                        \
@@ -57,7 +57,7 @@
         .def( "set_surface_name",                                              \
             &SurfacesBuilder##dimension##D::set_surface_name,                  \
             pybind11::arg( "surface" ), pybind11::arg( "name" ),               \
-            DOC( geode, SurfacesBuilder, set_surface_name ) )
+            DOC( SurfacesBuilder, set_surface_name ) )
 
 namespace geode
 {

@@ -33,14 +33,13 @@
 #define PYTHON_SURFACE_COLLECTIONS_BUILDER( dimension )                        \
     const auto name##dimension =                                               \
         "SurfaceCollectionsBuilder" + std::to_string( dimension ) + "D";       \
-    pybind11::class_< SurfaceCollectionsBuilder##dimension##D >( module,       \
-        name##dimension.c_str(), DOC( geode, SurfaceCollectionsBuilder ) )     \
+    pybind11::class_< SurfaceCollectionsBuilder##dimension##D >(               \
+        module, name##dimension.c_str(), DOC( SurfaceCollectionsBuilder ) )    \
         .def( "set_surface_collection_name",                                   \
             &SurfaceCollectionsBuilder##dimension##D::                         \
                 set_surface_collection_name,                                   \
             pybind11::arg( "surface_collection" ), pybind11::arg( "name" ),    \
-            DOC( geode, SurfaceCollectionsBuilder,                             \
-                set_surface_collection_name ) )
+            DOC( SurfaceCollectionsBuilder, set_surface_collection_name ) )
 
 namespace geode
 {

@@ -33,6 +33,6 @@ namespace geode
     {
         pybind11::class_< Topology, Relationships, VertexIdentifier,
             ComponentRegistry, pybind11::smart_holder >(
-            module, "Topology", DOC( geode, Topology ) );
+            module, "Topology", DOC( Topology ) );
     }
 } // namespace geode

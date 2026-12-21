@@ -91,20 +91,20 @@ namespace geode
     void define_attributes( pybind11::module& module )
     {
         pybind11::class_< AttributeProperties > properties(
-            module, "AttributeProperties", DOC( geode, AttributeProperties ) );
+            module, "AttributeProperties", DOC( AttributeProperties ) );
         properties.def( pybind11::init<>(),
-            DOC( geode, AttributeProperties, AttributeProperties ) );
+            DOC( AttributeProperties, AttributeProperties ) );
         def_readwrite_named( properties, "assignable",
             &AttributeProperties::assignable,
-            DOC( geode, AttributeProperties, assignable ) );
+            DOC( AttributeProperties, assignable ) );
         def_readwrite_named( properties, "interpolable",
             &AttributeProperties::interpolable,
-            DOC( geode, AttributeProperties, interpolable ) );
+            DOC( AttributeProperties, interpolable ) );
         def_readwrite_named( properties, "transferable",
             &AttributeProperties::transferable,
-            DOC( geode, AttributeProperties, transferable ) );
+            DOC( AttributeProperties, transferable ) );
         def_readwrite_named( properties, "time", &AttributeProperties::time,
-            DOC( geode, AttributeProperties, time ) );
+            DOC( AttributeProperties, time ) );
 
         python_attribute_values_class< bool >( module, "Bool" );
         python_attribute_values_class< int >( module, "Int" );
@@ -118,7 +118,7 @@ namespace geode
 
         pybind11::class_< AttributeBase, std::shared_ptr< AttributeBase > >(
             module, "AttributeBase", pybind11::dynamic_attr(),
-            DOC( geode, AttributeBase ) )
+            DOC( AttributeBase ) )
             .def(
                 "generic_value",
                 []( const TypedObject< AttributeBase >& self,
@@ -150,15 +150,13 @@ namespace geode
                 "is out of range of a variable attribute or the item is not in "
                 "[0, nb_items)" )
             .def( "properties", &AttributeBase::properties,
-                DOC( geode, AttributeBase, properties ) )
+                DOC( AttributeBase, properties ) )
             .def( "is_genericable", &AttributeBase::is_genericable,
-                DOC( geode, AttributeBase, is_genericable ) )
+                DOC( AttributeBase, is_genericable ) )
             .def( "nb_items", &AttributeBase::nb_items,
-                DOC( geode, AttributeBase, nb_items ) )
-            .def( "type", &AttributeBase::type,
-                DOC( geode, AttributeBase, type ) )
-            .def(
-                "name", &AttributeBase::name, DOC( geode, Identifier, name ) );
+                DOC( AttributeBase, nb_items ) )
+            .def( "type", &AttributeBase::type, DOC( AttributeBase, type ) )
+            .def( "name", &AttributeBase::name, DOC( Identifier, name ) );
         python_attribute_type_classes< bool >( module, "Bool" );
         python_attribute_type_classes< int >( module, "Int" );
         python_attribute_type_classes< unsigned int >( module, "UInt" );

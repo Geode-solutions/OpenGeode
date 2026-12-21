@@ -31,14 +31,14 @@
 #define PYTHON_LINES( dimension )                                              \
     const auto name##dimension = "Lines" + std::to_string( dimension ) + "D";  \
     pybind11::class_< Lines##dimension##D, pybind11::smart_holder >(           \
-        module, name##dimension.c_str(), DOC( geode, Lines ) )                 \
+        module, name##dimension.c_str(), DOC( Lines ) )                        \
         .def( "nb_lines", &Lines##dimension##D::nb_lines,                      \
-            DOC( geode, Lines, nb_lines ) )                                    \
+            DOC( Lines, nb_lines ) )                                           \
         .def( "has_line", &Lines##dimension##D::has_line,                      \
-            pybind11::arg( "id" ), DOC( geode, Lines, has_line ) )             \
+            pybind11::arg( "id" ), DOC( Lines, has_line ) )                    \
         .def( "line", &Lines##dimension##D::line, pybind11::arg( "id" ),       \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Lines, line ) )                                        \
+            DOC( Lines, line ) )                                               \
         .def(                                                                  \
             "lines",                                                           \
             []( const Lines##dimension##D& self ) {                            \

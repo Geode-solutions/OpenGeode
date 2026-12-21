@@ -33,7 +33,7 @@ namespace geode
     void define_identifier( pybind11::module& module )
     {
         pybind11::class_< Identifier, pybind11::smart_holder >(
-            module, "Identifier", DOC( geode, Identifier ) )
+            module, "Identifier", DOC( Identifier ) )
             .def(
                 "__repr__",
                 []( const Identifier& object ) {
@@ -42,7 +42,7 @@ namespace geode
                 },
                 "Return an unambiguous description of the object: its type, "
                 "its id and its name if it has one" )
-            .def( "id", &Identifier::id, DOC( geode, Identifier, id ) )
-            .def( "name", &Identifier::name, DOC( geode, Identifier, name ) );
+            .def( "id", &Identifier::id, DOC( Identifier, id ) )
+            .def( "name", &Identifier::name, DOC( Identifier, name ) );
     }
 } // namespace geode

@@ -381,24 +381,24 @@ STATUSES = {
 }
 
 DOCS = [
-    ("shapes.cpp", "DOC( geode, Shape ) )"),
-    ("shapes.cpp", 'pybind11::arg( "size" ), DOC( geode, Shape, Shape ) )'),
-    ("shapes.cpp", "&Shape##dimension##D::area, DOC( geode, Shape, area ) )"),
-    ("shapes.cpp", 'DOC( geode, Shape, perimeter ), pybind11::arg( "sides" ) )'),
-    ("shapes.cpp", 'pybind11::arg( "factor" ), DOC( geode, Shape, scale ) )'),
-    ("shapes.cpp", 'pybind11::arg( "x" ), DOC( geode, Shape, move__x ) )'),
-    ("shapes.cpp", 'pybind11::arg( "y" ), DOC( geode, Shape, move__x_y ) )'),
-    ("shapes.cpp", 'DOC( geode, Shape, name ) " Raise IndexError if the shape is'),
-    ("shapes.cpp", "&Shape##dimension##D::is_empty, DOC( geode, Shape, is_empty ) )"),
-    ("shapes.cpp", 'square( module, "Square", DOC( geode, Square ) );'),
-    ("shapes.cpp", 'square.def( "area", &Square::area, DOC( geode, Shape, area ) )'),
-    ("shapes.cpp", '"describe", &Square::describe, DOC( geode, Square, describe ) );'),
-    ("shapes.cpp", "&Square::side, DOC( geode, Square, side ) );"),
-    ("shapes.cpp", "&Shape##dimension##D::radius, DOC( geode, Shape, radius ) )"),
-    ("shapes.cpp", "&Square::label, DOC( geode, Square, label ) );"),
-    ("color.cpp", '"enum.Enum", DOC( geode, Color ) )'),
-    ("color.cpp", '.value( "red", Color::red, DOC( geode, Color, red ) )'),
-    ("color.cpp", '"shape_count", &shape_count, DOC( geode, shape_count ) );'),
+    ("shapes.cpp", "DOC( Shape ) )"),
+    ("shapes.cpp", 'pybind11::arg( "size" ), DOC( Shape, Shape ) )'),
+    ("shapes.cpp", "&Shape##dimension##D::area, DOC( Shape, area ) )"),
+    ("shapes.cpp", 'DOC( Shape, perimeter ), pybind11::arg( "sides" ) )'),
+    ("shapes.cpp", 'pybind11::arg( "factor" ), DOC( Shape, scale ) )'),
+    ("shapes.cpp", 'pybind11::arg( "x" ), DOC( Shape, move__x ) )'),
+    ("shapes.cpp", 'pybind11::arg( "y" ), DOC( Shape, move__x_y ) )'),
+    ("shapes.cpp", 'DOC( Shape, name ) " Raise IndexError if the shape is'),
+    ("shapes.cpp", "&Shape##dimension##D::is_empty, DOC( Shape, is_empty ) )"),
+    ("shapes.cpp", 'square( module, "Square", DOC( Square ) );'),
+    ("shapes.cpp", 'square.def( "area", &Square::area, DOC( Shape, area ) )'),
+    ("shapes.cpp", '"describe", &Square::describe, DOC( Square, describe ) );'),
+    ("shapes.cpp", "&Square::side, DOC( Square, side ) );"),
+    ("shapes.cpp", "&Shape##dimension##D::radius, DOC( Shape, radius ) )"),
+    ("shapes.cpp", "&Square::label, DOC( Square, label ) );"),
+    ("color.cpp", '"enum.Enum", DOC( Color ) )'),
+    ("color.cpp", '.value( "red", Color::red, DOC( Color, red ) )'),
+    ("color.cpp", '"shape_count", &shape_count, DOC( shape_count ) );'),
 ]
 
 LITERALS = [
@@ -490,7 +490,7 @@ def check_report(project):
     )
     area = [e for e in report["entries"] if e["entity"] == "geode::Square::area()"]
     expect(
-        len(area) == 1 and area[0]["doc"] == "DOC( geode, Shape, area )",
+        len(area) == 1 and area[0]["doc"] == "DOC( Shape, area )",
         "an undocumented override with the base text does not use the base DOC",
     )
     expect(

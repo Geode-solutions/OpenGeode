@@ -32,12 +32,12 @@
         "CornerCollection" + std::to_string( dimension ) + "D";                \
     pybind11::class_< CornerCollection##dimension##D, Component##dimension##D, \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, CornerCollection ) )      \
+        module, name##dimension.c_str(), DOC( CornerCollection ) )             \
         .def( "component_id", &CornerCollection##dimension##D::component_id,   \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &CornerCollection##dimension##D::component_type_static,            \
-            DOC( geode, CornerCollection, component_type_static ) )
+            DOC( CornerCollection, component_type_static ) )
 
 namespace geode
 {

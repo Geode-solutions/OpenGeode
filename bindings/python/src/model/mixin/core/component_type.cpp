@@ -59,20 +59,18 @@ namespace geode
         auto cls_ComponentID =
             define_string_representation(
                 pybind11::class_< ComponentID >( module, "ComponentID",
-                    DOC( geode, ComponentID ) ". Hashable: do not modify type "
-                                              "or id of a ComponentID used as "
-                                              "a dict key or in a set" ),
+                    DOC( ComponentID ) ". Hashable: do not modify type "
+                                       "or id of a ComponentID used as "
+                                       "a dict key or in a set" ),
                 []( const ComponentID& id ) {
                     return python_call_repr( "ComponentID",
                         { python_repr( id.type ), python_repr( id.id ) } );
                 } )
-                .def( pybind11::init<>(),
-                    DOC( geode, ComponentID, ComponentID__ ) )
+                .def( pybind11::init<>(), DOC( ComponentID, ComponentID__ ) )
                 .def( pybind11::init< ComponentType, uuid >(),
                     pybind11::arg( "component_type" ),
                     pybind11::arg( "input_id" ),
-                    DOC( geode, ComponentID,
-                        ComponentID__component_type_input_id ) )
+                    DOC( ComponentID, ComponentID__component_type_input_id ) )
 
                 .def(
                     pybind11::self == pybind11::self, pybind11::arg( "other" ) )
@@ -84,8 +82,8 @@ namespace geode
                     return std::hash< ComponentID >{}( id );
                 } );
         def_readwrite_named( cls_ComponentID, "type", &ComponentID::type,
-            DOC( geode, ComponentID, type ) );
-        def_readwrite_named( cls_ComponentID, "id", &ComponentID::id,
-            DOC( geode, ComponentID, id ) );
+            DOC( ComponentID, type ) );
+        def_readwrite_named(
+            cls_ComponentID, "id", &ComponentID::id, DOC( ComponentID, id ) );
     }
 } // namespace geode

@@ -37,15 +37,15 @@
         "SurfaceMeshBuilder" + std::to_string( dimension ) + "D";              \
     pybind11::class_< SurfaceMeshBuilder##dimension##D, VertexSetBuilder,      \
         CoordinateReferenceSystemManagersBuilder##dimension##D >(              \
-        module, name##dimension.c_str(), DOC( geode, SurfaceMeshBuilder ) )    \
+        module, name##dimension.c_str(), DOC( SurfaceMeshBuilder ) )           \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &SurfaceMeshBuilder##dimension##D::create ),                   \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, SurfaceMeshBuilder,                                    \
+            DOC( SurfaceMeshBuilder,                                           \
                 create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "create_point", &SurfaceMeshBuilder##dimension##D::create_point, \
-            DOC( geode, SurfaceMeshBuilder, create_point ),                    \
+            DOC( SurfaceMeshBuilder, create_point ),                           \
             pybind11::arg( "point" ) )                                         \
         .def( "set_point",                                                     \
             geode::checked_builder< SurfaceMeshBuilder##dimension##D,          \
@@ -53,47 +53,47 @@
                 &CoordinateReferenceSystemManagersBuilder<                     \
                     dimension >::set_point,                                    \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder, set_point ), \
+            DOC( CoordinateReferenceSystemManagersBuilder, set_point ),        \
             pybind11::arg( "vertex" ), pybind11::arg( "point" ) )              \
         .def( "create_polygon",                                                \
             &SurfaceMeshBuilder##dimension##D::create_polygon,                 \
-            DOC( geode, SurfaceMeshBuilder, create_polygon ),                  \
+            DOC( SurfaceMeshBuilder, create_polygon ),                         \
             pybind11::arg( "vertices" ) )                                      \
         .def( "set_polygon_vertex",                                            \
             geode::checked_builder< SurfaceMeshBuilder##dimension##D,          \
                 SurfaceMesh< dimension > >( "set_polygon_vertex",              \
                 &SurfaceMeshBuilder##dimension##D::set_polygon_vertex,         \
                 geode::PolygonVertexCheck{}, geode::VertexCheck{} ),           \
-            DOC( geode, SurfaceMeshBuilder, set_polygon_vertex ),              \
+            DOC( SurfaceMeshBuilder, set_polygon_vertex ),                     \
             pybind11::arg( "polygon_vertex" ), pybind11::arg( "vertex_id" ) )  \
         .def( "set_polygon_adjacent",                                          \
             geode::checked_builder< SurfaceMeshBuilder##dimension##D,          \
                 SurfaceMesh< dimension > >( "set_polygon_adjacent",            \
                 &SurfaceMeshBuilder##dimension##D::set_polygon_adjacent,       \
                 geode::PolygonEdgeCheck{}, geode::PolygonCheck{} ),            \
-            DOC( geode, SurfaceMeshBuilder, set_polygon_adjacent ),            \
+            DOC( SurfaceMeshBuilder, set_polygon_adjacent ),                   \
             pybind11::arg( "polygon_edge" ), pybind11::arg( "adjacent_id" ) )  \
         .def( "compute_polygon_adjacencies",                                   \
             static_cast< void ( SurfaceMeshBuilder##dimension##D::* )() >(     \
                 &SurfaceMeshBuilder##dimension##D::                            \
                     compute_polygon_adjacencies ),                             \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
-            DOC( geode, SurfaceMeshBuilder, compute_polygon_adjacencies__ ) )  \
+            DOC( SurfaceMeshBuilder, compute_polygon_adjacencies__ ) )         \
         .def( "delete_polygons",                                               \
             &SurfaceMeshBuilder##dimension##D::delete_polygons,                \
-            DOC( geode, SurfaceMeshBuilder, delete_polygons ),                 \
+            DOC( SurfaceMeshBuilder, delete_polygons ),                        \
             pybind11::arg( "to_delete" ) )                                     \
         .def( "permute_polygons",                                              \
             &SurfaceMeshBuilder##dimension##D::permute_polygons,               \
-            DOC( geode, SurfaceMeshBuilder, permute_polygons ),                \
+            DOC( SurfaceMeshBuilder, permute_polygons ),                       \
             pybind11::arg( "permutation" ) )                                   \
         .def( "delete_isolated_vertices",                                      \
             &SurfaceMeshBuilder##dimension##D::delete_isolated_vertices,       \
-            DOC( geode, SurfaceMeshBuilder, delete_isolated_vertices ) )       \
+            DOC( SurfaceMeshBuilder, delete_isolated_vertices ) )              \
         .def( "edges_builder",                                                 \
             &SurfaceMeshBuilder##dimension##D::edges_builder,                  \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, SurfaceMeshBuilder,                                    \
+            DOC( SurfaceMeshBuilder,                                           \
                 edges_builder ) ", which keeps this builder alive" )
 
 namespace geode

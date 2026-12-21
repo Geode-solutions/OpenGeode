@@ -31,14 +31,14 @@
 #define PYTHON_BLOCKS( dimension )                                             \
     const auto name##dimension = "Blocks" + std::to_string( dimension ) + "D"; \
     pybind11::class_< Blocks##dimension##D, pybind11::smart_holder >(          \
-        module, name##dimension.c_str(), DOC( geode, Blocks ) )                \
+        module, name##dimension.c_str(), DOC( Blocks ) )                       \
         .def( "nb_blocks", &Blocks##dimension##D::nb_blocks,                   \
-            DOC( geode, Blocks, nb_blocks ) )                                  \
+            DOC( Blocks, nb_blocks ) )                                         \
         .def( "has_block", &Blocks##dimension##D::has_block,                   \
-            pybind11::arg( "id" ), DOC( geode, Blocks, has_block ) )           \
+            pybind11::arg( "id" ), DOC( Blocks, has_block ) )                  \
         .def( "block", &Blocks##dimension##D::block, pybind11::arg( "id" ),    \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Blocks, block ) )                                      \
+            DOC( Blocks, block ) )                                             \
         .def(                                                                  \
             "blocks",                                                          \
             []( const Blocks##dimension##D& self ) {                           \

@@ -33,42 +33,41 @@ namespace geode
     void define_graph_builder( pybind11::module& module )
     {
         pybind11::class_< GraphBuilder, VertexSetBuilder >(
-            module, "GraphBuilder", DOC( geode, GraphBuilder ) )
+            module, "GraphBuilder", DOC( GraphBuilder ) )
             .def_static( "create",
                 geode::builder_creator( &GraphBuilder::create ),
                 pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),
-                DOC( geode, GraphBuilder,
+                DOC( GraphBuilder,
                     create ) "\n\nThe builder keeps the mesh alive" )
             .def( "create_edge",
                 static_cast< index_t ( GraphBuilder::* )() >(
                     &GraphBuilder::create_edge ),
-                DOC( geode, GraphBuilder, create_edge__ ) )
+                DOC( GraphBuilder, create_edge__ ) )
             .def( "create_edge_with_vertices",
                 geode::checked_builder< GraphBuilder, Graph >(
                     "create_edge_with_vertices",
                     static_cast< index_t ( GraphBuilder::* )(
                         index_t, index_t ) >( &GraphBuilder::create_edge ),
                     geode::VertexCheck{}, geode::VertexCheck{} ),
-                DOC( geode, GraphBuilder, create_edge__v0_id_v1_id ),
+                DOC( GraphBuilder, create_edge__v0_id_v1_id ),
                 pybind11::arg( "v0_id" ), pybind11::arg( "v1_id" ) )
             .def( "create_edges", &GraphBuilder::create_edges,
-                DOC( geode, GraphBuilder, create_edges ),
-                pybind11::arg( "nb" ) )
+                DOC( GraphBuilder, create_edges ), pybind11::arg( "nb" ) )
             .def( "set_edge_vertex",
                 geode::checked_builder< GraphBuilder, Graph >(
                     "set_edge_vertex", &GraphBuilder::set_edge_vertex,
                     geode::EdgeVertexCheck{}, geode::VertexCheck{} ),
-                DOC( geode, GraphBuilder, set_edge_vertex ),
+                DOC( GraphBuilder, set_edge_vertex ),
                 pybind11::arg( "edge_vertex" ), pybind11::arg( "vertex_id" ) )
             .def( "delete_edges", &GraphBuilder::delete_edges,
-                DOC( geode, GraphBuilder, delete_edges ),
+                DOC( GraphBuilder, delete_edges ),
                 pybind11::arg( "to_delete" ) )
             .def( "permute_edges", &GraphBuilder::permute_edges,
-                DOC( geode, GraphBuilder, permute_edges ),
+                DOC( GraphBuilder, permute_edges ),
                 pybind11::arg( "permutation" ) )
             .def( "delete_isolated_vertices",
                 static_cast< std::vector< index_t > ( GraphBuilder::* )() >(
                     &GraphBuilder::delete_isolated_vertices ),
-                DOC( geode, GraphBuilder, delete_isolated_vertices__ ) );
+                DOC( GraphBuilder, delete_isolated_vertices__ ) );
     }
 } // namespace geode

@@ -32,15 +32,15 @@
     const auto name##dimension =                                               \
         "Surfaces" + std::to_string( dimension ) + "D";                        \
     pybind11::class_< Surfaces##dimension##D, pybind11::smart_holder >(        \
-        module, name##dimension.c_str(), DOC( geode, Surfaces ) )              \
+        module, name##dimension.c_str(), DOC( Surfaces ) )                     \
         .def( "nb_surfaces", &Surfaces##dimension##D::nb_surfaces,             \
-            DOC( geode, Surfaces, nb_surfaces ) )                              \
+            DOC( Surfaces, nb_surfaces ) )                                     \
         .def( "has_surface", &Surfaces##dimension##D::has_surface,             \
-            pybind11::arg( "id" ), DOC( geode, Surfaces, has_surface ) )       \
+            pybind11::arg( "id" ), DOC( Surfaces, has_surface ) )              \
         .def( "surface", &Surfaces##dimension##D::surface,                     \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Surfaces, surface ) )                                  \
+            DOC( Surfaces, surface ) )                                         \
         .def(                                                                  \
             "surfaces",                                                        \
             []( const Surfaces##dimension##D& self ) {                         \

@@ -37,17 +37,17 @@
         "point_segment_projection" + std::to_string( dimension ) + "D";        \
     module.def( point_segment_projection##dimension.c_str(),                   \
         &point_segment_projection< dimension >, pybind11::arg( "point" ),      \
-        pybind11::arg( "segment" ), DOC( geode, point_segment_projection ) );  \
+        pybind11::arg( "segment" ), DOC( point_segment_projection ) );         \
     const auto point_line_projection##dimension =                              \
         "point_line_projection" + std::to_string( dimension ) + "D";           \
     module.def( point_line_projection##dimension.c_str(),                      \
         &point_line_projection< dimension >, pybind11::arg( "point" ),         \
-        pybind11::arg( "line" ), DOC( geode, point_line_projection ) );        \
+        pybind11::arg( "line" ), DOC( point_line_projection ) );               \
     const auto point_triangle_projection##dimension =                          \
         "point_triangle_projection" + std::to_string( dimension ) + "D";       \
     module.def( point_triangle_projection##dimension.c_str(),                  \
         &point_triangle_projection< dimension >, pybind11::arg( "point" ),     \
-        pybind11::arg( "triangle" ), DOC( geode, point_triangle_projection ) )
+        pybind11::arg( "triangle" ), DOC( point_triangle_projection ) )
 
 namespace geode
 {
@@ -57,6 +57,6 @@ namespace geode
         PYTHON_PROJECTION( 3 );
         module.def( "point_plane_projection", &point_plane_projection,
             pybind11::arg( "point" ), pybind11::arg( "plane" ),
-            DOC( geode, point_plane_projection ) );
+            DOC( point_plane_projection ) );
     }
 } // namespace geode

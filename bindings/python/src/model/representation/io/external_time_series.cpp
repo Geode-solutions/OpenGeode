@@ -36,10 +36,10 @@ namespace geode
         module.def( "save_external_time_series", &save_external_time_series,
             pybind11::arg( "time_series" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, save_external_time_series ) );
+            DOC( save_external_time_series ) );
         module.def( "load_external_time_series", &load_external_time_series,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, load_external_time_series ) );
+            DOC( load_external_time_series ) );
     }
 } // namespace geode

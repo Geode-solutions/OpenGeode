@@ -63,7 +63,7 @@ namespace
     const auto segment##dimension =                                            \
         "Segment" + std::to_string( dimension ) + "D";                         \
     pybind11::class_< Segment##dimension##D >(                                 \
-        module, segment##dimension.c_str(), DOC( geode, Segment ) )            \
+        module, segment##dimension.c_str(), DOC( Segment ) )                   \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const Segment##dimension##D& object ) {                        \
@@ -79,24 +79,24 @@ namespace
                   const Point< dimension >& >(),                               \
             pybind11::keep_alive< 1, 2 >(), pybind11::keep_alive< 1, 3 >(),    \
             pybind11::arg( "point0" ), pybind11::arg( "point1" ),              \
-            DOC( geode, Segment,                                               \
+            DOC( Segment,                                                      \
                 Segment ) " The points are kept alive by the segment" )        \
         .def( "direction", &Segment##dimension##D::direction,                  \
-            DOC( geode, GenericSegment, direction ) )                          \
+            DOC( GenericSegment, direction ) )                                 \
         .def( "barycenter", &Segment##dimension##D::barycenter,                \
-            DOC( geode, GenericSegment, barycenter ) )                         \
+            DOC( GenericSegment, barycenter ) )                                \
         .def( "length", &Segment##dimension##D::length,                        \
-            DOC( geode, GenericSegment, length ) )                             \
+            DOC( GenericSegment, length ) )                                    \
         .def( "vertices", &owned_vertices< Segment##dimension##D >,            \
             "Return copies of the two end points" )                            \
         .def( "bounding_box", &Segment##dimension##D::bounding_box,            \
-            DOC( geode, GenericSegment, bounding_box ) )
+            DOC( GenericSegment, bounding_box ) )
 
 #define PYTHON_INFINITE_LINE( dimension )                                      \
     const auto line##dimension =                                               \
         "InfiniteLine" + std::to_string( dimension ) + "D";                    \
     pybind11::class_< InfiniteLine##dimension##D >(                            \
-        module, line##dimension.c_str(), DOC( geode, InfiniteLine ) )          \
+        module, line##dimension.c_str(), DOC( InfiniteLine ) )                 \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const InfiniteLine##dimension##D& object ) {                   \
@@ -110,25 +110,25 @@ namespace
                   const Point< dimension >& >(),                               \
             pybind11::keep_alive< 1, 3 >(), pybind11::arg( "direction" ),      \
             pybind11::arg( "origin" ),                                         \
-            DOC( geode, InfiniteLine,                                          \
+            DOC( InfiniteLine,                                                 \
                 InfiniteLine__direction_origin ) " The origin is kept alive "  \
                                                  "by the line" )               \
         .def( pybind11::init< const Segment< dimension >& >(),                 \
             pybind11::keep_alive< 1, 2 >(), pybind11::arg( "segment" ),        \
-            DOC( geode, InfiniteLine,                                          \
+            DOC( InfiniteLine,                                                 \
                 InfiniteLine__segment ) " The segment is kept alive by the "   \
                                         "line" )                               \
         .def( "origin", &InfiniteLine##dimension##D::origin,                   \
-            DOC( geode, GenericLine, origin ) )                                \
+            DOC( GenericLine, origin ) )                                       \
         .def( "direction", &InfiniteLine##dimension##D::direction,             \
-            DOC( geode, GenericLine, direction ) )
+            DOC( GenericLine, direction ) )
 
 #define PYTHON_TRIANGLE( dimension )                                           \
     const auto triangle##dimension =                                           \
         "Triangle" + std::to_string( dimension ) + "D";                        \
     define_string_representation(                                              \
         pybind11::class_< Triangle##dimension##D >(                            \
-            module, triangle##dimension.c_str(), DOC( geode, Triangle ) ),     \
+            module, triangle##dimension.c_str(), DOC( Triangle ) ),            \
         []( const Triangle##dimension##D& triangle ) {                         \
             const auto& vertices = triangle.vertices();                        \
             return python_call_repr( "Triangle" #dimension "D",                \
@@ -142,30 +142,30 @@ namespace
             pybind11::keep_alive< 1, 2 >(), pybind11::keep_alive< 1, 3 >(),    \
             pybind11::keep_alive< 1, 4 >(), pybind11::arg( "point0" ),         \
             pybind11::arg( "point1" ), pybind11::arg( "point2" ),              \
-            DOC( geode, Triangle,                                              \
+            DOC( Triangle,                                                     \
                 Triangle ) " The points are kept alive by the triangle" )      \
         .def( "vertices", &owned_vertices< Triangle##dimension##D >,           \
             "Return copies of the three vertices" )                            \
         .def( "bounding_box", &Triangle##dimension##D::bounding_box,           \
-            DOC( geode, GenericTriangle, bounding_box ) )                      \
+            DOC( GenericTriangle, bounding_box ) )                             \
         .def( "minimum_height", &Triangle##dimension##D::minimum_height,       \
-            DOC( geode, GenericTriangle, minimum_height ) )                    \
+            DOC( GenericTriangle, minimum_height ) )                           \
         .def( "is_degenerated", &Triangle##dimension##D::is_degenerated,       \
-            DOC( geode, GenericTriangle, is_degenerated ) )                    \
+            DOC( GenericTriangle, is_degenerated ) )                           \
         .def( "longest_edge_index",                                            \
             &Triangle##dimension##D::longest_edge_index,                       \
-            DOC( geode, GenericTriangle, longest_edge_index ) )                \
+            DOC( GenericTriangle, longest_edge_index ) )                       \
         .def( "smallest_edge_index",                                           \
             &Triangle##dimension##D::smallest_edge_index,                      \
-            DOC( geode, GenericTriangle, smallest_edge_index ) )               \
+            DOC( GenericTriangle, smallest_edge_index ) )                      \
         .def( "barycenter", &Triangle##dimension##D::barycenter,               \
-            DOC( geode, GenericTriangle, barycenter ) )
+            DOC( GenericTriangle, barycenter ) )
 
 #define PYTHON_SPHERE( dimension )                                             \
     const auto sphere##dimension =                                             \
         "Sphere" + std::to_string( dimension ) + "D";                          \
     pybind11::class_< Sphere##dimension##D >(                                  \
-        module, sphere##dimension.c_str(), DOC( geode, Sphere ) )              \
+        module, sphere##dimension.c_str(), DOC( Sphere ) )                     \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const Sphere##dimension##D& object ) {                         \
@@ -178,19 +178,18 @@ namespace
         .def( pybind11::init< const Point< dimension >&, double >(),           \
             pybind11::keep_alive< 1, 2 >(), pybind11::arg( "origin" ),         \
             pybind11::arg( "radius" ),                                         \
-            DOC( geode, Sphere,                                                \
-                Sphere ) " The center is kept alive by the sphere" )           \
+            DOC( Sphere, Sphere ) " The center is kept alive by the sphere" )  \
         .def( "origin", &Sphere##dimension##D::origin,                         \
-            DOC( geode, GenericSphere, origin ) )                              \
+            DOC( GenericSphere, origin ) )                                     \
         .def( "radius", &Sphere##dimension##D::radius,                         \
-            DOC( geode, GenericSphere, radius ) )                              \
+            DOC( GenericSphere, radius ) )                                     \
         .def( "bounding_box", &Sphere##dimension##D::bounding_box,             \
-            DOC( geode, GenericSphere, bounding_box ) )
+            DOC( GenericSphere, bounding_box ) )
 
 #define PYTHON_RAY( dimension )                                                \
     const auto ray##dimension = "Ray" + std::to_string( dimension ) + "D";     \
     pybind11::class_< Ray##dimension##D >(                                     \
-        module, ray##dimension.c_str(), DOC( geode, Ray ) )                    \
+        module, ray##dimension.c_str(), DOC( Ray ) )                           \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const Ray##dimension##D& object ) {                            \
@@ -204,16 +203,15 @@ namespace
                   const Point< dimension >& >(),                               \
             pybind11::keep_alive< 1, 3 >(), pybind11::arg( "direction" ),      \
             pybind11::arg( "origin" ),                                         \
-            DOC( geode, Ray, Ray__direction_origin ) " The origin is kept "    \
-                                                     "alive by the ray" )      \
+            DOC( Ray, Ray__direction_origin ) " The origin is kept "           \
+                                              "alive by the ray" )             \
         .def( pybind11::init< const Segment< dimension >& >(),                 \
             pybind11::keep_alive< 1, 2 >(), pybind11::arg( "segment" ),        \
-            DOC( geode, Ray,                                                   \
-                Ray__segment ) " The segment is kept alive by the ray" )       \
-        .def( "origin", &Ray##dimension##D::origin,                            \
-            DOC( geode, GenericLine, origin ) )                                \
+            DOC( Ray, Ray__segment ) " The segment is kept alive by the ray" ) \
+        .def(                                                                  \
+            "origin", &Ray##dimension##D::origin, DOC( GenericLine, origin ) ) \
         .def( "direction", &Ray##dimension##D::direction,                      \
-            DOC( geode, GenericLine, direction ) )
+            DOC( GenericLine, direction ) )
 
 #define PYTHON_BOUNDING_BOX_AND_BASIC_OBJECTS( dimension )                     \
     const auto bbox##dimension =                                               \
@@ -225,25 +223,23 @@ namespace
         static_cast< bool ( BoundingBox##dimension##D::* )(                    \
             const Ray< dimension >& ) const >(                                 \
             &BoundingBox##dimension##D::intersects ),                          \
-        pybind11::arg( "ray" ), DOC( geode, BoundingBox, intersects__ray ) );  \
+        pybind11::arg( "ray" ), DOC( BoundingBox, intersects__ray ) );         \
     pybbox##dimension.def( "intersects_infinite_line",                         \
         static_cast< bool ( BoundingBox##dimension##D::* )(                    \
             const InfiniteLine< dimension >& ) const >(                        \
             &BoundingBox##dimension##D::intersects ),                          \
-        pybind11::arg( "line" ),                                               \
-        DOC( geode, BoundingBox, intersects__line ) );                         \
+        pybind11::arg( "line" ), DOC( BoundingBox, intersects__line ) );       \
     pybbox##dimension.def( "intersects_segment",                               \
         static_cast< bool ( BoundingBox##dimension##D::* )(                    \
             const Segment< dimension >& ) const >(                             \
             &BoundingBox##dimension##D::intersects ),                          \
-        pybind11::arg( "segment" ),                                            \
-        DOC( geode, BoundingBox, intersects__segment ) )
+        pybind11::arg( "segment" ), DOC( BoundingBox, intersects__segment ) )
 
 namespace geode
 {
     void define_basic_objects( pybind11::module& module )
     {
-        pybind11::class_< Plane >( module, "Plane", DOC( geode, Plane ) )
+        pybind11::class_< Plane >( module, "Plane", DOC( Plane ) )
             .def(
                 "__repr__",
                 []( const Plane& object ) {
@@ -256,16 +252,14 @@ namespace geode
             .def( pybind11::init< const Vector3D&, const Point3D& >(),
                 pybind11::keep_alive< 1, 3 >(), pybind11::arg( "normal" ),
                 pybind11::arg( "origin" ),
-                DOC( geode, Plane,
-                    Plane ) " The point is kept alive by the plane" )
+                DOC( Plane, Plane ) " The point is kept alive by the plane" )
             .def( "plane_constant", &Plane::plane_constant,
-                DOC( geode, GenericPlane, plane_constant ) )
-            .def( "origin", &Plane::origin, DOC( geode, GenericPlane, origin ) )
-            .def(
-                "normal", &Plane::normal, DOC( geode, GenericPlane, normal ) );
+                DOC( GenericPlane, plane_constant ) )
+            .def( "origin", &Plane::origin, DOC( GenericPlane, origin ) )
+            .def( "normal", &Plane::normal, DOC( GenericPlane, normal ) );
 
         pybind11::class_< Tetrahedron >(
-            module, "Tetrahedron", DOC( geode, Tetrahedron ) )
+            module, "Tetrahedron", DOC( Tetrahedron ) )
             .def(
                 "__repr__",
                 []( const Tetrahedron& object ) {
@@ -284,15 +278,15 @@ namespace geode
                 pybind11::keep_alive< 1, 4 >(), pybind11::keep_alive< 1, 5 >(),
                 pybind11::arg( "point0" ), pybind11::arg( "point1" ),
                 pybind11::arg( "point2" ), pybind11::arg( "point3" ),
-                DOC( geode, Tetrahedron,
+                DOC( Tetrahedron,
                     Tetrahedron ) " The points are kept alive by the "
                                   "tetrahedron" )
             .def( "vertices", &owned_vertices< Tetrahedron >,
                 "Return copies of the four vertices" )
             .def( "bounding_box", &Tetrahedron::bounding_box,
-                DOC( geode, GenericTetrahedron, bounding_box ) );
+                DOC( GenericTetrahedron, bounding_box ) );
 
-        pybind11::class_< Circle >( module, "Circle", DOC( geode, Circle ) )
+        pybind11::class_< Circle >( module, "Circle", DOC( Circle ) )
             .def(
                 "__repr__",
                 []( const Circle& object ) {
@@ -305,24 +299,22 @@ namespace geode
             .def( pybind11::init< const Plane&, double >(),
                 pybind11::keep_alive< 1, 2 >(), pybind11::arg( "plane" ),
                 pybind11::arg( "radius" ),
-                DOC( geode, Circle,
-                    Circle ) " The plane is kept alive by the circle" )
+                DOC( Circle, Circle ) " The plane is kept alive by the circle" )
             .def( "plane", &Circle::plane, pybind11::keep_alive< 0, 1 >(),
-                DOC( geode, GenericCircle, plane ) )
-            .def(
-                "radius", &Circle::radius, DOC( geode, GenericCircle, radius ) )
+                DOC( GenericCircle, plane ) )
+            .def( "radius", &Circle::radius, DOC( GenericCircle, radius ) )
             .def( "bounding_box", &Circle::bounding_box,
-                DOC( geode, GenericCircle, bounding_box ) );
+                DOC( GenericCircle, bounding_box ) );
 
         pybind11::native_enum< SIDE >(
-            module, "Side", "enum.Enum", DOC( geode, SIDE ) )
+            module, "Side", "enum.Enum", DOC( SIDE ) )
             .value( "positive", SIDE::positive )
             .value( "negative", SIDE::negative )
             .value( "zero", SIDE::zero )
             .finalize();
 
         pybind11::native_enum< POSITION >(
-            module, "Position", "enum.Enum", DOC( geode, POSITION ) )
+            module, "Position", "enum.Enum", DOC( POSITION ) )
             .value( "outside", POSITION::outside )
             .value( "inside", POSITION::inside )
             .value( "vertex0", POSITION::vertex0 )
@@ -359,15 +351,13 @@ namespace geode
             .def( "normal",
                 static_cast< std::optional< Vector3D > ( Triangle< 3 >::* )()
                         const >( &Triangle3D::normal ),
-                DOC( geode, GenericTriangle, normal ) )
+                DOC( GenericTriangle, normal ) )
             .def( "plane",
                 static_cast< std::optional< Plane > ( Triangle< 3 >::* )()
                         const >( &Triangle3D::plane ),
-                pybind11::keep_alive< 0, 1 >(),
-                DOC( geode, GenericTriangle, plane ) );
+                pybind11::keep_alive< 0, 1 >(), DOC( GenericTriangle, plane ) );
 
-        pybind11::class_< Cylinder >(
-            module, "Cylinder", DOC( geode, Cylinder ) )
+        pybind11::class_< Cylinder >( module, "Cylinder", DOC( Cylinder ) )
             .def(
                 "__repr__",
                 []( const Cylinder& object ) {
@@ -380,11 +370,11 @@ namespace geode
             .def( pybind11::init< Segment3D, double >(),
                 pybind11::keep_alive< 1, 2 >(), pybind11::arg( "axis" ),
                 pybind11::arg( "radius" ),
-                DOC( geode, Cylinder,
+                DOC( Cylinder,
                     Cylinder ) " The axis is kept alive by the cylinder" )
             .def( "axis", &Cylinder::axis, pybind11::keep_alive< 0, 1 >(),
-                DOC( geode, Cylinder, axis ) )
-            .def( "radius", &Cylinder::radius, DOC( geode, Cylinder, radius ) );
+                DOC( Cylinder, axis ) )
+            .def( "radius", &Cylinder::radius, DOC( Cylinder, radius ) );
         PYTHON_BOUNDING_BOX_AND_BASIC_OBJECTS( 2 );
         PYTHON_BOUNDING_BOX_AND_BASIC_OBJECTS( 3 );
     }

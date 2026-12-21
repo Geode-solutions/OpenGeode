@@ -33,29 +33,27 @@ namespace geode
     void define_component_registry_builder( pybind11::module& module )
     {
         pybind11::class_< ComponentRegistryBuilder >( module,
-            "ComponentRegistryBuilder", DOC( geode, ComponentRegistryBuilder ) )
+            "ComponentRegistryBuilder", DOC( ComponentRegistryBuilder ) )
             .def( pybind11::init< ComponentRegistry& >(),
                 pybind11::arg( "component_registry" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, ComponentRegistryBuilder,
+                DOC( ComponentRegistryBuilder,
                     ComponentRegistryBuilder ) ", kept alive by the builder" )
             .def( "add_mesh_component",
                 &ComponentRegistryBuilder::add_mesh_component,
                 pybind11::arg( "type" ), pybind11::arg( "id" ),
-                DOC( geode, ComponentRegistryBuilder, add_mesh_component ) )
+                DOC( ComponentRegistryBuilder, add_mesh_component ) )
             .def( "add_collection_component",
                 &ComponentRegistryBuilder::add_collection_component,
                 pybind11::arg( "type" ), pybind11::arg( "id" ),
-                DOC( geode, ComponentRegistryBuilder,
-                    add_collection_component ) )
+                DOC( ComponentRegistryBuilder, add_collection_component ) )
             .def( "remove_mesh_component",
                 &ComponentRegistryBuilder::remove_mesh_component,
                 pybind11::arg( "type" ), pybind11::arg( "id" ),
-                DOC( geode, ComponentRegistryBuilder, remove_mesh_component ) )
+                DOC( ComponentRegistryBuilder, remove_mesh_component ) )
             .def( "remove_collection_component",
                 &ComponentRegistryBuilder::remove_collection_component,
                 pybind11::arg( "type" ), pybind11::arg( "id" ),
-                DOC( geode, ComponentRegistryBuilder,
-                    remove_collection_component ) );
+                DOC( ComponentRegistryBuilder, remove_collection_component ) );
     }
 } // namespace geode

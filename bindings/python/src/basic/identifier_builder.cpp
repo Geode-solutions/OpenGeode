@@ -34,17 +34,15 @@ namespace geode
     void define_identifier_builder( pybind11::module& module )
     {
         pybind11::class_< IdentifierBuilder >(
-            module, "IdentifierBuilder", DOC( geode, IdentifierBuilder ) )
+            module, "IdentifierBuilder", DOC( IdentifierBuilder ) )
             .def( pybind11::init< Identifier& >(),
                 pybind11::keep_alive< 1, 2 >(), pybind11::arg( "identifier" ),
-                DOC( geode, IdentifierBuilder,
+                DOC( IdentifierBuilder,
                     IdentifierBuilder ) " The identifier is kept alive by the "
                                         "builder" )
             .def( "set_id", &IdentifierBuilder::set_id,
-                pybind11::arg( "unique_id" ),
-                DOC( geode, IdentifierBuilder, set_id ) )
+                pybind11::arg( "unique_id" ), DOC( IdentifierBuilder, set_id ) )
             .def( "set_name", &IdentifierBuilder::set_name,
-                pybind11::arg( "name" ),
-                DOC( geode, IdentifierBuilder, set_name ) );
+                pybind11::arg( "name" ), DOC( IdentifierBuilder, set_name ) );
     }
 } // namespace geode

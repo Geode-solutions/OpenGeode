@@ -44,7 +44,7 @@
             const InfiniteLine< dimension >&, const Sphere< dimension >& ) >(  \
             &line_sphere_intersection ),                                       \
         pybind11::arg( "line" ), pybind11::arg( "sphere" ),                    \
-        DOC( geode, line_sphere_intersection ) );                              \
+        DOC( line_sphere_intersection ) );                                     \
     const auto segment_sphere##dimension =                                     \
         "segment_sphere_intersection" + std::to_string( dimension ) + "D";     \
     module.def( segment_sphere##dimension.c_str(),                             \
@@ -53,26 +53,26 @@
             const Segment< dimension >&, const Sphere< dimension >& ) >(       \
             &segment_sphere_intersection ),                                    \
         pybind11::arg( "segment" ), pybind11::arg( "sphere" ),                 \
-        DOC( geode, segment_sphere_intersection ) )
+        DOC( segment_sphere_intersection ) )
 
 #define PYTHON_INTERSECTION_RESULT( Type )                                     \
     const auto result##Type = std::string( "IntersectionResult" ) + #Type;     \
     pybind11::class_< IntersectionResult< Type > >(                            \
-        module, result##Type.c_str(), DOC( geode, IntersectionResult ) )       \
+        module, result##Type.c_str(), DOC( IntersectionResult ) )              \
         .def( "has_intersection",                                              \
             &IntersectionResult< Type >::has_intersection,                     \
-            DOC( geode, IntersectionResult, has_intersection ) )               \
+            DOC( IntersectionResult, has_intersection ) )                      \
         .def_readonly( "result", &IntersectionResult< Type >::result,          \
-            DOC( geode, IntersectionResult, result ) )                         \
+            DOC( IntersectionResult, result ) )                                \
         .def_readonly( "type", &IntersectionResult< Type >::type,              \
-            DOC( geode, IntersectionResult, type ) );
+            DOC( IntersectionResult, type ) );
 
 namespace geode
 {
     void define_intersection( pybind11::module& module )
     {
-        pybind11::native_enum< INTERSECTION_TYPE >( module, "IntersectionType",
-            "enum.Enum", DOC( geode, INTERSECTION_TYPE ) )
+        pybind11::native_enum< INTERSECTION_TYPE >(
+            module, "IntersectionType", "enum.Enum", DOC( INTERSECTION_TYPE ) )
             .value( "none", INTERSECTION_TYPE::none )
             .value( "intersect", INTERSECTION_TYPE::intersect )
             .value( "parallel", INTERSECTION_TYPE::parallel )
@@ -90,40 +90,36 @@ namespace geode
         PYTHON_INTERSECTION( 3 );
         module.def( "line_plane_intersection3D", &line_plane_intersection,
             pybind11::arg( "line" ), pybind11::arg( "plane" ),
-            DOC( geode, line_plane_intersection ) );
+            DOC( line_plane_intersection ) );
         module.def( "segment_plane_intersection3D", &segment_plane_intersection,
             pybind11::arg( "segment" ), pybind11::arg( "plane" ),
-            DOC( geode, segment_plane_intersection ) );
+            DOC( segment_plane_intersection ) );
         module.def( "segment_triangle_intersection3D",
             &segment_triangle_intersection, pybind11::arg( "segment" ),
-            pybind11::arg( "triangle" ),
-            DOC( geode, segment_triangle_intersection ) );
+            pybind11::arg( "triangle" ), DOC( segment_triangle_intersection ) );
         module.def( "line_triangle_intersection3D", &line_triangle_intersection,
             pybind11::arg( "line" ), pybind11::arg( "triangle" ),
-            DOC( geode, line_triangle_intersection ) );
+            DOC( line_triangle_intersection ) );
         module.def( "line_line_intersection2D", &line_line_intersection,
             pybind11::arg( "line0" ), pybind11::arg( "line1" ),
-            DOC( geode, line_line_intersection ) );
+            DOC( line_line_intersection ) );
         module.def( "segment_segment_intersection2D",
             &segment_segment_intersection, pybind11::arg( "segment0" ),
-            pybind11::arg( "segment1" ),
-            DOC( geode, segment_segment_intersection ) );
+            pybind11::arg( "segment1" ), DOC( segment_segment_intersection ) );
         module.def( "segment_line_intersection2D", &segment_line_intersection,
             pybind11::arg( "segment" ), pybind11::arg( "line" ),
-            DOC( geode, segment_line_intersection ) );
+            DOC( segment_line_intersection ) );
         module.def( "segment_cylinder_intersection3D",
             &segment_cylinder_intersection, pybind11::arg( "segment" ),
-            pybind11::arg( "cylinder" ),
-            DOC( geode, segment_cylinder_intersection ) );
+            pybind11::arg( "cylinder" ), DOC( segment_cylinder_intersection ) );
         module.def( "line_cylinder_intersection3D", &line_cylinder_intersection,
             pybind11::arg( "line" ), pybind11::arg( "cylinder" ),
-            DOC( geode, line_cylinder_intersection ) );
+            DOC( line_cylinder_intersection ) );
         module.def( "triangle_circle_intersection3D",
             &triangle_circle_intersection, pybind11::arg( "triangle" ),
-            pybind11::arg( "circle" ),
-            DOC( geode, triangle_circle_intersection ) );
+            pybind11::arg( "circle" ), DOC( triangle_circle_intersection ) );
         module.def( "plane_circle_intersection3D", &plane_circle_intersection,
             pybind11::arg( "plane" ), pybind11::arg( "circle" ),
-            DOC( geode, plane_circle_intersection ) );
+            DOC( plane_circle_intersection ) );
     }
 } // namespace geode

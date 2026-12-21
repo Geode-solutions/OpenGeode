@@ -32,19 +32,19 @@
     const auto name##dimension =                                               \
         "ModelBoundaries" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< ModelBoundaries##dimension##D, pybind11::smart_holder >( \
-        module, name##dimension.c_str(), DOC( geode, ModelBoundaries ) )       \
+        module, name##dimension.c_str(), DOC( ModelBoundaries ) )              \
         .def( "nb_model_boundaries",                                           \
             &ModelBoundaries##dimension##D::nb_model_boundaries,               \
-            DOC( geode, ModelBoundaries, nb_model_boundaries ) )               \
+            DOC( ModelBoundaries, nb_model_boundaries ) )                      \
         .def( "has_model_boundary",                                            \
             &ModelBoundaries##dimension##D::has_model_boundary,                \
             pybind11::arg( "id" ),                                             \
-            DOC( geode, ModelBoundaries, has_model_boundary ) )                \
+            DOC( ModelBoundaries, has_model_boundary ) )                       \
         .def( "model_boundary",                                                \
             &ModelBoundaries##dimension##D::model_boundary,                    \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, ModelBoundaries, model_boundary ) )                    \
+            DOC( ModelBoundaries, model_boundary ) )                           \
         .def(                                                                  \
             "model_boundaries",                                                \
             []( const ModelBoundaries##dimension##D& self ) {                  \

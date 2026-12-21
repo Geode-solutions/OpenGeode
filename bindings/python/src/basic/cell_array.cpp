@@ -55,12 +55,12 @@ namespace geode
     const auto name##dimension =                                               \
         "CellArray" + std::to_string( dimension ) + "D";                       \
     pybind11::class_< CellArray##dimension##D, pybind11::smart_holder >(       \
-        module, name##dimension.c_str(), DOC( geode, CellArray ) )             \
+        module, name##dimension.c_str(), DOC( CellArray ) )                    \
         .def( "nb_cell_neighbors",                                             \
             &CellArray##dimension##D::nb_cell_neighbors,                       \
-            DOC( geode, CellArray, nb_cell_neighbors ) )                       \
+            DOC( CellArray, nb_cell_neighbors ) )                              \
         .def( "nb_cells", &CellArray##dimension##D::nb_cells,                  \
-            DOC( geode, CellArray, nb_cells ) )                                \
+            DOC( CellArray, nb_cells ) )                                       \
         .def(                                                                  \
             "nb_cells_in_direction",                                           \
             []( const CellArray##dimension##D& array, index_t direction ) {    \

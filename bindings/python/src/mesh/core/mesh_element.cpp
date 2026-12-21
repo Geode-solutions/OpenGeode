@@ -58,18 +58,16 @@ namespace geode
     {
         auto element = define_string_representation(
             pybind11::class_< MeshElement >(
-                module, "MeshElement", DOC( geode, MeshElement ) ),
+                module, "MeshElement", DOC( MeshElement ) ),
             []( const MeshElement& element ) {
                 return python_call_repr( "MeshElement",
                     { "mesh_id=" + python_repr( element.mesh_id ),
                         "element_id=" + python_repr( element.element_id ) } );
             } );
-        element
-            .def( pybind11::init<>(), DOC( geode, MeshElement, MeshElement__ ) )
+        element.def( pybind11::init<>(), DOC( MeshElement, MeshElement__ ) )
             .def( pybind11::init< uuid, index_t >(), pybind11::arg( "mesh_id" ),
                 pybind11::arg( "element_id" ),
-                DOC( geode, MeshElement,
-                    MeshElement__mesh_id_in_element_id_in ) )
+                DOC( MeshElement, MeshElement__mesh_id_in_element_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self < pybind11::self, pybind11::arg( "other" ) )
@@ -77,13 +75,13 @@ namespace geode
                 return absl::HashOf( value );
             } );
         def_readwrite_named( element, "mesh_id", &MeshElement::mesh_id,
-            DOC( geode, MeshElement, mesh_id ) );
+            DOC( MeshElement, mesh_id ) );
         def_readwrite_named( element, "element_id", &MeshElement::element_id,
-            DOC( geode, MeshElement, element_id ) );
+            DOC( MeshElement, element_id ) );
 
         // Same comparison and hash as MeshElement (inherited), as in C++
         define_typed_mesh_element< MeshVertex >( module, "MeshVertex",
-            DOC( geode,
+            DOC(
                 MeshVertex ) "\n\nAs in C++, it compares and hashes as a "
                              "MeshElement: equal to any MeshElement (MeshEdge, "
                              "...) with the same mesh_id and element_id",
@@ -91,7 +89,7 @@ namespace geode
             "(NO_ID)",
             "Build the vertex element_id of the mesh identified by mesh_id" );
         define_typed_mesh_element< MeshEdge >( module, "MeshEdge",
-            DOC( geode,
+            DOC(
                 MeshEdge ) "\n\nAs in C++, it compares and hashes as a "
                            "MeshElement: equal to any MeshElement (MeshVertex, "
                            "...) with the same mesh_id and element_id",
@@ -99,10 +97,10 @@ namespace geode
             "(NO_ID)",
             "Build the edge element_id of the mesh identified by mesh_id" );
         define_typed_mesh_element< MeshPolygon >( module, "MeshPolygon",
-            DOC( geode, MeshPolygon ) "\n\nAs in C++, it compares and hashes "
-                                      "as a MeshElement: equal to any "
-                                      "MeshElement (MeshVertex, ...) with the "
-                                      "same mesh_id and element_id",
+            DOC( MeshPolygon ) "\n\nAs in C++, it compares and hashes "
+                               "as a MeshElement: equal to any "
+                               "MeshElement (MeshVertex, ...) with the "
+                               "same mesh_id and element_id",
             "Build a polygon with a newly generated uuid and an invalid index "
             "(NO_ID)",
             "Build the polygon element_id of the mesh identified by mesh_id" );

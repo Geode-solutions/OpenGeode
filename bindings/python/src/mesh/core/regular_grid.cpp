@@ -36,16 +36,16 @@
         "RegularGrid" + std::to_string( dimension ) + "D";                     \
     pybind11::class_< RegularGrid##dimension##D, Base##dimension##D,           \
         Grid##dimension##D, pybind11::smart_holder >(                          \
-        module, name##dimension.c_str(), DOC( geode, RegularGrid ) )           \
+        module, name##dimension.c_str(), DOC( RegularGrid ) )                  \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< RegularGrid##dimension##D > ( * )() >(        \
                 &RegularGrid##dimension##D::create ),                          \
-            DOC( geode, RegularGrid, create__ ) )                              \
+            DOC( RegularGrid, create__ ) )                                     \
         .def( "clone", &RegularGrid##dimension##D::clone,                      \
-            DOC( geode, RegularGrid, clone ) )                                 \
+            DOC( RegularGrid, clone ) )                                        \
         .def( "bounding_box", &RegularGrid##dimension##D::bounding_box,        \
-            DOC( geode, Base, bounding_box ) )
+            DOC( Base, bounding_box ) )
 
 namespace geode
 {

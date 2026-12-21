@@ -63,9 +63,10 @@ namespace geode
 """,
     "numpy_access.hpp": "",
     "doc.hpp": """
-#define GEODE_DOC_geode__Foo "class"
-#define GEODE_DOC_geode__Foo__bar "member"
-#define GEODE_DOC_geode__Foo__bar__vertex_id_polygon_id "overload"
+#define GEODE_DOC_Foo "class"
+#define GEODE_DOC_Foo__bar "member"
+#define GEODE_DOC_Foo__bar__vertex_id_polygon_id "overload"
+#define GEODE_DOC_a__b__c "three"
 #define GEODE_DOC_a__b__c__d "four"
 #define GEODE_DOC_a__b__c__d__e "five"
 #define GEODE_DOC_a__b__c__d__e__f "six"
@@ -76,14 +77,15 @@ namespace
         return *left == *right
                && ( *left == '\\0' || same( left + 1, right + 1 ) );
     }
-    static_assert( same( DOC( geode, Foo ), "class" ), "2 names" );
-    static_assert( same( DOC( geode, Foo, bar ), "member" ), "3 names" );
-    static_assert( same( DOC( geode, Foo, bar__vertex_id_polygon_id ), "overload" ),
+    static_assert( same( DOC( Foo ), "class" ), "1 name" );
+    static_assert( same( DOC( Foo, bar ), "member" ), "2 names" );
+    static_assert( same( DOC( Foo, bar__vertex_id_polygon_id ), "overload" ),
         "overload" );
+    static_assert( same( DOC( a, b, c ), "three" ), "3 names" );
     static_assert( same( DOC( a, b, c, d ), "four" ), "4 names" );
     static_assert( same( DOC( a, b, c, d, e ), "five" ), "5 names" );
     static_assert( same( DOC( a, b, c, d, e, f ), "six" ), "6 names" );
-    static_assert( same( DOC( geode, Foo, bar ) " Raise", "member Raise" ),
+    static_assert( same( DOC( Foo, bar ) " Raise", "member Raise" ),
         "concatenation" );
 } // namespace
 """,

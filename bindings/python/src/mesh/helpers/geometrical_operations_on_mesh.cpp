@@ -48,7 +48,7 @@
         &translate_mesh< mesh##dimension##D >, pybind11::arg( "mesh" ),        \
         pybind11::arg( "builder" ), pybind11::arg( "translation" ),            \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, translate_mesh ) )
+        DOC( translate_mesh ) )
 
 #define PYTHON_RESCALE( mesh, mesh_name, dimension )                           \
     const auto rescale_name##mesh##dimension = absl::StrCat(                   \
@@ -57,7 +57,7 @@
         &rescale_mesh< mesh##dimension##D >, pybind11::arg( "mesh" ),          \
         pybind11::arg( "builder" ), pybind11::arg( "scale" ),                  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, rescale_mesh ) )
+        DOC( rescale_mesh ) )
 
 namespace geode
 {

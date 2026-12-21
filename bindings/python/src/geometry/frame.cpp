@@ -32,7 +32,7 @@
     const auto name##dimension = "Frame" + std::to_string( dimension ) + "D";  \
     define_string_representation(                                              \
         pybind11::class_< Frame##dimension##D >(                               \
-            module, name##dimension.c_str(), DOC( geode, Frame ) ),            \
+            module, name##dimension.c_str(), DOC( Frame ) ),                   \
         []( const Frame##dimension##D& frame ) {                               \
             std::array< Vector< dimension >, dimension > directions;           \
             for( const auto i : LRange{ dimension } )                          \
@@ -42,20 +42,19 @@
             return python_call_repr(                                           \
                 "Frame" #dimension "D", { python_repr( directions ) } );       \
         } )                                                                    \
-        .def( pybind11::init<>(), DOC( geode, Frame, Frame__ ) )               \
+        .def( pybind11::init<>(), DOC( Frame, Frame__ ) )                      \
         .def(                                                                  \
             pybind11::init< std::array< Vector< dimension >, dimension > >(),  \
-            pybind11::arg( "directions" ),                                     \
-            DOC( geode, Frame, Frame__directions ) )                           \
+            pybind11::arg( "directions" ), DOC( Frame, Frame__directions ) )   \
         .def( "direction", &Frame##dimension##D::direction,                    \
-            pybind11::arg( "index" ), DOC( geode, Frame, direction ) )         \
+            pybind11::arg( "index" ), DOC( Frame, direction ) )                \
         .def( "set_direction", &Frame##dimension##D::set_direction,            \
             pybind11::arg( "index" ), pybind11::arg( "direction" ),            \
-            DOC( geode, Frame, set_direction ) )                               \
-        .def( "inverse", &Frame##dimension##D::inverse,                        \
-            DOC( geode, Frame, inverse ) )                                     \
+            DOC( Frame, set_direction ) )                                      \
+        .def(                                                                  \
+            "inverse", &Frame##dimension##D::inverse, DOC( Frame, inverse ) )  \
         .def( "rescale", &Frame##dimension##D::rescale,                        \
-            pybind11::arg( "length" ), DOC( geode, Frame, rescale ) )
+            pybind11::arg( "length" ), DOC( Frame, rescale ) )
 
 namespace geode
 {

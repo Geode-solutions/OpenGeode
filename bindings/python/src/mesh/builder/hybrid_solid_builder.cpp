@@ -34,19 +34,19 @@
         "HybridSolidBuilder" + std::to_string( dimension ) + "D";              \
     pybind11::class_< HybridSolidBuilder##dimension##D,                        \
         SolidMeshBuilder##dimension##D >(                                      \
-        module, name##dimension.c_str(), DOC( geode, HybridSolidBuilder ) )    \
+        module, name##dimension.c_str(), DOC( HybridSolidBuilder ) )           \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &HybridSolidBuilder##dimension##D::create ),                   \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, HybridSolidBuilder,                                    \
+            DOC( HybridSolidBuilder,                                           \
                 create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "create_tetrahedron",                                            \
             geode::checked_builder< HybridSolidBuilder##dimension##D,          \
                 SolidMesh< dimension > >( "create_tetrahedron",                \
                 &HybridSolidBuilder##dimension##D::create_tetrahedron,         \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, HybridSolidBuilder,                                    \
+            DOC( HybridSolidBuilder,                                           \
                 create_tetrahedron ) "\n\nRaise IndexError if a vertex is "    \
                                      "not in [0, nb_vertices)",                \
             pybind11::arg( "vertices" ) )                                      \
@@ -55,7 +55,7 @@
                 SolidMesh< dimension > >( "create_hexahedron",                 \
                 &HybridSolidBuilder##dimension##D::create_hexahedron,          \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, HybridSolidBuilder,                                    \
+            DOC( HybridSolidBuilder,                                           \
                 create_hexahedron ) "\n\nRaise IndexError if a vertex is not " \
                                     "in [0, nb_vertices)",                     \
             pybind11::arg( "vertices" ) )                                      \
@@ -64,7 +64,7 @@
                 SolidMesh< dimension > >( "create_prism",                      \
                 &HybridSolidBuilder##dimension##D::create_prism,               \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, HybridSolidBuilder,                                    \
+            DOC( HybridSolidBuilder,                                           \
                 create_prism ) "\n\nRaise IndexError if a vertex is not in "   \
                                "[0, nb_vertices)",                             \
             pybind11::arg( "vertices" ) )                                      \
@@ -73,7 +73,7 @@
                 SolidMesh< dimension > >( "create_pyramid",                    \
                 &HybridSolidBuilder##dimension##D::create_pyramid,             \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, HybridSolidBuilder,                                    \
+            DOC( HybridSolidBuilder,                                           \
                 create_pyramid ) "\n\nRaise IndexError if a vertex is not in " \
                                  "[0, nb_vertices)",                           \
             pybind11::arg( "vertices" ) )

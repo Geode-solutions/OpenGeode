@@ -31,10 +31,10 @@
     const auto name##dimension =                                               \
         "SolidFacetsBuilder" + std::to_string( dimension ) + "D";              \
     pybind11::class_< SolidFacetsBuilder##dimension##D >(                      \
-        module, name##dimension.c_str(), DOC( geode, SolidFacetsBuilder ) )    \
+        module, name##dimension.c_str(), DOC( SolidFacetsBuilder ) )           \
         .def( "delete_isolated_facets",                                        \
             &SolidFacetsBuilder##dimension##D::delete_isolated_facets,         \
-            DOC( geode, SolidFacetsBuilder, delete_isolated_facets ) )
+            DOC( SolidFacetsBuilder, delete_isolated_facets ) )
 namespace geode
 {
     void define_solid_facets_builder( pybind11::module& module )

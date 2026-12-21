@@ -38,12 +38,11 @@ namespace geode
                 &filter_brep_components_with_regards_to_blocks,
                 pybind11::arg( "brep" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, filter_brep_components_with_regards_to_blocks ) )
+                DOC( filter_brep_components_with_regards_to_blocks ) )
             .def( "filter_section_components_with_regards_to_surfaces",
                 &filter_section_components_with_regards_to_surfaces,
                 pybind11::arg( "section" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode,
-                    filter_section_components_with_regards_to_surfaces ) );
+                DOC( filter_section_components_with_regards_to_surfaces ) );
     }
 } // namespace geode

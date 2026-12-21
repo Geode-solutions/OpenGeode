@@ -42,14 +42,14 @@ namespace geode
                 &convert_solid_mesh_into_tetrahedral_solid,
                 pybind11::arg( "solid" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_solid_mesh_into_tetrahedral_solid ) )
+                DOC( convert_solid_mesh_into_tetrahedral_solid ) )
             .def( "convert_grid_into_tetrahedral_solid",
                 &convert_grid_into_tetrahedral_solid, pybind11::arg( "grid" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_grid_into_tetrahedral_solid ) )
+                DOC( convert_grid_into_tetrahedral_solid ) )
             .def( "convert_octree_into_hybrid_solid",
                 &convert_octree_into_hybrid_solid, pybind11::arg( "octree" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_octree_into_hybrid_solid ) );
+                DOC( convert_octree_into_hybrid_solid ) );
     }
 } // namespace geode

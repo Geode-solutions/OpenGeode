@@ -38,7 +38,7 @@
     module.def( save##dimension.c_str(), &save_polyhedral_solid< dimension >,  \
         pybind11::arg( "polyhedral_solid" ), pybind11::arg( "filename" ),      \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_polyhedral_solid ) );                                 \
+        DOC( save_polyhedral_solid ) );                                        \
     const auto load##dimension =                                               \
         "load_polyhedral_solid" + std::to_string( dimension ) + "D";           \
     module.def( load##dimension.c_str(),                                       \
@@ -47,7 +47,7 @@
             &load_polyhedral_solid< dimension > ),                             \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
+        DOC(                                                                   \
             load_polyhedral_solid__filename ) "\n\nopengeode.load("            \
                                               "PolyhedralSolid" #dimension     \
                                               "D, filename) loads the only "   \
@@ -58,28 +58,28 @@
         &polyhedral_solid_object_priority< dimension >,                        \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, polyhedral_solid_object_priority ) );                      \
+        DOC( polyhedral_solid_object_priority ) );                             \
     const auto loadable##dimension =                                           \
         "is_polyhedral_solid_loadable" + std::to_string( dimension ) + "D";    \
     module.def( loadable##dimension.c_str(),                                   \
         &is_polyhedral_solid_loadable< dimension >,                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_polyhedral_solid_loadable ) );                          \
+        DOC( is_polyhedral_solid_loadable ) );                                 \
     const auto check##dimension = "polyhedral_solid_additional_files"          \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &polyhedral_solid_additional_files< dimension >,                       \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, polyhedral_solid_additional_files ) );                     \
+        DOC( polyhedral_solid_additional_files ) );                            \
     const auto saveable##dimension =                                           \
         "is_polyhedral_solid_saveable" + std::to_string( dimension ) + "D";    \
     module.def( saveable##dimension.c_str(),                                   \
         &is_polyhedral_solid_saveable< dimension >,                            \
         pybind11::arg( "polyhedral_solid" ), pybind11::arg( "filename" ),      \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_polyhedral_solid_saveable ) );                          \
+        DOC( is_polyhedral_solid_saveable ) );                                 \
     PYTHON_FACTORY_CLASS( PolyhedralSolidInputFactory##dimension##D );         \
     PYTHON_FACTORY_CLASS( PolyhedralSolidOutputFactory##dimension##D )
 

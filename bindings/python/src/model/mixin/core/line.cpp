@@ -33,15 +33,15 @@
     const auto name##dimension = "Line" + std::to_string( dimension ) + "D";   \
     pybind11::class_< Line##dimension##D, Component##dimension##D,             \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, Line ) )                  \
+        module, name##dimension.c_str(), DOC( Line ) )                         \
         .def( "mesh", &Line##dimension##D::mesh,                               \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Line, mesh ) )                                         \
+            DOC( Line, mesh ) )                                                \
         .def( "component_id", &Line##dimension##D::component_id,               \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &Line##dimension##D::component_type_static,                        \
-            DOC( geode, Line, component_type_static ) )
+            DOC( Line, component_type_static ) )
 
 namespace geode
 {

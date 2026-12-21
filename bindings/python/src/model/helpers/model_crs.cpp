@@ -41,42 +41,42 @@ namespace geode
         module
             .def( "brep_coordinate_reference_systems",
                 &brep_coordinate_reference_systems, pybind11::arg( "brep" ),
-                DOC( geode, brep_coordinate_reference_systems ) )
+                DOC( brep_coordinate_reference_systems ) )
             .def( "section_coordinate_reference_systems",
                 &section_coordinate_reference_systems,
                 pybind11::arg( "section" ),
-                DOC( geode, section_coordinate_reference_systems ) )
+                DOC( section_coordinate_reference_systems ) )
             .def( "brep_active_coordinate_reference_systems",
                 &brep_active_coordinate_reference_systems,
                 pybind11::arg( "brep" ),
-                DOC( geode, brep_active_coordinate_reference_systems ) )
+                DOC( brep_active_coordinate_reference_systems ) )
             .def( "section_active_coordinate_reference_systems",
                 &section_active_coordinate_reference_systems,
                 pybind11::arg( "section" ),
-                DOC( geode, section_active_coordinate_reference_systems ) )
+                DOC( section_active_coordinate_reference_systems ) )
             .def( "create_brep_coordinate_system",
                 &create_brep_coordinate_system, pybind11::arg( "model" ),
                 pybind11::arg( "builder" ),
                 pybind11::arg( "new_coordinate_system_name" ),
                 pybind11::arg( "input" ), pybind11::arg( "output" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, create_brep_coordinate_system ) )
+                DOC( create_brep_coordinate_system ) )
             .def( "create_section_coordinate_system",
                 &create_section_coordinate_system, pybind11::arg( "model" ),
                 pybind11::arg( "builder" ),
                 pybind11::arg( "new_coordinate_system_name" ),
                 pybind11::arg( "input" ), pybind11::arg( "output" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, create_section_coordinate_system ) )
+                DOC( create_section_coordinate_system ) )
             .def( "set_brep_active_coordinate_system",
                 &set_brep_active_coordinate_system, pybind11::arg( "model" ),
                 pybind11::arg( "builder" ),
                 pybind11::arg( "coordinate_system_name" ),
-                DOC( geode, set_brep_active_coordinate_system ) )
+                DOC( set_brep_active_coordinate_system ) )
             .def( "set_section_active_coordinate_system",
                 &set_section_active_coordinate_system, pybind11::arg( "model" ),
                 pybind11::arg( "builder" ),
                 pybind11::arg( "coordinate_system_name" ),
-                DOC( geode, set_section_active_coordinate_system ) );
+                DOC( set_section_active_coordinate_system ) );
     }
 } // namespace geode

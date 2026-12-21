@@ -59,7 +59,7 @@ namespace geode
         "TextureManager" + std::to_string( dimension ) + "D";                  \
     pybind11::class_< TextureManager< dimension > >( module,                   \
         name##dimension.c_str(), pybind11::dynamic_attr(),                     \
-        DOC( geode, TextureManager ) )                                         \
+        DOC( TextureManager ) )                                                \
         .def(                                                                  \
             "find_or_create_texture",                                          \
             []( const TypedObject< TextureManager< dimension > >& self,        \
@@ -83,13 +83,11 @@ namespace geode
             "Return the texture with this name; raise an error if there is "   \
             "none. The texture keeps the manager alive" )                      \
         .def( "texture_names", &TextureManager< dimension >::texture_names,    \
-            DOC( geode, TextureManager, texture_names ) )                      \
+            DOC( TextureManager, texture_names ) )                             \
         .def( "texture_exists", &TextureManager< dimension >::texture_exists,  \
-            DOC( geode, TextureManager, texture_exists ),                      \
-            pybind11::arg( "name" ) )                                          \
+            DOC( TextureManager, texture_exists ), pybind11::arg( "name" ) )   \
         .def( "delete_texture", &TextureManager< dimension >::delete_texture,  \
-            DOC( geode, TextureManager, delete_texture ),                      \
-            pybind11::arg( "name" ) )
+            DOC( TextureManager, delete_texture ), pybind11::arg( "name" ) )
 
 namespace geode
 {

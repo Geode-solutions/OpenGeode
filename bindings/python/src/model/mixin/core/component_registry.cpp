@@ -32,15 +32,15 @@ namespace geode
     void define_component_registry( pybind11::module& module )
     {
         pybind11::class_< ComponentRegistry, pybind11::smart_holder >(
-            module, "ComponentRegistry", DOC( geode, ComponentRegistry ) )
+            module, "ComponentRegistry", DOC( ComponentRegistry ) )
             .def( pybind11::init<>(),
-                DOC( geode, ComponentRegistry, ComponentRegistry ) )
+                DOC( ComponentRegistry, ComponentRegistry ) )
             .def( "mesh_components", &ComponentRegistry::mesh_components,
-                DOC( geode, ComponentRegistry,
+                DOC( ComponentRegistry,
                     mesh_components ) "\n\nThe map is returned as a dict" )
             .def( "collection_components",
                 &ComponentRegistry::collection_components,
-                DOC( geode, ComponentRegistry,
+                DOC( ComponentRegistry,
                     collection_components ) "\n\nThe map is returned as a "
                                             "dict" );
     }

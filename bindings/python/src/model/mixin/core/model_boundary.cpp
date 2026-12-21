@@ -32,12 +32,12 @@
         "ModelBoundary" + std::to_string( dimension ) + "D";                   \
     pybind11::class_< ModelBoundary##dimension##D, Component##dimension##D,    \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, ModelBoundary ) )         \
+        module, name##dimension.c_str(), DOC( ModelBoundary ) )                \
         .def( "component_id", &ModelBoundary##dimension##D::component_id,      \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &ModelBoundary##dimension##D::component_type_static,               \
-            DOC( geode, ModelBoundary, component_type_static ) )
+            DOC( ModelBoundary, component_type_static ) )
 
 namespace geode
 {

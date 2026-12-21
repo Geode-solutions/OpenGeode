@@ -32,31 +32,31 @@ namespace geode
     void define_relationships_builder( pybind11::module& module )
     {
         pybind11::class_< RelationshipsBuilder >(
-            module, "RelationshipsBuilder", DOC( geode, RelationshipsBuilder ) )
+            module, "RelationshipsBuilder", DOC( RelationshipsBuilder ) )
             .def( pybind11::init< Relationships& >(),
                 pybind11::arg( "relationships" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, RelationshipsBuilder,
+                DOC( RelationshipsBuilder,
                     RelationshipsBuilder ) ", kept alive by the builder" )
             .def( "unregister_component",
                 &RelationshipsBuilder::unregister_component,
                 pybind11::arg( "component_id" ),
-                DOC( geode, RelationshipsBuilder, unregister_component ) )
+                DOC( RelationshipsBuilder, unregister_component ) )
             .def( "add_boundary_relation",
                 &RelationshipsBuilder::add_boundary_relation,
                 pybind11::arg( "boundary" ), pybind11::arg( "incidence" ),
-                DOC( geode, RelationshipsBuilder, add_boundary_relation ) )
+                DOC( RelationshipsBuilder, add_boundary_relation ) )
             .def( "add_internal_relation",
                 &RelationshipsBuilder::add_internal_relation,
                 pybind11::arg( "internal" ), pybind11::arg( "embedding" ),
-                DOC( geode, RelationshipsBuilder, add_internal_relation ) )
+                DOC( RelationshipsBuilder, add_internal_relation ) )
             .def( "add_item_in_collection",
                 &RelationshipsBuilder::add_item_in_collection,
                 pybind11::arg( "item" ), pybind11::arg( "collection" ),
-                DOC( geode, RelationshipsBuilder, add_item_in_collection ) )
+                DOC( RelationshipsBuilder, add_item_in_collection ) )
             .def( "remove_relation", &RelationshipsBuilder::remove_relation,
                 pybind11::arg( "component_id1" ),
                 pybind11::arg( "component_id2" ),
-                DOC( geode, RelationshipsBuilder, remove_relation ) );
+                DOC( RelationshipsBuilder, remove_relation ) );
     }
 } // namespace geode

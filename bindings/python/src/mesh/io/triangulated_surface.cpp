@@ -39,7 +39,7 @@
         &save_triangulated_surface< dimension >,                               \
         pybind11::arg( "triangulated_surface" ), pybind11::arg( "filename" ),  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_triangulated_surface ) );                             \
+        DOC( save_triangulated_surface ) );                                    \
     const auto load##dimension =                                               \
         "load_triangulated_surface" + std::to_string( dimension ) + "D";       \
     module.def( load##dimension.c_str(),                                       \
@@ -48,41 +48,40 @@
             &load_triangulated_surface< dimension > ),                         \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
-            load_triangulated_surface__filename ) "\n\nopengeode.load("        \
-                                                  "TriangulatedSurfac"         \
-                                                  "e" #dimension               \
-                                                  "D, filename) loads the "    \
-                                                  "only object of the file "   \
-                                                  "directly" );                \
+        DOC( load_triangulated_surface__filename ) "\n\nopengeode.load("       \
+                                                   "TriangulatedSurfac"        \
+                                                   "e" #dimension              \
+                                                   "D, filename) loads the "   \
+                                                   "only object of the file "  \
+                                                   "directly" );               \
     const auto priority##dimension = "triangulated_surface_object_priority"    \
                                      + std::to_string( dimension ) + "D";      \
     module.def( priority##dimension.c_str(),                                   \
         &triangulated_surface_object_priority< dimension >,                    \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, triangulated_surface_object_priority ) );                  \
+        DOC( triangulated_surface_object_priority ) );                         \
     const auto loadable##dimension = "is_triangulated_surface_loadable"        \
                                      + std::to_string( dimension ) + "D";      \
     module.def( loadable##dimension.c_str(),                                   \
         &is_triangulated_surface_loadable< dimension >,                        \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_triangulated_surface_loadable ) );                      \
+        DOC( is_triangulated_surface_loadable ) );                             \
     const auto check##dimension = "triangulated_surface_additional_files"      \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &triangulated_surface_additional_files< dimension >,                   \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, triangulated_surface_additional_files ) );                 \
+        DOC( triangulated_surface_additional_files ) );                        \
     const auto saveable##dimension = "is_triangulated_surface_saveable"        \
                                      + std::to_string( dimension ) + "D";      \
     module.def( saveable##dimension.c_str(),                                   \
         &is_triangulated_surface_saveable< dimension >,                        \
         pybind11::arg( "triangulated_surface" ), pybind11::arg( "filename" ),  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_triangulated_surface_saveable ) );                      \
+        DOC( is_triangulated_surface_saveable ) );                             \
     PYTHON_FACTORY_CLASS( TriangulatedSurfaceInputFactory##dimension##D );     \
     PYTHON_FACTORY_CLASS( TriangulatedSurfaceOutputFactory##dimension##D )
 

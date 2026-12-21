@@ -34,24 +34,23 @@
         "triangle_angle_based_quality" + std::to_string( dimension ) + "D";    \
     module.def( triangle_angle_based_quality##dimension.c_str(),               \
         &triangle_angle_based_quality< dimension >,                            \
-        pybind11::arg( "triangle" ),                                           \
-        DOC( geode, triangle_angle_based_quality ) )
+        pybind11::arg( "triangle" ), DOC( triangle_angle_based_quality ) )
 
 namespace geode
 {
     void define_quality( pybind11::module& module )
     {
         module.def( "tetrahedron_aspect_ratio", &tetrahedron_aspect_ratio,
-            pybind11::arg( "tetra" ), DOC( geode, tetrahedron_aspect_ratio ) );
+            pybind11::arg( "tetra" ), DOC( tetrahedron_aspect_ratio ) );
         module.def( "tetrahedron_volume_to_edge_ratio",
             &tetrahedron_volume_to_edge_ratio, pybind11::arg( "tetra" ),
-            DOC( geode, tetrahedron_volume_to_edge_ratio ) );
+            DOC( tetrahedron_volume_to_edge_ratio ) );
         module.def( "tetrahedron_volume_to_facet_ratio",
             &tetrahedron_volume_to_facet_ratio, pybind11::arg( "tetra" ),
-            DOC( geode, tetrahedron_volume_to_facet_ratio ) );
+            DOC( tetrahedron_volume_to_facet_ratio ) );
         module.def( "tetrahedron_collapse_aspect_ratio",
             &tetrahedron_collapse_aspect_ratio, pybind11::arg( "tetra" ),
-            DOC( geode, tetrahedron_collapse_aspect_ratio ) );
+            DOC( tetrahedron_collapse_aspect_ratio ) );
         PYTHON_TRIANGLE_QUALITY( 2 );
         PYTHON_TRIANGLE_QUALITY( 3 );
     }

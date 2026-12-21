@@ -43,18 +43,18 @@ namespace geode
             .def( "block_volume", &block_volume, pybind11::arg( "brep" ),
                 pybind11::arg( "block" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, block_volume ) )
+                DOC( block_volume ) )
             .def( "block_bounding_box", &block_bounding_box,
                 pybind11::arg( "brep" ), pybind11::arg( "block" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, block_bounding_box ) )
+                DOC( block_bounding_box ) )
             .def( "surface_area2D", &surface_area< 2 >,
                 pybind11::arg( "surface" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, surface_area ) )
+                DOC( surface_area ) )
             .def( "surface_area3D", &surface_area< 3 >,
                 pybind11::arg( "surface" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, surface_area ) );
+                DOC( surface_area ) );
     }
 } // namespace geode

@@ -34,23 +34,22 @@
     const auto name##dimension =                                               \
         "SolidFacets" + std::to_string( dimension ) + "D";                     \
     pybind11::class_< SolidFacets##dimension##D >(                             \
-        module, name##dimension.c_str(), DOC( geode, SolidFacets ) )           \
+        module, name##dimension.c_str(), DOC( SolidFacets ) )                  \
         .def( "nb_facets", &SolidFacets##dimension##D::nb_facets,              \
-            DOC( geode, SolidFacets, nb_facets ) )                             \
+            DOC( SolidFacets, nb_facets ) )                                    \
         .def( "facet_vertices",                                                \
             geode::checked( "facet_vertices",                                  \
                 &SolidFacets##dimension##D::facet_vertices,                    \
                 geode::FacetCheck{} ),                                         \
-            DOC( geode, SolidFacets, facet_vertices ),                         \
-            pybind11::arg( "facet_id" ) )                                      \
+            DOC( SolidFacets, facet_vertices ), pybind11::arg( "facet_id" ) )  \
         .def( "facet_from_vertices",                                           \
             &SolidFacets##dimension##D::facet_from_vertices,                   \
-            DOC( geode, SolidFacets, facet_from_vertices ),                    \
+            DOC( SolidFacets, facet_from_vertices ),                           \
             pybind11::arg( "vertices" ) )                                      \
         .def( "facet_attribute_manager",                                       \
             &SolidFacets##dimension##D::facet_attribute_manager,               \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, SolidFacets, facet_attribute_manager ) )
+            DOC( SolidFacets, facet_attribute_manager ) )
 
 namespace geode
 {

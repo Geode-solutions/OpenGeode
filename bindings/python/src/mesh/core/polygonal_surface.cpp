@@ -32,14 +32,14 @@
         "PolygonalSurface" + std::to_string( dimension ) + "D";                \
     pybind11::class_< PolygonalSurface##dimension##D,                          \
         SurfaceMesh##dimension##D, pybind11::smart_holder >(                   \
-        module, name##dimension.c_str(), DOC( geode, PolygonalSurface ) )      \
+        module, name##dimension.c_str(), DOC( PolygonalSurface ) )             \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< PolygonalSurface##dimension##D > ( * )() >(   \
                 &PolygonalSurface##dimension##D::create ),                     \
-            DOC( geode, PolygonalSurface, create__ ) )                         \
+            DOC( PolygonalSurface, create__ ) )                                \
         .def( "clone", &PolygonalSurface##dimension##D::clone,                 \
-            DOC( geode, PolygonalSurface, clone ) )
+            DOC( PolygonalSurface, clone ) )
 
 namespace geode
 {

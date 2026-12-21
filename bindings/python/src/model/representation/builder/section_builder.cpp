@@ -46,63 +46,61 @@ namespace geode
             LinesBuilder2D, SurfacesBuilder2D, ModelBoundariesBuilder2D,
             CornerCollectionsBuilder2D, LineCollectionsBuilder2D,
             SurfaceCollectionsBuilder2D, IdentifierBuilder >( module,
-            "SectionBuilder", pybind11::dynamic_attr(),
-            DOC( geode, SectionBuilder ) )
+            "SectionBuilder", pybind11::dynamic_attr(), DOC( SectionBuilder ) )
             .def( pybind11::init< Section& >(), pybind11::arg( "section" ),
                 pybind11::keep_alive< 1, 2 >(), remember_model(),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     SectionBuilder ) ", which is kept alive by the builder" )
             .def( "copy", &SectionBuilder::copy, pybind11::arg( "section" ),
-                DOC( geode, SectionBuilder, copy ) )
+                DOC( SectionBuilder, copy ) )
             .def( "add_corner",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_corner ),
-                DOC( geode, SectionBuilder, add_corner__ ) )
+                DOC( SectionBuilder, add_corner__ ) )
             .def( "add_line",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_line ),
-                DOC( geode, SectionBuilder, add_line__ ) )
+                DOC( SectionBuilder, add_line__ ) )
             .def( "add_surface",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_surface ),
-                DOC( geode, SectionBuilder, add_surface__ ) )
+                DOC( SectionBuilder, add_surface__ ) )
             .def( "add_corner",
                 static_cast< const uuid& (
                     SectionBuilder::*) ( const MeshImpl& ) >(
                     &SectionBuilder::add_corner ),
                 pybind11::arg( "impl" ),
-                DOC( geode, SectionBuilder, add_corner__impl ) )
+                DOC( SectionBuilder, add_corner__impl ) )
             .def( "add_line",
                 static_cast< const uuid& (
                     SectionBuilder::*) ( const MeshImpl& ) >(
                     &SectionBuilder::add_line ),
-                pybind11::arg( "impl" ),
-                DOC( geode, SectionBuilder, add_line__impl ) )
+                pybind11::arg( "impl" ), DOC( SectionBuilder, add_line__impl ) )
             .def( "add_surface",
                 static_cast< const uuid& (
                     SectionBuilder::*) ( const MeshImpl& ) >(
                     &SectionBuilder::add_surface ),
                 pybind11::arg( "impl" ),
-                DOC( geode, SectionBuilder, add_surface__impl ) )
+                DOC( SectionBuilder, add_surface__impl ) )
             .def( "add_model_boundary",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_model_boundary ),
-                DOC( geode, SectionBuilder, add_model_boundary ) )
+                DOC( SectionBuilder, add_model_boundary ) )
             .def( "add_corner_collection",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_corner_collection ),
-                DOC( geode, SectionBuilder, add_corner_collection ) )
+                DOC( SectionBuilder, add_corner_collection ) )
             .def( "add_line_collection",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_line_collection ),
-                DOC( geode, SectionBuilder, add_line_collection ) )
+                DOC( SectionBuilder, add_line_collection ) )
             .def( "add_surface_collection",
                 static_cast< const uuid& (SectionBuilder::*) () >(
                     &SectionBuilder::add_surface_collection ),
-                DOC( geode, SectionBuilder, add_surface_collection ) )
+                DOC( SectionBuilder, add_surface_collection ) )
             .def( "remove_corner", &SectionBuilder::remove_corner,
                 pybind11::arg( "corner" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_corner ) ". The object passed, and every other "
                                     "Python object of this Corner or of its "
                                     "mesh (from corner(), corners(), "
@@ -111,7 +109,7 @@ namespace geode
                                     "uuid instead (has_corner)" )
             .def( "remove_line", &SectionBuilder::remove_line,
                 pybind11::arg( "line" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_line ) ". The object passed, and every other Python "
                                   "object of this Line or of its mesh (from "
                                   "line(), lines(), mesh()...), refer to freed "
@@ -119,7 +117,7 @@ namespace geode
                                   "keep its uuid instead (has_line)" )
             .def( "remove_surface", &SectionBuilder::remove_surface,
                 pybind11::arg( "surface" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_surface ) ". The object passed, and every other "
                                      "Python object of this Surface or of its "
                                      "mesh (from surface(), surfaces(), "
@@ -170,7 +168,7 @@ namespace geode
             .def( "remove_model_boundary",
                 &SectionBuilder::remove_model_boundary,
                 pybind11::arg( "boundary" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_model_boundary ) ". The object passed, and every "
                                             "other Python object of this "
                                             "ModelBoundary (from "
@@ -182,7 +180,7 @@ namespace geode
             .def( "remove_corner_collection",
                 &SectionBuilder::remove_corner_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_corner_collection ) ". The object passed, and every "
                                                "other Python object of this "
                                                "CornerCollection (from "
@@ -195,7 +193,7 @@ namespace geode
             .def( "remove_line_collection",
                 &SectionBuilder::remove_line_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_line_collection ) ". The object passed, and every "
                                              "other Python object of this "
                                              "LineCollection (from "
@@ -207,7 +205,7 @@ namespace geode
             .def( "remove_surface_collection",
                 &SectionBuilder::remove_surface_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, SectionBuilder,
+                DOC( SectionBuilder,
                     remove_surface_collection ) ". The object passed, and "
                                                 "every other Python object of "
                                                 "this SurfaceCollection (from "
@@ -220,45 +218,40 @@ namespace geode
             .def( "add_corner_line_boundary_relationship",
                 &SectionBuilder::add_corner_line_boundary_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, SectionBuilder,
-                    add_corner_line_boundary_relationship ) )
+                DOC( SectionBuilder, add_corner_line_boundary_relationship ) )
             .def( "add_line_surface_boundary_relationship",
                 &SectionBuilder::add_line_surface_boundary_relationship,
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                DOC( geode, SectionBuilder,
-                    add_line_surface_boundary_relationship ) )
+                DOC( SectionBuilder, add_line_surface_boundary_relationship ) )
             .def( "add_corner_line_internal_relationship",
                 &SectionBuilder::add_corner_line_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, SectionBuilder,
-                    add_corner_line_internal_relationship ) )
+                DOC( SectionBuilder, add_corner_line_internal_relationship ) )
             .def( "add_corner_surface_internal_relationship",
                 &SectionBuilder::add_corner_surface_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "surface" ),
-                DOC( geode, SectionBuilder,
-                    add_corner_surface_internal_relationship ) )
+                DOC(
+                    SectionBuilder, add_corner_surface_internal_relationship ) )
             .def( "add_line_surface_internal_relationship",
                 &SectionBuilder::add_line_surface_internal_relationship,
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                DOC( geode, SectionBuilder,
-                    add_line_surface_internal_relationship ) )
+                DOC( SectionBuilder, add_line_surface_internal_relationship ) )
             .def( "add_line_in_model_boundary",
                 &SectionBuilder::add_line_in_model_boundary,
                 pybind11::arg( "line" ), pybind11::arg( "boundary" ),
-                DOC( geode, SectionBuilder, add_line_in_model_boundary ) )
+                DOC( SectionBuilder, add_line_in_model_boundary ) )
             .def( "add_corner_in_corner_collection",
                 &SectionBuilder::add_corner_in_corner_collection,
                 pybind11::arg( "corner" ), pybind11::arg( "collection" ),
-                DOC( geode, SectionBuilder, add_corner_in_corner_collection ) )
+                DOC( SectionBuilder, add_corner_in_corner_collection ) )
             .def( "add_line_in_line_collection",
                 &SectionBuilder::add_line_in_line_collection,
                 pybind11::arg( "line" ), pybind11::arg( "collection" ),
-                DOC( geode, SectionBuilder, add_line_in_line_collection ) )
+                DOC( SectionBuilder, add_line_in_line_collection ) )
             .def( "add_surface_in_surface_collection",
                 &SectionBuilder::add_surface_in_surface_collection,
                 pybind11::arg( "surface" ), pybind11::arg( "collection" ),
-                DOC(
-                    geode, SectionBuilder, add_surface_in_surface_collection ) )
+                DOC( SectionBuilder, add_surface_in_surface_collection ) )
             .def(
                 "set_point",
                 []( const TypedObject< SectionBuilder >& self,

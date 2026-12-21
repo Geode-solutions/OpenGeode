@@ -36,6 +36,6 @@ namespace geode
         module.def( "convert_point_set3D_into_2D", &convert_point_set3d_into_2d,
             pybind11::arg( "point_set3d" ), pybind11::arg( "axis_to_remove" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, convert_point_set3d_into_2d ) );
+            DOC( convert_point_set3d_into_2d ) );
     }
 } // namespace geode

@@ -34,22 +34,20 @@ namespace geode
     void define_physical_properties_builder( pybind11::module& module )
     {
         pybind11::class_< PhysicalPropertiesBuilder >( module,
-            "PhysicalPropertiesBuilder",
-            DOC( geode, PhysicalPropertiesBuilder ) )
+            "PhysicalPropertiesBuilder", DOC( PhysicalPropertiesBuilder ) )
             .def( pybind11::init< PhysicalProperties& >(),
                 pybind11::arg( "physical_properties" ),
                 pybind11::keep_alive< 1, 2 >(),
-                DOC( geode, PhysicalPropertiesBuilder,
+                DOC( PhysicalPropertiesBuilder,
                     PhysicalPropertiesBuilder ) ", kept alive by the builder" )
             .def( "set_physical_property",
                 &PhysicalPropertiesBuilder::set_physical_property,
                 pybind11::arg( "name" ), pybind11::arg( "component_type" ),
                 pybind11::arg( "attribute_id" ),
-                DOC( geode, PhysicalPropertiesBuilder, set_physical_property ) )
+                DOC( PhysicalPropertiesBuilder, set_physical_property ) )
             .def( "copy_physical_properties",
                 &PhysicalPropertiesBuilder::copy_physical_properties,
                 pybind11::arg( "other" ),
-                DOC( geode, PhysicalPropertiesBuilder,
-                    copy_physical_properties ) );
+                DOC( PhysicalPropertiesBuilder, copy_physical_properties ) );
     }
 } // namespace geode

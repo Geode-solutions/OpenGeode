@@ -37,32 +37,31 @@ namespace geode
         module.def( "save_vertex_set", &save_vertex_set,
             pybind11::arg( "vertex_set" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, save_vertex_set ) );
+            DOC( save_vertex_set ) );
         module.def( "load_vertex_set",
             static_cast< std::vector< std::unique_ptr< VertexSet > > ( * )(
                 std::string_view ) >( &load_vertex_set ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode,
-                load_vertex_set__filename ) "\n\nopengeode.load(VertexSet, "
-                                            "filename) loads the only object "
-                                            "of the file directly" );
+            DOC( load_vertex_set__filename ) "\n\nopengeode.load(VertexSet, "
+                                             "filename) loads the only object "
+                                             "of the file directly" );
         module.def( "vertex_set_object_priority", &vertex_set_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, vertex_set_object_priority ) );
+            DOC( vertex_set_object_priority ) );
         module.def( "is_vertex_set_loadable", &is_vertex_set_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_vertex_set_loadable ) );
+            DOC( is_vertex_set_loadable ) );
         module.def( "is_vertex_set_saveable", &is_vertex_set_saveable,
             pybind11::arg( "vertex_set" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_vertex_set_saveable ) );
+            DOC( is_vertex_set_saveable ) );
         module.def( "vertex_set_additional_files", &vertex_set_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, vertex_set_additional_files ) );
+            DOC( vertex_set_additional_files ) );
         PYTHON_FACTORY_CLASS( VertexSetInputFactory );
         PYTHON_FACTORY_CLASS( VertexSetOutputFactory );
     }

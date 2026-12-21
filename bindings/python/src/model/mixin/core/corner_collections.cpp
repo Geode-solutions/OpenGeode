@@ -33,19 +33,19 @@
         "CornerCollections" + std::to_string( dimension ) + "D";               \
     pybind11::class_< CornerCollections##dimension##D,                         \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, CornerCollections ) )     \
+        module, name##dimension.c_str(), DOC( CornerCollections ) )            \
         .def( "nb_corner_collections",                                         \
             &CornerCollections##dimension##D::nb_corner_collections,           \
-            DOC( geode, CornerCollections, nb_corner_collections ) )           \
+            DOC( CornerCollections, nb_corner_collections ) )                  \
         .def( "has_corner_collection",                                         \
             &CornerCollections##dimension##D::has_corner_collection,           \
             pybind11::arg( "id" ),                                             \
-            DOC( geode, CornerCollections, has_corner_collection ) )           \
+            DOC( CornerCollections, has_corner_collection ) )                  \
         .def( "corner_collection",                                             \
             &CornerCollections##dimension##D::corner_collection,               \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, CornerCollections, corner_collection ) )               \
+            DOC( CornerCollections, corner_collection ) )                      \
         .def(                                                                  \
             "corner_collections",                                              \
             []( const CornerCollections##dimension##D& self ) {                \

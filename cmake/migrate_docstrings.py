@@ -676,8 +676,8 @@ def resolve(binding, index):
         entry.status = "differ" if entry.remainder is None else "identical"
         if entry.status == "differ" and not entity.text:
             entry.note += "; text of an overload sharing the DOC"
-    if not 2 <= len(entry.tokens) <= 6:
-        entry.note += "; DOC takes 2 to 6 names"
+    if not 1 <= len(entry.tokens) <= 6:
+        entry.note += "; DOC takes 1 to 6 names"
     return entry
 
 
@@ -697,7 +697,7 @@ def rewritable(entry):
     """Resolved, matching its header text, not flagged (but for a tail)."""
     return (
         entry.status == "identical"
-        and 2 <= len(entry.tokens) <= 6
+        and 1 <= len(entry.tokens) <= 6
         and (not entry.flags or entry.remainder is not None)
     )
 

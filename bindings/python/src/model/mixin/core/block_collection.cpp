@@ -32,12 +32,12 @@
         "BlockCollection" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< BlockCollection##dimension##D, Component##dimension##D,  \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, BlockCollection ) )       \
+        module, name##dimension.c_str(), DOC( BlockCollection ) )              \
         .def( "component_id", &BlockCollection##dimension##D::component_id,    \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &BlockCollection##dimension##D::component_type_static,             \
-            DOC( geode, BlockCollection, component_type_static ) )
+            DOC( BlockCollection, component_type_static ) )
 
 namespace geode
 {

@@ -38,39 +38,39 @@ namespace geode
         module.def( "save_brep", &save_brep, pybind11::arg( "brep" ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, save_brep ) );
+            DOC( save_brep ) );
         module.def( "load_brep", &load_brep, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, load_brep ) "\n\nopengeode.load(BRep, filename) loads "
-                                    "the only object of the file directly" );
+            DOC( load_brep ) "\n\nopengeode.load(BRep, filename) loads "
+                             "the only object of the file directly" );
         module.def( "brep_object_priority", &brep_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, brep_object_priority ) );
+            DOC( brep_object_priority ) );
         module.def( "is_brep_loadable", &is_brep_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_brep_loadable ) );
+            DOC( is_brep_loadable ) );
         module.def( "is_brep_saveable", &is_brep_saveable,
             pybind11::arg( "brep" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_brep_saveable ) );
+            DOC( is_brep_saveable ) );
         module.def( "brep_additional_files", &brep_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, brep_additional_files ) );
+            DOC( brep_additional_files ) );
         module.def( "load_brep_time_series", &load_brep_time_series,
             pybind11::arg( "brep" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, load_brep_time_series ) );
+            DOC( load_brep_time_series ) );
         module.def( "is_brep_time_series_loadable",
             &is_brep_time_series_loadable, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_brep_time_series_loadable ) );
+            DOC( is_brep_time_series_loadable ) );
         module.def( "brep_time_series_additional_files",
             &brep_time_series_additional_files, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, brep_time_series_additional_files ) );
+            DOC( brep_time_series_additional_files ) );
         PYTHON_FACTORY_CLASS( BRepInputFactory );
         PYTHON_FACTORY_CLASS( BRepOutputFactory );
         PYTHON_FACTORY_CLASS( BRepTimeSeriesInputFactory );

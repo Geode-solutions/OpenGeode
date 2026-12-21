@@ -37,14 +37,14 @@ namespace geode
     void define_uuid( pybind11::module& module )
     {
         define_string_representation(
-            pybind11::class_< uuid >( module, "uuid", DOC( geode, uuid ) ),
+            pybind11::class_< uuid >( module, "uuid", DOC( uuid ) ),
             []( const uuid& id ) {
                 return python_call_repr(
                     "uuid", { python_repr( id.string() ) } );
             } )
-            .def( pybind11::init<>(), DOC( geode, uuid, uuid__ ) )
+            .def( pybind11::init<>(), DOC( uuid, uuid__ ) )
             .def( pybind11::init< std::string_view >(),
-                pybind11::arg( "string" ), DOC( geode, uuid, uuid__string ) )
+                pybind11::arg( "string" ), DOC( uuid, uuid__string ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self < pybind11::self, pybind11::arg( "other" ) )

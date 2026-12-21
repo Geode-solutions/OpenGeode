@@ -33,7 +33,7 @@
     define_string_representation(                                              \
         pybind11::class_< CoordinateSystem##dimension##D,                      \
             pybind11::smart_holder >(                                          \
-            module, name##dimension.c_str(), DOC( geode, CoordinateSystem ) ), \
+            module, name##dimension.c_str(), DOC( CoordinateSystem ) ),        \
         []( const CoordinateSystem##dimension##D& system ) {                   \
             std::array< Vector< dimension >, dimension > directions;           \
             for( const auto i : LRange{ dimension } )                          \
@@ -44,30 +44,27 @@
                 { "directions=" + python_repr( directions ),                   \
                     "origin=" + python_repr( system.origin() ) } );            \
         } )                                                                    \
-        .def( pybind11::init<>(),                                              \
-            DOC( geode, CoordinateSystem, CoordinateSystem__ ) )               \
+        .def(                                                                  \
+            pybind11::init<>(), DOC( CoordinateSystem, CoordinateSystem__ ) )  \
         .def( pybind11::init< std::array< Vector< dimension >, dimension >,    \
                   Point< dimension > >(),                                      \
             pybind11::arg( "directions" ), pybind11::arg( "origin" ),          \
-            DOC( geode, CoordinateSystem,                                      \
-                CoordinateSystem__directions_origin ) )                        \
+            DOC( CoordinateSystem, CoordinateSystem__directions_origin ) )     \
         .def( pybind11::init< Point< dimension >,                              \
                   const std::array< Point< dimension >, dimension >& >(),      \
             pybind11::arg( "origin" ), pybind11::arg( "other_points" ),        \
-            DOC( geode, CoordinateSystem,                                      \
-                CoordinateSystem__origin_other_points ) )                      \
+            DOC( CoordinateSystem, CoordinateSystem__origin_other_points ) )   \
         .def( "origin", &CoordinateSystem##dimension##D::origin,               \
-            DOC( geode, CoordinateSystem, origin ) )                           \
+            DOC( CoordinateSystem, origin ) )                                  \
         .def( "set_origin", &CoordinateSystem##dimension##D::set_origin,       \
-            pybind11::arg( "origin" ),                                         \
-            DOC( geode, CoordinateSystem, set_origin ) )                       \
+            pybind11::arg( "origin" ), DOC( CoordinateSystem, set_origin ) )   \
         .def( "coordinates", &CoordinateSystem##dimension##D::coordinates,     \
             pybind11::arg( "global_coordinates" ),                             \
-            DOC( geode, CoordinateSystem, coordinates ) )                      \
+            DOC( CoordinateSystem, coordinates ) )                             \
         .def( "global_coordinates",                                            \
             &CoordinateSystem##dimension##D::global_coordinates,               \
             pybind11::arg( "coordinates" ),                                    \
-            DOC( geode, CoordinateSystem, global_coordinates ) )
+            DOC( CoordinateSystem, global_coordinates ) )
 
 namespace geode
 {

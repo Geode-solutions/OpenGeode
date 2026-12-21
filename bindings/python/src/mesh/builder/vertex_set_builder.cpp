@@ -34,22 +34,22 @@ namespace geode
     {
         pybind11::class_< VertexSetBuilder, IdentifierBuilder >( module,
             "VertexSetBuilder", pybind11::dynamic_attr(),
-            DOC( geode, VertexSetBuilder ) )
+            DOC( VertexSetBuilder ) )
             .def_static( "create",
                 geode::builder_creator( &VertexSetBuilder::create ),
                 pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),
-                DOC( geode, VertexSetBuilder,
+                DOC( VertexSetBuilder,
                     create ) "\n\nThe builder keeps the mesh alive" )
             .def( "create_vertex", &VertexSetBuilder::create_vertex,
-                DOC( geode, VertexSetBuilder, create_vertex ) )
+                DOC( VertexSetBuilder, create_vertex ) )
             .def( "create_vertices", &VertexSetBuilder::create_vertices,
-                DOC( geode, VertexSetBuilder, create_vertices ),
+                DOC( VertexSetBuilder, create_vertices ),
                 pybind11::arg( "nb" ) )
             .def( "delete_vertices", &VertexSetBuilder::delete_vertices,
-                DOC( geode, VertexSetBuilder, delete_vertices ),
+                DOC( VertexSetBuilder, delete_vertices ),
                 pybind11::arg( "to_delete" ) )
             .def( "permute_vertices", &VertexSetBuilder::permute_vertices,
-                DOC( geode, VertexSetBuilder, permute_vertices ),
+                DOC( VertexSetBuilder, permute_vertices ),
                 pybind11::arg( "permutation" ) );
     }
 } // namespace geode

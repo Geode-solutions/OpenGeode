@@ -37,11 +37,11 @@ namespace geode
             &repair_polygon_orientations< 2 >, pybind11::arg( "mesh" ),
             pybind11::arg( "builder" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, repair_polygon_orientations ) );
+            DOC( repair_polygon_orientations ) );
         module.def( "repair_polygon_orientations3D",
             &repair_polygon_orientations< 3 >, pybind11::arg( "mesh" ),
             pybind11::arg( "builder" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, repair_polygon_orientations ) );
+            DOC( repair_polygon_orientations ) );
     }
 } // namespace geode

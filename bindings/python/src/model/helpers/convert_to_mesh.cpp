@@ -52,48 +52,48 @@ namespace geode
             "One-to-one mapping between the unique vertices of the model "
             "(the input) and the vertices of the output mesh" );
         pybind11::class_< ModelToMeshMappings >(
-            module, "ModelToMeshMappings", DOC( geode, ModelToMeshMappings ) )
+            module, "ModelToMeshMappings", DOC( ModelToMeshMappings ) )
             .def_readonly( "corner_vertices_mapping",
                 &ModelToMeshMappings::corner_vertices_mapping,
-                DOC( geode, ModelToMeshMappings, corner_vertices_mapping ) )
+                DOC( ModelToMeshMappings, corner_vertices_mapping ) )
             .def_readonly( "line_edges_mapping",
                 &ModelToMeshMappings::line_edges_mapping,
-                DOC( geode, ModelToMeshMappings, line_edges_mapping ) )
+                DOC( ModelToMeshMappings, line_edges_mapping ) )
             .def_readonly( "surface_polygons_mapping",
                 &ModelToMeshMappings::surface_polygons_mapping,
-                DOC( geode, ModelToMeshMappings, surface_polygons_mapping ) )
+                DOC( ModelToMeshMappings, surface_polygons_mapping ) )
             .def_readonly( "solid_polyhedra_mapping",
                 &ModelToMeshMappings::solid_polyhedra_mapping,
-                DOC( geode, ModelToMeshMappings, solid_polyhedra_mapping ) )
+                DOC( ModelToMeshMappings, solid_polyhedra_mapping ) )
             .def_readonly( "unique_vertices_mapping",
                 &ModelToMeshMappings::unique_vertices_mapping,
-                DOC( geode, ModelToMeshMappings, unique_vertices_mapping ) );
+                DOC( ModelToMeshMappings, unique_vertices_mapping ) );
 
         module
             .def( "convert_section_into_curve", &convert_section_into_curve,
                 pybind11::arg( "section" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_section_into_curve ) )
+                DOC( convert_section_into_curve ) )
             .def( "convert_section_into_surface", &convert_section_into_surface,
                 pybind11::arg( "section" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_section_into_surface ) )
+                DOC( convert_section_into_surface ) )
             .def( "convert_brep_into_curve", &convert_brep_into_curve,
                 pybind11::arg( "brep" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_brep_into_curve ) )
+                DOC( convert_brep_into_curve ) )
             .def( "convert_brep_into_surface", &convert_brep_into_surface,
                 pybind11::arg( "brep" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_brep_into_surface ) )
+                DOC( convert_brep_into_surface ) )
             .def( "convert_brep_into_solid", &convert_brep_into_solid,
                 pybind11::arg( "brep" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_brep_into_solid ) )
+                DOC( convert_brep_into_solid ) )
             .def( "convert_block_boundaries_into_surface",
                 &convert_block_boundaries_into_surface, pybind11::arg( "brep" ),
                 pybind11::arg( "block" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, convert_block_boundaries_into_surface ) );
+                DOC( convert_block_boundaries_into_surface ) );
     }
 } // namespace geode

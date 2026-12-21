@@ -32,12 +32,12 @@
         "LineCollection" + std::to_string( dimension ) + "D";                  \
     pybind11::class_< LineCollection##dimension##D, Component##dimension##D,   \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, LineCollection ) )        \
+        module, name##dimension.c_str(), DOC( LineCollection ) )               \
         .def( "component_id", &LineCollection##dimension##D::component_id,     \
-            DOC( geode, Component, component_id ) )                            \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &LineCollection##dimension##D::component_type_static,              \
-            DOC( geode, LineCollection, component_type_static ) )
+            DOC( LineCollection, component_type_static ) )
 
 namespace geode
 {

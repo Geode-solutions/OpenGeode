@@ -35,54 +35,50 @@
         "BoundingBox" + std::to_string( dimension ) + "D";                     \
     define_string_representation(                                              \
         pybind11::class_< BoundingBox##dimension##D >(                         \
-            module, name##dimension.c_str(), DOC( geode, BoundingBox ) ),      \
+            module, name##dimension.c_str(), DOC( BoundingBox ) ),             \
         []( const BoundingBox##dimension##D& box ) {                           \
             return python_call_repr( "BoundingBox" #dimension "D",             \
                 { "min=" + python_repr( box.min() ),                           \
                     "max=" + python_repr( box.max() ) } );                     \
         } )                                                                    \
-        .def( pybind11::init<>(), DOC( geode, BoundingBox, BoundingBox ) )     \
+        .def( pybind11::init<>(), DOC( BoundingBox, BoundingBox ) )            \
         .def( "add_box", &BoundingBox##dimension##D::add_box,                  \
-            pybind11::arg( "box" ), DOC( geode, BoundingBox, add_box ) )       \
+            pybind11::arg( "box" ), DOC( BoundingBox, add_box ) )              \
         .def( "add_point", &BoundingBox##dimension##D::add_point,              \
-            pybind11::arg( "point" ), DOC( geode, BoundingBox, add_point ) )   \
+            pybind11::arg( "point" ), DOC( BoundingBox, add_point ) )          \
         .def( "extends", &BoundingBox##dimension##D::extends,                  \
-            pybind11::arg( "length" ), DOC( geode, BoundingBox, extends ) )    \
+            pybind11::arg( "length" ), DOC( BoundingBox, extends ) )           \
         .def( "contains_point",                                                \
             static_cast< bool ( BoundingBox##dimension##D::* )(                \
                 const Point< dimension >& ) const >(                           \
                 &BoundingBox##dimension##D::contains ),                        \
-            pybind11::arg( "point" ),                                          \
-            DOC( geode, BoundingBox, contains__point ) )                       \
+            pybind11::arg( "point" ), DOC( BoundingBox, contains__point ) )    \
         .def( "contains_bbox",                                                 \
             static_cast< bool ( BoundingBox##dimension##D::* )(                \
                 const BoundingBox< dimension >& ) const >(                     \
                 &BoundingBox##dimension##D::contains ),                        \
-            pybind11::arg( "bbox" ),                                           \
-            DOC( geode, BoundingBox, contains__bbox ) )                        \
+            pybind11::arg( "bbox" ), DOC( BoundingBox, contains__bbox ) )      \
         .def( "intersects_bounding_box",                                       \
             static_cast< bool ( BoundingBox##dimension##D::* )(                \
                 const BoundingBox< dimension >& ) const >(                     \
                 &BoundingBox##dimension##D::intersects ),                      \
-            pybind11::arg( "bbox" ),                                           \
-            DOC( geode, BoundingBox, intersects__bbox ) )                      \
+            pybind11::arg( "bbox" ), DOC( BoundingBox, intersects__bbox ) )    \
         .def( "signed_distance", &BoundingBox##dimension##D::signed_distance,  \
-            pybind11::arg( "point" ),                                          \
-            DOC( geode, BoundingBox, signed_distance ) )                       \
-        .def( "min", &BoundingBox##dimension##D::min,                          \
-            DOC( geode, BoundingBox, min ) )                                   \
-        .def( "max", &BoundingBox##dimension##D::max,                          \
-            DOC( geode, BoundingBox, max ) )                                   \
+            pybind11::arg( "point" ), DOC( BoundingBox, signed_distance ) )    \
+        .def(                                                                  \
+            "min", &BoundingBox##dimension##D::min, DOC( BoundingBox, min ) )  \
+        .def(                                                                  \
+            "max", &BoundingBox##dimension##D::max, DOC( BoundingBox, max ) )  \
         .def( "center", &BoundingBox##dimension##D::center,                    \
-            DOC( geode, BoundingBox, center ) )                                \
+            DOC( BoundingBox, center ) )                                       \
         .def( "diagonal", &BoundingBox##dimension##D::diagonal,                \
-            DOC( geode, BoundingBox, diagonal ) )                              \
+            DOC( BoundingBox, diagonal ) )                                     \
         .def( "smallest_length", &BoundingBox##dimension##D::smallest_length,  \
-            DOC( geode, BoundingBox, smallest_length ) )                       \
+            DOC( BoundingBox, smallest_length ) )                              \
         .def( "largest_length", &BoundingBox##dimension##D::largest_length,    \
-            DOC( geode, BoundingBox, largest_length ) )                        \
+            DOC( BoundingBox, largest_length ) )                               \
         .def( "n_volume", &BoundingBox##dimension##D::n_volume,                \
-            DOC( geode, BoundingBox, n_volume ) )
+            DOC( BoundingBox, n_volume ) )
 
 namespace geode
 {

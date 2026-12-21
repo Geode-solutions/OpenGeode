@@ -35,16 +35,15 @@ namespace geode
     void define_sign( pybind11::module& module )
     {
         module.def( "tetrahedron_volume_sign", &tetrahedron_volume_sign,
-            pybind11::arg( "tetra" ), DOC( geode, tetrahedron_volume_sign ) );
+            pybind11::arg( "tetra" ), DOC( tetrahedron_volume_sign ) );
         module.def( "triangle_area_sign2D",
             static_cast< SIGN ( * )( const Triangle2D& ) >(
                 &triangle_area_sign ),
-            pybind11::arg( "triangle" ),
-            DOC( geode, triangle_area_sign__triangle ) );
+            pybind11::arg( "triangle" ), DOC( triangle_area_sign__triangle ) );
         module.def( "triangle_area_sign3D",
             static_cast< SIGN ( * )( const Triangle3D&, local_index_t ) >(
                 &triangle_area_sign ),
             pybind11::arg( "triangle" ), pybind11::arg( "axis" ),
-            DOC( geode, triangle_area_sign__triangle_axis ) );
+            DOC( triangle_area_sign__triangle_axis ) );
     }
 } // namespace geode

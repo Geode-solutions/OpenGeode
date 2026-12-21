@@ -33,7 +33,7 @@ namespace geode
     {
         auto vertex = define_string_representation(
             pybind11::class_< PolygonVertex >(
-                module, "PolygonVertex", DOC( geode, PolygonVertex ) ),
+                module, "PolygonVertex", DOC( PolygonVertex ) ),
             []( const PolygonVertex& value ) {
                 return python_call_repr( "PolygonVertex",
                     { "polygon_id=" + python_repr( value.polygon_id ),
@@ -41,47 +41,44 @@ namespace geode
             } );
         auto edge = define_string_representation(
             pybind11::class_< PolygonEdge >(
-                module, "PolygonEdge", DOC( geode, PolygonEdge ) ),
+                module, "PolygonEdge", DOC( PolygonEdge ) ),
             []( const PolygonEdge& value ) {
                 return python_call_repr( "PolygonEdge",
                     { "polygon_id=" + python_repr( value.polygon_id ),
                         "edge_id=" + python_repr( value.edge_id ) } );
             } );
-        vertex
-            .def( pybind11::init<>(),
-                DOC( geode, PolygonVertex, PolygonVertex__ ) )
+        vertex.def( pybind11::init<>(), DOC( PolygonVertex, PolygonVertex__ ) )
             .def( pybind11::init< index_t, index_t >(),
                 pybind11::arg( "polygon_id" ), pybind11::arg( "vertex_id" ),
-                DOC( geode, PolygonVertex,
-                    PolygonVertex__polygon_id_in_vertex_id_in ) )
+                DOC(
+                    PolygonVertex, PolygonVertex__polygon_id_in_vertex_id_in ) )
             .def( pybind11::init< PolygonEdge >(),
                 pybind11::arg( "polygon_edge" ),
-                DOC( geode, PolygonVertex, PolygonVertex__polygon_edge ) )
+                DOC( PolygonVertex, PolygonVertex__polygon_edge ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__", []( const PolygonVertex& value ) {
                 return absl::HashOf( value.polygon_id, value.vertex_id );
             } );
         def_readwrite_named( vertex, "polygon_id", &PolygonVertex::polygon_id,
-            DOC( geode, PolygonVertex, polygon_id ) );
+            DOC( PolygonVertex, polygon_id ) );
         def_readwrite_named( vertex, "vertex_id", &PolygonVertex::vertex_id,
-            DOC( geode, PolygonVertex, vertex_id ) );
-        edge.def( pybind11::init<>(), DOC( geode, PolygonEdge, PolygonEdge__ ) )
+            DOC( PolygonVertex, vertex_id ) );
+        edge.def( pybind11::init<>(), DOC( PolygonEdge, PolygonEdge__ ) )
             .def( pybind11::init< index_t, index_t >(),
                 pybind11::arg( "polygon_id" ), pybind11::arg( "edge_id" ),
-                DOC( geode, PolygonEdge,
-                    PolygonEdge__polygon_id_in_edge_id_in ) )
+                DOC( PolygonEdge, PolygonEdge__polygon_id_in_edge_id_in ) )
             .def( pybind11::init< PolygonVertex >(),
                 pybind11::arg( "polygon_vertex" ),
-                DOC( geode, PolygonEdge, PolygonEdge__polygon_vertex ) )
+                DOC( PolygonEdge, PolygonEdge__polygon_vertex ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( "__hash__", []( const PolygonEdge& value ) {
                 return absl::HashOf( value.polygon_id, value.edge_id );
             } );
         def_readwrite_named( edge, "polygon_id", &PolygonEdge::polygon_id,
-            DOC( geode, PolygonEdge, polygon_id ) );
+            DOC( PolygonEdge, polygon_id ) );
         def_readwrite_named( edge, "edge_id", &PolygonEdge::edge_id,
-            DOC( geode, PolygonEdge, edge_id ) );
+            DOC( PolygonEdge, edge_id ) );
     }
 } // namespace geode

@@ -37,31 +37,31 @@ namespace geode
         module.def( "save_graph", &save_graph, pybind11::arg( "graph" ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, save_graph ) );
+            DOC( save_graph ) );
         module.def( "load_graph",
             static_cast< std::vector< std::unique_ptr< Graph > > ( * )(
                 std::string_view ) >( &load_graph ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, load_graph__filename ) "\n\nopengeode.load(Graph, "
-                                               "filename) loads the only "
-                                               "object of the file directly" );
+            DOC( load_graph__filename ) "\n\nopengeode.load(Graph, "
+                                        "filename) loads the only "
+                                        "object of the file directly" );
         module.def( "graph_object_priority", &graph_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, graph_object_priority ) );
+            DOC( graph_object_priority ) );
         module.def( "is_graph_loadable", &is_graph_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_graph_loadable ) );
+            DOC( is_graph_loadable ) );
         module.def( "is_graph_saveable", &is_graph_saveable,
             pybind11::arg( "graph" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_graph_saveable ) );
+            DOC( is_graph_saveable ) );
         module.def( "graph_additional_files", &graph_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, graph_additional_files ) );
+            DOC( graph_additional_files ) );
         PYTHON_FACTORY_CLASS( GraphInputFactory );
         PYTHON_FACTORY_CLASS( GraphOutputFactory );
     }

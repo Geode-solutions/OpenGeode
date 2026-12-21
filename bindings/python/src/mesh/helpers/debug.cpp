@@ -41,37 +41,37 @@ namespace geode
             .def( "save_segment2D", &detail::save_segment< 2 >,
                 pybind11::arg( "segment" ), pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_segment ) )
+                DOC( detail, save_segment ) )
             .def( "save_segment3D", &detail::save_segment< 3 >,
                 pybind11::arg( "segment" ), pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_segment ) )
+                DOC( detail, save_segment ) )
             .def( "save_triangle2D", &detail::save_triangle< 2 >,
                 pybind11::arg( "triangle" ), pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_triangle ) )
+                DOC( detail, save_triangle ) )
             .def( "save_triangle3D", &detail::save_triangle< 3 >,
                 pybind11::arg( "triangle" ), pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_triangle ) )
+                DOC( detail, save_triangle ) )
             .def( "save_triangle2D", &detail::save_triangles< 2 >,
                 pybind11::arg( "surface" ), pybind11::arg( "indices" ),
                 pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_triangles ) )
+                DOC( detail, save_triangles ) )
             .def( "save_triangle3D", &detail::save_triangles< 3 >,
                 pybind11::arg( "surface" ), pybind11::arg( "indices" ),
                 pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_triangles ) )
+                DOC( detail, save_triangles ) )
             .def( "save_tetrahedron", &detail::save_tetrahedron,
                 pybind11::arg( "tetrahedron" ), pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_tetrahedron ) )
+                DOC( detail, save_tetrahedron ) )
             .def( "save_tetrahedra", &detail::save_tetrahedra,
                 pybind11::arg( "solid" ), pybind11::arg( "indices" ),
                 pybind11::arg( "suffix" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, detail, save_tetrahedra ) );
+                DOC( detail, save_tetrahedra ) );
     }
 } // namespace geode

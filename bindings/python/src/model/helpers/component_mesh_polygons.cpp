@@ -63,48 +63,44 @@ namespace geode
     void define_component_mesh_polygons( pybind11::module& module )
     {
         auto cls_BlockPolyhedronFacet =
-            pybind11::class_< BlockPolyhedronFacet >( module,
-                "BlockPolyhedronFacet", DOC( geode, BlockPolyhedronFacet ) )
+            pybind11::class_< BlockPolyhedronFacet >(
+                module, "BlockPolyhedronFacet", DOC( BlockPolyhedronFacet ) )
                 .def( pybind11::init<>(),
-                    DOC( geode, BlockPolyhedronFacet, BlockPolyhedronFacet__ ) )
+                    DOC( BlockPolyhedronFacet, BlockPolyhedronFacet__ ) )
                 .def( pybind11::init< PolyhedronFacet >(),
                     pybind11::arg( "facet" ),
-                    DOC( geode, BlockPolyhedronFacet,
-                        BlockPolyhedronFacet__facet_in ) )
+                    DOC(
+                        BlockPolyhedronFacet, BlockPolyhedronFacet__facet_in ) )
 
             ;
         def_readwrite_named( cls_BlockPolyhedronFacet, "facet",
-            &BlockPolyhedronFacet::facet,
-            DOC( geode, BlockPolyhedronFacet, facet ) );
+            &BlockPolyhedronFacet::facet, DOC( BlockPolyhedronFacet, facet ) );
         def_readwrite_named( cls_BlockPolyhedronFacet, "vertices",
             &BlockPolyhedronFacet::vertices,
-            DOC( geode, BlockPolyhedronFacet, vertices ) );
+            DOC( BlockPolyhedronFacet, vertices ) );
 
         auto cls_BlockPolyhedraFacetVertices =
             pybind11::class_< BlockPolyhedraFacetVertices >( module,
                 "BlockPolyhedraFacetVertices",
-                DOC( geode, BlockPolyhedraFacetVertices ) )
+                DOC( BlockPolyhedraFacetVertices ) )
                 .def( pybind11::init<>(), "Build an empty result" )
                 .def( "nb_facets", &BlockPolyhedraFacetVertices::nb_facets,
-                    DOC( geode, BlockPolyhedraFacetVertices, nb_facets ) )
+                    DOC( BlockPolyhedraFacetVertices, nb_facets ) )
 
             ;
         def_readwrite_named( cls_BlockPolyhedraFacetVertices,
             "oriented_polyhedron_facet",
             &BlockPolyhedraFacetVertices::oriented_polyhedron_facet,
-            DOC( geode, BlockPolyhedraFacetVertices,
-                oriented_polyhedron_facet ) );
+            DOC( BlockPolyhedraFacetVertices, oriented_polyhedron_facet ) );
         def_readwrite_named( cls_BlockPolyhedraFacetVertices,
             "opposite_polyhedron_facet",
             &BlockPolyhedraFacetVertices::opposite_polyhedron_facet,
-            DOC( geode, BlockPolyhedraFacetVertices,
-                opposite_polyhedron_facet ) );
+            DOC( BlockPolyhedraFacetVertices, opposite_polyhedron_facet ) );
 
         auto cls_SurfacePolygonEdge =
             pybind11::class_< SurfacePolygonEdge >( module,
                 "SurfacePolygonEdge",
-                DOC(
-                    geode, SurfacePolygonEdge ) " (fields facet and vertices)" )
+                DOC( SurfacePolygonEdge ) " (fields facet and vertices)" )
                 .def(
                     "__repr__",
                     []( const SurfacePolygonEdge& object ) {
@@ -116,33 +112,32 @@ namespace geode
                     "Return an unambiguous description of the edge: its type, "
                     "its polygon edge and the indices of its two vertices" )
                 .def( pybind11::init<>(),
-                    DOC( geode, SurfacePolygonEdge, SurfacePolygonEdge__ ) )
+                    DOC( SurfacePolygonEdge, SurfacePolygonEdge__ ) )
                 .def( pybind11::init< PolygonEdge >(), pybind11::arg( "edge" ),
-                    DOC( geode, SurfacePolygonEdge,
-                        SurfacePolygonEdge__edge_in ) )
+                    DOC( SurfacePolygonEdge, SurfacePolygonEdge__edge_in ) )
 
             ;
         def_readwrite_named( cls_SurfacePolygonEdge, "facet",
-            &SurfacePolygonEdge::edge, DOC( geode, SurfacePolygonEdge, edge ) );
+            &SurfacePolygonEdge::edge, DOC( SurfacePolygonEdge, edge ) );
         def_readwrite_named( cls_SurfacePolygonEdge, "vertices",
             &SurfacePolygonEdge::vertices,
-            DOC( geode, SurfacePolygonEdge, vertices ) );
+            DOC( SurfacePolygonEdge, vertices ) );
 
         auto cls_SurfacePolygonsEdgeVertices =
             pybind11::class_< SurfacePolygonsEdgeVertices >( module,
                 "SurfacePolygonsEdgeVertices",
-                DOC( geode, SurfacePolygonsEdgeVertices ) )
+                DOC( SurfacePolygonsEdgeVertices ) )
                 .def( pybind11::init<>(), "Build an empty result" )
                 .def( "nb_edges", &SurfacePolygonsEdgeVertices::nb_edges,
-                    DOC( geode, SurfacePolygonsEdgeVertices, nb_edges ) )
+                    DOC( SurfacePolygonsEdgeVertices, nb_edges ) )
 
             ;
         def_readwrite_named( cls_SurfacePolygonsEdgeVertices, "oriented_edge",
             &SurfacePolygonsEdgeVertices::oriented_edge,
-            DOC( geode, SurfacePolygonsEdgeVertices, oriented_edge ) );
+            DOC( SurfacePolygonsEdgeVertices, oriented_edge ) );
         def_readwrite_named( cls_SurfacePolygonsEdgeVertices, "opposite_edge",
             &SurfacePolygonsEdgeVertices::opposite_edge,
-            DOC( geode, SurfacePolygonsEdgeVertices, opposite_edge ) );
+            DOC( SurfacePolygonsEdgeVertices, opposite_edge ) );
 
         module
             .def( "block_polygon_unique_vertices",
@@ -153,7 +148,7 @@ namespace geode
                     PolyhedronFacetCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "facet" ),
-                DOC( geode,
+                DOC(
                     polygon_unique_vertices__model_block_facet ) "; raise "
                                                                  "IndexError "
                                                                  "if facet is "
@@ -168,7 +163,7 @@ namespace geode
                     PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "polygon_id" ),
-                DOC( geode,
+                DOC(
                     polygon_unique_vertices__model_surface_polygon_id ) "; "
                                                                         "raise "
                                                                         "IndexE"
@@ -191,7 +186,7 @@ namespace geode
                     PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "surface" ), pybind11::arg( "polygon_id" ),
-                DOC( geode,
+                DOC(
                     block_mesh_polyhedra_from_surface_polygon ) "\n\nRaise "
                                                                 "IndexError if "
                                                                 "polygon_id is "
@@ -204,7 +199,7 @@ namespace geode
                     &block_vertices_from_surface_polygon, PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "surface" ), pybind11::arg( "polygon_id" ),
-                DOC( geode,
+                DOC(
                     block_vertices_from_surface_polygon ) "\n\nRaise "
                                                           "IndexError if "
                                                           "polygon_id is not a "
@@ -217,7 +212,7 @@ namespace geode
                     PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "surface" ), pybind11::arg( "polygon_id" ),
-                DOC( geode,
+                DOC(
                     oriented_block_vertices_from_surface_polygon ) "\n\nRaise "
                                                                    "IndexError "
                                                                    "if "
@@ -236,7 +231,7 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                DOC( geode,
+                DOC(
                     surface_vertices_from_line_edge ) "\n\nRaise IndexError if "
                                                       "edge_id is not an edge "
                                                       "of the Line mesh" )
@@ -249,7 +244,7 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                DOC( geode,
+                DOC(
                     oriented_surface_vertices_from_line_edge ) "\n\nRaise "
                                                                "IndexError if "
                                                                "edge_id is not "
@@ -265,7 +260,7 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                DOC( geode,
+                DOC(
                     surface_vertices_from_line_edge ) "\n\nRaise IndexError if "
                                                       "edge_id is not an edge "
                                                       "of the Line mesh" )
@@ -279,7 +274,7 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                DOC( geode,
+                DOC(
                     oriented_surface_vertices_from_line_edge ) "\n\nRaise "
                                                                "IndexError if "
                                                                "edge_id is not "

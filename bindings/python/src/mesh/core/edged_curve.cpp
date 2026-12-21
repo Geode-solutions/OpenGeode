@@ -37,52 +37,50 @@
     pybind11::class_< EdgedCurve##dimension##D, Graph,                         \
         CoordinateReferenceSystemManagers##dimension##D,                       \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, EdgedCurve ) )            \
+        module, name##dimension.c_str(), DOC( EdgedCurve ) )                   \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< EdgedCurve##dimension##D > ( * )() >(         \
                 &EdgedCurve##dimension##D::create ),                           \
-            DOC( geode, EdgedCurve, create ) )                                 \
+            DOC( EdgedCurve, create ) )                                        \
         .def( "point",                                                         \
             geode::checked_as< EdgedCurve##dimension##D >( "point",            \
                 &CoordinateReferenceSystemManagers< dimension >::point,        \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, CoordinateReferenceSystemManagers, point ),            \
+            DOC( CoordinateReferenceSystemManagers, point ),                   \
             pybind11::arg( "vertex_id" ) )                                     \
         .def( "clone", &EdgedCurve##dimension##D::clone,                       \
-            DOC( geode, EdgedCurve, clone ) )                                  \
+            DOC( EdgedCurve, clone ) )                                         \
         .def( "edge_length",                                                   \
             geode::checked( "edge_length",                                     \
                 &EdgedCurve##dimension##D::edge_length, geode::EdgeCheck{} ),  \
-            DOC( geode, EdgedCurve, edge_length ),                             \
-            pybind11::arg( "edge_id" ) )                                       \
+            DOC( EdgedCurve, edge_length ), pybind11::arg( "edge_id" ) )       \
         .def( "edge_barycenter",                                               \
             geode::checked( "edge_barycenter",                                 \
                 &EdgedCurve##dimension##D::edge_barycenter,                    \
                 geode::EdgeCheck{} ),                                          \
-            DOC( geode, EdgedCurve, edge_barycenter ),                         \
-            pybind11::arg( "edge_id" ) )                                       \
+            DOC( EdgedCurve, edge_barycenter ), pybind11::arg( "edge_id" ) )   \
         .def( "bounding_box", &EdgedCurve##dimension##D::bounding_box,         \
-            DOC( geode, EdgedCurve, bounding_box ) )                           \
+            DOC( EdgedCurve, bounding_box ) )                                  \
         .def( "segment",                                                       \
             geode::checked_snapshot( "segment",                                \
                 &EdgedCurve##dimension##D::segment, geode::EdgeCheck{} ),      \
             pybind11::arg( "edge_id" ),                                        \
-            DOC( geode, EdgedCurve,                                            \
+            DOC( EdgedCurve,                                                   \
                 segment ) ", built from copies of the edge points: later "     \
                           "changes of the mesh do not modify it" )             \
         .def( "vertices_around_vertex",                                        \
             geode::checked( "vertices_around_vertex",                          \
                 &EdgedCurve##dimension##D::vertices_around_vertex,             \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, Graph, vertices_around_vertex ),                       \
+            DOC( Graph, vertices_around_vertex ),                              \
             pybind11::arg( "vertex_id" ) )                                     \
         .def( "texture_manager",                                               \
             geode::texture_manager_with_elements(                              \
                 &EdgedCurve##dimension##D::texture_manager, "nb_edges" ),      \
             pybind11::keep_alive< 0, 1 >(),                                    \
-            DOC( geode, EdgedCurve,                                            \
-                texture_manager ) ", which keeps the mesh alive" )
+            DOC(                                                               \
+                EdgedCurve, texture_manager ) ", which keeps the mesh alive" )
 
 namespace geode
 {

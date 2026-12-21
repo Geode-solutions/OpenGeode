@@ -38,7 +38,7 @@
     module.def( save##dimension.c_str(), &save_hybrid_solid< dimension >,      \
         pybind11::arg( "hybrid_solid" ), pybind11::arg( "filename" ),          \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_hybrid_solid ) );                                     \
+        DOC( save_hybrid_solid ) );                                            \
     const auto load##dimension =                                               \
         "load_hybrid_solid" + std::to_string( dimension ) + "D";               \
     module.def( load##dimension.c_str(),                                       \
@@ -47,38 +47,37 @@
                 std::string_view ) >( &load_hybrid_solid< dimension > ),       \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode,                                                            \
-            load_hybrid_solid__filename ) "\n\nopengeode.load("                \
-                                          "HybridSolid" #dimension             \
-                                          "D, filename) loads the only "       \
-                                          "object of the file directly" );     \
+        DOC( load_hybrid_solid__filename ) "\n\nopengeode.load("               \
+                                           "HybridSolid" #dimension            \
+                                           "D, filename) loads the only "      \
+                                           "object of the file directly" );    \
     const auto priority##dimension =                                           \
         "hybrid_solid_object_priority" + std::to_string( dimension ) + "D";    \
     module.def( priority##dimension.c_str(),                                   \
         &hybrid_solid_object_priority< dimension >,                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, hybrid_solid_object_priority ) );                          \
+        DOC( hybrid_solid_object_priority ) );                                 \
     const auto loadable##dimension =                                           \
         "is_hybrid_solid_loadable" + std::to_string( dimension ) + "D";        \
     module.def( loadable##dimension.c_str(),                                   \
         &is_hybrid_solid_loadable< dimension >, pybind11::arg( "filename" ),   \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_hybrid_solid_loadable ) );                              \
+        DOC( is_hybrid_solid_loadable ) );                                     \
     const auto check##dimension =                                              \
         "hybrid_solid_additional_files" + std::to_string( dimension ) + "D";   \
     module.def( check##dimension.c_str(),                                      \
         &hybrid_solid_additional_files< dimension >,                           \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, hybrid_solid_additional_files ) );                         \
+        DOC( hybrid_solid_additional_files ) );                                \
     const auto saveable##dimension =                                           \
         "is_hybrid_solid_saveable" + std::to_string( dimension ) + "D";        \
     module.def( saveable##dimension.c_str(),                                   \
         &is_hybrid_solid_saveable< dimension >,                                \
         pybind11::arg( "hybrid_solid" ), pybind11::arg( "filename" ),          \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_hybrid_solid_saveable ) );                              \
+        DOC( is_hybrid_solid_saveable ) );                                     \
     PYTHON_FACTORY_CLASS( HybridSolidInputFactory##dimension##D );             \
     PYTHON_FACTORY_CLASS( HybridSolidOutputFactory##dimension##D )
 

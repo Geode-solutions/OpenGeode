@@ -37,19 +37,19 @@
         "RegularGridBuilder" + std::to_string( dimension ) + "D";              \
     pybind11::class_< RegularGridBuilder##dimension##D,                        \
         Base##Builder##dimension##D >(                                         \
-        module, name##dimension.c_str(), DOC( geode, RegularGridBuilder ) )    \
+        module, name##dimension.c_str(), DOC( RegularGridBuilder ) )           \
         .def_static( "create",                                                 \
             geode::builder_creator(                                            \
                 &RegularGridBuilder##dimension##D::create ),                   \
             pybind11::arg( "grid" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, RegularGridBuilder,                                    \
+            DOC( RegularGridBuilder,                                           \
                 create ) "\n\nThe builder keeps the grid alive" )              \
         .def( "initialize_grid",                                               \
             static_cast< void ( RegularGridBuilder##dimension##D::* )(         \
                 const Point##dimension##D&, std::array< index_t, dimension >,  \
                 std::array< double, dimension > ) >(                           \
                 &RegularGridBuilder##dimension##D::initialize_grid ),          \
-            DOC( geode, RegularGridBuilder,                                    \
+            DOC( RegularGridBuilder,                                           \
                 initialize_grid__origin_cells_number_cells_length ),           \
             pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),        \
             pybind11::arg( "cells_length" ) )                                  \
@@ -58,7 +58,7 @@
                 const Point##dimension##D&, std::array< index_t, dimension >,  \
                 double ) >(                                                    \
                 &RegularGridBuilder##dimension##D::initialize_grid ),          \
-            DOC( geode, RegularGridBuilder,                                    \
+            DOC( RegularGridBuilder,                                           \
                 initialize_grid__origin_cells_number_cells_length ),           \
             pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),        \
             pybind11::arg( "cells_length" ) )                                  \
@@ -67,13 +67,13 @@
                 Point##dimension##D, std::array< index_t, dimension >,         \
                 std::array< Vector##dimension##D, dimension > ) >(             \
                 &RegularGridBuilder##dimension##D::initialize_grid ),          \
-            DOC( geode, RegularGridBuilder,                                    \
+            DOC( RegularGridBuilder,                                           \
                 initialize_grid__origin_cells_number_cell_directions ),        \
             pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),        \
             pybind11::arg( "cell_directions" ) )                               \
         .def( "update_origin",                                                 \
             &RegularGridBuilder##dimension##D::update_origin,                  \
-            DOC( geode, RegularGridBuilder, update_origin ),                   \
+            DOC( RegularGridBuilder, update_origin ),                          \
             pybind11::arg( "origin" ) )
 
 namespace geode

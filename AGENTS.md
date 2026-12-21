@@ -23,8 +23,8 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   `python_call_repr`, ...). `src/mesh/index_check.hpp` has the index checks of
   meshes; `src/numpy_access.hpp` and `src/mesh/numpy_access.cpp` the numpy bulk
   access.
-- Installed helpers: `common.hpp`, `numpy_access.hpp`, `doc.hpp` (`DOC( geode,
-  SurfaceMesh, nb_polygon_vertices )`: the docstring generated from the header
+- Installed helpers: `common.hpp`, `numpy_access.hpp`, `doc.hpp`
+  (`DOC( SurfaceMesh, nb_polygon_vertices )`: the docstring generated from the header
   comment, defined by the `docstrings.hpp` each module includes), `basic/factory.hpp`
   (`PYTHON_FACTORY_CLASS`), `basic/mapping.hpp` (`define_bijective_mapping`,
   `define_generic_mapping`: the whole API of a mapping, sizes and dicts
@@ -70,13 +70,14 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   rejects `arg0`), and a docstring. Name arguments after the C++ ones
   (`triangle_id`, `vertex_id`, `filename`, ...).
 - Docstrings come from the header comment (`/*! ... */`) of the bound C++
-  entity: pass `DOC( geode, Class, member )` (`doc.hpp`), never a copy of the
-  text. The tokens are the scopes then the member; class templates go by their
-  template name, so `DOC( geode, SurfaceMesh, ... )` works inside
-  `PYTHON_SURFACE_MESH( dimension )`; the class itself is `DOC( geode, Class )`,
-  a free function `DOC( geode, function )`. Overloads whose comments differ
-  take `member__<parameter names joined by _>`
-  (`DOC( geode, SolidMesh, polyhedra_around_vertex__vertex_id )`, `member__`
+  entity: pass `DOC( Class, member )` (`doc.hpp`), never a copy of the text.
+  The tokens are the scopes without the leading `geode` (`DOC( detail, foo )`
+  is `geode::detail::foo`), then the member; class templates go by their
+  template name, so `DOC( SurfaceMesh, ... )` works inside
+  `PYTHON_SURFACE_MESH( dimension )`; the class itself is `DOC( Class )`, a
+  free function `DOC( function )`. Overloads whose comments differ take
+  `member__<parameter names joined by _>`
+  (`DOC( SolidMesh, polyhedra_around_vertex__vertex_id )`, `member__`
   without parameter). A bound member without header comment does not compile
   (undeclared `GEODE_DOC_...`): write the comment in the header. Commenting
   an overload with a text different from the other overloads replaces the
@@ -94,7 +95,7 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   the `OpenGeodeException::TYPE` of the throw): the type is required on a new
   `@exception` line, and added to an existing one when it is known.
 - Python-only remarks are a literal after `DOC`, concatenated at compile time:
-  `DOC( geode, EdgedCurve, segment ) ", built from copies of the edge points:
+  `DOC( EdgedCurve, segment ) ", built from copies of the edge points:
   ..."`. Python-only API (lambdas with no C++ member, dunders, the generated
   constructors, pure-Python helpers) keeps a plain literal.
 - After editing a header comment, regenerate

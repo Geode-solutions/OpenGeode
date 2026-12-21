@@ -32,12 +32,11 @@ namespace geode
     void define_relationships( pybind11::module& module )
     {
         pybind11::class_< Relationships, pybind11::smart_holder >(
-            module, "Relationships", DOC( geode, Relationships ) )
-            .def(
-                pybind11::init<>(), DOC( geode, Relationships, Relationships ) )
+            module, "Relationships", DOC( Relationships ) )
+            .def( pybind11::init<>(), DOC( Relationships, Relationships ) )
             .def( "nb_boundaries", &Relationships::nb_boundaries,
                 pybind11::arg( "component_id" ),
-                DOC( geode, Relationships, nb_boundaries ) )
+                DOC( Relationships, nb_boundaries ) )
             .def(
                 "boundaries",
                 []( const Relationships& relationships,
@@ -57,7 +56,7 @@ namespace geode
                 "relationship" )
             .def( "nb_incidences", &Relationships::nb_incidences,
                 pybind11::arg( "component_id" ),
-                DOC( geode, Relationships, nb_incidences ) )
+                DOC( Relationships, nb_incidences ) )
             .def(
                 "incidences",
                 []( const Relationships& relationships,
@@ -77,7 +76,7 @@ namespace geode
                 "relationship" )
             .def( "nb_internals", &Relationships::nb_internals,
                 pybind11::arg( "component_id" ),
-                DOC( geode, Relationships, nb_internals ) )
+                DOC( Relationships, nb_internals ) )
             .def(
                 "internals",
                 []( const Relationships& relationships,
@@ -97,7 +96,7 @@ namespace geode
                 "empty if the uuid has no relationship" )
             .def( "nb_embeddings", &Relationships::nb_embeddings,
                 pybind11::arg( "component_id" ),
-                DOC( geode, Relationships, nb_embeddings ) )
+                DOC( Relationships, nb_embeddings ) )
             .def(
                 "embeddings",
                 []( const Relationships& relationships,
@@ -117,7 +116,7 @@ namespace geode
                 "them; empty if the uuid has no relationship" )
             .def( "nb_items", &Relationships::nb_items,
                 pybind11::arg( "component_id" ),
-                DOC( geode, Relationships, nb_items ) )
+                DOC( Relationships, nb_items ) )
             .def(
                 "items",
                 []( const Relationships& relationships,
@@ -136,8 +135,7 @@ namespace geode
                 "component (ModelBoundary or xxxCollection); empty if the uuid "
                 "has no relationship" )
             .def( "nb_collections", &Relationships::nb_collections,
-                pybind11::arg( "id" ),
-                DOC( geode, Relationships, nb_collections ) )
+                pybind11::arg( "id" ), DOC( Relationships, nb_collections ) )
             .def(
                 "collections",
                 []( const Relationships& relationships, const uuid& id ) {
@@ -155,12 +153,11 @@ namespace geode
                 "has no relationship" )
             .def( "is_boundary", &Relationships::is_boundary,
                 pybind11::arg( "boundary" ), pybind11::arg( "incidence" ),
-                DOC( geode, Relationships, is_boundary ) )
+                DOC( Relationships, is_boundary ) )
             .def( "is_internal", &Relationships::is_internal,
                 pybind11::arg( "internal" ), pybind11::arg( "embedding" ),
-                DOC( geode, Relationships, is_internal ) )
+                DOC( Relationships, is_internal ) )
             .def( "is_item", &Relationships::is_item, pybind11::arg( "item" ),
-                pybind11::arg( "collection" ),
-                DOC( geode, Relationships, is_item ) );
+                pybind11::arg( "collection" ), DOC( Relationships, is_item ) );
     }
 } // namespace geode

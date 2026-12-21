@@ -99,6 +99,6 @@ namespace geode
             "a linear chain or if an abscissa is outside [0, chain length]" );
         module.def( "wire_trajectory_point", &wire_trajectory_point,
             pybind11::arg( "wire" ), pybind11::arg( "abscissa" ),
-            DOC( geode, wire_trajectory_point ) );
+            DOC( wire_trajectory_point ) );
     }
 } // namespace geode

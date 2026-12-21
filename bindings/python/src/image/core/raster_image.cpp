@@ -33,7 +33,7 @@
         "RasterImage" + std::to_string( dimension ) + "D";                     \
     pybind11::class_< RasterImage##dimension##D, CellArray##dimension##D,      \
         Identifier, pybind11::smart_holder >(                                  \
-        module, name##dimension.c_str(), DOC( geode, RasterImage ) )           \
+        module, name##dimension.c_str(), DOC( RasterImage ) )                  \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const RasterImage##dimension##D& object ) {                    \
@@ -43,11 +43,10 @@
             "Return an unambiguous description of the image: its type, its "   \
             "id, its name if it has one and its number of cells" )             \
         .def( pybind11::init< std::array< index_t, dimension > >(),            \
-            pybind11::arg( "cells_number" ),                                   \
-            DOC( geode, RasterImage, RasterImage ) )                           \
+            pybind11::arg( "cells_number" ), DOC( RasterImage, RasterImage ) ) \
         .def( "native_extension",                                              \
             &RasterImage##dimension##D::native_extension,                      \
-            DOC( geode, RasterImage, native_extension ) )                      \
+            DOC( RasterImage, native_extension ) )                             \
         .def(                                                                  \
             "color",                                                           \
             []( const RasterImage##dimension##D& raster, index_t index ) {     \
@@ -68,7 +67,7 @@
             "Set the color of the cell with the given cell index. Raise "      \
             "IndexError if the index is not in [0, nb_cells)" )                \
         .def( "clone", &RasterImage##dimension##D::clone,                      \
-            DOC( geode, RasterImage, clone ) )
+            DOC( RasterImage, clone ) )
 
 namespace geode
 {

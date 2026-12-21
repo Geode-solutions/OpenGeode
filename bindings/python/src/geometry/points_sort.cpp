@@ -33,12 +33,12 @@
         "lexicographic_mapping" + std::to_string( dimension ) + "D";           \
     module.def( lexicographic_mapping##dimension.c_str(),                      \
         &lexicographic_mapping< dimension >, pybind11::arg( "points" ),        \
-        DOC( geode, lexicographic_mapping ) );                                 \
+        DOC( lexicographic_mapping ) );                                        \
     const auto morton_mapping##dimension =                                     \
         "morton_mapping" + std::to_string( dimension ) + "D";                  \
     module.def( morton_mapping##dimension.c_str(),                             \
         &morton_mapping< dimension >, pybind11::arg( "points" ),               \
-        DOC( geode, morton_mapping ) )
+        DOC( morton_mapping ) )
 
 namespace geode
 {

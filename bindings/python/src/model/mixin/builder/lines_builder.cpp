@@ -37,7 +37,7 @@
     const auto name##dimension =                                               \
         "LinesBuilder" + std::to_string( dimension ) + "D";                    \
     pybind11::class_< LinesBuilder##dimension##D >(                            \
-        module, name##dimension.c_str(), DOC( geode, LinesBuilder ) )          \
+        module, name##dimension.c_str(), DOC( LinesBuilder ) )                 \
         .def(                                                                  \
             "line_mesh_builder",                                               \
             []( LinesBuilder##dimension##D& builder,                           \
@@ -51,7 +51,7 @@
             "keeps the model builder alive" )                                  \
         .def( "set_line_name", &LinesBuilder##dimension##D::set_line_name,     \
             pybind11::arg( "line" ), pybind11::arg( "name" ),                  \
-            DOC( geode, LinesBuilder, set_line_name ) )
+            DOC( LinesBuilder, set_line_name ) )
 
 namespace geode
 {

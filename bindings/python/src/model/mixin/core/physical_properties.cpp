@@ -32,8 +32,7 @@ namespace geode
     void define_physical_properties( pybind11::module& module )
     {
         pybind11::native_enum< PHYSICAL_PROPERTY_NAME >( module,
-            "PhysicalPropertyName", "enum.Enum",
-            DOC( geode, PHYSICAL_PROPERTY_NAME ) )
+            "PhysicalPropertyName", "enum.Enum", DOC( PHYSICAL_PROPERTY_NAME ) )
             .value( "porosity", PHYSICAL_PROPERTY_NAME::porosity )
             .value( "permeability", PHYSICAL_PROPERTY_NAME::permeability )
             .value(
@@ -66,30 +65,30 @@ namespace geode
             .finalize();
 
         auto cls_Info = pybind11::class_< PhysicalProperties::Info >(
-            module, "Info", DOC( geode, PhysicalProperties, Info ) )
+            module, "Info", DOC( PhysicalProperties, Info ) )
                             .def( pybind11::init< ComponentType, uuid >(),
                                 pybind11::arg( "component_type" ),
                                 pybind11::arg( "attribute_id" ),
-                                DOC( geode, PhysicalProperties, Info, Info ) )
+                                DOC( PhysicalProperties, Info, Info ) )
 
             ;
         def_readwrite_named( cls_Info, "component_type",
             &PhysicalProperties::Info::component_type,
-            DOC( geode, PhysicalProperties, Info, component_type ) );
+            DOC( PhysicalProperties, Info, component_type ) );
         def_readwrite_named( cls_Info, "attribute_id",
             &PhysicalProperties::Info::attribute_id,
-            DOC( geode, PhysicalProperties, Info, attribute_id ) );
+            DOC( PhysicalProperties, Info, attribute_id ) );
 
         pybind11::class_< PhysicalProperties, pybind11::smart_holder >(
-            module, "PhysicalProperties", DOC( geode, PhysicalProperties ) )
+            module, "PhysicalProperties", DOC( PhysicalProperties ) )
             .def( "has_physical_property",
                 &PhysicalProperties::has_physical_property,
                 pybind11::arg( "name" ),
-                DOC( geode, PhysicalProperties, has_physical_property ) )
+                DOC( PhysicalProperties, has_physical_property ) )
             .def( "physical_property_info",
                 &PhysicalProperties::physical_property_info,
                 pybind11::arg( "name" ),
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, PhysicalProperties, physical_property_info ) );
+                DOC( PhysicalProperties, physical_property_info ) );
     }
 } // namespace geode

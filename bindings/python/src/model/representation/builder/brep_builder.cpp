@@ -50,72 +50,68 @@ namespace geode
             LineCollectionsBuilder3D, SurfaceCollectionsBuilder3D,
             BlockCollectionsBuilder3D, PhysicalPropertiesBuilder,
             IdentifierBuilder >( module, "BRepBuilder",
-            pybind11::dynamic_attr(), DOC( geode, BRepBuilder ) )
+            pybind11::dynamic_attr(), DOC( BRepBuilder ) )
             .def( pybind11::init< BRep& >(), pybind11::arg( "brep" ),
                 pybind11::keep_alive< 1, 2 >(), remember_model(),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     BRepBuilder ) ", which is kept alive by the builder" )
             .def( "copy", &BRepBuilder::copy, pybind11::arg( "brep" ),
-                DOC( geode, BRepBuilder, copy ) )
+                DOC( BRepBuilder, copy ) )
             .def( "add_corner",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_corner ),
-                DOC( geode, BRepBuilder, add_corner__ ) )
+                DOC( BRepBuilder, add_corner__ ) )
             .def( "add_line",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_line ),
-                DOC( geode, BRepBuilder, add_line__ ) )
+                DOC( BRepBuilder, add_line__ ) )
             .def( "add_surface",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_surface ),
-                DOC( geode, BRepBuilder, add_surface__ ) )
+                DOC( BRepBuilder, add_surface__ ) )
             .def( "add_block",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_block ),
-                DOC( geode, BRepBuilder, add_block__ ) )
+                DOC( BRepBuilder, add_block__ ) )
             .def( "add_corner",
                 static_cast< const uuid& (BRepBuilder::*) ( const MeshImpl& ) >(
                     &BRepBuilder::add_corner ),
-                pybind11::arg( "impl" ),
-                DOC( geode, BRepBuilder, add_corner__impl ) )
+                pybind11::arg( "impl" ), DOC( BRepBuilder, add_corner__impl ) )
             .def( "add_line",
                 static_cast< const uuid& (BRepBuilder::*) ( const MeshImpl& ) >(
                     &BRepBuilder::add_line ),
-                pybind11::arg( "impl" ),
-                DOC( geode, BRepBuilder, add_line__impl ) )
+                pybind11::arg( "impl" ), DOC( BRepBuilder, add_line__impl ) )
             .def( "add_surface",
                 static_cast< const uuid& (BRepBuilder::*) ( const MeshImpl& ) >(
                     &BRepBuilder::add_surface ),
-                pybind11::arg( "impl" ),
-                DOC( geode, BRepBuilder, add_surface__impl ) )
+                pybind11::arg( "impl" ), DOC( BRepBuilder, add_surface__impl ) )
             .def( "add_block",
                 static_cast< const uuid& (BRepBuilder::*) ( const MeshImpl& ) >(
                     &BRepBuilder::add_block ),
-                pybind11::arg( "impl" ),
-                DOC( geode, BRepBuilder, add_block__impl ) )
+                pybind11::arg( "impl" ), DOC( BRepBuilder, add_block__impl ) )
             .def( "add_model_boundary",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_model_boundary ),
-                DOC( geode, BRepBuilder, add_model_boundary ) )
+                DOC( BRepBuilder, add_model_boundary ) )
             .def( "add_corner_collection",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_corner_collection ),
-                DOC( geode, BRepBuilder, add_corner_collection ) )
+                DOC( BRepBuilder, add_corner_collection ) )
             .def( "add_line_collection",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_line_collection ),
-                DOC( geode, BRepBuilder, add_line_collection ) )
+                DOC( BRepBuilder, add_line_collection ) )
             .def( "add_surface_collection",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_surface_collection ),
-                DOC( geode, BRepBuilder, add_surface_collection ) )
+                DOC( BRepBuilder, add_surface_collection ) )
             .def( "add_block_collection",
                 static_cast< const uuid& (BRepBuilder::*) () >(
                     &BRepBuilder::add_block_collection ),
-                DOC( geode, BRepBuilder, add_block_collection ) )
+                DOC( BRepBuilder, add_block_collection ) )
             .def( "remove_corner", &BRepBuilder::remove_corner,
                 pybind11::arg( "corner" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_corner ) ". The object passed, and every other "
                                     "Python object of this Corner or of its "
                                     "mesh (from corner(), corners(), "
@@ -124,7 +120,7 @@ namespace geode
                                     "uuid instead (has_corner)" )
             .def( "remove_line", &BRepBuilder::remove_line,
                 pybind11::arg( "line" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_line ) ". The object passed, and every other Python "
                                   "object of this Line or of its mesh (from "
                                   "line(), lines(), mesh()...), refer to freed "
@@ -132,7 +128,7 @@ namespace geode
                                   "keep its uuid instead (has_line)" )
             .def( "remove_surface", &BRepBuilder::remove_surface,
                 pybind11::arg( "surface" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_surface ) ". The object passed, and every other "
                                      "Python object of this Surface or of its "
                                      "mesh (from surface(), surfaces(), "
@@ -141,7 +137,7 @@ namespace geode
                                      "its uuid instead (has_surface)" )
             .def( "remove_block", &BRepBuilder::remove_block,
                 pybind11::arg( "block" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_block ) ". The object passed, and every other "
                                    "Python object of this Block or of its mesh "
                                    "(from block(), blocks(), mesh()...), refer "
@@ -204,7 +200,7 @@ namespace geode
                 "memory afterwards and must not be used" )
             .def( "remove_model_boundary", &BRepBuilder::remove_model_boundary,
                 pybind11::arg( "boundary" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_model_boundary ) ". The object passed, and every "
                                             "other Python object of this "
                                             "ModelBoundary (from "
@@ -216,7 +212,7 @@ namespace geode
             .def( "remove_corner_collection",
                 &BRepBuilder::remove_corner_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_corner_collection ) ". The object passed, and every "
                                                "other Python object of this "
                                                "CornerCollection (from "
@@ -229,7 +225,7 @@ namespace geode
             .def( "remove_line_collection",
                 &BRepBuilder::remove_line_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_line_collection ) ". The object passed, and every "
                                              "other Python object of this "
                                              "LineCollection (from "
@@ -241,7 +237,7 @@ namespace geode
             .def( "remove_surface_collection",
                 &BRepBuilder::remove_surface_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_surface_collection ) ". The object passed, and "
                                                 "every other Python object of "
                                                 "this SurfaceCollection (from "
@@ -254,7 +250,7 @@ namespace geode
             .def( "remove_block_collection",
                 &BRepBuilder::remove_block_collection,
                 pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder,
+                DOC( BRepBuilder,
                     remove_block_collection ) ". The object passed, and every "
                                               "other Python object of this "
                                               "BlockCollection (from "
@@ -266,68 +262,59 @@ namespace geode
             .def( "add_corner_line_boundary_relationship",
                 &BRepBuilder::add_corner_line_boundary_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, BRepBuilder,
-                    add_corner_line_boundary_relationship ) )
+                DOC( BRepBuilder, add_corner_line_boundary_relationship ) )
             .def( "add_line_surface_boundary_relationship",
                 &BRepBuilder::add_line_surface_boundary_relationship,
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                DOC( geode, BRepBuilder,
-                    add_line_surface_boundary_relationship ) )
+                DOC( BRepBuilder, add_line_surface_boundary_relationship ) )
             .def( "add_surface_block_boundary_relationship",
                 &BRepBuilder::add_surface_block_boundary_relationship,
                 pybind11::arg( "surface" ), pybind11::arg( "block" ),
-                DOC( geode, BRepBuilder,
-                    add_surface_block_boundary_relationship ) )
+                DOC( BRepBuilder, add_surface_block_boundary_relationship ) )
             .def( "add_corner_line_internal_relationship",
                 &BRepBuilder::add_corner_line_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                DOC( geode, BRepBuilder,
-                    add_corner_line_internal_relationship ) )
+                DOC( BRepBuilder, add_corner_line_internal_relationship ) )
             .def( "add_corner_surface_internal_relationship",
                 &BRepBuilder::add_corner_surface_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "surface" ),
-                DOC( geode, BRepBuilder,
-                    add_corner_surface_internal_relationship ) )
+                DOC( BRepBuilder, add_corner_surface_internal_relationship ) )
             .def( "add_line_surface_internal_relationship",
                 &BRepBuilder::add_line_surface_internal_relationship,
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                DOC( geode, BRepBuilder,
-                    add_line_surface_internal_relationship ) )
+                DOC( BRepBuilder, add_line_surface_internal_relationship ) )
             .def( "add_corner_block_internal_relationship",
                 &BRepBuilder::add_corner_block_internal_relationship,
                 pybind11::arg( "corner" ), pybind11::arg( "block" ),
-                DOC( geode, BRepBuilder,
-                    add_corner_block_internal_relationship ) )
+                DOC( BRepBuilder, add_corner_block_internal_relationship ) )
             .def( "add_line_block_internal_relationship",
                 &BRepBuilder::add_line_block_internal_relationship,
                 pybind11::arg( "line" ), pybind11::arg( "block" ),
-                DOC(
-                    geode, BRepBuilder, add_line_block_internal_relationship ) )
+                DOC( BRepBuilder, add_line_block_internal_relationship ) )
             .def( "add_surface_block_internal_relationship",
                 &BRepBuilder::add_surface_block_internal_relationship,
                 pybind11::arg( "surface" ), pybind11::arg( "block" ),
-                DOC( geode, BRepBuilder,
-                    add_surface_block_internal_relationship ) )
+                DOC( BRepBuilder, add_surface_block_internal_relationship ) )
             .def( "add_surface_in_model_boundary",
                 &BRepBuilder::add_surface_in_model_boundary,
                 pybind11::arg( "surface" ), pybind11::arg( "boundary" ),
-                DOC( geode, BRepBuilder, add_surface_in_model_boundary ) )
+                DOC( BRepBuilder, add_surface_in_model_boundary ) )
             .def( "add_corner_in_corner_collection",
                 &BRepBuilder::add_corner_in_corner_collection,
                 pybind11::arg( "corner" ), pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder, add_corner_in_corner_collection ) )
+                DOC( BRepBuilder, add_corner_in_corner_collection ) )
             .def( "add_line_in_line_collection",
                 &BRepBuilder::add_line_in_line_collection,
                 pybind11::arg( "line" ), pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder, add_line_in_line_collection ) )
+                DOC( BRepBuilder, add_line_in_line_collection ) )
             .def( "add_surface_in_surface_collection",
                 &BRepBuilder::add_surface_in_surface_collection,
                 pybind11::arg( "surface" ), pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder, add_surface_in_surface_collection ) )
+                DOC( BRepBuilder, add_surface_in_surface_collection ) )
             .def( "add_block_in_block_collection",
                 &BRepBuilder::add_block_in_block_collection,
                 pybind11::arg( "block" ), pybind11::arg( "collection" ),
-                DOC( geode, BRepBuilder, add_block_in_block_collection ) )
+                DOC( BRepBuilder, add_block_in_block_collection ) )
             .def(
                 "set_point",
                 []( const TypedObject< BRepBuilder >& self,

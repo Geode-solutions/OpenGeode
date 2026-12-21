@@ -34,7 +34,7 @@ namespace geode
     void define_vertex_set( pybind11::module& module )
     {
         pybind11::class_< VertexSet, Identifier, pybind11::smart_holder >(
-            module, "VertexSet", DOC( geode, VertexSet ) )
+            module, "VertexSet", DOC( VertexSet ) )
             .def(
                 "__repr__",
                 []( const VertexSet& mesh ) {
@@ -47,19 +47,19 @@ namespace geode
             .def_static( "create",
                 static_cast< std::unique_ptr< VertexSet > ( * )() >(
                     &VertexSet::create ),
-                DOC( geode, VertexSet, create__ ) )
-            .def( "clone", &VertexSet::clone, DOC( geode, VertexSet, clone ) )
+                DOC( VertexSet, create__ ) )
+            .def( "clone", &VertexSet::clone, DOC( VertexSet, clone ) )
             .def( "native_extension", &VertexSet::native_extension,
-                DOC( geode, VertexSet, native_extension ) )
+                DOC( VertexSet, native_extension ) )
             .def( "impl_name", &VertexSet::impl_name,
-                DOC( geode, VertexSet, impl_name ) )
+                DOC( VertexSet, impl_name ) )
             .def( "type_name", &VertexSet::type_name,
-                DOC( geode, VertexSet, type_name ) )
+                DOC( VertexSet, type_name ) )
             .def( "nb_vertices", &VertexSet::nb_vertices,
-                DOC( geode, VertexSet, nb_vertices ) )
+                DOC( VertexSet, nb_vertices ) )
             .def( "vertex_attribute_manager",
                 &VertexSet::vertex_attribute_manager,
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, VertexSet, vertex_attribute_manager ) );
+                DOC( VertexSet, vertex_attribute_manager ) );
     }
 } // namespace geode

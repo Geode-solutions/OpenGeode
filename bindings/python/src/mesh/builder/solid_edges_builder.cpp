@@ -31,10 +31,10 @@
     const auto name##dimension =                                               \
         "SolidEdgesBuilder" + std::to_string( dimension ) + "D";               \
     pybind11::class_< SolidEdgesBuilder##dimension##D >(                       \
-        module, name##dimension.c_str(), DOC( geode, SolidEdgesBuilder ) )     \
+        module, name##dimension.c_str(), DOC( SolidEdgesBuilder ) )            \
         .def( "delete_isolated_edges",                                         \
             &SolidEdgesBuilder##dimension##D::delete_isolated_edges,           \
-            DOC( geode, SolidEdgesBuilder, delete_isolated_edges ) )
+            DOC( SolidEdgesBuilder, delete_isolated_edges ) )
 namespace geode
 {
     void define_solid_edges_builder( pybind11::module& module )

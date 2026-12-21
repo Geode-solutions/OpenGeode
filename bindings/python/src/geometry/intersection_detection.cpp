@@ -38,30 +38,30 @@ namespace geode
         module.def( "segment_segment_intersection_detection2D",
             &segment_segment_intersection_detection< 2 >,
             pybind11::arg( "segment0" ), pybind11::arg( "segment1" ),
-            DOC( geode, segment_segment_intersection_detection ) );
+            DOC( segment_segment_intersection_detection ) );
         module.def( "segment_segment_intersection_detection3D",
             &segment_segment_intersection_detection< 3 >,
             pybind11::arg( "segment0" ), pybind11::arg( "segment1" ),
-            DOC( geode, segment_segment_intersection_detection ) );
+            DOC( segment_segment_intersection_detection ) );
         module.def( "colinear_segment_segment_intersection_detection2D",
             &colinear_segment_segment_intersection_detection,
             pybind11::arg( "segment0" ), pybind11::arg( "segment1" ),
-            DOC( geode, colinear_segment_segment_intersection_detection ) );
+            DOC( colinear_segment_segment_intersection_detection ) );
         module.def( "segment_line_intersection_detection2D",
             &segment_line_intersection_detection, pybind11::arg( "segment" ),
             pybind11::arg( "line" ),
-            DOC( geode, segment_line_intersection_detection ) );
+            DOC( segment_line_intersection_detection ) );
         module.def( "line_triangle_intersection_detection3D",
             &line_triangle_intersection_detection, pybind11::arg( "line" ),
             pybind11::arg( "triangle" ),
-            DOC( geode, line_triangle_intersection_detection ) );
+            DOC( line_triangle_intersection_detection ) );
         module.def( "segment_triangle_intersection_detection3D",
             &segment_triangle_intersection_detection,
             pybind11::arg( "segment" ), pybind11::arg( "triangle" ),
-            DOC( geode, segment_triangle_intersection_detection ) );
+            DOC( segment_triangle_intersection_detection ) );
         module.def( "segment_plane_intersection_detection3D",
             &segment_plane_intersection_detection, pybind11::arg( "segment" ),
             pybind11::arg( "plane" ),
-            DOC( geode, segment_plane_intersection_detection ) );
+            DOC( segment_plane_intersection_detection ) );
     }
 } // namespace geode

@@ -33,19 +33,19 @@
         "BlockCollections" + std::to_string( dimension ) + "D";                \
     pybind11::class_< BlockCollections##dimension##D,                          \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, BlockCollections ) )      \
+        module, name##dimension.c_str(), DOC( BlockCollections ) )             \
         .def( "nb_block_collections",                                          \
             &BlockCollections##dimension##D::nb_block_collections,             \
-            DOC( geode, BlockCollections, nb_block_collections ) )             \
+            DOC( BlockCollections, nb_block_collections ) )                    \
         .def( "has_block_collection",                                          \
             &BlockCollections##dimension##D::has_block_collection,             \
             pybind11::arg( "id" ),                                             \
-            DOC( geode, BlockCollections, has_block_collection ) )             \
+            DOC( BlockCollections, has_block_collection ) )                    \
         .def( "block_collection",                                              \
             &BlockCollections##dimension##D::block_collection,                 \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, BlockCollections, block_collection ) )                 \
+            DOC( BlockCollections, block_collection ) )                        \
         .def(                                                                  \
             "block_collections",                                               \
             []( const BlockCollections##dimension##D& self ) {                 \

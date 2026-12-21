@@ -39,48 +39,47 @@
         "point_point_distance" + std::to_string( dimension ) + "D";            \
     module.def( point_point_distance##dimension.c_str(),                       \
         &point_point_distance< dimension >, pybind11::arg( "point0" ),         \
-        pybind11::arg( "point1" ), DOC( geode, point_point_distance ) );       \
+        pybind11::arg( "point1" ), DOC( point_point_distance ) );              \
     const auto point_segment_distance##dimension =                             \
         "point_segment_distance" + std::to_string( dimension ) + "D";          \
     module.def( point_segment_distance##dimension.c_str(),                     \
         &point_segment_distance< dimension >, pybind11::arg( "point" ),        \
-        pybind11::arg( "segment" ), DOC( geode, point_segment_distance ) );    \
+        pybind11::arg( "segment" ), DOC( point_segment_distance ) );           \
     const auto segment_segment_distance##dimension =                           \
         "segment_segment_distance" + std::to_string( dimension ) + "D";        \
     module.def( segment_segment_distance##dimension.c_str(),                   \
         &segment_segment_distance< dimension >, pybind11::arg( "segment0" ),   \
-        pybind11::arg( "segment1" ), DOC( geode, segment_segment_distance ) ); \
+        pybind11::arg( "segment1" ), DOC( segment_segment_distance ) );        \
     const auto segment_line_distance##dimension =                              \
         "segment_line_distance" + std::to_string( dimension ) + "D";           \
     module.def( segment_line_distance##dimension.c_str(),                      \
         &segment_line_distance< dimension >, pybind11::arg( "segment" ),       \
-        pybind11::arg( "line" ), DOC( geode, segment_line_distance ) );        \
+        pybind11::arg( "line" ), DOC( segment_line_distance ) );               \
     const auto point_line_distance##dimension =                                \
         "point_line_distance" + std::to_string( dimension ) + "D";             \
     module.def( point_line_distance##dimension.c_str(),                        \
         &point_line_distance< dimension >, pybind11::arg( "point" ),           \
-        pybind11::arg( "line" ), DOC( geode, point_line_distance ) );          \
+        pybind11::arg( "line" ), DOC( point_line_distance ) );                 \
     const auto point_triangle_distance##dimension =                            \
         "point_triangle_distance" + std::to_string( dimension ) + "D";         \
     module.def( point_triangle_distance##dimension.c_str(),                    \
         &point_triangle_distance< dimension >, pybind11::arg( "point" ),       \
-        pybind11::arg( "triangle" ), DOC( geode, point_triangle_distance ) );  \
+        pybind11::arg( "triangle" ), DOC( point_triangle_distance ) );         \
     const auto point_sphere_distance##dimension =                              \
         "point_sphere_distance" + std::to_string( dimension ) + "D";           \
     module.def( point_sphere_distance##dimension.c_str(),                      \
         &point_sphere_distance< dimension >, pybind11::arg( "point" ),         \
-        pybind11::arg( "sphere" ), DOC( geode, point_sphere_distance ) );      \
+        pybind11::arg( "sphere" ), DOC( point_sphere_distance ) );             \
     const auto point_sphere_signed_distance##dimension =                       \
         "point_sphere_signed_distance" + std::to_string( dimension ) + "D";    \
     module.def( point_sphere_signed_distance##dimension.c_str(),               \
         &point_sphere_signed_distance< dimension >, pybind11::arg( "point" ),  \
-        pybind11::arg( "sphere" ),                                             \
-        DOC( geode, point_sphere_signed_distance ) );                          \
+        pybind11::arg( "sphere" ), DOC( point_sphere_signed_distance ) );      \
     const auto point_ball_distance##dimension =                                \
         "point_ball_distance" + std::to_string( dimension ) + "D";             \
     module.def( point_ball_distance##dimension.c_str(),                        \
         &point_ball_distance< dimension >, pybind11::arg( "point" ),           \
-        pybind11::arg( "sphere" ), DOC( geode, point_ball_distance ) )
+        pybind11::arg( "sphere" ), DOC( point_ball_distance ) )
 
 namespace geode
 {
@@ -90,36 +89,34 @@ namespace geode
         PYTHON_DISTANCE( 3 );
         module.def( "point_line_signed_distance2D", &point_line_signed_distance,
             pybind11::arg( "point" ), pybind11::arg( "line" ),
-            DOC( geode, point_line_signed_distance ) );
+            DOC( point_line_signed_distance ) );
         module.def( "point_triangle_signed_distance3D",
             &point_triangle_signed_distance, pybind11::arg( "point" ),
             pybind11::arg( "triangle" ),
-            DOC( geode, point_triangle_signed_distance ) );
+            DOC( point_triangle_signed_distance ) );
         module.def( "line_triangle_distance3D", &line_triangle_distance,
             pybind11::arg( "line" ), pybind11::arg( "triangle" ),
-            DOC( geode, line_triangle_distance ) );
+            DOC( line_triangle_distance ) );
         module.def( "segment_triangle_distance3D", &segment_triangle_distance,
             pybind11::arg( "segment" ), pybind11::arg( "triangle" ),
-            DOC( geode, segment_triangle_distance ) );
+            DOC( segment_triangle_distance ) );
         module.def( "point_tetrahedron_distance3D", &point_tetrahedron_distance,
             pybind11::arg( "point" ), pybind11::arg( "tetra" ),
-            DOC( geode, point_tetrahedron_distance ) );
+            DOC( point_tetrahedron_distance ) );
         module.def( "point_plane_distance3D", &point_plane_distance,
             pybind11::arg( "point" ), pybind11::arg( "plane" ),
-            DOC( geode, point_plane_distance ) );
+            DOC( point_plane_distance ) );
         module.def( "point_plane_signed_distance3D",
             &point_plane_signed_distance, pybind11::arg( "point" ),
-            pybind11::arg( "plane" ),
-            DOC( geode, point_plane_signed_distance ) );
+            pybind11::arg( "plane" ), DOC( point_plane_signed_distance ) );
         module.def( "point_circle_distance3D", &point_circle_distance,
             pybind11::arg( "point" ), pybind11::arg( "circle" ),
-            DOC( geode, point_circle_distance ) );
+            DOC( point_circle_distance ) );
         module.def( "point_circle_signed_distance3D",
             &point_circle_signed_distance, pybind11::arg( "point" ),
-            pybind11::arg( "circle" ),
-            DOC( geode, point_circle_signed_distance ) );
+            pybind11::arg( "circle" ), DOC( point_circle_signed_distance ) );
         module.def( "point_disk_distance3D", &point_disk_distance,
             pybind11::arg( "point" ), pybind11::arg( "disk" ),
-            DOC( geode, point_disk_distance ) );
+            DOC( point_disk_distance ) );
     }
 } // namespace geode

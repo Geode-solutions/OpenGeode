@@ -32,14 +32,14 @@
     const auto name##dimension =                                               \
         "Corners" + std::to_string( dimension ) + "D";                         \
     pybind11::class_< Corners##dimension##D, pybind11::smart_holder >(         \
-        module, name##dimension.c_str(), DOC( geode, Corners ) )               \
+        module, name##dimension.c_str(), DOC( Corners ) )                      \
         .def( "nb_corners", &Corners##dimension##D::nb_corners,                \
-            DOC( geode, Corners, nb_corners ) )                                \
+            DOC( Corners, nb_corners ) )                                       \
         .def( "has_corner", &Corners##dimension##D::has_corner,                \
-            pybind11::arg( "id" ), DOC( geode, Corners, has_corner ) )         \
+            pybind11::arg( "id" ), DOC( Corners, has_corner ) )                \
         .def( "corner", &Corners##dimension##D::corner, pybind11::arg( "id" ), \
             pybind11::return_value_policy::reference_internal,                 \
-            DOC( geode, Corners, corner ) )                                    \
+            DOC( Corners, corner ) )                                           \
         .def(                                                                  \
             "corners",                                                         \
             []( const Corners##dimension##D& self ) {                          \

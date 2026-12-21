@@ -35,7 +35,7 @@ namespace geode
     void define_graph( pybind11::module& module )
     {
         pybind11::class_< Graph, VertexSet, pybind11::smart_holder >(
-            module, "Graph", DOC( geode, Graph ) )
+            module, "Graph", DOC( Graph ) )
             .def(
                 "__repr__",
                 []( const Graph& mesh ) {
@@ -49,30 +49,29 @@ namespace geode
             .def_static( "create",
                 static_cast< std::unique_ptr< Graph > ( * )() >(
                     &Graph::create ),
-                DOC( geode, Graph, create__ ) )
-            .def( "clone", &Graph::clone, DOC( geode, Graph, clone ) )
+                DOC( Graph, create__ ) )
+            .def( "clone", &Graph::clone, DOC( Graph, clone ) )
             .def( "edge_vertex",
                 geode::checked( "edge_vertex", &Graph::edge_vertex,
                     geode::EdgeVertexCheck{} ),
-                DOC( geode, Graph, edge_vertex ),
-                pybind11::arg( "edge_vertex" ) )
+                DOC( Graph, edge_vertex ), pybind11::arg( "edge_vertex" ) )
             .def( "edge_vertices",
                 geode::checked( "edge_vertices", &Graph::edge_vertices,
                     geode::EdgeCheck{} ),
-                DOC( geode, Graph, edge_vertices ), pybind11::arg( "edge_id" ) )
-            .def( "nb_edges", &Graph::nb_edges, DOC( geode, Graph, nb_edges ) )
+                DOC( Graph, edge_vertices ), pybind11::arg( "edge_id" ) )
+            .def( "nb_edges", &Graph::nb_edges, DOC( Graph, nb_edges ) )
             .def( "edge_attribute_manager", &Graph::edge_attribute_manager,
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, Graph, edge_attribute_manager ) )
+                DOC( Graph, edge_attribute_manager ) )
             .def( "edges_around_vertex",
                 geode::checked( "edges_around_vertex",
                     &Graph::edges_around_vertex, geode::VertexCheck{} ),
-                DOC( geode, Graph, edges_around_vertex ),
+                DOC( Graph, edges_around_vertex ),
                 pybind11::arg( "vertex_id" ) )
             .def( "is_vertex_isolated",
                 geode::checked( "is_vertex_isolated",
                     &Graph::is_vertex_isolated, geode::VertexCheck{} ),
-                DOC( geode, Graph, is_vertex_isolated ),
+                DOC( Graph, is_vertex_isolated ),
                 pybind11::arg( "vertex_id" ) );
     }
 } // namespace geode

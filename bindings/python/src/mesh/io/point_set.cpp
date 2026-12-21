@@ -38,7 +38,7 @@
     module.def( save##dimension.c_str(), &save_point_set< dimension >,         \
         pybind11::arg( "point_set" ), pybind11::arg( "filename" ),             \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, save_point_set ) );                                        \
+        DOC( save_point_set ) );                                               \
     const auto load##dimension =                                               \
         "load_point_set" + std::to_string( dimension ) + "D";                  \
     module.def( load##dimension.c_str(),                                       \
@@ -47,36 +47,35 @@
                 std::string_view ) >( &load_point_set< dimension > ),          \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC(                                                                   \
-            geode, load_point_set__filename ) "\n\nopengeode.load("            \
-                                              "PointSet" #dimension            \
-                                              "D, filename) loads the only "   \
-                                              "object of the file directly" ); \
+        DOC( load_point_set__filename ) "\n\nopengeode.load("                  \
+                                        "PointSet" #dimension                  \
+                                        "D, filename) loads the only "         \
+                                        "object of the file directly" );       \
     const auto priority##dimension =                                           \
         "point_set_object_priority" + std::to_string( dimension ) + "D";       \
     module.def( priority##dimension.c_str(),                                   \
         &point_set_object_priority< dimension >, pybind11::arg( "filename" ),  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, point_set_object_priority ) );                             \
+        DOC( point_set_object_priority ) );                                    \
     const auto loadable##dimension =                                           \
         "is_point_set_loadable" + std::to_string( dimension ) + "D";           \
     module.def( loadable##dimension.c_str(),                                   \
         &is_point_set_loadable< dimension >, pybind11::arg( "filename" ),      \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_point_set_loadable ) );                                 \
+        DOC( is_point_set_loadable ) );                                        \
     const auto check##dimension =                                              \
         "point_set_additional_files" + std::to_string( dimension ) + "D";      \
     module.def( check##dimension.c_str(),                                      \
         &point_set_additional_files< dimension >, pybind11::arg( "filename" ), \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, point_set_additional_files ) );                            \
+        DOC( point_set_additional_files ) );                                   \
     const auto saveable##dimension =                                           \
         "is_point_set_saveable" + std::to_string( dimension ) + "D";           \
     module.def( saveable##dimension.c_str(),                                   \
         &is_point_set_saveable< dimension >, pybind11::arg( "point_set" ),     \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        DOC( geode, is_point_set_saveable ) );                                 \
+        DOC( is_point_set_saveable ) );                                        \
     PYTHON_FACTORY_CLASS( PointSetInputFactory##dimension##D );                \
     PYTHON_FACTORY_CLASS( PointSetOutputFactory##dimension##D )
 

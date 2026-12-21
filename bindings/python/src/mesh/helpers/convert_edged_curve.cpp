@@ -37,6 +37,6 @@ namespace geode
             &convert_edged_curve3d_into_2d, pybind11::arg( "curve3d" ),
             pybind11::arg( "axis_to_remove" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, convert_edged_curve3d_into_2d ) );
+            DOC( convert_edged_curve3d_into_2d ) );
     }
 } // namespace geode

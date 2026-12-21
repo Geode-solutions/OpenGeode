@@ -37,27 +37,27 @@ namespace geode
         module.def( "save_wire", &save_wire, pybind11::arg( "wire" ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, save_wire ) );
+            DOC( save_wire ) );
         module.def( "load_wire", &load_wire, pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, load_wire ) "\n\nopengeode.load(Wire, filename) loads "
-                                    "the only object of the file directly" );
+            DOC( load_wire ) "\n\nopengeode.load(Wire, filename) loads "
+                             "the only object of the file directly" );
         module.def( "wire_object_priority", &wire_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, wire_object_priority ) );
+            DOC( wire_object_priority ) );
         module.def( "is_wire_loadable", &is_wire_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_wire_loadable ) );
+            DOC( is_wire_loadable ) );
         module.def( "is_wire_saveable", &is_wire_saveable,
             pybind11::arg( "wire" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, is_wire_saveable ) );
+            DOC( is_wire_saveable ) );
         module.def( "wire_additional_files", &wire_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            DOC( geode, wire_additional_files ) );
+            DOC( wire_additional_files ) );
         PYTHON_FACTORY_CLASS( WireInputFactory );
         PYTHON_FACTORY_CLASS( WireOutputFactory );
     }

@@ -32,16 +32,16 @@ namespace geode
     void define_attribute_manager( pybind11::module& module )
     {
         pybind11::class_< AttributeTimeStep >(
-            module, "AttributeTimeStep", DOC( geode, AttributeTimeStep ) )
+            module, "AttributeTimeStep", DOC( AttributeTimeStep ) )
             .def_readonly( "time", &AttributeTimeStep::time,
-                DOC( geode, AttributeTimeStep, time ) )
+                DOC( AttributeTimeStep, time ) )
             .def_readonly( "attribute_id", &AttributeTimeStep::attribute_id,
-                DOC( geode, AttributeTimeStep, attribute_id ) );
+                DOC( AttributeTimeStep, attribute_id ) );
         pybind11::class_< AttributeManager > manager(
-            module, "AttributeManager", DOC( geode, AttributeManager ) );
+            module, "AttributeManager", DOC( AttributeManager ) );
         manager
-            .def( pybind11::init<>(),
-                DOC( geode, AttributeManager, AttributeManager ) )
+            .def(
+                pybind11::init<>(), DOC( AttributeManager, AttributeManager ) )
             .def(
                 "find_generic_attribute",
                 // std::optional makes the generated stub return
@@ -68,48 +68,47 @@ namespace geode
                 "Return the attribute with the given id whatever its type, "
                 "or None if there is none" )
             .def( "attribute_ids", &AttributeManager::attribute_ids,
-                DOC( geode, AttributeManager, attribute_ids ) )
+                DOC( AttributeManager, attribute_ids ) )
             .def( "attribute_type", &AttributeManager::attribute_type,
                 pybind11::arg( "attribute_id" ),
-                DOC( geode, AttributeManager, attribute_type ) )
+                DOC( AttributeManager, attribute_type ) )
             .def( "attribute_exists", &AttributeManager::attribute_exists,
                 pybind11::arg( "attribute_id" ),
-                DOC( geode, AttributeManager, attribute_exists ) )
+                DOC( AttributeManager, attribute_exists ) )
             .def( "nb_elements", &AttributeManager::nb_elements,
-                DOC( geode, AttributeManager, nb_elements ) )
+                DOC( AttributeManager, nb_elements ) )
             .def( "reserve", &AttributeManager::reserve,
-                pybind11::arg( "capacity" ),
-                DOC( geode, AttributeManager, reserve ) )
+                pybind11::arg( "capacity" ), DOC( AttributeManager, reserve ) )
             .def( "resize", &AttributeManager::resize, pybind11::arg( "size" ),
-                DOC( geode, AttributeManager, resize ) )
+                DOC( AttributeManager, resize ) )
             .def( "clear", &AttributeManager::clear,
-                DOC( geode, AttributeManager, clear ) )
+                DOC( AttributeManager, clear ) )
             .def( "clear_attributes", &AttributeManager::clear_attributes,
-                DOC( geode, AttributeManager, clear_attributes ) )
+                DOC( AttributeManager, clear_attributes ) )
             .def( "delete_attribute", &AttributeManager::delete_attribute,
                 pybind11::arg( "attribute_id" ),
-                DOC( geode, AttributeManager, delete_attribute ) )
+                DOC( AttributeManager, delete_attribute ) )
             .def( "copy_attribute", &AttributeManager::copy_attribute,
                 pybind11::arg( "attribute_id" ),
                 pybind11::arg( "new_attribute_id" ),
-                DOC( geode, AttributeManager, copy_attribute ) )
+                DOC( AttributeManager, copy_attribute ) )
             .def( "set_attribute_properties",
                 &AttributeManager::set_attribute_properties,
                 pybind11::arg( "attribute_id" ),
                 pybind11::arg( "new_properties" ),
-                DOC( geode, AttributeManager, set_attribute_properties ) )
+                DOC( AttributeManager, set_attribute_properties ) )
             .def( "delete_elements", &AttributeManager::delete_elements,
                 pybind11::arg( "to_delete" ),
-                DOC( geode, AttributeManager, delete_elements ) )
+                DOC( AttributeManager, delete_elements ) )
             .def( "attribute_ids_matching_name",
                 &AttributeManager::attribute_ids_matching_name,
                 pybind11::arg( "name" ),
-                DOC( geode, AttributeManager, attribute_ids_matching_name ) )
+                DOC( AttributeManager, attribute_ids_matching_name ) )
             .def( "time_steps", &AttributeManager::time_steps,
                 pybind11::arg( "attribute_name" ),
-                DOC( geode, AttributeManager, time_steps ) )
+                DOC( AttributeManager, time_steps ) )
             .def( "time_series_names", &AttributeManager::time_series_names,
-                DOC( geode, AttributeManager, time_series_names ) );
+                DOC( AttributeManager, time_series_names ) );
         python_attribute_manager_type< bool >( manager, "bool" );
         python_attribute_manager_type< int >( manager, "int" );
         python_attribute_manager_type< unsigned int >( manager, "uint" );

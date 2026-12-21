@@ -54,17 +54,15 @@ namespace geode
             &checked_euclidean_distance_transform< 2 >, pybind11::arg( "grid" ),
             pybind11::arg( "grid_cell_ids" ),
             pybind11::arg( "distance_map_name" ),
-            DOC(
-                geode, euclidean_distance_transform ) "\n\nRaise IndexError if "
-                                                      "a cell of grid_cell_ids "
-                                                      "is out of the grid" );
+            DOC( euclidean_distance_transform ) "\n\nRaise IndexError if "
+                                                "a cell of grid_cell_ids "
+                                                "is out of the grid" );
         module.def( "euclidean_distance_transform3D",
             &checked_euclidean_distance_transform< 3 >, pybind11::arg( "grid" ),
             pybind11::arg( "grid_cell_ids" ),
             pybind11::arg( "distance_map_name" ),
-            DOC(
-                geode, euclidean_distance_transform ) "\n\nRaise IndexError if "
-                                                      "a cell of grid_cell_ids "
-                                                      "is out of the grid" );
+            DOC( euclidean_distance_transform ) "\n\nRaise IndexError if "
+                                                "a cell of grid_cell_ids "
+                                                "is out of the grid" );
     }
 } // namespace geode

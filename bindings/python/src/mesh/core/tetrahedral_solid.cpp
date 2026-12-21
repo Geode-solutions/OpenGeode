@@ -35,20 +35,20 @@
         "TetrahedralSolid" + std::to_string( dimension ) + "D";                \
     pybind11::class_< TetrahedralSolid##dimension##D, SolidMesh##dimension##D, \
         pybind11::smart_holder >(                                              \
-        module, name##dimension.c_str(), DOC( geode, TetrahedralSolid ) )      \
+        module, name##dimension.c_str(), DOC( TetrahedralSolid ) )             \
         .def_static( "create",                                                 \
             static_cast<                                                       \
                 std::unique_ptr< TetrahedralSolid##dimension##D > ( * )() >(   \
                 &TetrahedralSolid##dimension##D::create ),                     \
-            DOC( geode, TetrahedralSolid, create__ ) )                         \
+            DOC( TetrahedralSolid, create__ ) )                                \
         .def( "clone", &TetrahedralSolid##dimension##D::clone,                 \
-            DOC( geode, TetrahedralSolid, clone ) )                            \
+            DOC( TetrahedralSolid, clone ) )                                   \
         .def( "tetrahedron",                                                   \
             geode::checked_snapshot( "tetrahedron",                            \
                 &TetrahedralSolid##dimension##D::tetrahedron,                  \
                 geode::PolyhedronCheck{} ),                                    \
             pybind11::arg( "tetrahedron_id" ),                                 \
-            DOC( geode, TetrahedralSolid,                                      \
+            DOC( TetrahedralSolid,                                             \
                 tetrahedron ) ", built from copies of the tetrahedron "        \
                               "points: later changes of the mesh do not "      \
                               "modify it" )                                    \
@@ -57,7 +57,7 @@
                 &TetrahedralSolid##dimension##D::triangle,                     \
                 geode::PolyhedronFacetCheck{} ),                               \
             pybind11::arg( "facet" ),                                          \
-            DOC( geode, TetrahedralSolid,                                      \
+            DOC( TetrahedralSolid,                                             \
                 triangle ) ", built from copies of the facet points: later "   \
                            "changes of the mesh do not modify it" )
 

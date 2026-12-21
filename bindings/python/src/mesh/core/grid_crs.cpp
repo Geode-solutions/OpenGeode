@@ -38,53 +38,52 @@ namespace
         using CRS = geode::GridCoordinateReferenceSystem< dimension >;
         const auto crs_name =
             absl::StrCat( "GridCoordinateReferenceSystem", dimension, "D" );
-        pybind11::class_< CRS, pybind11::smart_holder >( module,
-            crs_name.c_str(), DOC( geode, GridCoordinateReferenceSystem ) )
+        pybind11::class_< CRS, pybind11::smart_holder >(
+            module, crs_name.c_str(), DOC( GridCoordinateReferenceSystem ) )
             .def( pybind11::init< geode::CoordinateSystem< dimension > >(),
-                DOC( geode, GridCoordinateReferenceSystem,
+                DOC( GridCoordinateReferenceSystem,
                     GridCoordinateReferenceSystem ),
                 pybind11::arg( "coordinate_system" ) )
             .def( "type_name", &CRS::type_name,
-                DOC( geode, GridCoordinateReferenceSystem, type_name ) )
+                DOC( GridCoordinateReferenceSystem, type_name ) )
             .def_static( "type_name_static", &CRS::type_name_static,
-                DOC( geode, GridCoordinateReferenceSystem, type_name_static ) )
+                DOC( GridCoordinateReferenceSystem, type_name_static ) )
             .def( "coordinate_system", &CRS::coordinate_system,
                 pybind11::return_value_policy::reference_internal,
-                DOC(
-                    geode, GridCoordinateReferenceSystem, coordinate_system ) );
+                DOC( GridCoordinateReferenceSystem, coordinate_system ) );
 
         using Manager =
             geode::GridCoordinateReferenceSystemManager< dimension >;
         const auto manager_name = absl::StrCat(
             "GridCoordinateReferenceSystemManager", dimension, "D" );
         pybind11::class_< Manager >( module, manager_name.c_str(),
-            DOC( geode, GridCoordinateReferenceSystemManager ) )
+            DOC( GridCoordinateReferenceSystemManager ) )
             .def( "nb_coordinate_reference_systems",
                 &Manager::nb_coordinate_reference_systems,
-                DOC( geode, GridCoordinateReferenceSystemManager,
+                DOC( GridCoordinateReferenceSystemManager,
                     nb_coordinate_reference_systems ) )
             .def( "find_coordinate_reference_system",
                 &Manager::find_coordinate_reference_system,
                 pybind11::arg( "name" ),
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, GridCoordinateReferenceSystemManager,
+                DOC( GridCoordinateReferenceSystemManager,
                     find_coordinate_reference_system ) )
             .def( "active_coordinate_reference_system",
                 &Manager::active_coordinate_reference_system,
                 pybind11::return_value_policy::reference_internal,
-                DOC( geode, GridCoordinateReferenceSystemManager,
+                DOC( GridCoordinateReferenceSystemManager,
                     active_coordinate_reference_system ) )
             .def( "active_coordinate_reference_system_name",
                 &Manager::active_coordinate_reference_system_name,
-                DOC( geode, GridCoordinateReferenceSystemManager,
+                DOC( GridCoordinateReferenceSystemManager,
                     active_coordinate_reference_system_name ) )
             .def( "coordinate_reference_system_names",
                 &Manager::coordinate_reference_system_names,
-                DOC( geode, GridCoordinateReferenceSystemManager,
+                DOC( GridCoordinateReferenceSystemManager,
                     coordinate_reference_system_names ) )
             .def( "coordinate_reference_system_exists",
                 &Manager::coordinate_reference_system_exists,
-                DOC( geode, GridCoordinateReferenceSystemManager,
+                DOC( GridCoordinateReferenceSystemManager,
                     coordinate_reference_system_exists ),
                 pybind11::arg( "name" ) );
     }

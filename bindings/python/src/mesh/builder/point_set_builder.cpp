@@ -36,11 +36,11 @@
         "PointSetBuilder" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< PointSetBuilder##dimension##D, VertexSetBuilder,         \
         CoordinateReferenceSystemManagersBuilder##dimension##D >(              \
-        module, name##dimension.c_str(), DOC( geode, PointSetBuilder ) )       \
+        module, name##dimension.c_str(), DOC( PointSetBuilder ) )              \
         .def_static( "create",                                                 \
             geode::builder_creator( &PointSetBuilder##dimension##D::create ),  \
             pybind11::arg( "mesh" ), pybind11::keep_alive< 0, 1 >(),           \
-            DOC( geode, PointSetBuilder,                                       \
+            DOC( PointSetBuilder,                                              \
                 create ) "\n\nThe builder keeps the mesh alive" )              \
         .def( "set_point",                                                     \
             geode::checked_builder< PointSetBuilder##dimension##D,             \
@@ -48,11 +48,10 @@
                 &CoordinateReferenceSystemManagersBuilder<                     \
                     dimension >::set_point,                                    \
                 geode::VertexCheck{} ),                                        \
-            DOC( geode, CoordinateReferenceSystemManagersBuilder, set_point ), \
+            DOC( CoordinateReferenceSystemManagersBuilder, set_point ),        \
             pybind11::arg( "vertex" ), pybind11::arg( "point" ) )              \
         .def( "create_point", &PointSetBuilder##dimension##D::create_point,    \
-            DOC( geode, PointSetBuilder, create_point ),                       \
-            pybind11::arg( "point" ) )
+            DOC( PointSetBuilder, create_point ), pybind11::arg( "point" ) )
 
 namespace geode
 {

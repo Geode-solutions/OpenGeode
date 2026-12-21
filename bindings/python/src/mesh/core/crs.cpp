@@ -34,11 +34,11 @@
 #define PYTHON_CRS( dimension )                                                \
     const auto name##dimension =                                               \
         "CoordinateReferenceSystem" + std::to_string( dimension ) + "D";       \
-    pybind11::class_< CoordinateReferenceSystem##dimension##D >( module,       \
-        name##dimension.c_str(), DOC( geode, CoordinateReferenceSystem ) )     \
+    pybind11::class_< CoordinateReferenceSystem##dimension##D >(               \
+        module, name##dimension.c_str(), DOC( CoordinateReferenceSystem ) )    \
         .def( "type_name",                                                     \
             &CoordinateReferenceSystem##dimension##D::type_name,               \
-            DOC( geode, CoordinateReferenceSystem, type_name ) )               \
+            DOC( CoordinateReferenceSystem, type_name ) )                      \
         .def(                                                                  \
             "point",                                                           \
             []( const CoordinateReferenceSystem< dimension >& crs,             \

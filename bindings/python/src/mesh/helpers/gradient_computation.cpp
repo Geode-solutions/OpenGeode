@@ -43,16 +43,16 @@ namespace geode
                 &compute_surface_scalar_function_gradient< 2 >,
                 pybind11::arg( "mesh" ), pybind11::arg( "scalar_function_id" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, compute_surface_scalar_function_gradient ) )
+                DOC( compute_surface_scalar_function_gradient ) )
             .def( "compute_surface_scalar_function_gradient3D",
                 &compute_surface_scalar_function_gradient< 3 >,
                 pybind11::arg( "mesh" ), pybind11::arg( "scalar_function_id" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, compute_surface_scalar_function_gradient ) )
+                DOC( compute_surface_scalar_function_gradient ) )
             .def( "compute_solid_scalar_function_gradient3D",
                 &compute_solid_scalar_function_gradient,
                 pybind11::arg( "mesh" ), pybind11::arg( "scalar_function_id" ),
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                DOC( geode, compute_solid_scalar_function_gradient ) );
+                DOC( compute_solid_scalar_function_gradient ) );
     }
 } // namespace geode

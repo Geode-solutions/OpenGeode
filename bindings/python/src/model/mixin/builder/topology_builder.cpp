@@ -33,6 +33,6 @@ namespace geode
     {
         pybind11::class_< TopologyBuilder, RelationshipsBuilder,
             VertexIdentifierBuilder, ComponentRegistryBuilder >(
-            module, "TopologyBuilder", DOC( geode, TopologyBuilder ) );
+            module, "TopologyBuilder", DOC( TopologyBuilder ) );
     }
 } // namespace geode
