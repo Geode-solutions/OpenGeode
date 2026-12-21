@@ -23,7 +23,9 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
   `python_call_repr`, ...). `src/mesh/index_check.hpp` has the index checks of
   meshes; `src/numpy_access.hpp` and `src/mesh/numpy_access.cpp` the numpy bulk
   access.
-- Installed helpers: `common.hpp`, `numpy_access.hpp`, `basic/factory.hpp`
+- Installed helpers: `common.hpp`, `numpy_access.hpp`, `doc.hpp` (`DOC( geode,
+  SurfaceMesh, nb_polygon_vertices )`: the docstring generated from the header
+  comment, defined by the `docstrings.hpp` each module includes), `basic/factory.hpp`
   (`PYTHON_FACTORY_CLASS`), `basic/mapping.hpp` (`define_bijective_mapping`,
   `define_generic_mapping`: the whole API of a mapping, sizes and dicts
   included), `mesh/index_check.hpp`, `mesh/polymorphic_type_hooks.hpp` (the
@@ -46,8 +48,11 @@ package read `help(opengeode)`, whose text is `bindings/python/opengeode_doc.txt
 - `bindings/python/opengeode_doc.txt`: the package docstring (see Documentation).
 - `bindings/python/tests/<module>/test-py-*.py`: one script per topic.
 - `cmake/PythonTargets.cmake`: `add_geode_python_binding`, `add_geode_python_test`,
-  `add_geode_python_stub_test`, `add_geode_python_wheel`; `cmake/check_python_stubs.py`
-  (stub gates), `cmake/geode_python_package.py`, `cmake/geode_test_env.py`.
+  `add_geode_python_stub_test`, `add_geode_python_wheel`, `add_geode_python_docstrings`;
+  `cmake/check_python_stubs.py` (stub gates), `cmake/geode_python_package.py`,
+  `cmake/geode_test_env.py`, `cmake/generate_docstrings.py` (writes
+  `bindings/python/src/docstrings.hpp` from the header comments of `include/`
+  with doxygen; target `docstrings`, test `docstrings-up-to-date`).
 - Package layout: the wheel puts the extension modules at the root of the
   package (`opengeode.opengeode_py_mesh`), the shared libraries in a subfolder,
   and generates `__init__.py` (docstring, then `from .basic import *`, ...).

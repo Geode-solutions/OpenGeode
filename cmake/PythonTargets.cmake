@@ -509,6 +509,35 @@ function(add_geode_python_stub_test)
     )
 endfunction()
 
+# Docstrings of the bindings generated from the header comments of include/
+# by generate_docstrings.py (doxygen needed): the target docstrings rewrites
+# bindings/python/src/docstrings.hpp, the test docstrings-up-to-date fails when
+# that file is stale. Neither is added without doxygen.
+function(add_geode_python_docstrings)
+    find_program(DOXYGEN_EXECUTABLE doxygen)
+    if(NOT DOXYGEN_EXECUTABLE)
+        message(STATUS
+            "Doxygen not found: no docstrings target nor docstrings-up-to-date test"
+        )
+        return()
+    endif()
+    set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/generate_docstrings.py")
+    set(arguments
+        --source-dir "${PROJECT_SOURCE_DIR}" --doxygen "${DOXYGEN_EXECUTABLE}"
+    )
+    add_custom_target(docstrings
+        COMMAND ${PYTHON_EXECUTABLE} "${script}" ${arguments}
+        COMMENT "Generating the docstrings of the bindings from the headers"
+        VERBATIM
+    )
+    set_target_properties(docstrings PROPERTIES FOLDER "Bindings/Python")
+    add_geode_python_test(
+        SOURCE "${script}"
+        NAME docstrings-up-to-date
+        ARGUMENTS ${arguments} --check
+    )
+endfunction()
+
 # Built without superbuild, the wheel target publishes the wheel in the build
 # tree (${publish_directory}), but the downstream projects usually find the
 # CMake files of the install tree and look for the wheel next to them

@@ -351,10 +351,10 @@ namespace geode
     };
 
     /*!
-     * Read and write interface for boolean variable attribute storage.
-     * This class removes the custom storage use by the STL for
-     * std::vector of bool.
+     * Read and write interface for variable attribute storage
      */
+    // Boolean specialization: it avoids the custom storage used by the STL
+    // for std::vector of bool.
     template <>
     class VariableAttribute< bool > : public ReadOnlyAttribute< bool >
     {
