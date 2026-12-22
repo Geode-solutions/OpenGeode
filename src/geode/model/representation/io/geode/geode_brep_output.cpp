@@ -28,6 +28,7 @@
 
 #include <async++.h>
 
+#include <geode/basic/progress_logger.hpp>
 #include <geode/basic/uuid.hpp>
 #include <geode/basic/zip_file.hpp>
 
@@ -45,45 +46,62 @@ namespace geode
         const BRep& brep, std::string_view directory ) const
     {
         const detail::ScopedLoggerLevel scoped_level{ Logger::LEVEL::warning };
+        // One step per task of the parallel_invoke below: keep them in sync
+        constexpr index_t NB_FILE_GROUPS{ 13 };
+        ProgressLogger logger{ Logger::LEVEL::debug, "Saving model components",
+            NB_FILE_GROUPS };
         async::parallel_invoke(
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_identifier( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_relationships( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_unique_vertices( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_physical_properties( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_corners( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_lines( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_surfaces( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_blocks( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_model_boundaries( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_corner_collections( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_line_collections( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_surface_collections( directory );
+                logger.increment();
             },
-            [&directory, &brep] {
+            [&directory, &brep, &logger] {
                 brep.save_block_collections( directory );
+                logger.increment();
             } );
     }
 

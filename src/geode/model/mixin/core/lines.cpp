@@ -102,7 +102,8 @@ namespace geode
                 const auto& mesh = line.mesh();
                 const auto file = absl::StrCat(
                     prefix, line.id().string(), ".", mesh.native_extension() );
-                save_edged_curve( mesh, file );
+                detail::save_component_mesh<
+                    EdgedCurveOutputFactory< dimension > >( mesh, file );
             } );
         }
         for( auto& task : async::when_all( tasks ).get() )

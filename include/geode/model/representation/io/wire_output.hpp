@@ -46,6 +46,8 @@ namespace geode
      * @param[in] filename Path to the file where save the Wire.
      * @exception OpenGeodeException if the format is not supported or the file
      * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     std::vector< std::string > opengeode_model_api save_wire(
         const Wire& wire, std::string_view filename );

@@ -44,6 +44,8 @@ namespace geode
      * and return the list of the written files
      * @param[in] raster RasterImage to save.
      * @param[in] filename Path to the file where save the RasterImage.
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     template < index_t dimension >
     std::vector< std::string > save_raster_image(

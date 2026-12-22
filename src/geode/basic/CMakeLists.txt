@@ -40,6 +40,7 @@ add_geode_library(
         "identifier.cpp"
         "identifier_builder.cpp"
         "input_files.cpp"
+        "internal/progress_tree.cpp"
         "library.cpp"
         "logger.cpp"
         "logger_manager.cpp"
@@ -92,6 +93,7 @@ add_geode_library(
         "progress_logger.hpp"
         "progress_logger_client.hpp"
         "progress_logger_manager.hpp"
+        "progress_operation.hpp"
         "range.hpp"
         "singleton.hpp"
         "small_set.hpp"
@@ -113,6 +115,8 @@ add_geode_library(
         "detail/input_files.hpp"
     INTERNAL_HEADERS
         "internal/array_impl.hpp"
+        "internal/progress_steps.hpp"
+        "internal/progress_tree.hpp"
     PUBLIC_DEPENDENCIES
         absl::flat_hash_map
         absl::linked_hash_map

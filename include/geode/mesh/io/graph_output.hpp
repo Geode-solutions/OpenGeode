@@ -46,6 +46,8 @@ namespace geode
      * @param[in] filename Path to the file where save the Graph.
      * @exception OpenGeodeException if the format is not supported or the file
      * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     std::vector< std::string > opengeode_mesh_api save_graph(
         const Graph& graph, std::string_view filename );

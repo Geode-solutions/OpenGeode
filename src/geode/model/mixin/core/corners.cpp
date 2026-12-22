@@ -104,7 +104,8 @@ namespace geode
                 const auto& mesh = corner.mesh();
                 const auto file = absl::StrCat( prefix, corner.id().string(),
                     ".", mesh.native_extension() );
-                save_point_set( mesh, file );
+                detail::save_component_mesh<
+                    PointSetOutputFactory< dimension > >( mesh, file );
             } );
         }
         for( auto& task : async::when_all( tasks ).get() )

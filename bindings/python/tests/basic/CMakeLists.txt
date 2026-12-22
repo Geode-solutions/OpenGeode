@@ -275,3 +275,8 @@ add_geode_python_test(
         ${PROJECT_NAME}::py_mesh
         ${PROJECT_NAME}::py_model
 )
+add_geode_python_test(
+    SOURCE "test-py-progress-operation.py"
+    DEPENDENCIES
+        ${PROJECT_NAME}::py_basic
+)

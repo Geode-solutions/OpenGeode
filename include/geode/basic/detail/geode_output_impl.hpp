@@ -31,11 +31,13 @@
 #include <vector>
 
 #include <absl/strings/ascii.h>
+#include <absl/strings/str_cat.h>
 #include <absl/strings/str_join.h>
 
 #include <geode/basic/filename.hpp>
 #include <geode/basic/io.hpp>
 #include <geode/basic/logger.hpp>
+#include <geode/basic/progress_logger.hpp>
 #include <geode/basic/timer.hpp>
 
 namespace geode::detail
@@ -57,8 +59,14 @@ namespace geode::detail
             extension, expand_predefined_folders( filename ) );
     }
 
+    /*!
+     * Save an object in a file with the output registered for its extension,
+     * without ProgressLogger of its own: for the many files written as parts
+     * of a larger save (e.g. the component meshes of a model), reported by
+     * the caller's loggers.
+     */
     template < typename Factory, typename Object >
-    std::vector< std::string > geode_object_output_impl(
+    std::vector< std::string > geode_object_output_without_progress(
         std::string_view type, const Object& object, std::string_view filename )
     {
         const Timer timer;
@@ -72,6 +80,26 @@ namespace geode::detail
         auto output_filenames = output->write( object );
         Logger::info( type, " saved in ",
             absl::StrJoin( output_filenames, ", " ), " in ", timer.duration() );
+        return output_filenames;
+    }
+
+    /*!
+     * Save an object in a file with the output registered for its extension,
+     * reported by a debug ProgressLogger "Saving <type>" of one step,
+     * completed once the file is written.
+     * Every increment of this logger and of the loggers of the output is a
+     * cancellation point: a cancelled save may leave an incomplete file, like
+     * any exception raised while writing.
+     */
+    template < typename Factory, typename Object >
+    std::vector< std::string > geode_object_output_impl(
+        std::string_view type, const Object& object, std::string_view filename )
+    {
+        ProgressLogger logger{ Logger::LEVEL::debug,
+            absl::StrCat( "Saving ", type ), 1 };
+        auto output_filenames = geode_object_output_without_progress< Factory >(
+            type, object, filename );
+        logger.increment();
         return output_filenames;
     }
 

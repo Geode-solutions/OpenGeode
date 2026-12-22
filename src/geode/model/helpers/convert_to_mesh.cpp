@@ -31,6 +31,7 @@
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/mapping.hpp>
+#include <geode/basic/progress_logger.hpp>
 #include <geode/basic/range.hpp>
 
 #include <geode/geometry/point.hpp>
@@ -67,6 +68,9 @@
 
 namespace
 {
+    // Polyhedra converted between two increments of the polyhedron logger
+    constexpr geode::index_t NB_POLYHEDRA_PER_INCREMENT{ 10000 };
+
     class UniqueVertexToMeshVertex
     {
     public:
@@ -478,9 +482,19 @@ namespace
     {
         absl::FixedArray< bool > is_point_set(
             brep.nb_unique_vertices(), false );
+        // Steps: one per polyhedron, by batches, and one per Block for its
+        // adjacencies
+        geode::index_t nb_steps{ brep.nb_blocks() };
+        for( const auto& block : brep.blocks() )
+        {
+            nb_steps += block.mesh().nb_polyhedra();
+        }
+        geode::ProgressLogger logger{ geode::Logger::LEVEL::debug,
+            "Converting Block polyhedra", nb_steps };
         geode::index_t block_index{ 0 };
         for( const auto& block : brep.blocks() )
         {
+            geode::index_t nb_pending_polyhedra{ 0 };
             const auto& block_mesh = block.mesh();
             absl::FixedArray< geode::index_t > polyhedra(
                 block_mesh.nb_polyhedra() );
@@ -539,9 +553,16 @@ namespace
                     polyhedron_vertices, polyhedron_facet_vertices );
                 brep2mesh.solid_polyhedra_mapping.map(
                     { block.id(), polyhedron_id }, polyhedra[polyhedron_id] );
+                if( ++nb_pending_polyhedra == NB_POLYHEDRA_PER_INCREMENT )
+                {
+                    logger.increment( nb_pending_polyhedra );
+                    nb_pending_polyhedra = 0;
+                }
             }
+            logger.increment( nb_pending_polyhedra );
             set_block_polyhedra_adjacencies(
                 polyhedra, block_mesh, mesh_builder );
+            logger.increment();
             block_index++;
         }
     }
@@ -615,6 +636,9 @@ namespace geode
     std::tuple< std::unique_ptr< SolidMesh3D >, ModelToMeshMappings >
         convert_brep_into_solid( const BRep& brep )
     {
+        // Steps: polyhedra, Surface polygons, Line edges and Corners
+        ProgressLogger logger{ Logger::LEVEL::debug,
+            "Converting BRep into solid", 3 };
         std::vector< std::reference_wrapper< const geode::SolidMesh3D > >
             meshes;
         meshes.reserve( brep.nb_blocks() );
@@ -648,16 +672,21 @@ namespace geode
         MeshVertexOrigins origins;
         build_polyhedra_from_model(
             brep, *mesh_builder, uv2mesh, origins, brep2mesh );
+        logger.increment();
         origins.copy_coordinate_reference_systems< SolidMesh3D >(
             meshes, *mesh, *mesh_builder );
         uv2mesh.fill_mapping( brep2mesh.unique_vertices_mapping );
-        if( mesh->nb_polyhedra() != 0 )
+        if( mesh->nb_polyhedra() == 0 )
         {
-            mesh_builder->compute_polyhedron_adjacencies();
-            map_polygons_to_solid_facets( brep, uv2mesh, brep2mesh, *mesh );
-            map_line_edges( brep, uv2mesh, brep2mesh, *mesh );
-            map_corner_vertices( brep, uv2mesh, brep2mesh );
+            logger.increment( 2 );
+            return result;
         }
+        mesh_builder->compute_polyhedron_adjacencies();
+        map_polygons_to_solid_facets( brep, uv2mesh, brep2mesh, *mesh );
+        logger.increment();
+        map_line_edges( brep, uv2mesh, brep2mesh, *mesh );
+        map_corner_vertices( brep, uv2mesh, brep2mesh );
+        logger.increment();
         return result;
     }
 

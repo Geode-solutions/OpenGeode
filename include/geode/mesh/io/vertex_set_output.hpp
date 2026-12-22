@@ -46,6 +46,8 @@ namespace geode
      * @param[in] filename Path to the file where save the VertexSet.
      * @exception OpenGeodeException if the format is not supported or the file
      * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     std::vector< std::string > opengeode_mesh_api save_vertex_set(
         const VertexSet& vertex_set, std::string_view filename );

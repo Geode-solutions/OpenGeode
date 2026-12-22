@@ -591,6 +591,25 @@ kind is "start", "update", "completed" or "failed"; message is the one given
 when the progress started; current_step and nb_steps are 0 when unknown.
 """
 
+OperationEvent = _collections.namedtuple(
+    "OperationEvent",
+    ["id", "status", "elapsed", "fraction", "loggers", "chain", "timestamp"],
+)
+OperationEvent.__doc__ = """Snapshot of a progress operation given to the
+operation listeners.
+
+An operation is started by ProgressLogger.root and aggregates every progress
+running under it. id is the id of the root progress; status is "running",
+"completed", "failed" or "cancelled"; elapsed is the time in seconds since the
+root started; fraction is the progress of the operation in [0, 1], never
+decreasing. loggers lists the active progresses in start order, each as a
+tuple (id, parent, kind, level, message, current, nb_steps) where parent is
+None for the root and kind is "root", "descendant" or "orphan" (a progress
+without parent joining the only active operation, as activity only). chain is
+the active path from the root down, as indices into loggers. The final event
+(status not "running") lists no loggers.
+"""
+
 
 class _LogBridge:
     """Forward the C++ log and progress events to Python.
@@ -607,6 +626,7 @@ class _LogBridge:
         self._logger = None
         self._console_output = True
         self._listeners = []
+        self._operation_listeners = []
         self._thread = None
         self._stopped = False
 
@@ -630,17 +650,19 @@ class _LogBridge:
             if not self._stopped:
                 Logger._set_console_output(self._console_output)
 
-    def add_listener(self, listener):
+    def add_listener(self, listener, listeners=None):
+        listeners = self._listeners if listeners is None else listeners
         with self._lock:
-            if listener not in self._listeners:
-                self._listeners.append(listener)
+            if listener not in listeners:
+                listeners.append(listener)
             self._configure()
 
-    def remove_listener(self, listener):
+    def remove_listener(self, listener, listeners=None):
+        listeners = self._listeners if listeners is None else listeners
         with self._lock:
-            if listener in self._listeners:
+            if listener in listeners:
                 self._flush()
-                self._listeners.remove(listener)
+                listeners.remove(listener)
                 self._configure()
 
     def _shutdown(self):
@@ -648,6 +670,7 @@ class _LogBridge:
             self._flush()
             self.stop_forwarding()
             self._listeners.clear()
+            self._operation_listeners.clear()
             self._configure()
             self._stopped = True
             thread = self._thread
@@ -663,11 +686,10 @@ class _LogBridge:
             # Without the thread, queued events would never be dispatched
             Logger._set_bridge(False, False)
             return
-        Logger._set_bridge(self._logger is not None, bool(self._listeners))
-        if (
-            self._thread is None
-            and not self._stopped
-            and (self._logger is not None or self._listeners)
+        listening = bool(self._listeners or self._operation_listeners)
+        Logger._set_bridge(self._logger is not None, listening)
+        if self._thread is None and not self._stopped and (
+            self._logger is not None or listening
         ):
             # Idle, it only waits on the C++ queue without the GIL; stopped
             # at interpreter exit
@@ -694,8 +716,12 @@ class _LogBridge:
             try:
                 if event[0] == "log":
                     self._dispatch_log(*event[1:])
+                elif event[0] == "progress":
+                    self._dispatch_progress(self._listeners, ProgressEvent(*event[1:]))
                 else:
-                    self._dispatch_progress(ProgressEvent(*event[1:]))
+                    self._dispatch_progress(
+                        self._operation_listeners, OperationEvent(*event[1:])
+                    )
             except OperationCancelled:
                 # Not an error: dropped, the bridge goes on
                 pass
@@ -716,8 +742,8 @@ class _LogBridge:
         record.msecs = (timestamp - int(timestamp)) * 1000
         logger.handle(record)
 
-    def _dispatch_progress(self, event):
-        for listener in list(self._listeners):
+    def _dispatch_progress(self, listeners, event):
+        for listener in list(listeners):
             try:
                 listener(event)
             except OperationCancelled:
@@ -754,3 +780,21 @@ def add_progress_listener(listener: "_typing.Callable[[ProgressEvent], object]")
 def remove_progress_listener(listener: "_typing.Callable[[ProgressEvent], object]") -> None:
     """Stop calling listener. Does nothing if it is not a listener."""
     _log_bridge.remove_listener(listener)
+
+
+def add_operation_listener(
+    listener: "_typing.Callable[[OperationEvent], object]",
+) -> None:
+    """Call listener(OperationEvent) for each snapshot of the operations
+    started by ProgressLogger.root, from a Python daemon thread: at operation
+    start and end, and at most once per refresh interval while it runs (see
+    ProgressLogger.set_operation_refresh_interval). Adding the same listener
+    twice has no effect."""
+    _log_bridge.add_listener(listener, _log_bridge._operation_listeners)
+
+
+def remove_operation_listener(
+    listener: "_typing.Callable[[OperationEvent], object]",
+) -> None:
+    """Stop calling listener. Does nothing if it is not a listener."""
+    _log_bridge.remove_listener(listener, _log_bridge._operation_listeners)

@@ -30,6 +30,7 @@
 #include <vector>
 
 #include <absl/strings/ascii.h>
+#include <absl/strings/str_cat.h>
 #include <absl/strings/str_join.h>
 
 #include <geode/basic/detail/input_files.hpp>
@@ -38,6 +39,7 @@
 #include <geode/basic/identifier_builder.hpp>
 #include <geode/basic/io.hpp>
 #include <geode/basic/logger.hpp>
+#include <geode/basic/progress_logger.hpp>
 #include <geode/basic/timer.hpp>
 
 namespace geode::detail
@@ -59,12 +61,19 @@ namespace geode::detail
             extension, expand_predefined_folders( filename ) );
     }
 
+    /*!
+     * Load the objects of a file with the input registered for its
+     * extension, reported by a debug ProgressLogger "Loading <type>" of one
+     * step, completed once the file is read.
+     */
     template < typename Factory, typename... Args >
     [[nodiscard]] std::vector< typename Factory::BaseClass::InputData >
         geode_object_input_impl(
             std::string_view type, std::string_view filename, Args... args )
     {
         const Timer timer;
+        ProgressLogger logger{ Logger::LEVEL::debug,
+            absl::StrCat( "Loading ", type ), 1 };
         auto input = geode_object_input_reader< Factory >( filename );
         OpenGeodeBasicException::check_exception(
             std::filesystem::exists(
@@ -72,6 +81,7 @@ namespace geode::detail
             nullptr, OpenGeodeException::TYPE::data, "[", type, "] File \"",
             filename, "\" does not exist" );
         auto objects = input->read( std::forward< Args >( args )... );
+        logger.increment();
         OpenGeodeBasicException::check_exception( !objects.empty(), nullptr,
             OpenGeodeException::TYPE::data, "[", type,
             "] No object found in file \"", filename, "\"" );

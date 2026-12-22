@@ -35,6 +35,7 @@
 #include <bitsery/ext/std_smart_ptr.h>
 
 #include <geode/basic/detail/geode_input_impl.hpp>
+#include <geode/basic/detail/geode_output_impl.hpp>
 #include <geode/basic/detail/input_files.hpp>
 #include <geode/basic/growable.hpp>
 #include <geode/basic/input.hpp>
@@ -112,6 +113,28 @@ namespace geode::detail
                 OpenGeodeException::TYPE::data, "Cannot load ", type,
                 " from file: ", files.location( name ), ": ",
                 exception.what() };
+        }
+    }
+
+    /*!
+     * Save the mesh of a component in its file, with the output of the given
+     * factory registered for its extension, without ProgressLogger of its
+     * own: the model save reports its progress.
+     */
+    template < typename Factory, typename Mesh >
+    void save_component_mesh( const Mesh& mesh, std::string_view filename )
+    {
+        const auto type_name = mesh.type_name();
+        const auto& type = type_name.get();
+        try
+        {
+            geode_object_output_without_progress< Factory >(
+                type, mesh, filename );
+        }
+        catch( const std::exception& exception )
+        {
+            throw_geode_object_output_exception< OpenGeodeMeshException,
+                Factory >( type, filename, exception );
         }
     }
 

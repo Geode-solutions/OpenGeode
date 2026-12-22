@@ -46,6 +46,8 @@ namespace geode
      * @param[in] filename Path to the file where save the RegularGrid.
      * @exception OpenGeodeException if the format is not supported or the file
      * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     template < index_t dimension >
     std::vector< std::string > save_regular_grid(

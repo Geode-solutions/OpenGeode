@@ -23,6 +23,11 @@
 
 #pragma once
 
+#include <memory>
+#include <optional>
+
+#include <absl/time/time.h>
+
 #include <geode/basic/common.hpp>
 #include <geode/basic/pimpl.hpp>
 
@@ -31,6 +36,11 @@ namespace geode
     class ProgressLoggerClient;
     struct uuid;
 } // namespace geode
+
+namespace geode::internal
+{
+    class ProgressSteps;
+} // namespace geode::internal
 
 namespace geode
 {
@@ -51,10 +61,42 @@ namespace geode
 
         [[nodiscard]] static bool is_console_output_enabled();
 
+        /*!
+         * Minimum time between two operation updates sent while an operation
+         * runs (default 1 s). The updates at root start and at root end are
+         * always sent. Independent of ProgressLogger::set_refresh_interval,
+         * which throttles the updates of each logger.
+         */
+        static void set_operation_refresh_interval( absl::Duration interval );
+
         static void start( const uuid& progress_logger_id,
             Logger::LEVEL level,
             const std::string& message,
             index_t nb_steps );
+
+        /*!
+         * Internal: used by ProgressLogger only.
+         * Start a logger with its parent (if any; ignored if not active) and
+         * its live step counters.
+         * A logger marked root without active parent starts an operation; a
+         * logger without parent nor marker joins the only active operation
+         * as an orphan, if exactly one is active.
+         * The operation snapshots read the live step counters, so that the
+         * steps the logger holds back because of its refresh interval count
+         * in the operation without sending a client update.
+         * @see ProgressLogger
+         */
+        static void start( const uuid& progress_logger_id,
+            const std::optional< uuid >& parent,
+            bool root,
+            Logger::LEVEL level,
+            const std::string& message,
+            std::shared_ptr< const internal::ProgressSteps > steps );
+
+        /*!
+         * Return true if the logger has started and not ended yet.
+         */
+        [[nodiscard]] static bool is_active( const uuid& progress_logger_id );
 
         static void update( const uuid& progress_logger_id,
             Logger::LEVEL level,
