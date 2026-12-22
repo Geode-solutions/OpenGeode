@@ -768,6 +768,18 @@ void test_permute_vertices_with_isolated_vertex()
     } while( absl::c_next_permutation( permutation ) );
 }
 
+void test_isolated_vertex_not_on_border()
+{
+    auto solid = create_solid_with_points( 5 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_tetrahedron( { 1, 2, 3, 4 } );
+    geode::OpenGeodeMeshException::test( !solid->is_vertex_on_border( 0 ),
+        "[is_vertex_on_border] Isolated vertex should not be on border" );
+    geode::OpenGeodeMeshException::test( solid->is_vertex_on_border( 1 ),
+        "[is_vertex_on_border] Vertex of a lone tetrahedron should be on "
+        "border" );
+}
+
 void test_replace_vertices_chained()
 {
     auto solid = create_solid_with_points( 9 );
@@ -1163,6 +1175,7 @@ void test()
     test_non_manifold_facet_adjacencies();
     test_delete_polyhedron_at_pinched_vertex();
     test_permute_vertices_with_isolated_vertex();
+    test_isolated_vertex_not_on_border();
     test_replace_vertices_chained();
     test_create_invalid_polyhedron();
     test_degenerated_tetrahedron_with_repeated_vertex();

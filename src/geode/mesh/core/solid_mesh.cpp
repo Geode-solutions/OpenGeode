@@ -285,7 +285,7 @@ namespace
     {
         if( !first_polyhedron )
         {
-            return {};
+            return { {}, false };
         }
         geode::OpenGeodeMeshException::check_assertion(
             solid.polyhedron_vertex( first_polyhedron.value() ) == vertex_id,
