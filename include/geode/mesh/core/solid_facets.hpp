@@ -37,6 +37,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Facets of a solid mesh, available once enabled with enable_facets()
+     */
     template < index_t dimension >
     class SolidFacets
     {
@@ -52,19 +55,23 @@ namespace geode
         explicit SolidFacets( const SolidMesh< dimension >& solid );
         ~SolidFacets();
 
+        /*!
+         * Return the number of facets
+         */
         [[nodiscard]] index_t nb_facets() const;
 
         [[nodiscard]] bool is_facet_isolated( index_t facet_id ) const;
 
         /*!
-         * Return the indices of facet vertices.
-         * @param[in] edge_id Index of an edge.
+         * Return the indices of the vertices of the facet
+         * @param[in] facet_id Index of a facet.
          */
         [[nodiscard]] const PolyhedronFacetVertices& facet_vertices(
             index_t facet_id ) const;
 
         /*!
-         * Get the index of facet corresponding to given vertices
+         * Return the index of the facet made of the given vertices, or
+         * std::nullopt if there is none
          * @param[in] vertices Ordered vertex indices
          */
         [[nodiscard]] std::optional< index_t > facet_from_vertices(
@@ -74,7 +81,7 @@ namespace geode
             index_t facet_id, const PolyhedronFacetVertices& vertices ) const;
 
         /*!
-         * Access to the manager of attributes associated with facets.
+         * Return the manager of the attributes associated with the facets
          */
         [[nodiscard]] AttributeManager& facet_attribute_manager() const;
 

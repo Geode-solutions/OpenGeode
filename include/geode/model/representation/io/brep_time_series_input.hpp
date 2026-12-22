@@ -38,14 +38,15 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for loading time series onto an existing
-     * BoundaryRepresentation.
-     * Each series is stored on the Block meshes (vertex and polyhedron
-     * attribute managers) as time step attributes (see
-     * AttributeManager::create_time_step_attribute).
+     * Load the time series of the file onto the BRep: each series is stored on
+     * the Block meshes (vertex and polyhedron attributes) as time step
+     * attributes (see create_time_step_attribute of AttributeManager)
+     *
      * The adequate loader is called depending on the filename extension.
      * @param[in] brep BRep receiving the time series.
      * @param[in] filename Path to the file to load.
+     * @exception OpenGeodeException if no loader handles the file or if the
+     * file cannot be read
      */
     void opengeode_model_api load_brep_time_series(
         BRep& brep, std::string_view filename );
@@ -66,9 +67,17 @@ namespace geode
         }
     };
 
+    /*!
+     * Return the additional files used when loading the time series file
+     * @exception OpenGeodeException if no loader handles the file
+     */
     [[nodiscard]] AdditionalFiles opengeode_model_api
         brep_time_series_additional_files( std::string_view filename );
 
+    /*!
+     * Return a Percentage of how well the file can be loaded as BRep time
+     * series, 0 if it cannot
+     */
     [[nodiscard]] Percentage opengeode_model_api is_brep_time_series_loadable(
         std::string_view filename );
 

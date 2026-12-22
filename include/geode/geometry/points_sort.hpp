@@ -35,10 +35,16 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return the indices of the points sorted in lexicographic order
+     */
     template < index_t dimension >
     [[nodiscard]] std::vector< index_t > lexicographic_mapping(
         absl::Span< const Point< dimension > > points );
 
+    /*!
+     * Return the indices of the points sorted along the Morton (Z-order) curve
+     */
     template < index_t dimension >
     [[nodiscard]] std::vector< index_t > morton_mapping(
         absl::Span< const Point< dimension > > points );

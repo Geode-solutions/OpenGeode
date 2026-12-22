@@ -32,7 +32,8 @@
 namespace geode
 {
     /*!
-     * Class managing modification of Topology
+     * Builder modifying the Topology of a model: component registry,
+     * relationships and unique vertices
      */
     class opengeode_model_api TopologyBuilder : public ComponentRegistryBuilder,
                                                 public RelationshipsBuilder,

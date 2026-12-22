@@ -86,6 +86,18 @@ add_geode_python_test(
         ${PROJECT_NAME}::py_basic
 )
 add_geode_python_test(
+    SOURCE "test-py-generate-docstrings.py"
+    ARGUMENTS "${PROJECT_SOURCE_DIR}/cmake/generate_docstrings.py"
+)
+add_geode_python_test(
+    SOURCE "test-py-migrate-docstrings.py"
+    ARGUMENTS "${PROJECT_SOURCE_DIR}/cmake/migrate_docstrings.py"
+)
+# Exit code of these two tests when doxygen is missing
+set_tests_properties(test-py-generate-docstrings test-py-migrate-docstrings
+    PROPERTIES SKIP_RETURN_CODE 77
+)
+add_geode_python_test(
     SOURCE "test-py-package-tools.py"
     ARGUMENTS "${PROJECT_SOURCE_DIR}/cmake/geode_python_package.py"
     DEPENDENCIES

@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -386,12 +388,9 @@ namespace geode
     {
         pybind11::class_< Logger,
             std::unique_ptr< Logger, pybind11::nodelete > >
-            logger( module, "Logger",
-                "Static logging functions: messages are sent to the "
-                "registered clients (console by default) when their level is "
-                "enabled" );
+            logger( module, "Logger", DOC( Logger ) );
         pybind11::native_enum< Logger::LEVEL >(
-            logger, "Level", "enum.Enum", "Severity of a log message" )
+            logger, "Level", "enum.Enum", DOC( Logger, LEVEL ) )
             .value( "trace", Logger::LEVEL::trace )
             .value( "debug", Logger::LEVEL::debug )
             .value( "info", Logger::LEVEL::info )
@@ -400,36 +399,26 @@ namespace geode
             .value( "critical", Logger::LEVEL::critical )
             .value( "off", Logger::LEVEL::off )
             .finalize();
-        logger
-            .def_static( "level", &Logger::level,
-                "Return the current minimum level of the displayed messages" )
+        logger.def_static( "level", &Logger::level, DOC( Logger, level ) )
             .def_static( "set_level", &Logger::set_level,
                 pybind11::arg( "level" ),
-                "Set the minimum level of the messages to display, e.g. "
-                "Logger.set_level(Logger.Level.warning) to hide info "
-                "messages" )
+                DOC( Logger,
+                    set_level ) ", e.g. Logger.set_level(Logger.Level.warning) "
+                                "to hide info messages" )
             .def_static( "is_enabled", &Logger::is_enabled,
-                pybind11::arg( "level" ),
-                "Return True if the messages of the given level are "
-                "displayed" )
+                pybind11::arg( "level" ), DOC( Logger, is_enabled ) )
             .def_static( "trace", &Logger::trace< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the trace level" )
+                pybind11::arg( "message" ), DOC( Logger, trace ) )
             .def_static( "debug", &Logger::debug< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the debug level" )
+                pybind11::arg( "message" ), DOC( Logger, debug ) )
             .def_static( "info", &Logger::info< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the info level" )
+                pybind11::arg( "message" ), DOC( Logger, info ) )
             .def_static( "warning", &Logger::warning< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the warning level" )
+                pybind11::arg( "message" ), DOC( Logger, warning ) )
             .def_static( "error", &Logger::error< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the error level" )
+                pybind11::arg( "message" ), DOC( Logger, error ) )
             .def_static( "critical", &Logger::critical< std::string >,
-                pybind11::arg( "message" ),
-                "Log a message with the critical level" )
+                pybind11::arg( "message" ), DOC( Logger, critical ) )
             .def_static( "_set_console_output",
                 &LoggerManager::set_console_output, pybind11::arg( "enabled" ),
                 "Internal: enable or disable the console output" )
@@ -495,25 +484,22 @@ namespace geode
                 "interpreter exit to end the bridge thread" );
 
         pybind11::class_< ProgressLogger >( module, "ProgressLogger",
-            "Report the progress of a long task to the registered clients. "
-            "A progress ends when it is garbage-collected: del it (or keep "
-            "its scope short) so that it stops being the implicit parent of "
-            "the progresses created later on the same thread" )
+            DOC( ProgressLogger ) " A progress ends when it is "
+                                  "garbage-collected: del it (or keep its "
+                                  "scope short) so that it stops being the "
+                                  "implicit parent of the progresses created "
+                                  "later on the same thread." )
             .def(
                 pybind11::init< Logger::LEVEL, const std::string&, index_t >(),
                 pybind11::arg( "level" ), pybind11::arg( "message" ),
                 pybind11::arg( "nb_steps" ),
-                "Start a progress of nb_steps steps described by message" )
+                DOC( ProgressLogger, ProgressLogger__level_message_nb_steps ) )
             .def( pybind11::init< const ProgressLogger&, Logger::LEVEL,
                       const std::string&, index_t >(),
                 pybind11::arg( "parent" ), pybind11::arg( "level" ),
                 pybind11::arg( "message" ), pybind11::arg( "nb_steps" ),
-                "Start a progress of nb_steps steps described by message, "
-                "child of parent (e.g. a progress created in another thread "
-                "than its parent). Without parent, the parent is the "
-                "innermost progress still active on the current thread (a "
-                "progress stays active until it is garbage-collected: del it "
-                "when done)" )
+                DOC( ProgressLogger,
+                    ProgressLogger__parent_level_message_nb_steps ) )
             .def_static(
                 "root",
                 []( Logger::LEVEL level, const std::string& message,
@@ -523,19 +509,14 @@ namespace geode
                 },
                 pybind11::arg( "level" ), pybind11::arg( "message" ),
                 pybind11::arg( "nb_steps" ),
-                "Start a progress that starts an operation (see "
-                "add_operation_listener): its descendants are aggregated in "
-                "one progress fraction. Created under an active progress of "
-                "the current thread that belongs to an operation, it is an "
-                "ordinary child of that progress; under a progress outside "
-                "any operation, it starts a new operation, without parent" )
+                DOC( ProgressLogger,
+                    ProgressLogger__RootTag_level_message_nb_steps ) )
             .def(
                 "id",
                 []( const ProgressLogger& progress ) {
                     return progress.id().string();
                 },
-                "Return the identifier of the progress, as in the progress "
-                "and operation events" )
+                DOC( ProgressLogger, id ) ", as a string" )
             .def_static(
                 "set_operation_refresh_interval",
                 []( double seconds ) {
@@ -543,33 +524,27 @@ namespace geode
                         absl::Seconds( seconds ) );
                 },
                 pybind11::arg( "seconds" ),
-                "Set the minimum duration in seconds between two operation "
-                "events sent while an operation runs (default 1, process "
-                "wide); the events at operation start and end are always "
-                "sent" )
+                DOC( ProgressLoggerManager,
+                    set_operation_refresh_interval ) " "
+                                                     "(in seconds)" )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment ),
-                "Advance the progress by one step and return the current "
-                "step. Raise OperationCancelled if a cancellation has "
-                "been requested (see Cancellation)" )
+                DOC( ProgressLogger, increment__ ) )
             .def( "increment",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment ),
                 pybind11::arg( "nb_increments" ),
-                "Advance the progress by nb_increments steps and return the "
-                "current step. Raise OperationCancelled if a "
-                "cancellation has been requested (see Cancellation)" )
+                DOC( ProgressLogger, increment__nb_increments ) )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )() >(
                     &ProgressLogger::increment_nb_steps ),
-                "Add one step to the total number of steps and return it" )
+                DOC( ProgressLogger, increment_nb_steps__ ) )
             .def( "increment_nb_steps",
                 static_cast< index_t ( ProgressLogger::* )( index_t ) >(
                     &ProgressLogger::increment_nb_steps ),
                 pybind11::arg( "nb_steps" ),
-                "Add nb_steps steps to the total number of steps and return "
-                "it" )
+                DOC( ProgressLogger, increment_nb_steps__nb_steps ) )
             .def(
                 "set_refresh_interval",
                 []( ProgressLogger& progress, double seconds ) {

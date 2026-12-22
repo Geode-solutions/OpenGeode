@@ -49,6 +49,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the Lines of a model, in particular their meshes
+     */
     template < index_t dimension >
     class LinesBuilder
     {
@@ -64,6 +67,9 @@ namespace geode
         [[nodiscard]] std::unique_ptr< EdgedCurveBuilder< dimension > >
             line_mesh_builder( const Line< dimension >& line );
 
+        /*!
+         * Set the name of the line and of its mesh
+         */
         void set_line_name(
             const Line< dimension >& line, std::string_view name );
 

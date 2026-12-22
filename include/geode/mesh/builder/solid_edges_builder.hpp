@@ -37,7 +37,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a SolidEdges
+     * Builder to modify the edges of a solid mesh
      */
     template < index_t dimension >
     class SolidEdgesBuilder
@@ -48,7 +48,9 @@ namespace geode
         SolidEdgesBuilder( SolidEdgesBuilder&& ) noexcept = default;
 
         /*!
-         * Delete all the isolated edges (not used as polyhedron edges)
+         * Delete the edges that are not used by any polyhedron and return the
+         * mapping from the old edge indices to the new ones, NO_ID for a
+         * deleted edge
          * @return the mapping between old edge indices to new ones.
          * Deleted edges new index is NO_ID
          */

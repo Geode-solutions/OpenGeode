@@ -28,11 +28,17 @@
 
 namespace geode
 {
+    /*!
+     * Cylinder defined by its axis (a segment) and radius
+     */
     class opengeode_geometry_api Cylinder
     {
     public:
         static constexpr auto dim = 3;
 
+        /*!
+         * Build a cylinder from its axis and its radius.
+         */
         Cylinder( Segment3D axis, double radius );
 
         Cylinder( const Cylinder& other );
@@ -40,7 +46,13 @@ namespace geode
         Cylinder( Cylinder&& other ) noexcept;
         Cylinder& operator=( Cylinder&& other ) noexcept;
 
+        /*!
+         * Return the axis (a segment) of the cylinder
+         */
         [[nodiscard]] const Segment3D& axis() const;
+        /*!
+         * Return the radius of the cylinder
+         */
         [[nodiscard]] double radius() const;
 
     private:

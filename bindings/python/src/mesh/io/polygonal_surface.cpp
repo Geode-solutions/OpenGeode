@@ -25,6 +25,8 @@
 
 #include "../../basic/factory.hpp"
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/polygonal_surface.hpp>
 #include <geode/mesh/io/polygonal_surface_input.hpp>
@@ -36,9 +38,7 @@
     module.def( save##dimension.c_str(), &save_polygonal_surface< dimension >, \
         pybind11::arg( "polygonal_surface" ), pybind11::arg( "filename" ),     \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Save the polygonal surface in the file, whose extension selects the " \
-        "format, and return the list of the written files; raise an error if " \
-        "the format is not supported" );                                       \
+        DOC( save_polygonal_surface ) );                                       \
     const auto load##dimension =                                               \
         "load_polygonal_surface" + std::to_string( dimension ) + "D";          \
     module.def( load##dimension.c_str(),                                       \
@@ -47,45 +47,39 @@
             &load_polygonal_surface< dimension > ),                            \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Load the polygonal surface objects of the file, with the default "    \
-        "data structure, and return them as a list; raise an error if the "    \
-        "file cannot be read. A file can hold several objects: "               \
-        "load_one(objects, filename) returns the only one; "                   \
-        "opengeode.load(PolygonalSurface" #dimension                           \
-        "D, filename) loads it directly" );                                    \
+        DOC( load_polygonal_surface__filename ) "\n\nopengeode.load("          \
+                                                "PolygonalSurface" #dimension  \
+                                                "D, filename) loads the only " \
+                                                "object of the file "          \
+                                                "directly" );                  \
     const auto priority##dimension = "polygonal_surface_object_priority"       \
                                      + std::to_string( dimension ) + "D";      \
     module.def( priority##dimension.c_str(),                                   \
         &polygonal_surface_object_priority< dimension >,                       \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return the priority of the loader chosen for the file, used to "      \
-        "select the geode object type when several can load it; raise an "     \
-        "error if no loader handles the file" );                               \
+        DOC( polygonal_surface_object_priority ) );                            \
     const auto loadable##dimension =                                           \
         "is_polygonal_surface_loadable" + std::to_string( dimension ) + "D";   \
     module.def( loadable##dimension.c_str(),                                   \
         &is_polygonal_surface_loadable< dimension >,                           \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return a Percentage of how well the file can be loaded as a "         \
-        "polygonal surface, 0 if it cannot" );                                 \
+        DOC( is_polygonal_surface_loadable ) );                                \
     const auto check##dimension = "polygonal_surface_additional_files"         \
                                   + std::to_string( dimension ) + "D";         \
     module.def( check##dimension.c_str(),                                      \
         &polygonal_surface_additional_files< dimension >,                      \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return the additional files used when loading the file; raise an "    \
-        "error if no loader handles the file" );                               \
+        DOC( polygonal_surface_additional_files ) );                           \
     const auto saveable##dimension =                                           \
         "is_polygonal_surface_saveable" + std::to_string( dimension ) + "D";   \
     module.def( saveable##dimension.c_str(),                                   \
         &is_polygonal_surface_saveable< dimension >,                           \
         pybind11::arg( "polygonal_surface" ), pybind11::arg( "filename" ),     \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return True if the polygonal surface can be saved in the file "       \
-        "format given by the filename" );                                      \
+        DOC( is_polygonal_surface_saveable ) );                                \
     PYTHON_FACTORY_CLASS( PolygonalSurfaceInputFactory##dimension##D );        \
     PYTHON_FACTORY_CLASS( PolygonalSurfaceOutputFactory##dimension##D )
 

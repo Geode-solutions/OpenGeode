@@ -40,8 +40,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a RasterImage.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the raster image in the file, whose extension selects the format,
+     * and return the list of the written files
      * @param[in] raster RasterImage to save.
      * @param[in] filename Path to the file where save the RasterImage.
      * Every progress step of the save is a cancellation point (see
@@ -62,6 +62,10 @@ namespace geode
         }
     };
 
+    /*!
+     * Return true if the raster image can be saved in the file format given by
+     * the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_raster_image_saveable(
         const RasterImage< dimension >& raster, std::string_view filename );

@@ -35,6 +35,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return a 2D point set built from the 3D one by removing the coordinate
+     * along the axis axis_to_remove
+     */
     [[nodiscard]] std::unique_ptr< PointSet2D >
         opengeode_mesh_api convert_point_set3d_into_2d(
             const PointSet3D& point_set3d, local_index_t axis_to_remove );

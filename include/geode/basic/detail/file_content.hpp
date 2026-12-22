@@ -143,7 +143,7 @@ namespace geode::detail
      * read into memory.
      * @return std::nullopt if the file cannot be opened or is not a regular
      * file.
-     * @exception OpenGeodeException (data) if the file cannot be read.
+     * @exception OpenGeodeException if the file cannot be read (data error)
      */
     [[nodiscard]] std::optional< FileContent >
         opengeode_basic_api map_file_content( std::string_view filename );

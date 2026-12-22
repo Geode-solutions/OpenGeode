@@ -29,7 +29,8 @@
 namespace geode
 {
     /*!
-     * Rotate a Point3D by an angle around an axis
+     * Rotate a 3D point around an axis (not necessarily normalized) by an angle
+     * in radians
      * @param[in] point The point to rotate.
      * @param[in] axis Axis for the rotation (not null but not necessary
      * normalized).

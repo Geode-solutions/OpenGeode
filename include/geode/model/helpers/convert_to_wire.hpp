@@ -116,10 +116,10 @@ namespace geode
         absl::Span< const double > vertex_abscissas );
 
     /*!
-     * Return the 3D point of a Wire at the given abscissa (native 1D
-     * coordinate), linearly interpolated in abscissa in the active 3D CRS of
-     * the Line (or Corner) holding it (see component_mesh_vertex_point3d),
-     * created under COMPONENT_MESH_3D_CRS_NAME by convert_curve_into_wire.
+     * Return the 3D point (Point3D) of the Wire at the given abscissa (native
+     * 1D coordinate), linearly interpolated in abscissa in the active 3D
+     * coordinate reference system of the Line (or Corner) holding it, created
+     * as COMPONENT_MESH_3D_CRS_NAME by convert_curve_into_wire
      * @exception OpenGeodeException if the abscissa is outside the Wire or if
      * the component holding it has no active 3D CRS.
      */

@@ -46,6 +46,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the LineCollection components of a model, read through the
+     * model class
+     */
     template < index_t dimension >
     class LineCollections
     {
@@ -96,13 +100,25 @@ namespace geode
     public:
         ~LineCollections();
 
+        /*!
+         * Return the number of LineCollection components of the model
+         */
         [[nodiscard]] index_t nb_line_collections() const;
 
         [[nodiscard]] index_t nb_active_line_collections() const;
 
+        /*!
+         * Return the LineCollection with the given uuid
+         * @exception OpenGeodeException if the model has no LineCollection with
+         * this uuid (data error)
+         */
         [[nodiscard]] const LineCollection< dimension >& line_collection(
             const uuid& id ) const;
 
+        /*!
+         * Return true if the model has a LineCollection with the given uuid
+         * (false once it is removed)
+         */
         [[nodiscard]] bool has_line_collection( const uuid& id ) const;
 
         [[nodiscard]] LineCollectionRange line_collections() const;

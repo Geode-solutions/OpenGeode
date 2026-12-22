@@ -37,6 +37,7 @@ CMAKE, HELPERS_DIR, SOURCE, OPENGEODE_CMAKE, GENERATOR = sys.argv[1:6]
 HELPERS = [
     "common.hpp",
     "numpy_access.hpp",
+    "doc.hpp",
     "basic/factory.hpp",
     "basic/mapping.hpp",
     "mesh/index_check.hpp",

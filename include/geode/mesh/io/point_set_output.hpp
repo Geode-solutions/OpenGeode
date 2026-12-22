@@ -40,13 +40,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a PointSet.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the point set in the file, whose extension selects the format, and
+     * return the list of the written files
      * @param[in] point_set PointSet to save.
      * @param[in] filename Path to the file where save the PointSet.
-     * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save may leave an incomplete
-     * file, like any exception raised while writing.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     template < index_t dimension >
     std::vector< std::string > save_point_set(
@@ -63,6 +64,10 @@ namespace geode
     };
     ALIAS_1D_AND_2D_AND_3D( PointSetOutput );
 
+    /*!
+     * Return true if the point set can be saved in the file format given by the
+     * filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_point_set_saveable(
         const PointSet< dimension >& point_set, std::string_view filename );

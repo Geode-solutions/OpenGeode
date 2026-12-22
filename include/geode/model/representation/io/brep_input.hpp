@@ -39,10 +39,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for loading a BoundaryRepresentation.
+     * Load the BRep objects of the file, with the default data structure, and
+     * return them
+     *
      * The adequate loader is called depending on the filename extension.
      * @param[in] filename Path to the file to load.
-     * @return All the BReps held by the file.
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     [[nodiscard]] std::vector< BRep > opengeode_model_api load_brep(
         std::string_view filename );
@@ -56,12 +60,26 @@ namespace geode
         }
     };
 
+    /*!
+     * Return the AdditionalFiles (mandatory and optional) used when loading the
+     * file
+     * @exception OpenGeodeException if no loader handles the file
+     */
     [[nodiscard]] AdditionalFiles opengeode_model_api brep_additional_files(
         std::string_view filename );
 
+    /*!
+     * Return a Percentage of how well the file can be loaded as a BRep, 0 if it
+     * cannot
+     */
     [[nodiscard]] Percentage opengeode_model_api is_brep_loadable(
         std::string_view filename );
 
+    /*!
+     * Return the priority of the loader chosen for the file, used to select the
+     * geode object type when several can load it
+     * @exception OpenGeodeException if no loader handles the file
+     */
     [[nodiscard]] index_t opengeode_model_api brep_object_priority(
         std::string_view filename );
 

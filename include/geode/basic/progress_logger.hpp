@@ -39,7 +39,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * Report the progress of a task to the registered ProgressLoggerClients.
+     * Report the progress of a long task to the registered
+     * ProgressLoggerClients.
      *
      * Parent. Every logger may have a parent:
      * - explicit: the logger given to the constructor;
@@ -99,8 +100,8 @@ namespace geode
         static constexpr RootTag root{};
 
         /*!
-         * Logger without root marker: implicit parent, if any; never starts
-         * an operation.
+         * Start a progress of nb_steps steps described by message, without
+         * root marker: implicit parent, if any; never starts an operation.
          */
         ProgressLogger(
             Logger::LEVEL level, const std::string& message, index_t nb_steps );
@@ -129,11 +130,14 @@ namespace geode
 
         ~ProgressLogger();
 
+        /*!
+         * Return the identifier of the logger, as in the events sent to the
+         * ProgressLoggerClients
+         */
         [[nodiscard]] const uuid& id() const;
 
         /*!
-         * Each increment is a cancellation point: it throws
-         * OperationCancelled if a cancellation has been requested.
+         * Advance the progress by one step and return the current step.
          * Clients are updated at most once per refresh interval (default
          * 1 s). Held steps (not sent yet) need no client update to count in
          * the operation: they appear in the next operation snapshot, which
@@ -141,22 +145,30 @@ namespace geode
          * of any of its loggers, throttled by the operation refresh
          * interval).
          * May be called from any thread.
+         * @exception OperationCancelled if a cancellation has been requested:
+         * each increment is a cancellation point.
          * @see Cancellation
          */
         index_t increment();
 
         /*!
-         * @see increment()
+         * Advance the progress by nb_increments steps and return the current
+         * step
+         * @exception OperationCancelled if a cancellation has been requested:
+         * each increment is a cancellation point.
+         * @see Cancellation
          */
         index_t increment( index_t nb_increments );
 
         /*!
-         * Grow the number of steps, for a total not known at start. The
-         * operation fraction never decreases, even when the total grows.
+         * Add one step to the total number of steps and return it, for a
+         * total not known at start. The operation fraction never decreases,
+         * even when the total grows.
          */
         index_t increment_nb_steps();
 
         /*!
+         * Add nb_steps steps to the total number of steps and return it
          * @see increment_nb_steps()
          */
         index_t increment_nb_steps( index_t nb_steps );

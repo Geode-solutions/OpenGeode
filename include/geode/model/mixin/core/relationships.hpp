@@ -51,11 +51,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * This class stores all the relations between a set of components.
-     * Each relationship links two components.
-     * Relationship types are boundary and its dual incidence, and
-     * item and its dual collection.
-     * Components should be added through their uuids.
+     * Relationships between the components of a model, each one linking two
+     * components: boundary (a component bounds another one, its dual is
+     * incidence), internal (a component lies inside another one without
+     * bounding it, its dual is embedding) and item (a component belongs to a
+     * collection, its dual is collection). Components are identified by their
+     * uuid. Relationships are modified through RelationshipsBuilder
      */
     class opengeode_model_api Relationships
     {
@@ -382,6 +383,9 @@ namespace geode
         };
 
     public:
+        /*!
+         * Build empty Relationships
+         */
         Relationships();
         Relationships( BITSERY );
         ~Relationships();
@@ -395,40 +399,81 @@ namespace geode
 
         [[nodiscard]] RelationRange relations( const uuid& component_id ) const;
 
+        /*!
+         * Return the number of boundaries of the component, i.e. of components
+         * bounding it (the Corners of a Line, the Lines of a Surface, the
+         * Surfaces of a Block); 0 if the uuid has no relationship
+         */
         [[nodiscard]] index_t nb_boundaries( const uuid& component_id ) const;
 
         [[nodiscard]] BoundaryRange boundaries(
             const uuid& component_id ) const;
 
+        /*!
+         * Return the number of incidences of the component, i.e. of components
+         * that it bounds (the Lines of a Corner, the Surfaces of a Line, the
+         * Blocks of a Surface); 0 if the uuid has no relationship
+         */
         [[nodiscard]] index_t nb_incidences( const uuid& component_id ) const;
 
         [[nodiscard]] IncidenceRange incidences(
             const uuid& component_id ) const;
 
+        /*!
+         * Return the number of internals of the component, i.e. of components
+         * lying inside it without bounding it (a Corner inside a Line or a
+         * Surface, a Line inside a Surface or a Block...); 0 if the uuid has no
+         * relationship
+         */
         [[nodiscard]] index_t nb_internals( const uuid& component_id ) const;
 
         [[nodiscard]] InternalRange internals( const uuid& component_id ) const;
 
+        /*!
+         * Return the number of embeddings of the component, i.e. of components
+         * inside which it lies without bounding them; 0 if the uuid has no
+         * relationship
+         */
         [[nodiscard]] index_t nb_embeddings( const uuid& component_id ) const;
 
         [[nodiscard]] EmbeddingRange embeddings(
             const uuid& component_id ) const;
 
+        /*!
+         * Return the number of items of the collection component (ModelBoundary
+         * or xxxCollection); 0 if the uuid has no relationship
+         */
         [[nodiscard]] index_t nb_items( const uuid& component_id ) const;
 
         [[nodiscard]] ItemRange items( const uuid& component_id ) const;
 
+        /*!
+         * Return the number of collections (ModelBoundary or xxxCollection) the
+         * component is an item of; 0 if the uuid has no relationship
+         */
         [[nodiscard]] index_t nb_collections( const uuid& component_id ) const;
 
         [[nodiscard]] CollectionRange collections(
             const uuid& component_id ) const;
 
+        /*!
+         * Return true if the component boundary bounds the component incidence
+         * (the order matters: it is false when called the other way round)
+         */
         [[nodiscard]] bool is_boundary(
             const uuid& boundary, const uuid& incidence ) const;
 
+        /*!
+         * Return true if the component internal lies inside the component
+         * embedding without bounding it (the order matters)
+         */
         [[nodiscard]] bool is_internal(
             const uuid& internal, const uuid& embedding ) const;
 
+        /*!
+         * Return true if the component item belongs to the collection component
+         * (the order matters)
+         */
         [[nodiscard]] bool is_item(
             const uuid& item, const uuid& collection ) const;
 

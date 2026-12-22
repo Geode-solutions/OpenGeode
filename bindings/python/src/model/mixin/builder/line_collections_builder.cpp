@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -31,13 +33,12 @@
 #define PYTHON_LINE_COLLECTIONS_BUILDER( dimension )                           \
     const auto name##dimension =                                               \
         "LineCollectionsBuilder" + std::to_string( dimension ) + "D";          \
-    pybind11::class_< LineCollectionsBuilder##dimension##D >( module,          \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the LineCollections of a model" )                   \
+    pybind11::class_< LineCollectionsBuilder##dimension##D >(                  \
+        module, name##dimension.c_str(), DOC( LineCollectionsBuilder ) )       \
         .def( "set_line_collection_name",                                      \
             &LineCollectionsBuilder##dimension##D::set_line_collection_name,   \
             pybind11::arg( "line_collection" ), pybind11::arg( "name" ),       \
-            "Set the name of the line collection" )
+            DOC( LineCollectionsBuilder, set_line_collection_name ) )
 
 namespace geode
 {

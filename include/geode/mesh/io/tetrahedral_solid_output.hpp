@@ -40,13 +40,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a TetrahedralSolid.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the tetrahedral solid in the file, whose extension selects the
+     * format, and return the list of the written files
      * @param[in] tetrahedral_solid TetrahedralSolid to save.
      * @param[in] filename Path to the file where save the TetrahedralSolid.
-     * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save may leave an incomplete
-     * file, like any exception raised while writing.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     template < index_t dimension >
     std::vector< std::string > save_tetrahedral_solid(
@@ -67,6 +68,10 @@ namespace geode
     };
     ALIAS_3D( TetrahedralSolidOutput );
 
+    /*!
+     * Return true if the tetrahedral solid can be saved in the file format
+     * given by the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_tetrahedral_solid_saveable(
         const TetrahedralSolid< dimension >& tetrahedral_solid,

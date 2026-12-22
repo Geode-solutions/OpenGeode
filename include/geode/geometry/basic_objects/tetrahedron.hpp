@@ -65,6 +65,9 @@ namespace geode
         [[nodiscard]] Point3D barycenter() const;
         void set_point( local_index_t vertex, PointType point );
         [[nodiscard]] const std::array< PointType, 4 >& vertices() const;
+        /*!
+         * Return the bounding box of the tetrahedron
+         */
         [[nodiscard]] BoundingBox3D bounding_box() const;
         /*!
          * A tetrahedron is degenerated if all its vertices lie in a slab
@@ -95,12 +98,18 @@ namespace geode
         OwnerTetrahedron& operator=( OwnerTetrahedron&& other ) noexcept;
     };
 
+    /*!
+     * Tetrahedron defined by its four vertices
+     */
     class opengeode_geometry_api Tetrahedron
         : public GenericTetrahedron< RefPoint3D >
     {
         using Base = GenericTetrahedron< RefPoint3D >;
 
     public:
+        /*!
+         * Build a tetrahedron from its four vertices.
+         */
         Tetrahedron( const Point3D& point0,
             const Point3D& point1,
             const Point3D& point2,

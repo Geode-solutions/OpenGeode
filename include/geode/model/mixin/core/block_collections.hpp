@@ -44,6 +44,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the BlockCollection components of a model, read through the
+     * model class
+     */
     template < index_t dimension >
     class BlockCollections
     {
@@ -96,13 +100,25 @@ namespace geode
     public:
         ~BlockCollections();
 
+        /*!
+         * Return the number of BlockCollection components of the model
+         */
         [[nodiscard]] index_t nb_block_collections() const;
 
         [[nodiscard]] index_t nb_active_block_collections() const;
 
+        /*!
+         * Return the BlockCollection with the given uuid
+         * @exception OpenGeodeException if the model has no BlockCollection
+         * with this uuid (data error)
+         */
         [[nodiscard]] const BlockCollection< dimension >& block_collection(
             const uuid& id ) const;
 
+        /*!
+         * Return true if the model has a BlockCollection with the given uuid
+         * (false once it is removed)
+         */
         [[nodiscard]] bool has_block_collection( const uuid& id ) const;
 
         [[nodiscard]] BlockCollectionRange block_collections() const;

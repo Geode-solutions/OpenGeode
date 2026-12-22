@@ -39,24 +39,29 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for loading an EdgedCurve.
+     * Load the edged curve objects of the file, with the given data structure,
+     * and return them
+     *
      * The adequate loader is called depending on the filename extension.
      * @param[in] impl Data structure implementation.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< EdgedCurve< dimension > > >
         load_edged_curve( const MeshImpl& impl, std::string_view filename );
 
     /*!
-     * API function for loading an EdgedCurve.
+     * Load the edged curve objects of the file, with the default data
+     * structure, and return them
+     *
      * The adequate loader is called depending on the filename extension.
-     * Default data structure implémentation is used.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< EdgedCurve< dimension > > >
@@ -76,14 +81,27 @@ namespace geode
     };
     ALIAS_1D_AND_2D_AND_3D( EdgedCurveInput );
 
+    /*!
+     * Return the additional files used when loading the file
+     * @exception OpenGeodeException if no loader handles the file
+     */
     template < index_t dimension >
     [[nodiscard]] AdditionalFiles edged_curve_additional_files(
         std::string_view filename );
 
+    /*!
+     * Return a Percentage of how well the file can be loaded as an edged curve,
+     * 0 if it cannot
+     */
     template < index_t dimension >
     [[nodiscard]] Percentage is_edged_curve_loadable(
         std::string_view filename );
 
+    /*!
+     * Return the priority of the loader chosen for the file, used to select the
+     * geode object type when several can load it
+     * @exception OpenGeodeException if no loader handles the file
+     */
     template < index_t dimension >
     [[nodiscard]] index_t edged_curve_object_priority(
         std::string_view filename );

@@ -39,13 +39,13 @@ namespace geode
 namespace geode
 {
     /*!
-     * Return the sign of a tetrahedron volume.
+     * Return the sign of the volume of a tetrahedron
      */
     [[nodiscard]] SIGN opengeode_geometry_api tetrahedron_volume_sign(
         const Tetrahedron& tetra );
 
     /*!
-     * Return the sign of a 2D triangle area.
+     * Return the sign of the area of a 2D triangle
      */
     [[nodiscard]] SIGN opengeode_geometry_api triangle_area_sign(
         const Triangle2D& triangle );
@@ -60,7 +60,8 @@ namespace geode
         const Polygon2D& polygon );
 
     /*!
-     * Return the sign of a 3D triangle area aligned on X- Y- or Z-axis.
+     * Return the sign of the area of a 3D triangle projected on the plane
+     * orthogonal to the given axis (0 for X, 1 for Y, 2 for Z)
      */
     [[nodiscard]] SIGN opengeode_geometry_api triangle_area_sign(
         const Triangle3D& triangle, local_index_t axis );

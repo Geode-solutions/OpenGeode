@@ -38,6 +38,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Regular grid of colored cells (pixels or voxels)
+     */
     template < index_t dimension >
     class RasterImage : public CellArray< dimension >, public Identifier
     {
@@ -48,6 +51,9 @@ namespace geode
         using CellIndices = typename CellArray< dimension >::CellIndices;
 
         RasterImage();
+        /*!
+         * Build a raster image with the given number of cells in each direction
+         */
         explicit RasterImage( std::array< index_t, dimension > cells_number );
         RasterImage( RasterImage&& other ) noexcept;
         RasterImage& operator=( RasterImage&& other ) noexcept;
@@ -60,6 +66,10 @@ namespace geode
             return extension;
         }
 
+        /*!
+         * Return the extension of the native OpenGeode file format of the
+         * raster image
+         */
         [[nodiscard]] std::string native_extension() const
         {
             return native_extension_static();
@@ -85,6 +95,9 @@ namespace geode
          */
         [[nodiscard]] absl::Span< RGBColor > modifiable_colors();
 
+        /*!
+         * Return a copy of the raster image
+         */
         [[nodiscard]] RasterImage clone() const;
 
     private:

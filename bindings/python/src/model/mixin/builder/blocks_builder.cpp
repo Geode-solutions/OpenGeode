@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -35,10 +37,8 @@
 #define PYTHON_BLOCKS_BUILDER( dimension )                                     \
     const auto name##dimension =                                               \
         "BlocksBuilder" + std::to_string( dimension ) + "D";                   \
-    pybind11::class_< BlocksBuilder##dimension##D >( module,                   \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the Blocks of a model, in particular their "        \
-        "meshes" )                                                             \
+    pybind11::class_< BlocksBuilder##dimension##D >(                           \
+        module, name##dimension.c_str(), DOC( BlocksBuilder ) )                \
         .def(                                                                  \
             "block_mesh_builder",                                              \
             []( BlocksBuilder##dimension##D& builder,                          \
@@ -54,7 +54,7 @@
             "SolidMeshBuilder subclass); it keeps the model builder alive" )   \
         .def( "set_block_name", &BlocksBuilder##dimension##D::set_block_name,  \
             pybind11::arg( "block" ), pybind11::arg( "name" ),                 \
-            "Set the name of the block and of its mesh" )
+            DOC( BlocksBuilder, set_block_name ) )
 
 namespace geode
 {

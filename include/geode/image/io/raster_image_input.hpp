@@ -38,12 +38,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for loading an RasterImage.
+     * Load the objects held by the file and return them
+     *
      * The adequate loader is called depending on the filename extension.
-     * Default data structure implémentation is used.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< RasterImage< dimension > > load_raster_image(
@@ -59,14 +59,25 @@ namespace geode
         }
     };
 
+    /*!
+     * Return the additional files used when loading the file
+     */
     template < index_t dimension >
     [[nodiscard]] AdditionalFiles raster_image_additional_files(
         std::string_view filename );
 
+    /*!
+     * Return a Percentage of how well the file can be loaded as a raster image,
+     * 0 if it cannot
+     */
     template < index_t dimension >
     [[nodiscard]] Percentage is_raster_image_loadable(
         std::string_view filename );
 
+    /*!
+     * Return the priority of the loader chosen for the file, used to select the
+     * geode object type when several can load it
+     */
     template < index_t dimension >
     [[nodiscard]] index_t raster_image_object_priority(
         std::string_view filename );

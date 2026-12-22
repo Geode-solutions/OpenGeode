@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/mesh_element.hpp>
 
@@ -55,22 +57,17 @@ namespace geode
     void define_mesh_element( pybind11::module& module )
     {
         auto element = define_string_representation(
-            pybind11::class_< MeshElement >( module, "MeshElement",
-                "Element of a mesh identified by the unique id of the mesh "
-                "and the index of the element in the mesh" ),
+            pybind11::class_< MeshElement >(
+                module, "MeshElement", DOC( MeshElement ) ),
             []( const MeshElement& element ) {
                 return python_call_repr( "MeshElement",
                     { "mesh_id=" + python_repr( element.mesh_id ),
                         "element_id=" + python_repr( element.element_id ) } );
             } );
-        element
-            .def( pybind11::init<>(),
-                "Build an element with a newly generated uuid and an invalid "
-                "index (NO_ID)" )
+        element.def( pybind11::init<>(), DOC( MeshElement, MeshElement__ ) )
             .def( pybind11::init< uuid, index_t >(), pybind11::arg( "mesh_id" ),
                 pybind11::arg( "element_id" ),
-                "Build the element element_id of the mesh identified by "
-                "mesh_id" )
+                DOC( MeshElement, MeshElement__mesh_id_in_element_id_in ) )
             .def( pybind11::self == pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self != pybind11::self, pybind11::arg( "other" ) )
             .def( pybind11::self < pybind11::self, pybind11::arg( "other" ) )
@@ -78,32 +75,32 @@ namespace geode
                 return absl::HashOf( value );
             } );
         def_readwrite_named( element, "mesh_id", &MeshElement::mesh_id,
-            "Unique id of the mesh" );
+            DOC( MeshElement, mesh_id ) );
         def_readwrite_named( element, "element_id", &MeshElement::element_id,
-            "Index of the element in the mesh" );
+            DOC( MeshElement, element_id ) );
 
         // Same comparison and hash as MeshElement (inherited), as in C++
         define_typed_mesh_element< MeshVertex >( module, "MeshVertex",
-            "Vertex of a mesh identified by the unique id of the mesh and the "
-            "index of the vertex in the mesh (element_id). As in C++, it "
-            "compares and hashes as a MeshElement: equal to any MeshElement "
-            "(MeshEdge, ...) with the same mesh_id and element_id",
+            DOC(
+                MeshVertex ) "\n\nAs in C++, it compares and hashes as a "
+                             "MeshElement: equal to any MeshElement (MeshEdge, "
+                             "...) with the same mesh_id and element_id",
             "Build a vertex with a newly generated uuid and an invalid index "
             "(NO_ID)",
             "Build the vertex element_id of the mesh identified by mesh_id" );
         define_typed_mesh_element< MeshEdge >( module, "MeshEdge",
-            "Edge of a mesh identified by the unique id of the mesh and the "
-            "index of the edge in the mesh (element_id). As in C++, it "
-            "compares and hashes as a MeshElement: equal to any MeshElement "
-            "(MeshVertex, ...) with the same mesh_id and element_id",
+            DOC(
+                MeshEdge ) "\n\nAs in C++, it compares and hashes as a "
+                           "MeshElement: equal to any MeshElement (MeshVertex, "
+                           "...) with the same mesh_id and element_id",
             "Build an edge with a newly generated uuid and an invalid index "
             "(NO_ID)",
             "Build the edge element_id of the mesh identified by mesh_id" );
         define_typed_mesh_element< MeshPolygon >( module, "MeshPolygon",
-            "Polygon of a mesh identified by the unique id of the mesh and the "
-            "index of the polygon in the mesh (element_id). As in C++, it "
-            "compares and hashes as a MeshElement: equal to any MeshElement "
-            "(MeshVertex, ...) with the same mesh_id and element_id",
+            DOC( MeshPolygon ) "\n\nAs in C++, it compares and hashes "
+                               "as a MeshElement: equal to any "
+                               "MeshElement (MeshVertex, ...) with the "
+                               "same mesh_id and element_id",
             "Build a polygon with a newly generated uuid and an invalid index "
             "(NO_ID)",
             "Build the polygon element_id of the mesh identified by mesh_id" );

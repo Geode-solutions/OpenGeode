@@ -38,9 +38,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * This mixin stores topological information about a set of components.
-     * This information is topological relationships between components and
-     * identifications between geometric component vertices.
+     * Topological information of a model: its component registry, the
+     * relationships between its components and the identification of the
+     * component vertices as unique vertices
      */
     class opengeode_model_api Topology : public ComponentRegistry,
                                          public Relationships,

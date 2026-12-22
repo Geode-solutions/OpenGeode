@@ -38,7 +38,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a PointSet
+     * Builder to modify a point set
      */
     template < index_t dimension >
     class PointSetBuilder
@@ -51,14 +51,14 @@ namespace geode
         PointSetBuilder( PointSetBuilder&& ) noexcept = default;
 
         /*!
-         * Create the builder associated with a PointSet.
+         * Return the builder to modify the point set
          * @param[in] mesh The PointSet to build/modify
          */
         [[nodiscard]] static std::unique_ptr< PointSetBuilder< dimension > >
             create( PointSet< dimension >& mesh );
 
         /*!
-         * Create a new point with associated coordinates.
+         * Create a vertex with these coordinates and return its index
          * @param[in] point The point to create
          * @return the index of the created point
          */

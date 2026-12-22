@@ -41,6 +41,14 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Register and activate a coordinate reference system named
+     * new_coordinate_system_name, whose points are the mesh points with their
+     * first two coordinates converted from the input coordinate system to the
+     * output one
+     * @exception OpenGeodeException if a coordinate reference system of the
+     * main manager already has this name
+     */
     template < index_t dimension >
     void create_edged_curve_coordinate_system(
         const EdgedCurve< dimension >& mesh,
@@ -49,6 +57,14 @@ namespace geode
         const CoordinateSystem2D& input,
         const CoordinateSystem2D& output );
 
+    /*!
+     * Register and activate a coordinate reference system named
+     * new_coordinate_system_name, whose points are the mesh points with their
+     * first two coordinates converted from the input coordinate system to the
+     * output one
+     * @exception OpenGeodeException if a coordinate reference system of the
+     * main manager already has this name
+     */
     template < index_t dimension >
     void create_point_set_coordinate_system( const PointSet< dimension >& mesh,
         PointSetBuilder< dimension >& builder,
@@ -56,6 +72,14 @@ namespace geode
         const CoordinateSystem2D& input,
         const CoordinateSystem2D& output );
 
+    /*!
+     * Register and activate a coordinate reference system named
+     * new_coordinate_system_name, whose points are the mesh points with their
+     * first two coordinates converted from the input coordinate system to the
+     * output one
+     * @exception OpenGeodeException if a coordinate reference system of the
+     * main manager already has this name
+     */
     template < index_t dimension >
     void create_surface_mesh_coordinate_system(
         const SurfaceMesh< dimension >& mesh,
@@ -64,6 +88,14 @@ namespace geode
         const CoordinateSystem2D& input,
         const CoordinateSystem2D& output );
 
+    /*!
+     * Register and activate a coordinate reference system named
+     * new_coordinate_system_name, whose points are the mesh points with their
+     * first two coordinates converted from the input coordinate system to the
+     * output one
+     * @exception OpenGeodeException if a coordinate reference system of the
+     * main manager already has this name
+     */
     template < index_t dimension >
     void create_solid_mesh_coordinate_system(
         const SolidMesh< dimension >& mesh,

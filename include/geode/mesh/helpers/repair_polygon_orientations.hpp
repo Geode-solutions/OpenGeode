@@ -33,6 +33,18 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Reverse the badly oriented polygons: in 2D, the polygons whose
+     * orientation is negative, the polygon adjacencies being used to orient
+     * the polygons with a null area; in 3D, the polygons whose orientation is
+     * not consistent with their adjacent polygons
+     *
+     * In 2D, the null area polygons that cannot be oriented from an oriented
+     * adjacent polygon are left unchanged. In 3D, the first polygon of each
+     * connected set of adjacent polygons keeps its orientation.
+     * @exception OpenGeodeException in 2D if all the polygons have a null
+     * area, in 3D if the surface is a Mobius strip
+     */
     template < index_t dimension >
     void repair_polygon_orientations( const SurfaceMesh< dimension >& mesh,
         SurfaceMeshBuilder< dimension >& builder );

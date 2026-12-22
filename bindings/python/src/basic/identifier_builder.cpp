@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/basic/identifier.hpp>
 #include <geode/basic/identifier_builder.hpp>
@@ -31,15 +33,16 @@ namespace geode
 {
     void define_identifier_builder( pybind11::module& module )
     {
-        pybind11::class_< IdentifierBuilder >( module, "IdentifierBuilder",
-            "Modifier of the id and name of an Identifier" )
+        pybind11::class_< IdentifierBuilder >(
+            module, "IdentifierBuilder", DOC( IdentifierBuilder ) )
             .def( pybind11::init< Identifier& >(),
                 pybind11::keep_alive< 1, 2 >(), pybind11::arg( "identifier" ),
-                "Build a builder modifying the given identifier. The "
-                "identifier is kept alive by the builder" )
+                DOC( IdentifierBuilder,
+                    IdentifierBuilder ) " The identifier is kept alive by the "
+                                        "builder" )
             .def( "set_id", &IdentifierBuilder::set_id,
-                pybind11::arg( "unique_id" ), "Set the uuid of the object" )
+                pybind11::arg( "unique_id" ), DOC( IdentifierBuilder, set_id ) )
             .def( "set_name", &IdentifierBuilder::set_name,
-                pybind11::arg( "name" ), "Set the name of the object" );
+                pybind11::arg( "name" ), DOC( IdentifierBuilder, set_name ) );
     }
 } // namespace geode

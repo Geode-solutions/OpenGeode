@@ -37,8 +37,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class for Surface made up with polygons (triangles, quads, ...)
-     * of arbitrary dimension.
+     * Surface mesh made of polygons (triangles, quads, ...)
      */
     template < index_t dimension >
     class PolygonalSurface : public SurfaceMesh< dimension >
@@ -50,7 +49,7 @@ namespace geode
         PolygonalSurface( BITSERY );
 
         /*!
-         * Create a new PolygonalSurface using default data structure.
+         * Create an empty polygonal surface with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< PolygonalSurface< dimension > >
             create();
@@ -64,6 +63,10 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the polygonal surface, with the same data structure,
+         * name and identifier
+         */
         [[nodiscard]] std::unique_ptr< PolygonalSurface< dimension > >
             clone() const;
 

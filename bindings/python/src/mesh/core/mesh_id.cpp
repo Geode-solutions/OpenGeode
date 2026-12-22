@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/mesh_factory.hpp>
 #include <geode/mesh/core/mesh_id.hpp>
@@ -65,14 +67,10 @@ namespace geode
             "Build the name of a mesh type from a string" );
         pybind11::class_< MeshFactory,
             std::unique_ptr< MeshFactory, pybind11::nodelete > >(
-            module, "MeshFactory", "Registry of the mesh data structures" )
-            .def_static( "type", &MeshFactory::type,
-                "Return the mesh type implemented by the data structure; raise "
-                "an error if the data structure is unknown",
+            module, "MeshFactory", DOC( MeshFactory ) )
+            .def_static( "type", &MeshFactory::type, DOC( MeshFactory, type ),
                 pybind11::arg( "key" ) )
             .def_static( "default_impl", &MeshFactory::default_impl,
-                "Return the default data structure of the mesh type; raise an "
-                "error if there is none",
-                pybind11::arg( "type" ) );
+                DOC( MeshFactory, default_impl ), pybind11::arg( "type" ) );
     }
 } // namespace geode

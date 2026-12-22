@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/builder/edged_curve_builder.hpp>
 #include <geode/mesh/builder/hybrid_solid_builder.hpp>
@@ -46,7 +48,7 @@
         &translate_mesh< mesh##dimension##D >, pybind11::arg( "mesh" ),        \
         pybind11::arg( "builder" ), pybind11::arg( "translation" ),            \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Translate every vertex of the mesh by the translation vector" )
+        DOC( translate_mesh ) )
 
 #define PYTHON_RESCALE( mesh, mesh_name, dimension )                           \
     const auto rescale_name##mesh##dimension = absl::StrCat(                   \
@@ -55,8 +57,7 @@
         &rescale_mesh< mesh##dimension##D >, pybind11::arg( "mesh" ),          \
         pybind11::arg( "builder" ), pybind11::arg( "scale" ),                  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Multiply the coordinates of every vertex of the mesh by the scale "   \
-        "factor of the matching axis" )
+        DOC( rescale_mesh ) )
 
 namespace geode
 {

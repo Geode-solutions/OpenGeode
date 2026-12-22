@@ -40,13 +40,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a Section.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the Section in the file, whose extension selects the format, and
+     * return the list of the written files
      * @param[in] section Section to save.
-     * @param[in] filename Path to the file where save the section.
-     * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save may leave an incomplete
-     * file, like any exception raised while writing.
+     * @param[in] filename Path to the file where save the Section.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     std::vector< std::string > opengeode_model_api save_section(
         const Section& section, std::string_view filename );
@@ -60,6 +61,10 @@ namespace geode
         }
     };
 
+    /*!
+     * Return true if the Section can be saved in the file format given by the
+     * filename
+     */
     [[nodiscard]] bool opengeode_model_api is_section_saveable(
         const Section& section, std::string_view filename );
 

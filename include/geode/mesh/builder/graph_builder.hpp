@@ -39,7 +39,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a Graph
+     * Builder to modify a graph
      */
     class opengeode_mesh_api GraphBuilder : public VertexSetBuilder
     {
@@ -47,20 +47,20 @@ namespace geode
         GraphBuilder( GraphBuilder&& ) noexcept = default;
 
         /*!
-         * Create the builder associated with a Graph.
+         * Return the builder to modify the graph
          * @param[in] mesh The Graph to build/modify
          */
         [[nodiscard]] static std::unique_ptr< GraphBuilder > create(
             Graph& mesh );
 
         /*!
-         * Create a new edge.
+         * Create an edge without vertices and return its index
          * @return the index of the created edge
          */
         index_t create_edge();
 
         /*!
-         * Create a new edge between to vertex.
+         * Create an edge between two vertices and return its index
          * @param[in] v0_id Index of the edge initial vertex
          * @param[in] v1_id Index of the edge terminal vertex
          * @return the index of the created edge
@@ -68,14 +68,14 @@ namespace geode
         index_t create_edge( index_t v0_id, index_t v1_id );
 
         /*!
-         * Create several new edges.
+         * Create several edges and return the index of the first one
          * @param[in] nb Number of edges to create
          * @return the index of the first created edge
          */
         index_t create_edges( index_t nb );
 
         /*!
-         * Set a vertex as an edge endpoint
+         * Set the vertex at an edge endpoint
          * @param[in] edge_vertex Index of the edge endpoint
          * @param[in] vertex_id Index of the vertex to set as edge endpoint
          */
@@ -100,8 +100,10 @@ namespace geode
         void replace_vertex( index_t old_vertex_id, index_t new_vertex_id );
 
         /*!
-         * Delete a set of edges
-         * @param[in] to_delete Vector of size graph_.nb_edges(). If
+         * Delete the edges whose flag is true and return the mapping from the
+         * old edge indices to the new ones, NO_ID for a deleted edge; to_delete
+         * has one flag per edge
+         * @param[in] to_delete Vector of size nb_edges(). If
          * to_delete[i] is true the edge of index i is deleted, else the edge is
          * kept.
          * @return the mapping between old edge indices to new ones.
@@ -111,18 +113,23 @@ namespace geode
             const std::vector< bool >& to_delete );
 
         /*!
-         * Permute edges to match the given order.
-         * @param[in] permutation Vector of size graph_.nb_edges().
+         * Reorder the edges so that the edge at position i is the old edge
+         * permutation[i], and return the mapping from the old edge indices to
+         * the new ones
+         * @param[in] permutation Vector of size nb_edges().
          * permutation[new_index] is the old index of the edge that is moved
-         * to new_index. It must be a permutation of the indices, otherwise an
-         * OpenGeodeException of type data is thrown.
+         * to new_index. It must be a permutation of the indices.
          * @return the mapping between old edge indices to new ones.
+         * @exception OpenGeodeException if permutation is not a permutation
+         * of the indices (data error); the mesh is then left unchanged
          */
         std::vector< index_t > permute_edges(
             absl::Span< const index_t > permutation );
 
         /*!
-         * Delete all the isolated vertices (not used as edge endpoint)
+         * Delete the vertices that are not an edge endpoint and return the
+         * mapping from the old vertex indices to the new ones, NO_ID for a
+         * deleted vertex
          * @return the mapping between old vertex indices to new ones.
          * Deleted vertices new index is NO_ID
          */

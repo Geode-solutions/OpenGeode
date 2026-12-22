@@ -59,8 +59,8 @@ namespace geode::detail
 
         /*!
          * Bytes of a file, without copy when possible.
-         * @exception OpenGeodeException (data) if the file is missing, cannot
-         * be read, or is corrupted.
+         * @exception OpenGeodeException if the file is missing, cannot be
+         * read, or is corrupted (data error)
          */
         [[nodiscard]] virtual FileContent content(
             std::string_view name ) const = 0;
@@ -119,9 +119,10 @@ namespace geode::detail
     public:
         /*!
          * Read the list of entries of a zip archive (UTF-8 path).
-         * @exception OpenGeodeException (data) if the file is not a readable
-         * zip archive or holds an entry with an unsafe path (absolute or
-         * with ".."), encrypted or compressed by another method than DEFLATE.
+         * @exception OpenGeodeException if the file is not a readable zip
+         * archive or holds an entry with an unsafe path (absolute or with
+         * ".."), encrypted or compressed by another method than DEFLATE (data
+         * error)
          */
         explicit ArchiveInputFiles( std::string_view filename );
         ~ArchiveInputFiles() final;
@@ -131,8 +132,8 @@ namespace geode::detail
         [[nodiscard]] std::vector< std::string > names() const final;
 
         /*!
-         * @exception OpenGeodeException (data) if the entry is missing,
-         * cannot be read or decompressed, or does not match its CRC-32.
+         * @exception OpenGeodeException if the entry is missing, cannot be
+         * read or decompressed, or does not match its CRC-32 (data error)
          */
         [[nodiscard]] FileContent content( std::string_view name ) const final;
 
@@ -156,8 +157,8 @@ namespace geode::detail
     public:
         /*!
          * @param[in] name Name of the file (without directory).
-         * @exception OpenGeodeException (internal) if there is no temporary
-         * directory, or if the directory or the file cannot be created.
+         * @exception OpenGeodeException if there is no temporary directory, or
+         * if the directory or the file cannot be created (internal error)
          */
         TemporaryFile( std::string_view name, ByteSpan content );
         ~TemporaryFile();

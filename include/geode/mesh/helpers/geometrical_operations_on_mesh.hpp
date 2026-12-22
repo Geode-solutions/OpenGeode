@@ -29,6 +29,9 @@
 
 namespace geode
 {
+    /*!
+     * Translate every vertex of the mesh by the translation vector
+     */
     template < class Mesh >
     void translate_mesh( Mesh& mesh,
         typename Mesh::Builder& builder,
@@ -40,6 +43,10 @@ namespace geode
         }
     }
 
+    /*!
+     * Multiply the coordinates of every vertex of the mesh by the scale factor
+     * of the matching axis
+     */
     template < class Mesh >
     void rescale_mesh( Mesh& mesh,
         typename Mesh::Builder& builder,

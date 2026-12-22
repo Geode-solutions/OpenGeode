@@ -54,8 +54,17 @@ namespace geode
         GenericSphere< PointType, dimension >& operator=(
             GenericSphere< PointType, dimension >&& other ) noexcept;
 
+        /*!
+         * Return the center of the sphere
+         */
         [[nodiscard]] const Point< dimension >& origin() const;
+        /*!
+         * Return the radius of the sphere
+         */
         [[nodiscard]] double radius() const;
+        /*!
+         * Return the bounding box of the sphere
+         */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
 
     private:
@@ -84,12 +93,18 @@ namespace geode
     ALIAS_2D_AND_3D( OwnerSphere );
     ALIAS_2D_AND_3D( OwnerBall );
 
+    /*!
+     * Sphere (circle in 2D) defined by its center and radius
+     */
     template < index_t dimension >
     class Sphere : public GenericSphere< RefPoint< dimension >, dimension >
     {
         using Base = GenericSphere< RefPoint< dimension >, dimension >;
 
     public:
+        /*!
+         * Build a sphere from its center and its radius.
+         */
         Sphere( const Point< dimension >& origin, double radius );
 
         Sphere( const Sphere< dimension >& other );

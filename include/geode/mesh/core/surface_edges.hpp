@@ -44,6 +44,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Edges of a surface mesh, available once enabled with enable_edges()
+     */
     template < index_t dimension >
     class opengeode_mesh_api SurfaceEdges
     {
@@ -58,20 +61,24 @@ namespace geode
         explicit SurfaceEdges( const SurfaceMesh< dimension >& surface );
         ~SurfaceEdges();
 
+        /*!
+         * Return the number of edges
+         */
         [[nodiscard]] index_t nb_edges() const;
 
         [[nodiscard]] bool is_edge_isolated( index_t edge_id ) const;
 
         /*!
-         * Return the indices of edge vertices.
+         * Return the indices of the two vertices of the edge
          * @param[in] edge_id Index of an edge.
          */
         [[nodiscard]] const std::array< index_t, 2 >& edge_vertices(
             index_t edge_id ) const;
 
         /*!
-         * Get the index of edge corresponding to given vertices
-         * @param[in] vertices Ordered vertex indices
+         * Return the index of the edge between the two given vertices, in any
+         * order, or std::nullopt if there is none
+         * @param[in] vertices Indices of the two vertices
          */
         [[nodiscard]] std::optional< index_t > edge_from_vertices(
             const std::array< index_t, 2 >& vertices ) const;
@@ -80,7 +87,7 @@ namespace geode
             index_t edge_id, const std::array< index_t, 2 >& vertices ) const;
 
         /*!
-         * Access to the manager of attributes associated with edges.
+         * Return the manager of the attributes associated with the edges
          */
         [[nodiscard]] AttributeManager& edge_attribute_manager() const;
 

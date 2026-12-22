@@ -22,26 +22,23 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/line.hpp>
 #include <geode/model/mixin/core/lines.hpp>
 
 #define PYTHON_LINES( dimension )                                              \
     const auto name##dimension = "Lines" + std::to_string( dimension ) + "D";  \
-    pybind11::class_< Lines##dimension##D, pybind11::smart_holder >( module,   \
-        name##dimension.c_str(),                                               \
-        "Storage of the Line components of a model, read through the model "   \
-        "class" )                                                              \
+    pybind11::class_< Lines##dimension##D, pybind11::smart_holder >(           \
+        module, name##dimension.c_str(), DOC( Lines ) )                        \
         .def( "nb_lines", &Lines##dimension##D::nb_lines,                      \
-            "Return the number of Line components of the model" )              \
+            DOC( Lines, nb_lines ) )                                           \
         .def( "has_line", &Lines##dimension##D::has_line,                      \
-            pybind11::arg( "id" ),                                             \
-            "Return True if the model has a Line with the given uuid "         \
-            "(False once it is removed)" )                                     \
+            pybind11::arg( "id" ), DOC( Lines, has_line ) )                    \
         .def( "line", &Lines##dimension##D::line, pybind11::arg( "id" ),       \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the Line with the given uuid; raise an error if the "      \
-            "model has none" )                                                 \
+            DOC( Lines, line ) )                                               \
         .def(                                                                  \
             "lines",                                                           \
             []( const Lines##dimension##D& self ) {                            \

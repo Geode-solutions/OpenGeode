@@ -40,8 +40,7 @@ namespace geode
         const Vector2D& v );
 
     /*!
-     * Compute the dot product between a 2D vector \p v0 and another 2D vector
-     * perpendicular to \p v1.
+     * Return the dot product between v0 and a 2D vector perpendicular to v1
      */
     [[nodiscard]] double opengeode_geometry_api dot_perpendicular(
         const Vector2D& v0, const Vector2D& v1 );

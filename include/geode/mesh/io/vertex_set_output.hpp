@@ -40,13 +40,14 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a VertexSet.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the vertex set in the file, whose extension selects the format, and
+     * return the list of the written files
      * @param[in] vertex_set VertexSet to save.
      * @param[in] filename Path to the file where save the VertexSet.
-     * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save may leave an incomplete
-     * file, like any exception raised while writing.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     std::vector< std::string > opengeode_mesh_api save_vertex_set(
         const VertexSet& vertex_set, std::string_view filename );
@@ -60,6 +61,10 @@ namespace geode
         }
     };
 
+    /*!
+     * Return true if the vertex set can be saved in the file format given by
+     * the filename
+     */
     [[nodiscard]] bool opengeode_mesh_api is_vertex_set_saveable(
         const VertexSet& vertex_set, std::string_view filename );
 

@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/point.hpp>
 #include <geode/geometry/points_sort.hpp>
@@ -31,13 +33,12 @@
         "lexicographic_mapping" + std::to_string( dimension ) + "D";           \
     module.def( lexicographic_mapping##dimension.c_str(),                      \
         &lexicographic_mapping< dimension >, pybind11::arg( "points" ),        \
-        "Return the indices of the points sorted in lexicographic order" );    \
+        DOC( lexicographic_mapping ) );                                        \
     const auto morton_mapping##dimension =                                     \
         "morton_mapping" + std::to_string( dimension ) + "D";                  \
     module.def( morton_mapping##dimension.c_str(),                             \
         &morton_mapping< dimension >, pybind11::arg( "points" ),               \
-        "Return the indices of the points sorted along the Morton (Z-order) "  \
-        "curve" )
+        DOC( morton_mapping ) )
 
 namespace geode
 {

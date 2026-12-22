@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -34,9 +36,8 @@
 #define PYTHON_LINES_BUILDER( dimension )                                      \
     const auto name##dimension =                                               \
         "LinesBuilder" + std::to_string( dimension ) + "D";                    \
-    pybind11::class_< LinesBuilder##dimension##D >( module,                    \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the Lines of a model, in particular their meshes" ) \
+    pybind11::class_< LinesBuilder##dimension##D >(                            \
+        module, name##dimension.c_str(), DOC( LinesBuilder ) )                 \
         .def(                                                                  \
             "line_mesh_builder",                                               \
             []( LinesBuilder##dimension##D& builder,                           \
@@ -50,7 +51,7 @@
             "keeps the model builder alive" )                                  \
         .def( "set_line_name", &LinesBuilder##dimension##D::set_line_name,     \
             pybind11::arg( "line" ), pybind11::arg( "name" ),                  \
-            "Set the name of the line and of its mesh" )
+            DOC( LinesBuilder, set_line_name ) )
 
 namespace geode
 {

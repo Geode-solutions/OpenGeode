@@ -41,6 +41,10 @@ namespace geode::internal
 
 namespace geode
 {
+    /*!
+     * Regular array of cells indexed by one integer per direction, also
+     * numbered by a single cell index
+     */
     template < index_t dimension >
     class CellArray
     {
@@ -53,6 +57,9 @@ namespace geode
 
         virtual ~CellArray();
 
+        /*!
+         * Return the number of neighbors of an inner cell (2 per direction)
+         */
         [[nodiscard]] local_index_t nb_cell_neighbors() const
         {
             return nb_cell_neighbors_static();
@@ -63,6 +70,9 @@ namespace geode
             return 2 * dimension;
         }
 
+        /*!
+         * Return the total number of cells
+         */
         [[nodiscard]] index_t nb_cells() const;
 
         [[nodiscard]] index_t nb_cells_in_direction( index_t direction ) const;

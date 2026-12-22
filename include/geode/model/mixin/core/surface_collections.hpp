@@ -46,6 +46,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the SurfaceCollection components of a model, read through the
+     * model class
+     */
     template < index_t dimension >
     class SurfaceCollections
     {
@@ -100,13 +104,25 @@ namespace geode
     public:
         ~SurfaceCollections();
 
+        /*!
+         * Return the number of SurfaceCollection components of the model
+         */
         [[nodiscard]] index_t nb_surface_collections() const;
 
         [[nodiscard]] index_t nb_active_surface_collections() const;
 
+        /*!
+         * Return the SurfaceCollection with the given uuid
+         * @exception OpenGeodeException if the model has no SurfaceCollection
+         * with this uuid (data error)
+         */
         [[nodiscard]] const SurfaceCollection< dimension >& surface_collection(
             const uuid& id ) const;
 
+        /*!
+         * Return true if the model has a SurfaceCollection with the given uuid
+         * (false once it is removed)
+         */
         [[nodiscard]] bool has_surface_collection( const uuid& id ) const;
 
         [[nodiscard]] SurfaceCollectionRange surface_collections() const;

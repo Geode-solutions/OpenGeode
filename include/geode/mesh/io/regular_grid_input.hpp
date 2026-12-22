@@ -39,23 +39,29 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for loading an RegularGrid.
+     * Load the regular grid objects of the file, with the given data structure,
+     * and return them
+     *
      * The adequate loader is called depending on the filename extension.
      * @param[in] impl Data structure implementation.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< RegularGrid< dimension > > >
         load_regular_grid( const MeshImpl& impl, std::string_view filename );
 
     /*!
-     * API function for loading a RegularGrid.
+     * Load the regular grid objects of the file, with the default data
+     * structure, and return them
+     *
      * The adequate loader is called depending on the filename extension.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< RegularGrid< dimension > > >
@@ -75,14 +81,27 @@ namespace geode
     };
     ALIAS_2D_AND_3D( RegularGridInput );
 
+    /*!
+     * Return the additional files used when loading the file
+     * @exception OpenGeodeException if no loader handles the file
+     */
     template < index_t dimension >
     [[nodiscard]] AdditionalFiles regular_grid_additional_files(
         std::string_view filename );
 
+    /*!
+     * Return a Percentage of how well the file can be loaded as a regular grid,
+     * 0 if it cannot
+     */
     template < index_t dimension >
     [[nodiscard]] Percentage is_regular_grid_loadable(
         std::string_view filename );
 
+    /*!
+     * Return the priority of the loader chosen for the file, used to select the
+     * geode object type when several can load it
+     * @exception OpenGeodeException if no loader handles the file
+     */
     template < index_t dimension >
     [[nodiscard]] index_t regular_grid_object_priority(
         std::string_view filename );
