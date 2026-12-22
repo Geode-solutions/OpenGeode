@@ -1075,7 +1075,7 @@ std::unique_ptr< geode::TetrahedralSolid3D > create_tetrahedra_strip()
 void test_concurrent_enable_edges()
 {
     const auto solid = create_tetrahedra_strip();
-    constexpr geode::index_t NB_THREADS{ 8 };
+    static constexpr geode::index_t NB_THREADS{ 8 };
     std::atomic< geode::index_t > nb_ready{ 0 };
     std::array< const geode::SolidEdges3D*, NB_THREADS > edges{};
     std::vector< std::thread > threads;
@@ -1106,7 +1106,7 @@ void test_concurrent_enable_edges()
 void test_concurrent_enable_facets()
 {
     const auto solid = create_tetrahedra_strip();
-    constexpr geode::index_t NB_THREADS{ 8 };
+    static constexpr geode::index_t NB_THREADS{ 8 };
     std::atomic< geode::index_t > nb_ready{ 0 };
     std::array< const geode::SolidFacets3D*, NB_THREADS > facets{};
     std::vector< std::thread > threads;

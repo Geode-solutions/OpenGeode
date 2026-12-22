@@ -887,7 +887,7 @@ void test_concurrent_enable_edges()
     {
         builder->create_triangle( { triangle, triangle + 1, triangle + 2 } );
     }
-    constexpr geode::index_t NB_THREADS{ 8 };
+    static constexpr geode::index_t NB_THREADS{ 8 };
     std::atomic< geode::index_t > nb_ready{ 0 };
     std::array< const geode::SurfaceEdges3D*, NB_THREADS > edges{};
     std::vector< std::thread > threads;
