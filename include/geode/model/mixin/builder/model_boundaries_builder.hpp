@@ -42,6 +42,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the ModelBoundaries of a model
+     */
     template < index_t dimension >
     class ModelBoundariesBuilder
     {
@@ -50,6 +53,9 @@ namespace geode
 
         void load_model_boundaries( const detail::InputFiles& files );
 
+        /*!
+         * Set the name of the model boundary
+         */
         void set_model_boundary_name(
             const ModelBoundary< dimension >& id, std::string_view name );
 

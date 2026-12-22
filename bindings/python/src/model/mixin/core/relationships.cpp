@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/relationships.hpp>
 
@@ -29,22 +31,12 @@ namespace geode
 {
     void define_relationships( pybind11::module& module )
     {
-        pybind11::class_< Relationships, pybind11::smart_holder >( module,
-            "Relationships",
-            "Relationships between the components of a model, each one linking "
-            "two components: boundary (a component bounds another one, its "
-            "dual is incidence), internal (a component lies inside another one "
-            "without bounding it, its dual is embedding) and item (a component "
-            "belongs to a collection, its dual is collection). Components are "
-            "identified by their uuid. Relationships are modified through "
-            "RelationshipsBuilder" )
-            .def( pybind11::init<>(), "Build empty Relationships" )
+        pybind11::class_< Relationships, pybind11::smart_holder >(
+            module, "Relationships", DOC( Relationships ) )
+            .def( pybind11::init<>(), DOC( Relationships, Relationships ) )
             .def( "nb_boundaries", &Relationships::nb_boundaries,
                 pybind11::arg( "component_id" ),
-                "Return the number of boundaries of the component, i.e. of "
-                "components bounding it (the Corners of a Line, the Lines of a "
-                "Surface, the Surfaces of a Block); 0 if the uuid has no "
-                "relationship" )
+                DOC( Relationships, nb_boundaries ) )
             .def(
                 "boundaries",
                 []( const Relationships& relationships,
@@ -64,10 +56,7 @@ namespace geode
                 "relationship" )
             .def( "nb_incidences", &Relationships::nb_incidences,
                 pybind11::arg( "component_id" ),
-                "Return the number of incidences of the component, i.e. of "
-                "components that it bounds (the Lines of a Corner, the "
-                "Surfaces of a Line, the Blocks of a Surface); 0 if the uuid "
-                "has no relationship" )
+                DOC( Relationships, nb_incidences ) )
             .def(
                 "incidences",
                 []( const Relationships& relationships,
@@ -87,10 +76,7 @@ namespace geode
                 "relationship" )
             .def( "nb_internals", &Relationships::nb_internals,
                 pybind11::arg( "component_id" ),
-                "Return the number of internals of the component, i.e. of "
-                "components lying inside it without bounding it (a Corner "
-                "inside a Line or a Surface, a Line inside a Surface or a "
-                "Block...); 0 if the uuid has no relationship" )
+                DOC( Relationships, nb_internals ) )
             .def(
                 "internals",
                 []( const Relationships& relationships,
@@ -110,9 +96,7 @@ namespace geode
                 "empty if the uuid has no relationship" )
             .def( "nb_embeddings", &Relationships::nb_embeddings,
                 pybind11::arg( "component_id" ),
-                "Return the number of embeddings of the component, i.e. of "
-                "components inside which it lies without bounding them; 0 if "
-                "the uuid has no relationship" )
+                DOC( Relationships, nb_embeddings ) )
             .def(
                 "embeddings",
                 []( const Relationships& relationships,
@@ -132,9 +116,7 @@ namespace geode
                 "them; empty if the uuid has no relationship" )
             .def( "nb_items", &Relationships::nb_items,
                 pybind11::arg( "component_id" ),
-                "Return the number of items of the collection component "
-                "(ModelBoundary or xxxCollection); 0 if the uuid has no "
-                "relationship" )
+                DOC( Relationships, nb_items ) )
             .def(
                 "items",
                 []( const Relationships& relationships,
@@ -153,10 +135,7 @@ namespace geode
                 "component (ModelBoundary or xxxCollection); empty if the uuid "
                 "has no relationship" )
             .def( "nb_collections", &Relationships::nb_collections,
-                pybind11::arg( "id" ),
-                "Return the number of collections (ModelBoundary or "
-                "xxxCollection) the component is an item of; 0 if the uuid has "
-                "no relationship" )
+                pybind11::arg( "id" ), DOC( Relationships, nb_collections ) )
             .def(
                 "collections",
                 []( const Relationships& relationships, const uuid& id ) {
@@ -174,16 +153,11 @@ namespace geode
                 "has no relationship" )
             .def( "is_boundary", &Relationships::is_boundary,
                 pybind11::arg( "boundary" ), pybind11::arg( "incidence" ),
-                "Return True if the component boundary bounds the component "
-                "incidence (the order matters: it is False when called the "
-                "other way round)" )
+                DOC( Relationships, is_boundary ) )
             .def( "is_internal", &Relationships::is_internal,
                 pybind11::arg( "internal" ), pybind11::arg( "embedding" ),
-                "Return True if the component internal lies inside the "
-                "component embedding without bounding it (the order matters)" )
+                DOC( Relationships, is_internal ) )
             .def( "is_item", &Relationships::is_item, pybind11::arg( "item" ),
-                pybind11::arg( "collection" ),
-                "Return True if the component item belongs to the collection "
-                "component (the order matters)" );
+                pybind11::arg( "collection" ), DOC( Relationships, is_item ) );
     }
 } // namespace geode

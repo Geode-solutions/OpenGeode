@@ -36,8 +36,10 @@
 namespace geode
 {
     /*!
+     * Values of the attributes of a time series, ordered by time
+     *
      * Read-only access to the steps of a time series stored in an
-     * AttributeManager (see AttributeManager::create_time_step_attribute).
+     * AttributeManager (created by its create_time_step_attribute functions).
      * This is a snapshot taken at construction: steps created later are not
      * seen, and steps deleted later stay readable.
      */
@@ -45,6 +47,9 @@ namespace geode
     class AttributeTimeSeries
     {
     public:
+        /*!
+         * Gather the steps of the time series called name in manager
+         */
         AttributeTimeSeries(
             const AttributeManager& manager, std::string_view name )
         {
@@ -64,6 +69,9 @@ namespace geode
             }
         }
 
+        /*!
+         * Return the number of time steps
+         */
         [[nodiscard]] index_t nb_time_steps() const
         {
             return static_cast< index_t >( times_.size() );

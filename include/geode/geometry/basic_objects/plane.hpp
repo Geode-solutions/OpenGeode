@@ -54,8 +54,18 @@ namespace geode
         GenericPlane& operator=( GenericPlane&& other ) noexcept;
         ~GenericPlane() = default;
 
+        /*!
+         * Return the normal of the plane, normalized to length 1
+         */
         [[nodiscard]] const Vector3D& normal() const;
+        /*!
+         * Return the point of the plane given at the construction
+         */
         [[nodiscard]] const Point3D& origin() const;
+        /*!
+         * Return the constant d of the plane equation n . x + d = 0, n being
+         * the unit normal
+         */
         [[nodiscard]] double plane_constant() const;
         [[nodiscard]] Point3D point_on_plane() const;
 
@@ -78,11 +88,17 @@ namespace geode
         ~OwnerPlane() = default;
     };
 
+    /*!
+     * Plane defined by its normal and a point
+     */
     class opengeode_geometry_api Plane : public GenericPlane< RefPoint3D >
     {
         using Base = GenericPlane< RefPoint3D >;
 
     public:
+        /*!
+         * Build a plane from its normal and a point of the plane.
+         */
         Plane( const Vector3D& normal, const Point3D& origin );
         explicit Plane( const Triangle3D& triangle );
         Plane( const Plane& other );

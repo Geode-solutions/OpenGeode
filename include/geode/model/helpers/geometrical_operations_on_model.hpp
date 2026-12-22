@@ -70,11 +70,11 @@ namespace geode
         const std::function< Point3D( const Point3D& ) >& transform );
 
     /*!
-     * Translate every vertex of every component mesh of a BRep (see
-     * transform_brep).
-     * Only the active coordinate reference system of each component mesh is
-     * read and modified: the other coordinate reference systems of the meshes
-     * are not moved.
+     * Translate every vertex of every component mesh of the BRep by the
+     * translation vector, keeping together the component mesh vertices of each
+     * unique vertex (see transform_brep). Only the active coordinate reference
+     * system of each component mesh is read and modified: the other coordinate
+     * reference systems of the meshes are not moved.
      * @param[in] brep The BRep to translate.
      * @param[in] builder The builder of the BRep.
      * @param[in] translation The translation vector.
@@ -83,11 +83,12 @@ namespace geode
         const BRep& brep, BRepBuilder& builder, const Vector3D& translation );
 
     /*!
-     * Rescale every vertex of every component mesh of a BRep: each coordinate
-     * is multiplied by the scale factor of its axis (see transform_brep).
-     * Only the active coordinate reference system of each component mesh is
-     * read and modified: the other coordinate reference systems of the meshes
-     * are not moved.
+     * Multiply the coordinates of every vertex of every component mesh of the
+     * BRep by the scale factor of the matching axis (scale: 3 values), keeping
+     * together the component mesh vertices of each unique vertex (see
+     * transform_brep). Only the active coordinate reference system of each
+     * component mesh is read and modified: the other coordinate reference
+     * systems of the meshes are not moved.
      * @param[in] brep The BRep to rescale.
      * @param[in] builder The builder of the BRep.
      * @param[in] scale The scale factor of each axis.
@@ -125,11 +126,11 @@ namespace geode
         const std::function< Point2D( const Point2D& ) >& transform );
 
     /*!
-     * Translate every vertex of every component mesh of a Section (see
-     * transform_section).
-     * Only the active coordinate reference system of each component mesh is
-     * read and modified: the other coordinate reference systems of the meshes
-     * are not moved.
+     * Translate every vertex of every component mesh of the Section by the
+     * translation vector, keeping together the component mesh vertices of each
+     * unique vertex (see transform_section). Only the active coordinate
+     * reference system of each component mesh is read and modified: the other
+     * coordinate reference systems of the meshes are not moved.
      * @param[in] section The Section to translate.
      * @param[in] builder The builder of the Section.
      * @param[in] translation The translation vector.
@@ -139,12 +140,12 @@ namespace geode
         const Vector2D& translation );
 
     /*!
-     * Rescale every vertex of every component mesh of a Section: each
-     * coordinate is multiplied by the scale factor of its axis (see
-     * transform_section).
-     * Only the active coordinate reference system of each component mesh is
-     * read and modified: the other coordinate reference systems of the meshes
-     * are not moved.
+     * Multiply the coordinates of every vertex of every component mesh of the
+     * Section by the scale factor of the matching axis (scale: 2 values),
+     * keeping together the component mesh vertices of each unique vertex (see
+     * transform_section). Only the active coordinate reference system of each
+     * component mesh is read and modified: the other coordinate reference
+     * systems of the meshes are not moved.
      * @param[in] section The Section to rescale.
      * @param[in] builder The builder of the Section.
      * @param[in] scale The scale factor of each axis.

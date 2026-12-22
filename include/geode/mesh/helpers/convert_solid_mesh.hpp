@@ -45,6 +45,11 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return the solid converted into a tetrahedral solid, or std::nullopt if
+     * some polyhedron is not a tetrahedron; a regular grid is converted by
+     * splitting its cells into tetrahedra
+     */
     [[nodiscard]] std::optional< std::unique_ptr< TetrahedralSolid3D > >
         opengeode_mesh_api convert_solid_mesh_into_tetrahedral_solid(
             const SolidMesh3D& solid );
@@ -57,6 +62,10 @@ namespace geode
      * vertex points in this coordinate system. The values of the vertices
      * created by densification are interpolated.
      */
+    /*!
+     * Return a tetrahedral solid obtained by splitting every cell of the 3D
+     * grid into tetrahedra
+     */
     [[nodiscard]] std::unique_ptr< TetrahedralSolid3D > opengeode_mesh_api
         convert_grid_into_tetrahedral_solid( const Grid3D& grid );
 
@@ -64,11 +73,12 @@ namespace geode
         opengeode_mesh_api convert_grid_into_hybrid_solid( const Grid3D& grid );
 
     /*!
-     * Convert an Octree into a HybridSolid with one hexahedron per leaf cell
-     * (in the order given by Octree::leaves()). Vertices are the leaf corners,
-     * shared between leaves when they have the same position on the octree
-     * lattice. The octree attributes of the leaves are transferred to the
-     * polyhedra attributes.
+     * Return a hybrid solid with one hexahedron per leaf of the 3D octree (in
+     * the order of the leaves() of the octree), vertices shared between leaves
+     * at the same lattice position, and the cell attributes of the leaves
+     * transferred to the polyhedra
+     *
+     * The vertices are the leaf corners.
      * @warning The mesh is non-conforming at level jumps: hanging vertices are
      * not inserted in the coarser cells, so adjacencies across level jumps
      * are missing. It is meant for visualization and export.

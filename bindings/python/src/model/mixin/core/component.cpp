@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/component.hpp>
 
@@ -29,17 +31,14 @@
     const auto name##dimension =                                               \
         "Component" + std::to_string( dimension ) + "D";                       \
     pybind11::class_< Component##dimension##D, Identifier,                     \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Base class of the components of a model (Corner, Line, Surface, "     \
-        "Block, ModelBoundary and the collections): it has a uuid, an "        \
-        "optional name, a component type and an active flag" )                 \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( Component ) )                    \
         .def( "component_type", &Component##dimension##D::component_type,      \
-            "Return the type of the component, for instance 'Surface'" )       \
+            DOC( Component, component_type ) )                                 \
         .def( "component_id", &Component##dimension##D::component_id,          \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( Component, component_id ) )                                   \
         .def( "is_active", &Component##dimension##D::is_active,                \
-            "Return True if the component is active, which is the case by "    \
-            "default" )
+            DOC( Component, is_active ) )
 
 namespace geode
 {

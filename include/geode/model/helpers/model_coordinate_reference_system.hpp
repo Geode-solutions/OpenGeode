@@ -40,18 +40,38 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return the list of (CRSType, name) of the coordinate reference systems
+     * shared by all the component meshes of the BRep that have vertices; empty
+     * if none has vertices
+     */
     [[nodiscard]] absl::FixedArray< std::pair< CRSType, std::string > >
         opengeode_model_api brep_coordinate_reference_systems(
             const BRep& brep );
 
+    /*!
+     * Return the list of (CRSType, name) of the coordinate reference systems
+     * shared by all the component meshes of the Section that have vertices;
+     * empty if none has vertices
+     */
     [[nodiscard]] absl::FixedArray< std::pair< CRSType, std::string > >
         opengeode_model_api section_coordinate_reference_systems(
             const Section& section );
 
+    /*!
+     * Return the list of (CRSType, name) of the active coordinate reference
+     * systems of the component meshes of the BRep that have vertices, without
+     * duplicates: a single entry means a consistent model
+     */
     [[nodiscard]] absl::FixedArray< std::pair< CRSType, std::string > >
         opengeode_model_api brep_active_coordinate_reference_systems(
             const BRep& brep );
 
+    /*!
+     * Return the list of (CRSType, name) of the active coordinate reference
+     * systems of the component meshes of the Section that have vertices,
+     * without duplicates: a single entry means a consistent model
+     */
     [[nodiscard]] absl::FixedArray< std::pair< CRSType, std::string > >
         opengeode_model_api section_active_coordinate_reference_systems(
             const Section& section );

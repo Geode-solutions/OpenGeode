@@ -27,13 +27,25 @@
 
 namespace geode
 {
+    /*!
+     * Ratio between 0 and 1 (e.g. how well a file can be loaded).
+     */
     class opengeode_basic_api Percentage
     {
     public:
+        /*!
+         * Build a percentage from a value in [0, 1]
+         */
         explicit Percentage( double value );
 
+        /*!
+         * Return the value in [0, 1]
+         */
         double value() const;
 
+        /*!
+         * Set the value, in [0, 1]
+         */
         void set_value( double value );
 
         std::string string() const;

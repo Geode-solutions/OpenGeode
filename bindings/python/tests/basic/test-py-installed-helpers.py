@@ -42,6 +42,7 @@ CMAKE, SCRIPT, SOURCE, FLAGS, GENERATOR = sys.argv[1:6]
 HELPERS = [
     "common.hpp",
     "numpy_access.hpp",
+    "doc.hpp",
     "basic/factory.hpp",
     "basic/mapping.hpp",
     "mesh/index_check.hpp",
@@ -61,6 +62,33 @@ namespace geode
 }
 """,
     "numpy_access.hpp": "",
+    "doc.hpp": """
+#define GEODE_DOC_Foo "class"
+#define GEODE_DOC_Foo__bar "member"
+#define GEODE_DOC_Foo__bar__vertex_id_polygon_id "overload"
+#define GEODE_DOC_a__b__c "three"
+#define GEODE_DOC_a__b__c__d "four"
+#define GEODE_DOC_a__b__c__d__e "five"
+#define GEODE_DOC_a__b__c__d__e__f "six"
+namespace
+{
+    constexpr bool same( const char* left, const char* right )
+    {
+        return *left == *right
+               && ( *left == '\\0' || same( left + 1, right + 1 ) );
+    }
+    static_assert( same( DOC( Foo ), "class" ), "1 name" );
+    static_assert( same( DOC( Foo, bar ), "member" ), "2 names" );
+    static_assert( same( DOC( Foo, bar__vertex_id_polygon_id ), "overload" ),
+        "overload" );
+    static_assert( same( DOC( a, b, c ), "three" ), "3 names" );
+    static_assert( same( DOC( a, b, c, d ), "four" ), "4 names" );
+    static_assert( same( DOC( a, b, c, d, e ), "five" ), "5 names" );
+    static_assert( same( DOC( a, b, c, d, e, f ), "six" ), "6 names" );
+    static_assert( same( DOC( Foo, bar ) " Raise", "member Raise" ),
+        "concatenation" );
+} // namespace
+""",
     "basic/factory.hpp": """
 #include <geode/mesh/io/triangulated_surface_input.hpp>
 namespace geode
@@ -95,7 +123,9 @@ namespace geode
 }
 """,
 }
-# Every helper brings the stl casters (list_creators of PYTHON_FACTORY_CLASS
+# doc.hpp includes nothing (each binding module includes its docstrings.hpp)
+WITHOUT_PYBIND11 = {"doc.hpp"}
+# Every other helper brings the stl casters (list_creators of PYTHON_FACTORY_CLASS
 # returns a list of str, ...): without them, a translation unit including only
 # that helper binds std::vector< std::string > as an unregistered class (wrong
 # return value at run time, and an ODR violation with the units including
@@ -131,8 +161,9 @@ def compile_helpers(prefix):
     for index, (helper, use) in enumerate(UNITS.items()):
         source = "unit%d.cpp" % index
         with open(os.path.join(project, source), "w") as file:
+            check = "" if helper in WITHOUT_PYBIND11 else STL_CHECK
             file.write(
-                "#include <geode/bindings/python/%s>\n%s%s" % (helper, STL_CHECK, use)
+                "#include <geode/bindings/python/%s>\n%s%s" % (helper, check, use)
             )
         sources.append(source)
     with open(os.path.join(project, "CMakeLists.txt"), "w") as file:

@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/frame.hpp>
 #include <geode/geometry/vector.hpp>
@@ -29,8 +31,8 @@
 #define PYTHON_FRAME( dimension )                                              \
     const auto name##dimension = "Frame" + std::to_string( dimension ) + "D";  \
     define_string_representation(                                              \
-        pybind11::class_< Frame##dimension##D >( module,                       \
-            name##dimension.c_str(), "Set of one direction vector per axis" ), \
+        pybind11::class_< Frame##dimension##D >(                               \
+            module, name##dimension.c_str(), DOC( Frame ) ),                   \
         []( const Frame##dimension##D& frame ) {                               \
             std::array< Vector< dimension >, dimension > directions;           \
             for( const auto i : LRange{ dimension } )                          \
@@ -40,24 +42,19 @@
             return python_call_repr(                                           \
                 "Frame" #dimension "D", { python_repr( directions ) } );       \
         } )                                                                    \
-        .def( pybind11::init<>(), "Build the canonical frame" )                \
+        .def( pybind11::init<>(), DOC( Frame, Frame__ ) )                      \
         .def(                                                                  \
             pybind11::init< std::array< Vector< dimension >, dimension > >(),  \
-            pybind11::arg( "directions" ),                                     \
-            "Build a frame from the directions of its axes" )                  \
+            pybind11::arg( "directions" ), DOC( Frame, Frame__directions ) )   \
         .def( "direction", &Frame##dimension##D::direction,                    \
-            pybind11::arg( "index" ),                                          \
-            "Return the direction of the given axis" )                         \
+            pybind11::arg( "index" ), DOC( Frame, direction ) )                \
         .def( "set_direction", &Frame##dimension##D::set_direction,            \
             pybind11::arg( "index" ), pybind11::arg( "direction" ),            \
-            "Set the direction of the given axis" )                            \
-        .def( "inverse", &Frame##dimension##D::inverse,                        \
-            "Return the inverse frame. Raise an error if the frame is not "    \
-            "invertible" )                                                     \
+            DOC( Frame, set_direction ) )                                      \
+        .def(                                                                  \
+            "inverse", &Frame##dimension##D::inverse, DOC( Frame, inverse ) )  \
         .def( "rescale", &Frame##dimension##D::rescale,                        \
-            pybind11::arg( "length" ),                                         \
-            "Return the frame whose directions are all multiplied by the "     \
-            "given factor (length)" )
+            pybind11::arg( "length" ), DOC( Frame, rescale ) )
 
 namespace geode
 {

@@ -50,6 +50,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the Surfaces of a model, in particular their meshes
+     */
     template < index_t dimension >
     class SurfacesBuilder
     {
@@ -76,6 +79,9 @@ namespace geode
                 typename Mesh::Builder >( dynamic_cast< Mesh& >( mesh ) );
         }
 
+        /*!
+         * Set the name of the surface and of its mesh
+         */
         void set_surface_name(
             const Surface< dimension >& surface, std::string_view name );
 

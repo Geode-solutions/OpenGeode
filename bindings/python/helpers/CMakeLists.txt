@@ -31,6 +31,7 @@ include(GNUInstallDirs)
 set(helpers_source "${CMAKE_CURRENT_SOURCE_DIR}/../src")
 set(helpers_destination "${CMAKE_INSTALL_INCLUDEDIR}/geode/bindings/python")
 install(FILES "${helpers_source}/common.hpp" "${helpers_source}/numpy_access.hpp"
+    "${helpers_source}/doc.hpp"
     DESTINATION "${helpers_destination}"
     COMPONENT public
 )

@@ -23,6 +23,8 @@ find_package(GDAL REQUIRED CONFIG NO_DEFAULT_PATH PATHS ${GDAL_INSTALL_PREFIX})
 
 add_subdirectory(src)
 
+add_geode_python_docstrings()
+
 add_geode_python_wheel(
     NAME "OpenGeode-core"
     DESCRIPTION 

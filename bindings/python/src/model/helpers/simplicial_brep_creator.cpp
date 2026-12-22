@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/geometry/bounding_box.hpp>
 
@@ -35,10 +37,6 @@ namespace geode
         module.def( "create_brep_from_bounding_box",
             &create_model_from_bounding_box, pybind11::arg( "box" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return a BRep describing the box: 8 Corners, 12 Lines, 6 Surfaces "
-            "and 1 Block bounded by the 6 Surfaces, with one unique vertex per "
-            "box corner. The Surface meshes are triangulated and the Block "
-            "mesh is a TetrahedralSolid without polyhedron (its volume comes "
-            "from its boundary Surfaces)" );
+            DOC( create_model_from_bounding_box ) );
     }
 } // namespace geode

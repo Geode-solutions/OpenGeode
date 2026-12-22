@@ -48,7 +48,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Read and write interface for variable attribute storage
+     * Attribute storing one value per element
      */
     template < typename T >
     class VariableAttribute : public ReadOnlyAttribute< T >
@@ -106,6 +106,9 @@ namespace geode
             values_[element] = std::move( value );
         }
 
+        /*!
+         * Return the default value and the no-value marker of the attribute
+         */
         [[nodiscard]] const AttributeValues< T >& default_values() const
         {
             return default_values_;
@@ -351,10 +354,10 @@ namespace geode
     };
 
     /*!
-     * Read and write interface for boolean variable attribute storage.
-     * This class removes the custom storage use by the STL for
-     * std::vector of bool.
+     * Attribute storing one value per element
      */
+    // Boolean specialization: it avoids the custom storage used by the STL
+    // for std::vector of bool.
     template <>
     class VariableAttribute< bool > : public ReadOnlyAttribute< bool >
     {
@@ -391,6 +394,9 @@ namespace geode
             values_[element] = value;
         }
 
+        /*!
+         * Return the default value and the no-value marker of the attribute
+         */
         [[nodiscard]] const AttributeValues< bool >& default_values() const
         {
             return default_values_;

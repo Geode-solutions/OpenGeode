@@ -42,6 +42,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the BlockCollections of a model
+     */
     template < index_t dimension >
     class BlockCollectionsBuilder
     {
@@ -50,6 +53,9 @@ namespace geode
 
         void load_block_collections( const detail::InputFiles& files );
 
+        /*!
+         * Set the name of the block collection
+         */
         void set_block_collection_name(
             const BlockCollection< dimension >& block_collection,
             std::string_view name );

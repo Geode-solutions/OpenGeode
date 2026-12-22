@@ -44,8 +44,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Geometric component describing a Surface.
-     * This component is described by a mesh.
+     * Geometric component of a model described by a SurfaceMesh
      */
     template < index_t dimension >
     class Surface final : public Component< dimension >
@@ -61,6 +60,10 @@ namespace geode
         Surface( Surface&& other ) noexcept;
         ~Surface();
 
+        /*!
+         * Return the ComponentType of all the Surfaces, without needing an
+         * instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "Surface" };
@@ -71,6 +74,13 @@ namespace geode
             return component_type_static();
         }
 
+        /*!
+         * Return the mesh of the surface; modify it through the mesh builder
+         * given by the model builder (surface_mesh_builder)
+         * @tparam TypedMesh Type the mesh is cast to (dynamic_cast, throwing
+         * std::bad_cast if the mesh is not a TypedMesh); the SurfaceMesh
+         * interface by default.
+         */
         template < typename TypedMesh = Mesh >
         [[nodiscard]] const TypedMesh& mesh() const
         {

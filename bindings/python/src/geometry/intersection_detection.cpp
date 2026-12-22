@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/basic_objects/infinite_line.hpp>
 #include <geode/geometry/basic_objects/plane.hpp>
@@ -36,43 +38,30 @@ namespace geode
         module.def( "segment_segment_intersection_detection2D",
             &segment_segment_intersection_detection< 2 >,
             pybind11::arg( "segment0" ), pybind11::arg( "segment1" ),
-            "Return the position of the intersection on each of the two "
-            "segments: outside-outside if there is none, parallel-parallel if "
-            "all the points are colinear" );
+            DOC( segment_segment_intersection_detection ) );
         module.def( "segment_segment_intersection_detection3D",
             &segment_segment_intersection_detection< 3 >,
             pybind11::arg( "segment0" ), pybind11::arg( "segment1" ),
-            "Return the position of the intersection on each of the two "
-            "segments: outside-outside if there is none, parallel-parallel if "
-            "all the points are colinear" );
+            DOC( segment_segment_intersection_detection ) );
         module.def( "colinear_segment_segment_intersection_detection2D",
             &colinear_segment_segment_intersection_detection,
             pybind11::arg( "segment0" ), pybind11::arg( "segment1" ),
-            "Return the configuration of two colinear 2D segments: "
-            "parallel-parallel if they overlap" );
+            DOC( colinear_segment_segment_intersection_detection ) );
         module.def( "segment_line_intersection_detection2D",
             &segment_line_intersection_detection, pybind11::arg( "segment" ),
             pybind11::arg( "line" ),
-            "Return the position of the intersection of a 2D line on a "
-            "segment: outside if there is none or all the points are "
-            "colinear" );
+            DOC( segment_line_intersection_detection ) );
         module.def( "line_triangle_intersection_detection3D",
             &line_triangle_intersection_detection, pybind11::arg( "line" ),
             pybind11::arg( "triangle" ),
-            "Return the position of the intersection of a line on a triangle: "
-            "outside if there is none or the line is coplanar with the "
-            "triangle" );
+            DOC( line_triangle_intersection_detection ) );
         module.def( "segment_triangle_intersection_detection3D",
             &segment_triangle_intersection_detection,
             pybind11::arg( "segment" ), pybind11::arg( "triangle" ),
-            "Return the position of the intersection on the segment and on the "
-            "triangle: outside if there is none or the segment is coplanar "
-            "with the triangle" );
+            DOC( segment_triangle_intersection_detection ) );
         module.def( "segment_plane_intersection_detection3D",
             &segment_plane_intersection_detection, pybind11::arg( "segment" ),
             pybind11::arg( "plane" ),
-            "Return the position of the intersection of a plane on a segment: "
-            "outside if there is none or the segment is coplanar with the "
-            "plane" );
+            DOC( segment_plane_intersection_detection ) );
     }
 } // namespace geode

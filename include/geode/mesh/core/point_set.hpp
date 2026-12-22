@@ -39,8 +39,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent a set of 2D or 3D points.
-     * A point is a vertex associated to spatial coordinates
+     * Set of points: vertices that have coordinates
      */
     template < index_t dimension >
     class PointSet : public VertexSet,
@@ -51,7 +50,7 @@ namespace geode
         static constexpr auto dim = dimension;
 
         /*!
-         * Create a new PointSet using default data structure.
+         * Create an empty point set with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< PointSet< dimension > > create();
 
@@ -64,10 +63,14 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the point set, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< PointSet< dimension > > clone() const;
 
         /*!
-         * Compute the bounding box from mesh vertices
+         * Return the bounding box of the vertices of the point set
          */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
 

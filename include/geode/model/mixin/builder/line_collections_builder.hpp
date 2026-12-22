@@ -42,6 +42,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the LineCollections of a model
+     */
     template < index_t dimension >
     class LineCollectionsBuilder
     {
@@ -50,6 +53,9 @@ namespace geode
 
         void load_line_collections( const detail::InputFiles& files );
 
+        /*!
+         * Set the name of the line collection
+         */
         void set_line_collection_name(
             const LineCollection< dimension >& line_collection,
             std::string_view name );

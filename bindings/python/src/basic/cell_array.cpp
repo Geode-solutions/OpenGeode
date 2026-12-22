@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/basic/cell_array.hpp>
 #include <geode/basic/range.hpp>
@@ -53,15 +55,12 @@ namespace geode
     const auto name##dimension =                                               \
         "CellArray" + std::to_string( dimension ) + "D";                       \
     pybind11::class_< CellArray##dimension##D, pybind11::smart_holder >(       \
-        module, name##dimension.c_str(),                                       \
-        "Regular array of cells indexed by one integer per direction, "        \
-        "also numbered by a single cell index" )                               \
+        module, name##dimension.c_str(), DOC( CellArray ) )                    \
         .def( "nb_cell_neighbors",                                             \
             &CellArray##dimension##D::nb_cell_neighbors,                       \
-            "Return the number of neighbors of an inner cell (2 per "          \
-            "direction)" )                                                     \
+            DOC( CellArray, nb_cell_neighbors ) )                              \
         .def( "nb_cells", &CellArray##dimension##D::nb_cells,                  \
-            "Return the total number of cells" )                               \
+            DOC( CellArray, nb_cells ) )                                       \
         .def(                                                                  \
             "nb_cells_in_direction",                                           \
             []( const CellArray##dimension##D& array, index_t direction ) {    \

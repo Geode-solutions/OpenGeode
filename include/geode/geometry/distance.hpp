@@ -52,21 +52,22 @@ namespace geode
 namespace geode
 {
     /*!
-     * Compute the Euclidean distance between a two points
+     * Return the Euclidean distance between two points
      */
     template < index_t dimension >
     [[nodiscard]] double point_point_distance(
         const Point< dimension >& point0, const Point< dimension >& point1 );
 
     /*!
-     * Compute the smallest distance between a point and a segment
+     * Return the smallest distance between a point and a segment
      */
     template < index_t dimension >
     [[nodiscard]] double point_segment_distance(
         const Point< dimension >& point, const Segment< dimension >& segment );
 
     /*!
-     * Compute the smallest distance between two segments
+     * Return (distance, closest point on segment0, closest point on segment1)
+     * for the smallest distance between two segments
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the first segment.
@@ -77,27 +78,32 @@ namespace geode
         segment_segment_distance( const Segment< dimension >& segment0,
             const Segment< dimension >& segment1 );
 
+    /*!
+     * Return (distance, closest point on the segment, closest point on the
+     * line) for the smallest distance between a segment and an infinite line
+     */
     template < index_t dimension >
     [[nodiscard]] std::tuple< double, Point< dimension >, Point< dimension > >
         segment_line_distance( const Segment< dimension >& segment,
             const InfiniteLine< dimension >& line );
 
     /*!
-     * Compute the smallest distance between a point and an infinite line
+     * Return the smallest distance between a point and an infinite line
      */
     template < index_t dimension >
     [[nodiscard]] double point_line_distance( const Point< dimension >& point,
         const InfiniteLine< dimension >& line );
 
     /*!
-     * Compute the smallest signed distance between a point and an infinite line
-     * in 2D
+     * Return the smallest signed distance between a 2D point and an infinite
+     * line (sign given by the side of the line)
      */
     [[nodiscard]] double opengeode_geometry_api point_line_signed_distance(
         const Point2D& point, const InfiniteLine2D& line );
 
     /*!
-     * Compute the smallest distance between a point and a triangle
+     * Return (distance, closest point on the triangle) for the smallest
+     * distance between a point and a triangle
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the triangle.
@@ -108,19 +114,21 @@ namespace geode
             const Triangle< dimension >& triangle );
 
     /*!
-     * Compute the signed distance between a point and a triangle
+     * Return (signed distance, closest point on the triangle) between a point
+     * and a triangle: the sign is given by the triangle normal, positive if the
+     * point is in the plane of the triangle
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the triangle.
-     * @details the sign is given by the triangle normal (positive if in the
-     * same plane).
      */
     [[nodiscard]] std::tuple< double, Point3D >
         opengeode_geometry_api point_triangle_signed_distance(
             const Point3D& point, const Triangle3D& triangle );
 
     /*!
-     * Compute the smallest distance between an infinite line and a triangle
+     * Return (distance, closest point on the line, closest point on the
+     * triangle) for the smallest distance between an infinite line and a
+     * triangle
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the line.
@@ -131,7 +139,8 @@ namespace geode
             const InfiniteLine3D& line, const Triangle3D& triangle );
 
     /*!
-     * Compute the smallest distance between an segment and a triangle
+     * Return (distance, closest point on the segment, closest point on the
+     * triangle) for the smallest distance between a segment and a triangle
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the segment.
@@ -169,7 +178,8 @@ namespace geode
             const Triangle3D& triangle0, const Triangle3D& triangle1 );
 
     /*!
-     * Compute the distance between a point and a tetrahedron
+     * Return (distance, nearest point on the tetrahedron) between a point and a
+     * tetrahedron
      * @return a tuple containing:
      * - the smallest distance.
      * - the nearest point on the tetrahedron.
@@ -179,7 +189,7 @@ namespace geode
             const Point3D& point, const Tetrahedron& tetra );
 
     /*!
-     * Compute the distance between a point and a plane
+     * Return (distance, nearest point on the plane) between a point and a plane
      * @return a tuple containing:
      * - the smallest distance.
      * - the nearest point on the plane.
@@ -188,7 +198,8 @@ namespace geode
         point_plane_distance( const Point3D& point, const Plane& plane );
 
     /*!
-     * Compute the signed distance between a point and a plane
+     * Return (signed distance, nearest point on the plane) between a point and
+     * a plane, the sign being given by the plane normal
      * @return a tuple containing:
      * - the signed distance (sign is given by the plane normal direction).
      * - the nearest point on the plane.
@@ -197,7 +208,8 @@ namespace geode
         point_plane_signed_distance( const Point3D& point, const Plane& plane );
 
     /*!
-     * Compute the smallest distance between a point and a sphere
+     * Return (distance, closest point on the sphere) between a point and a
+     * sphere
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the sphere.
@@ -208,11 +220,11 @@ namespace geode
             const Sphere< dimension >& sphere );
 
     /*!
-     * Compute the smallest signed distance between a point and a sphere
+     * Return (signed distance, closest point on the sphere) between a point and
+     * a sphere: positive outside, negative inside
      * @return a tuple containing:
      * - the smallest signed distance.
      * - the closest point on the sphere.
-     * @details the sign is positive outside the sphere, negative inside.
      */
     template < index_t dimension >
     [[nodiscard]] std::tuple< double, Point< dimension > >
@@ -220,19 +232,19 @@ namespace geode
             const Sphere< dimension >& sphere );
 
     /*!
-     * Compute the smallest distance between a point and a ball
+     * Return (distance, closest point on the ball) between a point and a ball:
+     * the distance is 0 if the point is inside
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the ball.
-     * @details Result is always positive or null. If point is inside the ball,
-     * the returned distance is 0.
      */
     template < index_t dimension >
     [[nodiscard]] std::tuple< double, Point< dimension > > point_ball_distance(
         const Point< dimension >& point, const Ball< dimension >& sphere );
 
     /*!
-     * Compute the smallest distance between a point and a circle
+     * Return (distance, closest point on the circle) between a point and a
+     * circle
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the circle.
@@ -241,24 +253,25 @@ namespace geode
         point_circle_distance( const Point3D& point, const Circle& circle );
 
     /*!
-     * Compute the smallest signed distance between a point and a circle
+     * Return (signed distance, closest point on the circle) between a point and
+     * a circle, the sign being given by the side of the circle plane
+     *
+     * The distance is positive in the direction of the plane normal, negative
+     * otherwise.
      * @return a tuple containing:
      * - the smallest signed distance.
      * - the closest point on the circle.
-     * @details the sign is given by the side of the circle plane: positive
-     * in the direction of the plane normal, negative otherwise.
      */
     [[nodiscard]] std::tuple< double, Point3D >
         opengeode_geometry_api point_circle_signed_distance(
             const Point3D& point, const Circle& circle );
 
     /*!
-     * Compute the smallest distance between a point and a disk
+     * Return (distance, closest point on the disk) between a point and a disk:
+     * the distance is 0 if the point is inside
      * @return a tuple containing:
      * - the smallest distance.
      * - the closest point on the disk.
-     * @details Result is always positive or null. If point is inside the disk,
-     * the returned distance is 0.
      */
     [[nodiscard]] std::tuple< double, Point3D > opengeode_geometry_api
         point_disk_distance( const Point3D& point, const Disk& disk );

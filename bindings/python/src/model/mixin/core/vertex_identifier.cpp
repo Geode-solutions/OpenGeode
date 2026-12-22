@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 #include "../../model_vertex_check.hpp"
 
 #include <geode/mesh/core/mesh_element.hpp>
@@ -34,10 +36,8 @@ namespace geode
     {
         auto cls_ComponentMeshVertex =
             define_string_representation(
-                pybind11::class_< ComponentMeshVertex >( module,
-                    "ComponentMeshVertex",
-                    "Identify a vertex of the mesh of a model component by the "
-                    "component and the vertex index in its mesh" ),
+                pybind11::class_< ComponentMeshVertex >(
+                    module, "ComponentMeshVertex", DOC( ComponentMeshVertex ) ),
                 []( const ComponentMeshVertex& vertex ) {
                     return python_call_repr( "ComponentMeshVertex",
                         { "component_id=" + python_repr( vertex.component_id ),
@@ -46,14 +46,11 @@ namespace geode
                 .def( pybind11::init< ComponentID, index_t >(),
                     pybind11::arg( "component_id" ),
                     pybind11::arg( "vertex_id" ),
-                    "Build the identifier of the vertex vertex_id of the mesh "
-                    "of the component" )
+                    DOC( ComponentMeshVertex, ComponentMeshVertex ) )
                 .def(
                     pybind11::self == pybind11::self, pybind11::arg( "other" ) )
                 .def( "mesh_vertex", &ComponentMeshVertex::mesh_vertex,
-                    "Return the MeshVertex of this vertex: the uuid of the "
-                    "component (also the uuid of its mesh) and the vertex "
-                    "index" )
+                    DOC( ComponentMeshVertex, mesh_vertex ) )
                 .def( "__hash__",
                     []( const ComponentMeshVertex& value ) {
                         return absl::HashOf(
@@ -64,21 +61,16 @@ namespace geode
             ;
         def_readwrite_named( cls_ComponentMeshVertex, "component_id",
             &ComponentMeshVertex::component_id,
-            "Component whose mesh holds the vertex" );
+            DOC( ComponentMeshVertex, component_id ) );
         def_readwrite_named( cls_ComponentMeshVertex, "vertex",
-            &ComponentMeshVertex::vertex,
-            "Index of the vertex in the mesh of the component" );
+            &ComponentMeshVertex::vertex, DOC( ComponentMeshVertex, vertex ) );
 
-        pybind11::class_< VertexIdentifier, pybind11::smart_holder >( module,
-            "VertexIdentifier",
-            "Identification of the vertices of the component meshes as unique "
-            "vertices: component vertices at the same location of the model "
-            "(for instance the end of a Line and its Corner, or the vertices "
-            "shared by two Surfaces) share one unique vertex. This is purely "
-            "topological" )
-            .def( pybind11::init<>(), "Build an empty VertexIdentifier" )
+        pybind11::class_< VertexIdentifier, pybind11::smart_holder >(
+            module, "VertexIdentifier", DOC( VertexIdentifier ) )
+            .def(
+                pybind11::init<>(), DOC( VertexIdentifier, VertexIdentifier ) )
             .def( "nb_unique_vertices", &VertexIdentifier::nb_unique_vertices,
-                "Return the number of unique vertices" )
+                DOC( VertexIdentifier, nb_unique_vertices ) )
             .def(
                 "component_mesh_vertices",
                 []( const VertexIdentifier& identifier,

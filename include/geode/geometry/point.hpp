@@ -36,7 +36,7 @@
 namespace geode
 {
     /*!
-     * Description of a point in the given dimension with double coordinates
+     * Point of the space, defined by its coordinates
      */
     template < index_t dimension >
     class Point
@@ -44,11 +44,17 @@ namespace geode
     public:
         static constexpr auto dim = dimension;
 
+        /*!
+         * Build a point at the origin
+         */
         Point()
         {
             values_.fill( 0 );
         }
 
+        /*!
+         * Build a point from its coordinates
+         */
         explicit Point( std::array< double, dimension > values )
             : values_( std::move( values ) )
         {
@@ -142,6 +148,9 @@ namespace geode
             detail::coords_substract_equal( *this, other );
         }
 
+        /*!
+         * Return true if the two points are identical up to the global epsilon
+         */
         [[nodiscard]] bool inexact_equal( const Point &other ) const
         {
             double square_length{ 0 };

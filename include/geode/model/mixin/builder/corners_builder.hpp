@@ -49,6 +49,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the Corners of a model, in particular their meshes
+     */
     template < index_t dimension >
     class CornersBuilder
     {
@@ -64,6 +67,9 @@ namespace geode
         [[nodiscard]] std::unique_ptr< PointSetBuilder< dimension > >
             corner_mesh_builder( const Corner< dimension >& corner );
 
+        /*!
+         * Set the name of the corner and of its mesh
+         */
         void set_corner_name(
             const Corner< dimension >& corner, std::string_view name );
 

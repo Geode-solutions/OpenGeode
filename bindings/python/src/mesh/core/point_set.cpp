@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/geometry/bounding_box.hpp>
@@ -34,24 +36,22 @@
         "PointSet" + std::to_string( dimension ) + "D";                        \
     pybind11::class_< PointSet##dimension##D, VertexSet,                       \
         CoordinateReferenceSystemManagers##dimension##D,                       \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Set of points: vertices that have coordinates" )                      \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( PointSet ) )                     \
         .def_static( "create",                                                 \
             static_cast< std::unique_ptr< PointSet##dimension##D > ( * )() >(  \
                 &PointSet##dimension##D::create ),                             \
-            "Create an empty point set with the default data structure" )      \
+            DOC( PointSet, create__ ) )                                        \
         .def( "point",                                                         \
             geode::checked_as< PointSet##dimension##D >( "point",              \
                 &CoordinateReferenceSystemManagers< dimension >::point,        \
                 geode::VertexCheck{} ),                                        \
-            "Return the coordinates of a vertex in the active coordinate "     \
-            "reference system",                                                \
+            DOC( CoordinateReferenceSystemManagers, point ),                   \
             pybind11::arg( "vertex_id" ) )                                     \
-        .def( "clone", &PointSet##dimension##D::clone,                         \
-            "Return a copy of the point set, with the same data structure, "   \
-            "name and identifier" )                                            \
+        .def(                                                                  \
+            "clone", &PointSet##dimension##D::clone, DOC( PointSet, clone ) )  \
         .def( "bounding_box", &PointSet##dimension##D::bounding_box,           \
-            "Return the bounding box of the vertices of the point set" )
+            DOC( PointSet, bounding_box ) )
 
 namespace geode
 {

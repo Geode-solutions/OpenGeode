@@ -40,11 +40,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a PolygonalSurface.
-     * The adequate saver is called depending on the given filename extension.
-        const PolygonalSurface< dimension >& polygonal_surface,
-     * @param[in] edged_curve PolygonalSurface to save.
+     * Save the polygonal surface in the file, whose extension selects the
+     * format, and return the list of the written files
+     * @param[in] polygonal_surface PolygonalSurface to save.
      * @param[in] filename Path to the file where save the PolygonalSurface.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     template < index_t dimension >
     std::vector< std::string > save_polygonal_surface(
@@ -63,6 +64,10 @@ namespace geode
     };
     ALIAS_2D_AND_3D( PolygonalSurfaceOutput );
 
+    /*!
+     * Return true if the polygonal surface can be saved in the file format
+     * given by the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_polygonal_surface_saveable(
         const PolygonalSurface< dimension >& polygonal_surface,

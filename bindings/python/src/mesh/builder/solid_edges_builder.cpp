@@ -22,20 +22,19 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/builder/solid_edges_builder.hpp>
 
 #define PYTHON_SOLID_EDGES_BUILDER( dimension )                                \
     const auto name##dimension =                                               \
         "SolidEdgesBuilder" + std::to_string( dimension ) + "D";               \
-    pybind11::class_< SolidEdgesBuilder##dimension##D >( module,               \
-        name##dimension.c_str(),                                               \
-        "Builder to modify the edges of a solid mesh" )                        \
+    pybind11::class_< SolidEdgesBuilder##dimension##D >(                       \
+        module, name##dimension.c_str(), DOC( SolidEdgesBuilder ) )            \
         .def( "delete_isolated_edges",                                         \
             &SolidEdgesBuilder##dimension##D::delete_isolated_edges,           \
-            "Delete the edges that are not used by any polyhedron and return " \
-            "the mapping from the old edge indices to the new ones, NO_ID "    \
-            "for a deleted edge" )
+            DOC( SolidEdgesBuilder, delete_isolated_edges ) )
 namespace geode
 {
     void define_solid_edges_builder( pybind11::module& module )

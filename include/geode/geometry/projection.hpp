@@ -49,7 +49,7 @@ namespace geode
         const Point< dimension >& point, const Segment< dimension >& segment );
 
     /*!
-     * Return the projection of a point on a line
+     * Return the projection of a point on an infinite line
      * @param[in] point the point to project
      * @param[in] line the line
      */

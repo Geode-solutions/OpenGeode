@@ -34,13 +34,23 @@
 
 namespace geode
 {
+    /*!
+     * Universally unique identifier of an object
+     */
     struct opengeode_basic_api uuid
     {
     public:
         /*!
-         * Generate a new unique identifier (UUIDv7).
+         * Generate a new unique uuid (version 7, ordered by creation time)
          */
         uuid();
+        /*!
+         * Build a uuid from its 36 characters string representation.
+         * @exception OpenGeodeException if the string is not 36 characters
+         * long or has no dash at positions 8, 13, 18 and 23 (internal error)
+         * @exception OpenGeodeException if another character is not
+         * hexadecimal (data error)
+         */
         explicit uuid( std::string_view string );
         /*!
          * Nil uuid (all bytes zero), without generating a new identifier: for

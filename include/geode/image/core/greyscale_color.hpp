@@ -31,21 +31,36 @@
 
 namespace geode
 {
+    /*!
+     * Grey level of a pixel, between 0 and 255
+     */
     class opengeode_image_api GreyscaleColor
     {
     public:
+        /*!
+         * Build a black color
+         */
         constexpr GreyscaleColor() = default;
 
+        /*!
+         * Build a color from its grey level (0 to 255)
+         */
         constexpr explicit GreyscaleColor( local_index_t value )
             : value_( value )
         {
         }
 
+        /*!
+         * Return the grey level (0 to 255)
+         */
         [[nodiscard]] constexpr local_index_t value() const
         {
             return value_;
         }
 
+        /*!
+         * Set the grey level (0 to 255)
+         */
         constexpr void set_value( local_index_t greyscale )
         {
             value_ = greyscale;

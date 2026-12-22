@@ -39,7 +39,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a PolyhedralSolid
+     * Builder to modify a polyhedral solid
      */
     template < index_t dimension >
     class PolyhedralSolidBuilder : public SolidMeshBuilder< dimension >
@@ -50,7 +50,7 @@ namespace geode
         PolyhedralSolidBuilder( PolyhedralSolidBuilder&& ) noexcept = default;
 
         /*!
-         * Create the builder associated with a PolyhedralSolid.
+         * Return the builder to modify the polyhedral solid
          * @param[in] mesh The PolyhedralSolid to build/modify
          */
         [[nodiscard]] static std::unique_ptr<

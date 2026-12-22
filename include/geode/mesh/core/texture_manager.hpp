@@ -38,6 +38,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Named textures of a mesh
+     */
     template < index_t dimension >
     class TextureManager
     {
@@ -54,10 +57,20 @@ namespace geode
         [[nodiscard]] const Texture< dimension >& find_texture(
             std::string_view name ) const;
 
+        /*!
+         * Return the names of the textures
+         */
         [[nodiscard]] absl::FixedArray< std::string > texture_names() const;
 
+        /*!
+         * Return true if a texture has this name
+         */
         [[nodiscard]] bool texture_exists( std::string_view name ) const;
 
+        /*!
+         * Delete the texture with this name and its attribute
+         * @exception OpenGeodeException if there is none
+         */
         void delete_texture( std::string_view name );
 
     private:

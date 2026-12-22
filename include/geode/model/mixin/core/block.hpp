@@ -44,8 +44,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Geometric component describing a 3D volume
-     * This component is described by a mesh.
+     * Geometric component of a model described by a SolidMesh
      */
     template < index_t dimension >
     class Block final : public Component< dimension >
@@ -62,6 +61,10 @@ namespace geode
         Block( Block&& other ) noexcept;
         ~Block();
 
+        /*!
+         * Return the ComponentType of all the Blocks, without needing an
+         * instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "Block" };
@@ -72,6 +75,13 @@ namespace geode
             return component_type_static();
         }
 
+        /*!
+         * Return the mesh of the block; modify it through the mesh builder
+         * given by the model builder (block_mesh_builder)
+         * @tparam TypedMesh Type the mesh is cast to (dynamic_cast, throwing
+         * std::bad_cast if the mesh is not a TypedMesh); the SolidMesh
+         * interface by default.
+         */
         template < typename TypedMesh = Mesh >
         [[nodiscard]] const TypedMesh& mesh() const
         {

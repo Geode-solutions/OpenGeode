@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/basic/attribute_manager.hpp>
 
@@ -32,7 +34,7 @@ namespace geode
     void define_vertex_set( pybind11::module& module )
     {
         pybind11::class_< VertexSet, Identifier, pybind11::smart_holder >(
-            module, "VertexSet", "Set of vertices, the base of every mesh" )
+            module, "VertexSet", DOC( VertexSet ) )
             .def(
                 "__repr__",
                 []( const VertexSet& mesh ) {
@@ -45,22 +47,19 @@ namespace geode
             .def_static( "create",
                 static_cast< std::unique_ptr< VertexSet > ( * )() >(
                     &VertexSet::create ),
-                "Create an empty vertex set with the default data structure" )
-            .def( "clone", &VertexSet::clone,
-                "Return a copy of the vertex set, with the same data "
-                "structure, name and identifier" )
+                DOC( VertexSet, create__ ) )
+            .def( "clone", &VertexSet::clone, DOC( VertexSet, clone ) )
             .def( "native_extension", &VertexSet::native_extension,
-                "Return the file extension of the native format of the mesh" )
+                DOC( VertexSet, native_extension ) )
             .def( "impl_name", &VertexSet::impl_name,
-                "Return the name of the data structure implementing the mesh" )
+                DOC( VertexSet, impl_name ) )
             .def( "type_name", &VertexSet::type_name,
-                "Return the type of the mesh" )
+                DOC( VertexSet, type_name ) )
             .def( "nb_vertices", &VertexSet::nb_vertices,
-                "Return the number of vertices" )
+                DOC( VertexSet, nb_vertices ) )
             .def( "vertex_attribute_manager",
                 &VertexSet::vertex_attribute_manager,
                 pybind11::return_value_policy::reference_internal,
-                "Return the manager of the attributes associated with the "
-                "vertices" );
+                DOC( VertexSet, vertex_attribute_manager ) );
     }
 } // namespace geode

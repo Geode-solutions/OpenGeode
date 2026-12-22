@@ -35,10 +35,18 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder to modify the grid coordinate reference systems of a light
+     * regular grid
+     */
     template < index_t dimension >
     class GridCoordinateReferenceSystemManagerBuilder
     {
     public:
+        /*!
+         * Build the builder of the grid coordinate reference systems of a
+         * light regular grid
+         */
         explicit GridCoordinateReferenceSystemManagerBuilder(
             LightRegularGrid< dimension >& grid )
             : grid_( grid )
@@ -49,11 +57,17 @@ namespace geode
             std::shared_ptr< GridCoordinateReferenceSystem< dimension > >&&
                 crs );
 
+        /*!
+         * Delete the coordinate reference system with this name (nothing
+         * happens if there is none); if it was active, no coordinate reference
+         * system is active anymore
+         */
         void delete_coordinate_reference_system( std::string_view name );
 
         /*!
-         * Set the active CRS and move the grid geometry to its coordinate
-         * system.
+         * Make the grid coordinate reference system with this name the active
+         * one and move the grid geometry to its coordinate system
+         * @exception OpenGeodeException if there is none
          */
         void set_active_coordinate_reference_system( std::string_view name );
 

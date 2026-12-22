@@ -43,22 +43,45 @@ namespace geode
 {
     namespace detail
     {
+        /*!
+         * Save the segment as the edged curve file segment_<suffix>.og_edc2d
+         * (og_edc3d in 3D) in the current directory; debugging helper
+         */
         template < index_t dimension >
         void save_segment(
             const Segment< dimension >& segment, std::string_view suffix );
 
+        /*!
+         * Save the triangle as the triangulated surface file
+         * triangle_<suffix>.og_tsf2d (og_tsf3d in 3D) in the current
+         * directory; debugging helper
+         */
         template < index_t dimension >
         void save_triangle(
             const Triangle< dimension >& triangle, std::string_view suffix );
 
+        /*!
+         * Save each triangle of the surface listed in indices as a
+         * triangulated surface file triangle_<index>_<suffix>.og_tsf2d
+         * (og_tsf3d in 3D) in the current directory; debugging helper
+         */
         template < index_t dimension >
         void save_triangles( const TriangulatedSurface< dimension >& surface,
             absl::Span< const index_t > indices,
             std::string_view suffix );
 
+        /*!
+         * Save the tetrahedron as the triangulated surface file
+         * tet_<suffix>.og_tsf3d in the current directory; debugging helper
+         */
         void opengeode_mesh_api save_tetrahedron(
             const Tetrahedron& tetrahedron, std::string_view suffix );
 
+        /*!
+         * Save each tetrahedron of the solid listed in indices as a
+         * triangulated surface file tet_<index>_<suffix>.og_tsf3d in the
+         * current directory; debugging helper
+         */
         void opengeode_mesh_api save_tetrahedra(
             const TetrahedralSolid3D& solid,
             absl::Span< const index_t > indices,

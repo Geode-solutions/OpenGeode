@@ -35,13 +35,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * Save an ExternalTimeSeries in a native file
-     * (ExternalTimeSeries::native_extension_static()).
+     * Save the ExternalTimeSeries in a native file (extension given by
+     * native_extension_static of ExternalTimeSeries)
      * @param[in] time_series ExternalTimeSeries to save.
-     * @param[in] filename Path to the file where save the
-     * ExternalTimeSeries.
-     * @exception OpenGeodeException if the file has another extension or
-     * cannot be written
+     * @param[in] filename Path to the file where save the ExternalTimeSeries.
+     * @exception OpenGeodeException if the file has another extension or cannot
+     * be written
      */
     void opengeode_model_api save_external_time_series(
         const ExternalTimeSeries& time_series, std::string_view filename );

@@ -41,6 +41,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Curve made of edges linking vertices that have coordinates
+     */
     template < index_t dimension >
     class EdgedCurve : public Graph,
                        public CoordinateReferenceSystemManagers< dimension >
@@ -55,6 +58,9 @@ namespace geode
 
         ~EdgedCurve();
 
+        /*!
+         * Create an empty edged curve with the default data structure
+         */
         [[nodiscard]] static std::unique_ptr< EdgedCurve< dimension > >
             create();
 
@@ -63,10 +69,20 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the edged curve, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< EdgedCurve< dimension > > clone() const;
 
+        /*!
+         * Return the length of the edge
+         */
         [[nodiscard]] double edge_length( index_t edge_id ) const;
 
+        /*!
+         * Return the barycenter of the edge
+         */
         [[nodiscard]] Point< dimension > edge_barycenter(
             index_t edge_id ) const;
 
@@ -76,12 +92,18 @@ namespace geode
          */
         [[nodiscard]] bool is_edge_degenerated( index_t edge_id ) const;
 
+        /*!
+         * Return the segment geometry of the edge
+         */
         [[nodiscard]] Segment< dimension > segment( index_t edge_id ) const;
 
+        /*!
+         * Return the manager of the textures of the edged curve
+         */
         [[nodiscard]] TextureManager1D texture_manager() const;
 
         /*!
-         * Compute the bounding box from mesh vertices
+         * Return the bounding box of the vertices of the edged curve
          */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
 

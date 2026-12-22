@@ -37,15 +37,23 @@ namespace geode::detail
 namespace geode
 {
     /*!
-     * Class managing modification of VertexIdentifier
+     * Builder modifying the VertexIdentifier of a model
      */
     class opengeode_model_api VertexIdentifierBuilder
     {
     public:
+        /*!
+         * Build a builder of the given VertexIdentifier
+         */
         explicit VertexIdentifierBuilder( VertexIdentifier& vertex_identifier );
 
         /*!
-         * Add a component in the VertexIdentifier
+         * Register the mesh component so that its vertices can be identified
+         * with unique vertices, and create the attribute storing the
+         * identification on its mesh
+         * @exception OpenGeodeException if the component is already registered,
+         * which is the case of the components created through the model builder
+         * (add_corner, add_line...) (data error)
          */
         template < typename MeshComponent >
         void register_mesh_component( const MeshComponent& component )
@@ -62,8 +70,11 @@ namespace geode
         }
 
         /*!
-         * Remove a component from the VertexIdentifier and delete corresponding
-         * information (i.e. the attribute on component mesh).
+         * Unregister the mesh component: its vertices are removed from their
+         * unique vertices, which are kept even if no component vertex remains,
+         * and the attribute storing the identification is deleted from its mesh
+         * @exception OpenGeodeException if the component is not registered
+         * (data error)
          */
         template < typename MeshComponent >
         void unregister_mesh_component( const MeshComponent& component )
@@ -73,13 +84,15 @@ namespace geode
         }
 
         /*!
-         * Create an empty unique vertex.
+         * Create a unique vertex identified with no component vertex and return
+         * its index
          * @return Index of the created unique vertex.
          */
         index_t create_unique_vertex();
 
         /*!
-         * Create several empty unique vertices
+         * Create nb unique vertices identified with no component vertex and
+         * return the index of the first one
          * @return Index of the first created unique vertex
          */
         index_t create_unique_vertices( index_t nb );
@@ -102,9 +115,11 @@ namespace geode
             index_t unique_vertex_id );
 
         /*!
-         * Remove a component vertex to its unique vertex index.
-         * @param[in] component_id Component unique index used to filter
-         * returned vertices.
+         * Update the identification after the mesh of the component changed:
+         * the vertex i of the former mesh becomes old2new[i], and is detached
+         * from its unique vertex if old2new[i] is NO_ID. old2new needs one
+         * value per former vertex of the mesh
+         * @param[in] component_id Component whose mesh changed.
          * @param[in] old2new Mapping between mesh component old vertex indices
          * to new ones. Deleted vertices new index is NO_ID.
          */
@@ -136,7 +151,9 @@ namespace geode
         void load_unique_vertices( const detail::InputFiles& files );
 
         /*!
-         * Delete all unique vertices not associated with any component
+         * Delete the unique vertices identified with no component vertex and
+         * return the mapping from the old to the new unique vertex indices
+         * (NO_ID for the deleted ones, identity if there was none)
          */
         std::vector< index_t > delete_isolated_vertices();
 

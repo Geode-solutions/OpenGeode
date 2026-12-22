@@ -22,71 +22,58 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/nn_search.hpp>
 
 #define PYTHON_NN_SEARCH( dimension )                                          \
     const auto info##dimension =                                               \
         "ColocatedInfo" + std::to_string( dimension ) + "D";                   \
-    pybind11::class_< NNSearch##dimension##D::ColocatedInfo >( module,         \
-        info##dimension.c_str(),                                               \
-        "Result of a colocation: mapping from the input points to the unique " \
-        "points" )                                                             \
+    pybind11::class_< NNSearch##dimension##D::ColocatedInfo >(                 \
+        module, info##dimension.c_str(), DOC( NNSearch, ColocatedInfo ) )      \
         .def_readonly( "colocated_mapping",                                    \
             &NNSearch##dimension##D::ColocatedInfo::colocated_mapping,         \
-            "For each input point, the index of its unique point in "          \
-            "unique_points" )                                                  \
+            DOC( NNSearch, ColocatedInfo, colocated_mapping ) )                \
         .def_readonly( "unique_points",                                        \
             &NNSearch##dimension##D::ColocatedInfo::unique_points,             \
-            "Unique points: one point per group of colocated points" )         \
+            DOC( NNSearch, ColocatedInfo, unique_points ) )                    \
         .def( "nb_unique_points",                                              \
             &NNSearch##dimension##D::ColocatedInfo::nb_unique_points,          \
-            "Return the number of unique points" )                             \
+            DOC( NNSearch, ColocatedInfo, nb_unique_points ) )                 \
         .def( "nb_colocated_points",                                           \
             &NNSearch##dimension##D::ColocatedInfo::nb_colocated_points,       \
-            "Return the number of points removed because they are colocated "  \
-            "with another one" );                                              \
+            DOC( NNSearch, ColocatedInfo, nb_colocated_points ) );             \
                                                                                \
     const auto name##dimension =                                               \
         "NNSearch" + std::to_string( dimension ) + "D";                        \
-    pybind11::class_< NNSearch##dimension##D >( module,                        \
-        name##dimension.c_str(),                                               \
-        "Search tree returning the neighbors of a point among a list of "      \
-        "points" )                                                             \
+    pybind11::class_< NNSearch##dimension##D >(                                \
+        module, name##dimension.c_str(), DOC( NNSearch ) )                     \
         .def( pybind11::init< std::vector< Point< dimension > > >(),           \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
-            pybind11::arg( "points" ),                                         \
-            "Build the search tree from a list of points" )                    \
+            pybind11::arg( "points" ), DOC( NNSearch, NNSearch ) )             \
         .def( "nb_points", &NNSearch##dimension##D::nb_points,                 \
-            "Return the number of points in the tree" )                        \
+            DOC( NNSearch, nb_points ) )                                       \
         .def( "point", &NNSearch##dimension##D::point,                         \
-            pybind11::arg( "index" ),                                          \
-            "Return the point at the given index in the input list" )          \
+            pybind11::arg( "index" ), DOC( NNSearch, point ) )                 \
         .def( "closest_neighbor", &NNSearch##dimension##D::closest_neighbor,   \
-            pybind11::arg( "point" ),                                          \
-            "Return the index of the point closest to the given point, or "    \
-            "NO_ID if the tree is empty" )                                     \
+            pybind11::arg( "point" ), DOC( NNSearch, closest_neighbor ) )      \
         .def( "radius_neighbors", &NNSearch##dimension##D::radius_neighbors,   \
             pybind11::arg( "point" ), pybind11::arg( "threshold_distance" ),   \
-            "Return the indices of the points closer than threshold_distance " \
-            "to the given point" )                                             \
+            DOC( NNSearch, radius_neighbors ) )                                \
         .def( "frame_neighbors", &NNSearch##dimension##D::frame_neighbors,     \
             pybind11::arg( "point" ), pybind11::arg( "epsilons_frame" ),       \
-            "Return the indices of the points inside the ellipse described "   \
-            "by epsilons_frame and centered on the given point" )              \
+            DOC( NNSearch, frame_neighbors ) )                                 \
         .def( "neighbors", &NNSearch##dimension##D::neighbors,                 \
             pybind11::arg( "point" ), pybind11::arg( "nb_neighbors" ),         \
-            "Return the indices of the nb_neighbors points closest to the "    \
-            "given point (fewer if the tree is smaller)" )                     \
+            DOC( NNSearch, neighbors ) )                                       \
         .def( "radius_colocated_index_mapping",                                \
             static_cast< NNSearch##dimension##D::ColocatedInfo (               \
                 NNSearch##dimension##D::* )( double ) const >(                 \
                 &NNSearch##dimension##D::colocated_index_mapping ),            \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
             pybind11::arg( "epsilon" ),                                        \
-            "Return the ColocatedInfo grouping the points closer than "        \
-            "epsilon. Raise an error if epsilon is smaller than the global "   \
-            "epsilon" )                                                        \
+            DOC( NNSearch, colocated_index_mapping ) )                         \
         .def( "frame_colocated_index_mapping",                                 \
             static_cast< NNSearch##dimension##D::ColocatedInfo (               \
                 NNSearch##dimension##D::* )( const Frame##dimension##D& )      \
@@ -94,9 +81,7 @@
                 &NNSearch##dimension##D::colocated_index_mapping ),            \
             pybind11::call_guard< pybind11::gil_scoped_release >(),            \
             pybind11::arg( "epsilon" ),                                        \
-            "Return the ColocatedInfo grouping the points colocated within "   \
-            "the ellipse described by the frame epsilon. Raise an error if "   \
-            "one direction is shorter than the global epsilon" )
+            DOC( NNSearch, colocated_index_mapping ) )
 
 namespace geode
 {

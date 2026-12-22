@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/geometry/bounding_box.hpp>
 
@@ -40,15 +42,9 @@ namespace geode
     {
         pybind11::class_< Section, Topology, Corners2D, Lines2D, Surfaces2D,
             ModelBoundaries2D, CornerCollections2D, LineCollections2D,
-            SurfaceCollections2D, Identifier, pybind11::smart_holder >( module,
-            "Section",
-            "A 2D model made of Corners, Lines and Surfaces linked by boundary "
-            "relationships (a Line is bounded by Corners, a Surface by Lines), "
-            "internal relationships, and organized by ModelBoundaries and "
-            "collections. A Section is modified through SectionBuilder. "
-            "Besides its own methods it inherits those of the Topology and of "
-            "the component containers" )
-            .def( pybind11::init<>(), "Build an empty Section" )
+            SurfaceCollections2D, Identifier, pybind11::smart_holder >(
+            module, "Section", DOC( Section ) )
+            .def( pybind11::init<>(), DOC( Section, Section ) )
             .def(
                 "__repr__",
                 []( const Section& model ) {
@@ -116,8 +112,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Line2D& ) const >(
                     &Section::nb_internal_corners ),
                 pybind11::arg( "line" ),
-                "Return the number of Corners internal to the Line, i.e. lying "
-                "on it without being one of its boundaries" )
+                DOC( Section, nb_internal_corners__line ) )
             .def(
                 "internal_corners_of_line",
                 []( const Section& section, const Line2D& line ) {
@@ -137,8 +132,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Surface2D& ) const >(
                     &Section::nb_internal_corners ),
                 pybind11::arg( "surface" ),
-                "Return the number of Corners internal to the Surface, i.e. "
-                "lying on it without bounding any of its Lines" )
+                DOC( Section, nb_internal_corners__surface ) )
             .def(
                 "internal_corners_of_surface",
                 []( const Section& section, const Surface2D& surface ) {
@@ -155,9 +149,7 @@ namespace geode
                 "Return the Corners internal to the Surface, i.e. lying on it "
                 "without bounding any of its Lines" )
             .def( "nb_internal_lines_of_surface", &Section::nb_internal_lines,
-                pybind11::arg( "surface" ),
-                "Return the number of Lines internal to the Surface, i.e. "
-                "lying on it without being one of its boundaries" )
+                pybind11::arg( "surface" ), DOC( Section, nb_internal_lines ) )
             .def(
                 "internal_lines_of_surface",
                 []( const Section& section, const Surface2D& surface ) {
@@ -176,8 +168,7 @@ namespace geode
             .def( "nb_embedding_lines_of_corner",
                 static_cast< index_t ( Section::* )( const Corner2D& ) const >(
                     &Section::nb_embedding_lines ),
-                pybind11::arg( "corner" ),
-                "Return the number of Lines in which the Corner is internal" )
+                pybind11::arg( "corner" ), DOC( Section, nb_embedding_lines ) )
             .def(
                 "embedding_lines_of_corner",
                 []( const Section& section, const Corner2D& corner ) {
@@ -196,8 +187,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Corner2D& ) const >(
                     &Section::nb_embedding_surfaces ),
                 pybind11::arg( "corner" ),
-                "Return the number of Surfaces in which the Corner is "
-                "internal" )
+                DOC( Section, nb_embedding_surfaces__corner ) )
             .def(
                 "embedding_surfaces_of_corner",
                 []( const Section& section, const Corner2D& corner ) {
@@ -216,7 +206,7 @@ namespace geode
                 static_cast< index_t ( Section::* )( const Line2D& ) const >(
                     &Section::nb_embedding_surfaces ),
                 pybind11::arg( "line" ),
-                "Return the number of Surfaces in which the Line is internal" )
+                DOC( Section, nb_embedding_surfaces__line ) )
             .def(
                 "embedding_surfaces_of_line",
                 []( const Section& section, const Line2D& line ) {
@@ -291,52 +281,49 @@ namespace geode
                 pybind11::return_value_policy::reference_internal,
                 "Return the Surfaces belonging to the SurfaceCollection" )
             .def( "is_line_closed", &Section::is_closed,
-                pybind11::arg( "line" ),
-                "Return True if the Line has fewer than two boundary Corners "
-                "(it is a loop or has none), False otherwise" )
+                pybind11::arg( "line" ), DOC( Section, is_closed ) )
             .def( "is_line_boundary",
                 static_cast< bool ( Section::* )( const Corner2D&,
                     const Line2D& ) const >( &Section::is_boundary ),
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                "Return True if the Corner is a boundary of the Line" )
+                DOC( Section, is_boundary__corner_line ) )
             .def( "is_surface_boundary",
                 static_cast< bool ( Section::* )( const Line2D&,
                     const Surface2D& ) const >( &Section::is_boundary ),
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                "Return True if the Line is a boundary of the Surface" )
+                DOC( Section, is_boundary__line_surface ) )
             .def( "is_corner_in_line_internals",
                 static_cast< bool ( Section::* )( const Corner2D&,
                     const Line2D& ) const >( &Section::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                "Return True if the Corner is internal to the Line" )
+                DOC( Section, is_internal__corner_line ) )
             .def( "is_corner_in_surface_internals",
                 static_cast< bool ( Section::* )( const Corner2D&,
                     const Surface2D& ) const >( &Section::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "surface" ),
-                "Return True if the Corner is internal to the Surface" )
+                DOC( Section, is_internal__corner_surface ) )
             .def( "is_line_in_surface_internals",
                 static_cast< bool ( Section::* )( const Line2D&,
                     const Surface2D& ) const >( &Section::is_internal ),
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                "Return True if the Line is internal to the Surface" )
+                DOC( Section, is_internal__line_surface ) )
             .def( "is_model_boundary_item", &Section::is_model_boundary_item,
                 pybind11::arg( "line" ), pybind11::arg( "boundary" ),
-                "Return True if the Line belongs to the ModelBoundary" )
+                DOC( Section, is_model_boundary_item ) )
             .def( "is_corner_collection_item",
                 &Section::is_corner_collection_item, pybind11::arg( "corner" ),
                 pybind11::arg( "corner_collection" ),
-                "Return True if the Corner belongs to the CornerCollection" )
+                DOC( Section, is_corner_collection_item ) )
             .def( "is_line_collection_item", &Section::is_line_collection_item,
                 pybind11::arg( "line" ), pybind11::arg( "line_collection" ),
-                "Return True if the Line belongs to the LineCollection" )
+                DOC( Section, is_line_collection_item ) )
             .def( "is_surface_collection_item",
                 &Section::is_surface_collection_item,
                 pybind11::arg( "surface" ),
                 pybind11::arg( "surface_collection" ),
-                "Return True if the Surface belongs to the SurfaceCollection" )
+                DOC( Section, is_surface_collection_item ) )
             .def( "bounding_box", &Section::bounding_box,
-                "Return the bounding box of the meshes of all the components, "
-                "active or not; raise an error if the model has no vertex" )
+                DOC( Section, bounding_box ) )
             .def(
                 "point",
                 []( const Section& model, index_t unique_vertex_id ) {
@@ -353,12 +340,12 @@ namespace geode
                 "OpenGeodeDataError if the unique vertex has no component "
                 "mesh vertex" )
             .def( "native_extension", &Section::native_extension,
-                "Return the extension of the native file format of the class" )
+                DOC( Section, native_extension ) )
             .def( "section_component", &Section::component,
                 pybind11::arg( "component_id" ),
                 pybind11::return_value_policy::reference_internal,
-                "Return the component of the Section with the given uuid, "
-                "whatever its type (an instance of its own class: Corner2D, "
-                "Surface2D, ...); raise an error if the Section has none" );
+                DOC( Section,
+                    component ) "\n\nThe component is returned as an instance "
+                                "of its own class (Corner2D, Surface2D, ...)" );
     }
 } // namespace geode

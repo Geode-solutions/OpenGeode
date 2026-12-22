@@ -44,11 +44,17 @@ namespace geode
 namespace geode
 {
     /*!
-     * This struct represents a graph edge endpoint
+     * Endpoint of a graph edge: the edge index and the endpoint (0 or 1)
      */
     struct opengeode_mesh_api EdgeVertex
     {
+        /*!
+         * Build an edge endpoint with invalid indices (NO_ID, NO_LID)
+         */
         EdgeVertex() = default;
+        /*!
+         * Build the endpoint vertex_id (0 or 1) of the edge edge_id
+         */
         EdgeVertex( index_t edge_id_in, local_index_t vertex_id_in )
             : edge_id( edge_id_in ), vertex_id( vertex_id_in )
         {
@@ -92,7 +98,7 @@ namespace geode
          */
         index_t edge_id{ NO_ID };
         /*!
-         * Identification of the edge endpoint (0 or 1)
+         * Endpoint of the edge (0 or 1)
          */
         local_index_t vertex_id{ NO_LID };
     };
@@ -102,8 +108,7 @@ namespace geode
     using EdgesAroundVertex = absl::InlinedVector< EdgeVertex, 2 >;
 
     /*!
-     * Interface class to represent a Graph.
-     * A graph is a set of vertices linked by edges
+     * Graph: a set of vertices linked by edges
      */
     class opengeode_mesh_api Graph : public VertexSet
     {
@@ -117,7 +122,7 @@ namespace geode
         ~Graph();
 
         /*!
-         * Create a new Graph using default data structure.
+         * Create an empty graph with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< Graph > create();
 
@@ -130,42 +135,52 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the graph, with the same data structure, name and
+         * identifier
+         */
         [[nodiscard]] std::unique_ptr< Graph > clone() const;
 
         /*!
-         * Return the vertex index corresponding to an edge endpoint
+         * Return the index of the vertex at this edge endpoint
          * @param[in] edge_vertex Edge endpoint
          */
         [[nodiscard]] index_t edge_vertex(
             const EdgeVertex& edge_vertex ) const;
 
         /*!
-         * Return the indices of the two edge vertices
+         * Return the indices of the two vertices of the edge
          * @param[in] edge_id Index of the edge
          */
         [[nodiscard]] std::array< index_t, 2 > edge_vertices(
             index_t edge_id ) const;
 
+        /*!
+         * Return the number of edges
+         */
         [[nodiscard]] index_t nb_edges() const;
 
         /*!
-         * Access to the manager of attributes associated with edges.
+         * Return the manager of the attributes associated with the edges
          */
         [[nodiscard]] AttributeManager& edge_attribute_manager() const;
 
         /*!
-         * Get all edge endpoints corresponding to a given vertex
+         * Return all the edge endpoints located at the vertex
          * @param[in] vertex_id Index of the vertex
          */
         [[nodiscard]] const EdgesAroundVertex& edges_around_vertex(
             index_t vertex_id ) const;
 
         /*!
-         * Returns the vertices linked by an edge to the given mesh vertex.
+         * Return the vertices linked to the vertex by an edge
          */
         [[nodiscard]] CurveVerticesAroundVertex vertices_around_vertex(
             index_t vertex_id ) const;
 
+        /*!
+         * Return true if the vertex is not an endpoint of any edge
+         */
         [[nodiscard]] bool is_vertex_isolated( index_t vertex_id ) const;
 
         [[nodiscard]] std::optional< index_t > edge_from_vertices(

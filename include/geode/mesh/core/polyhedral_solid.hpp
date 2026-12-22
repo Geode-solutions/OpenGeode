@@ -41,8 +41,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * This class represents a 3D Solid made up with polyhedra and provides mesh
-     * functionnalities.
+     * Solid mesh made of polyhedra
      */
     template < index_t dimension >
     class PolyhedralSolid : public SolidMesh< dimension >
@@ -57,7 +56,7 @@ namespace geode
         PolyhedralSolid( BITSERY );
 
         /*!
-         * Create a new PolyhedralSolid using default data structure.
+         * Create an empty polyhedral solid with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< PolyhedralSolid< dimension > >
             create();
@@ -71,6 +70,10 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the polyhedral solid, with the same data structure,
+         * name and identifier
+         */
         [[nodiscard]] std::unique_ptr< PolyhedralSolid< dimension > >
             clone() const;
 

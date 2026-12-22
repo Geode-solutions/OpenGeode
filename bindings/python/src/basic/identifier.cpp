@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/basic/identifier.hpp>
 #include <geode/basic/uuid.hpp>
@@ -31,7 +33,7 @@ namespace geode
     void define_identifier( pybind11::module& module )
     {
         pybind11::class_< Identifier, pybind11::smart_holder >(
-            module, "Identifier", "Unique id and optional name of an object" )
+            module, "Identifier", DOC( Identifier ) )
             .def(
                 "__repr__",
                 []( const Identifier& object ) {
@@ -40,8 +42,7 @@ namespace geode
                 },
                 "Return an unambiguous description of the object: its type, "
                 "its id and its name if it has one" )
-            .def( "id", &Identifier::id, "Return the uuid of the object" )
-            .def( "name", &Identifier::name,
-                "Return the name of the object, or None if it has none" );
+            .def( "id", &Identifier::id, DOC( Identifier, id ) )
+            .def( "name", &Identifier::name, DOC( Identifier, name ) );
     }
 } // namespace geode

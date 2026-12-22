@@ -34,17 +34,21 @@ namespace geode::detail
 namespace geode
 {
     /*!
-     * Class managing modification of Relationships
+     * Builder modifying the Relationships of a model
      */
     class opengeode_model_api RelationshipsBuilder
     {
     public:
+        /*!
+         * Build a builder of the given Relationships
+         */
         explicit RelationshipsBuilder( Relationships& relationships );
 
         /*!
-         * Remove a component from the set of components registered by the
-         * Relationships and all its associated relationships
-         * @param[in] id Unique index of the component to remove
+         * Remove the uuid from the Relationships together with all its
+         * relations; nothing happens if it has none. The component itself is
+         * not deleted
+         * @param[in] component_id Unique index of the component to remove
          */
         void unregister_component( const uuid& component_id );
 
@@ -56,27 +60,35 @@ namespace geode
         void unregister_components( absl::Span< const uuid > component_ids );
 
         /*!
-         * Add a new relationship of type boundary-incidence between two
-         * components
+         * Add a boundary-incidence relation: boundary bounds incidence. Return
+         * the index of the relation; if the two components are already related,
+         * log a warning and return the index of the existing relation, left
+         * unchanged
          */
         index_t add_boundary_relation(
             const ComponentID& boundary, const ComponentID& incidence );
 
         /*!
-         * Add a new relationship of type internal-embedding between two
-         * components
+         * Add an internal-embedding relation: internal lies inside embedding.
+         * Return the index of the relation; if the two components are already
+         * related, log a warning and return the index of the existing relation,
+         * left unchanged
          */
         index_t add_internal_relation(
             const ComponentID& internal, const ComponentID& embedding );
 
         /*!
-         * Add a new relationship of type item-collection between two components
+         * Add an item-collection relation: item belongs to collection. Return
+         * the index of the relation; if the two components are already related,
+         * log a warning and return the index of the existing relation, left
+         * unchanged
          */
         index_t add_item_in_collection(
             const ComponentID& item, const ComponentID& collection );
 
         /*!
-         * Remove a relationship between two components
+         * Remove the relation between the two components, whatever its type and
+         * the order of the arguments; nothing happens if they are not related
          */
         void remove_relation(
             const uuid& component_id1, const uuid& component_id2 );

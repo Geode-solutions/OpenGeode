@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/geometry/bounding_box.hpp>
 
@@ -38,15 +40,8 @@ namespace geode
     {
         pybind11::class_< Wire, Topology, Corners1D, Lines1D, ModelBoundaries1D,
             CornerCollections1D, LineCollections1D, Identifier,
-            pybind11::smart_holder >( module, "Wire",
-            "A 1D model made of Corners and Lines linked by boundary "
-            "relationships (a Line is bounded by Corners), internal "
-            "relationships, and organized by ModelBoundaries and collections. "
-            "The linearity of the chain (connected, no branching) is not "
-            "enforced by the WireBuilder. A Wire is modified through "
-            "WireBuilder. Besides its own methods it inherits those of the "
-            "Topology and of the component containers" )
-            .def( pybind11::init<>(), "Build an empty Wire" )
+            pybind11::smart_holder >( module, "Wire", DOC( Wire ) )
+            .def( pybind11::init<>(), DOC( Wire, Wire ) )
             .def(
                 "__repr__",
                 []( const Wire& model ) {
@@ -83,9 +78,7 @@ namespace geode
                 pybind11::return_value_policy::reference_internal,
                 "Return the Lines bounded by the Corner" )
             .def( "nb_internal_corners_of_line", &Wire::nb_internal_corners,
-                pybind11::arg( "line" ),
-                "Return the number of Corners internal to the Line, i.e. lying "
-                "on it without being one of its boundaries" )
+                pybind11::arg( "line" ), DOC( Wire, nb_internal_corners ) )
             .def(
                 "internal_corners_of_line",
                 []( const Wire& wire, const Line1D& line ) {
@@ -101,8 +94,7 @@ namespace geode
                 "Return the Corners internal to the Line, i.e. lying on it "
                 "without being one of its boundaries" )
             .def( "nb_embedding_lines_of_corner", &Wire::nb_embedding_lines,
-                pybind11::arg( "corner" ),
-                "Return the number of Lines in which the Corner is internal" )
+                pybind11::arg( "corner" ), DOC( Wire, nb_embedding_lines ) )
             .def(
                 "embedding_lines_of_corner",
                 []( const Wire& wire, const Corner1D& corner ) {
@@ -161,30 +153,28 @@ namespace geode
                 "Return the Lines belonging to the LineCollection" )
             .def( "is_line_boundary", &Wire::is_boundary,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                "Return True if the Corner is a boundary of the Line" )
+                DOC( Wire, is_boundary ) )
             .def( "is_corner_in_line_internals", &Wire::is_internal,
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                "Return True if the Corner is internal to the Line" )
+                DOC( Wire, is_internal ) )
             .def( "is_model_boundary_item", &Wire::is_model_boundary_item,
                 pybind11::arg( "corner" ), pybind11::arg( "boundary" ),
-                "Return True if the Corner belongs to the ModelBoundary" )
+                DOC( Wire, is_model_boundary_item ) )
             .def( "is_corner_collection_item", &Wire::is_corner_collection_item,
                 pybind11::arg( "corner" ), pybind11::arg( "corner_collection" ),
-                "Return True if the Corner belongs to the CornerCollection" )
+                DOC( Wire, is_corner_collection_item ) )
             .def( "is_line_collection_item", &Wire::is_line_collection_item,
                 pybind11::arg( "line" ), pybind11::arg( "line_collection" ),
-                "Return True if the Line belongs to the LineCollection" )
-            .def( "bounding_box", &Wire::bounding_box,
-                "Return the bounding box of the meshes of all the components, "
-                "active or not, in their native (1D) coordinates; raise an "
-                "error if the model has no vertex" )
+                DOC( Wire, is_line_collection_item ) )
+            .def(
+                "bounding_box", &Wire::bounding_box, DOC( Wire, bounding_box ) )
             .def( "native_extension", &Wire::native_extension,
-                "Return the extension of the native file format of the class" )
+                DOC( Wire, native_extension ) )
             .def( "wire_component", &Wire::component,
                 pybind11::arg( "component_id" ),
                 pybind11::return_value_policy::reference_internal,
-                "Return the component of the Wire with the given uuid, "
-                "whatever its type (an instance of its own class: Corner1D, "
-                "Line1D, ...); raise an error if the Wire has none" );
+                DOC( Wire,
+                    component ) "\n\nThe component is returned as an instance "
+                                "of its own class (Corner1D, Line1D, ...)" );
     }
 } // namespace geode

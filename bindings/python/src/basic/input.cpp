@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <pybind11/stl_bind.h>
 
@@ -33,16 +35,15 @@ namespace geode
 {
     void define_input( pybind11::module& module )
     {
-        pybind11::class_< AdditionalFile > file( module, "AdditionalFile",
-            "File used together with a main file when loading it" );
+        pybind11::class_< AdditionalFile > file(
+            module, "AdditionalFile", DOC( AdditionalFile ) );
         file.def( pybind11::init< std::string, bool >(),
             pybind11::arg( "filename" ), pybind11::arg( "is_missing" ),
-            "Describe an additional file by its name and whether it is "
-            "missing on disk" );
-        def_readwrite_named(
-            file, "filename", &AdditionalFile::filename, "Path of the file" );
+            DOC( AdditionalFile, AdditionalFile ) );
+        def_readwrite_named( file, "filename", &AdditionalFile::filename,
+            DOC( AdditionalFile, filename ) );
         def_readwrite_named( file, "is_missing", &AdditionalFile::is_missing,
-            "True if the file does not exist" );
+            DOC( AdditionalFile, is_missing ) );
         // The file lists are bound as opaque containers (not converted to
         // Python lists) so that in-place modifications, like
         // files.optional_files.append(...), act on the actual object.
@@ -51,18 +52,17 @@ namespace geode
             "List of AdditionalFile (modified in place by append, etc.)" );
         pybind11::implicitly_convertible< pybind11::list,
             std::vector< AdditionalFile > >();
-        pybind11::class_< AdditionalFiles > files( module, "AdditionalFiles",
-            "Optional and mandatory additional files of a file format" );
+        pybind11::class_< AdditionalFiles > files(
+            module, "AdditionalFiles", DOC( AdditionalFiles ) );
         files.def( pybind11::init<>(), "Build empty lists of additional files" )
             .def( "has_additional_files",
                 &AdditionalFiles::has_additional_files,
-                "Return True if at least one additional file, optional or "
-                "mandatory, is missing" );
+                DOC( AdditionalFiles, has_additional_files ) );
         def_readwrite_named( files, "optional_files",
             &AdditionalFiles::optional_files,
-            "Additional files which can be absent" );
+            DOC( AdditionalFiles, optional_files ) );
         def_readwrite_named( files, "mandatory_files",
             &AdditionalFiles::mandatory_files,
-            "Additional files required to load the main file" );
+            DOC( AdditionalFiles, mandatory_files ) );
     }
 } // namespace geode

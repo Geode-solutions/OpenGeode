@@ -36,6 +36,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder to modify a tetrahedral solid
+     */
     template < index_t dimension >
     class TetrahedralSolidBuilder : public SolidMeshBuilder< dimension >
     {
@@ -46,12 +49,16 @@ namespace geode
 
         TetrahedralSolidBuilder( TetrahedralSolidBuilder&& ) noexcept = default;
 
+        /*!
+         * Return the builder to modify the tetrahedral solid
+         * @param[in] mesh The TetrahedralSolid to build/modify
+         */
         [[nodiscard]] static std::unique_ptr<
             TetrahedralSolidBuilder< dimension > >
             create( TetrahedralSolid< dimension >& mesh );
 
         /*!
-         * Create a new tetrahedron from four vertices.
+         * Create a tetrahedron from its four vertices and return its index
          * @param[in] vertices The four vertices defining the tetrahedron to
          * create
          * @return the index of the created tetrahedron

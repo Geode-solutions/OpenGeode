@@ -33,10 +33,21 @@
 
 namespace geode
 {
+    /*!
+     * Element of a mesh identified by the unique id of the mesh and the index
+     * of the element in the mesh
+     */
     struct MeshElement
     {
+        /*!
+         * Build an element with a newly generated uuid and an invalid index
+         * (NO_ID)
+         */
         MeshElement() = default;
 
+        /*!
+         * Build the element element_id of the mesh identified by mesh_id
+         */
         MeshElement( uuid mesh_id_in, index_t element_id_in )
             : mesh_id( std::move( mesh_id_in ) ), element_id( element_id_in )
         {
@@ -85,20 +96,38 @@ namespace geode
                 std::move( h ), value.mesh_id, value.element_id );
         }
 
+        /*!
+         * Unique id of the mesh
+         */
         uuid mesh_id;
+        /*!
+         * Index of the element in the mesh
+         */
         index_t element_id{ geode::NO_ID };
     };
 
+    /*!
+     * Vertex of a mesh identified by the unique id of the mesh and the index
+     * of the vertex in the mesh (element_id)
+     */
     struct MeshVertex : public MeshElement
     {
         using MeshElement::MeshElement;
     };
 
+    /*!
+     * Edge of a mesh identified by the unique id of the mesh and the index of
+     * the edge in the mesh (element_id)
+     */
     struct MeshEdge : public MeshElement
     {
         using MeshElement::MeshElement;
     };
 
+    /*!
+     * Polygon of a mesh identified by the unique id of the mesh and the index
+     * of the polygon in the mesh (element_id)
+     */
     struct MeshPolygon : public MeshElement
     {
         using MeshElement::MeshElement;

@@ -53,6 +53,9 @@ namespace geode
         geode::BijectiveMapping< index_t > facet_mapping;
     };
 
+    /*!
+     * Builder to modify a solid mesh
+     */
     template < index_t dimension >
     class SolidMeshBuilder
         : public VertexSetBuilder,
@@ -64,25 +67,33 @@ namespace geode
         SolidMeshBuilder( SolidMeshBuilder&& ) noexcept = default;
         virtual ~SolidMeshBuilder();
         /*!
-         * Create the builder associated with a SolidMesh.
+         * Return the builder to modify the solid mesh
          * @param[in] mesh The SolidMesh to build/modify
          */
         [[nodiscard]] static std::unique_ptr< SolidMeshBuilder< dimension > >
             create( SolidMesh< dimension >& mesh );
 
+        /*!
+         * Return the builder of the edges of the solid
+         */
         [[nodiscard]] SolidEdgesBuilder< dimension > edges_builder();
 
+        /*!
+         * Return the builder of the facets of the solid
+         */
         [[nodiscard]] SolidFacetsBuilder< dimension > facets_builder();
 
         /*!
-         * Create a new point with associated coordinates.
+         * Create a vertex with these coordinates and return its index
          * @param[in] point The point to create
          * @return the index of the created point
          */
         index_t create_point( Point< dimension > point );
 
         /*!
-         * Create a new polyhedron from vertices and facets.
+         * Create a polyhedron from its vertices and its facets, each facet
+         * being the list of the local indices, in vertices, of its vertices,
+         * and return the index of the polyhedron
          * @param[in] vertices The vertices defining the polyhedron to create
          * @param[in] facets The list of ordered vertices defining all the
          * facets of the polyhedron
@@ -92,7 +103,7 @@ namespace geode
             absl::Span< const std::vector< local_index_t > > facets );
 
         /*!
-         * Modify a polyhedron vertex.
+         * Set the mesh vertex of a local vertex of a polyhedron
          * @param[in] polyhedron_vertex The index of the polyhedron vertex to
          * modify
          * @param[in] vertex_id Index of the mesh vertex to set as polyhedron
@@ -121,7 +132,7 @@ namespace geode
             const GenericMapping< index_t >& vertices_mapping );
 
         /*!
-         * Set a polyhedron adgjacent through a facet.
+         * Set the polyhedron adjacent through a polyhedron facet
          * @param[in] polyhedron_facet The index of the polyhedron facet
          * @param[in] adjacent_id Index of the adjacent polyhedron
          */
@@ -137,7 +148,7 @@ namespace geode
             const PolyhedronFacet& polyhedron_facet );
 
         /*!
-         * Compute all the adjacencies between the solid polyhedra
+         * Compute the adjacencies between all the polyhedra
          */
         void compute_polyhedron_adjacencies();
 
@@ -150,8 +161,10 @@ namespace geode
             absl::Span< const index_t > polyhedra_to_connect );
 
         /*!
-         * Delete a set of solid polyhedra
-         * @param[in] to_delete Vector of size solid_mesh_.nb_polyhedra().
+         * Delete the polyhedra whose flag is true and return the mapping from
+         * the old polyhedron indices to the new ones, NO_ID for a deleted
+         * polyhedron; to_delete has one flag per polyhedron
+         * @param[in] to_delete Vector of size nb_polyhedra().
          * If to_delete[i] is true the polyhedra of index i is deleted, else it
          * is kept.
          * @return the mapping between old polyhedron indices to new ones.
@@ -161,25 +174,31 @@ namespace geode
             const std::vector< bool >& to_delete );
 
         /*!
-         * Permute polyhedra to match the given order.
-         * @param[in] permutation Vector of size solid_mesh_.nb_polyhedra().
+         * Reorder the polyhedra so that the polyhedron at position i is the old
+         * polyhedron permutation[i], and return the mapping from the old
+         * polyhedron indices to the new ones
+         * @param[in] permutation Vector of size nb_polyhedra().
          * permutation[new_index] is the old index of the polyhedron that is
-         * moved to new_index. It must be a permutation of the indices,
-         * otherwise an OpenGeodeException of type data is thrown.
+         * moved to new_index. It must be a permutation of the indices.
          * @return the mapping between old polyhedron indices to new ones.
+         * @exception OpenGeodeException if permutation is not a permutation
+         * of the indices (data error); the mesh is then left unchanged
          */
         std::vector< index_t > permute_polyhedra(
             absl::Span< const index_t > permutation );
 
         /*!
-         * Delete all the isolated vertices (not used as polyhedron vertices)
+         * Delete the vertices that are not used by any polyhedron and return
+         * the mapping from the old vertex indices to the new ones, NO_ID for a
+         * deleted vertex
          * @return the mapping between old vertex indices to new ones.
          * Deleted vertices new index is NO_ID
          */
         std::vector< index_t > delete_isolated_vertices();
 
         /*!
-         * Set a polyhedron vertex to a given vertex.
+         * Record that the vertex is used by the polyhedron vertex, without
+         * modifying the polyhedron
          * @param[in] polyhedron_vertex PolyhedronVertex corresponding to the
          * vertex.
          * @param[in] vertex_id Index of the vertex.

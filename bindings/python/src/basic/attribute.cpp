@@ -22,6 +22,8 @@
  */
 
 #include "attribute.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 namespace geode
 {
@@ -88,25 +90,21 @@ namespace geode
 
     void define_attributes( pybind11::module& module )
     {
-        pybind11::class_< AttributeProperties > properties( module,
-            "AttributeProperties",
-            "Behavior of an attribute when its elements are modified" );
+        pybind11::class_< AttributeProperties > properties(
+            module, "AttributeProperties", DOC( AttributeProperties ) );
         properties.def( pybind11::init<>(),
-            "Build properties: not assignable, not interpolable, transferable "
-            "and "
-            "without time" );
+            DOC( AttributeProperties, AttributeProperties ) );
         def_readwrite_named( properties, "assignable",
             &AttributeProperties::assignable,
-            "True if the value can be assigned to a new element" );
+            DOC( AttributeProperties, assignable ) );
         def_readwrite_named( properties, "interpolable",
             &AttributeProperties::interpolable,
-            "True if the value can be interpolated between elements" );
+            DOC( AttributeProperties, interpolable ) );
         def_readwrite_named( properties, "transferable",
             &AttributeProperties::transferable,
-            "True if the value is transferred when the attributes are "
-            "imported into another manager" );
+            DOC( AttributeProperties, transferable ) );
         def_readwrite_named( properties, "time", &AttributeProperties::time,
-            "Time of the attribute when it is a step of a time series" );
+            DOC( AttributeProperties, time ) );
 
         python_attribute_values_class< bool >( module, "Bool" );
         python_attribute_values_class< int >( module, "Int" );
@@ -120,7 +118,7 @@ namespace geode
 
         pybind11::class_< AttributeBase, std::shared_ptr< AttributeBase > >(
             module, "AttributeBase", pybind11::dynamic_attr(),
-            "Common interface of the attributes, whatever their value type" )
+            DOC( AttributeBase ) )
             .def(
                 "generic_value",
                 []( const TypedObject< AttributeBase >& self,
@@ -152,16 +150,13 @@ namespace geode
                 "is out of range of a variable attribute or the item is not in "
                 "[0, nb_items)" )
             .def( "properties", &AttributeBase::properties,
-                "Return the properties of the attribute" )
+                DOC( AttributeBase, properties ) )
             .def( "is_genericable", &AttributeBase::is_genericable,
-                "Return True if the values can be converted to floats" )
+                DOC( AttributeBase, is_genericable ) )
             .def( "nb_items", &AttributeBase::nb_items,
-                "Return the number of components of one value" )
-            .def( "type", &AttributeBase::type,
-                "Return the C++ type id name of the values (for example \"i\" "
-                "for int)" )
-            .def( "name", &AttributeBase::name,
-                "Return the name of the attribute, or None if it has none" );
+                DOC( AttributeBase, nb_items ) )
+            .def( "type", &AttributeBase::type, DOC( AttributeBase, type ) )
+            .def( "name", &AttributeBase::name, DOC( Identifier, name ) );
         python_attribute_type_classes< bool >( module, "Bool" );
         python_attribute_type_classes< int >( module, "Int" );
         python_attribute_type_classes< unsigned int >( module, "UInt" );

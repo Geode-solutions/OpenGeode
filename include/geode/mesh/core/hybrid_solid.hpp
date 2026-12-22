@@ -35,6 +35,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Solid mesh made of tetrahedra, hexahedra, prisms and pyramids
+     */
     template < index_t dimension >
     class HybridSolid : public SolidMesh< dimension >
     {
@@ -56,7 +59,7 @@ namespace geode
         HybridSolid( BITSERY );
 
         /*!
-         * Create a new HybridSolid using default data structure.
+         * Create an empty hybrid solid with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< HybridSolid< dimension > >
             create();
@@ -70,6 +73,10 @@ namespace geode
 
         [[nodiscard]] static MeshType type_name_static();
 
+        /*!
+         * Return a copy of the hybrid solid, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< HybridSolid< dimension > > clone() const;
 
         [[nodiscard]] virtual TYPE polyhedron_type(

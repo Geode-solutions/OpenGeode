@@ -117,13 +117,41 @@ namespace geode
 
     using ModelMeshesVertexMapping = ModelMapping< MeshVertexMapping >;
 
+    /*!
+     * Mappings describing how a model was changed by an operation: components
+     * and mesh elements before and after it
+     */
     struct ModelMappings
     {
+        /*!
+         * ModelGenericMapping between the uuids of the components before and
+         * after the operation
+         */
         ModelGenericMapping component_mapping;
+        /*!
+         * ModelComponentUuidsMapping of the uuids of the components added by
+         * the operation
+         */
         ModelAddedComponentMapping added_components;
+        /*!
+         * ModelComponentUuidsMapping of the uuids of the components removed by
+         * the operation
+         */
         ModelRemovedComponentMapping removed_components;
+        /*!
+         * ModelComponentUuidsMapping of the uuids of the components left
+         * unchanged by the operation
+         */
         ModelUnchangedComponentMapping unchanged_components;
+        /*!
+         * ModelMeshesElementMapping between the mesh elements before and after
+         * the operation
+         */
         ModelMeshesElementMapping mesh_element_mapping;
+        /*!
+         * ModelMeshesVertexMapping between the mesh vertices before and after
+         * the operation
+         */
         ModelMeshesVertexMapping mesh_vertices_mapping;
     };
 } // namespace geode

@@ -54,6 +54,10 @@ namespace geode
 namespace geode
 {
     /*!
+     * Outcome of an intersection computation: none (too far), intersect,
+     * parallel (no unique point) or incorrect (computed points are not within
+     * the global epsilon of the objects)
+     *
      * Objects closer than GLOBAL_EPSILON are considered intersecting.
      * - none: the objects are farther than GLOBAL_EPSILON.
      * - intersect: the result points are within GLOBAL_EPSILON of both objects.
@@ -88,6 +92,10 @@ namespace geode
         Correctness second;
     };
 
+    /*!
+     * Result of an intersection computation: type, and the intersection when
+     * there is one
+     */
     template < typename Intersection >
     struct IntersectionResult
     {
@@ -107,6 +115,9 @@ namespace geode
         {
         }
 
+        /*!
+         * Return true if the objects intersect
+         */
         [[nodiscard]] bool has_intersection() const
         {
             return type == INTERSECTION_TYPE::intersect;
@@ -117,22 +128,33 @@ namespace geode
             return has_intersection();
         }
 
+        /*!
+         * Intersection (point, points or line), meaningful only if
+         * has_intersection()
+         */
         std::optional< Intersection > result;
+        /*!
+         * Kind of result: none, intersect, parallel or incorrect
+         */
         INTERSECTION_TYPE type;
         std::optional< CorrectnessInfo< Intersection > > correctness;
     };
 
     /*!
-     * Compute the intersection between a plane and an infinite line
-     * @return an optional of the intersection.
+     * Intersect an infinite line and a plane and return an IntersectionResult
+     * holding the point
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      */
     [[nodiscard]] IntersectionResult< Point3D >
         opengeode_geometry_api line_plane_intersection(
             const InfiniteLine3D& line, const Plane& plane );
 
     /*!
-     * Compute the intersection(s) between a sphere and an infinite line
-     * @return an optional of the intersection points.
+     * Intersect an infinite line and a sphere and return an IntersectionResult
+     * holding the intersection points
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     template < index_t dimension >
     [[nodiscard]] IntersectionResult<
@@ -141,9 +163,10 @@ namespace geode
             const Sphere< dimension >& sphere );
 
     /*!
-     * Compute the intersection(s) between a (n-1)-sphere and a segment in
-     * n-dimension space.
-     * @return an optional of the intersection points.
+     * Intersect a segment and a sphere and return an IntersectionResult holding
+     * the intersection points
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     template < index_t dimension >
     [[nodiscard]] IntersectionResult<
@@ -152,8 +175,10 @@ namespace geode
             const Sphere< dimension >& sphere );
 
     /*!
-     * Compute the intersection between a plane and a segment
-     * @return an optional of the intersection point.
+     * Intersect a segment and a plane and return an IntersectionResult holding
+     * the point (no point if the segment lies in the plane)
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      * @warning if the segment is included in the plane nothing is returned
      */
     [[nodiscard]] IntersectionResult< Point3D >
@@ -161,91 +186,115 @@ namespace geode
             const Segment3D& segment, const Plane& plane );
 
     /*!
-     * Compute the intersection of a segment and a triangle
-     * @return an optional of the intersection point.
-     * @details parallel when the segment direction deviates from the triangle
-     * plane by less than GLOBAL_EPSILON over the triangle extent (whatever
-     * their distance), or when the segment lies within GLOBAL_EPSILON of the
-     * triangle plane near the triangle and of the triangle. A segment shorter
-     * than GLOBAL_EPSILON is considered as a point.
+     * Intersect a segment and a triangle and return an IntersectionResult
+     * holding the point
+     *
+     * The result is parallel when the segment direction deviates from the
+     * triangle plane by less than GLOBAL_EPSILON over the triangle extent
+     * (whatever their distance), or when the segment lies within
+     * GLOBAL_EPSILON of the triangle plane near the triangle and of the
+     * triangle. A segment shorter than GLOBAL_EPSILON is considered as a point.
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      */
     [[nodiscard]] IntersectionResult< Point3D >
         opengeode_geometry_api segment_triangle_intersection(
             const Segment3D& segment, const Triangle3D& triangle );
 
     /*!
-     * Compute the intersection of a line and a triangle
-     * @return an optional of the intersection point.
-     * @details parallel when the line direction deviates from the triangle
-     * plane by less than GLOBAL_EPSILON over the triangle extent (whatever
-     * their distance), or when the line lies within GLOBAL_EPSILON of the
-     * triangle plane near the triangle and of the triangle.
+     * Intersect an infinite line and a triangle and return an
+     * IntersectionResult holding the point
+     *
+     * The result is parallel when the line direction deviates from the
+     * triangle plane by less than GLOBAL_EPSILON over the triangle extent
+     * (whatever their distance), or when the line lies within GLOBAL_EPSILON
+     * of the triangle plane near the triangle and of the triangle.
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      */
     [[nodiscard]] IntersectionResult< Point3D >
         opengeode_geometry_api line_triangle_intersection(
             const InfiniteLine3D& line, const Triangle3D& triangle );
 
     /*!
-     * Compute the intersection between two infinite lines
-     * @return an optional of the intersection point.
+     * Intersect two 2D infinite lines and return an IntersectionResult holding
+     * the point
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      */
     [[nodiscard]] IntersectionResult< Point2D >
         opengeode_geometry_api line_line_intersection(
             const InfiniteLine2D& line0, const InfiniteLine2D& line1 );
 
     /*!
-     * Compute the intersection between two segments
-     * @return an optional of the intersection point.
-     * @details parallel when the segment0 direction deviates from segment1 by
-     * less than GLOBAL_EPSILON over the segment1 extent (whatever their
-     * distance), or when the segments overlap within GLOBAL_EPSILON. A segment
-     * shorter than GLOBAL_EPSILON is considered as a point.
+     * Intersect two 2D segments and return an IntersectionResult holding the
+     * point
+     *
+     * The result is parallel when the segment0 direction deviates from
+     * segment1 by less than GLOBAL_EPSILON over the segment1 extent (whatever
+     * their distance), or when the segments overlap within GLOBAL_EPSILON. A
+     * segment shorter than GLOBAL_EPSILON is considered as a point.
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      */
     [[nodiscard]] IntersectionResult< Point2D >
         opengeode_geometry_api segment_segment_intersection(
             const Segment2D& segment0, const Segment2D& segment1 );
 
     /*!
-     * Compute the intersection between a segment and an infinite line
-     * @return an optional of the intersection point.
-     * @details parallel when the segment deviates from the line direction by
-     * less than GLOBAL_EPSILON over the segment extent (whatever their
-     * distance), or when the segment lies within GLOBAL_EPSILON of the line.
+     * Intersect a 2D segment and an infinite line and return an
+     * IntersectionResult holding the point
+     *
+     * The result is parallel when the segment deviates from the line
+     * direction by less than GLOBAL_EPSILON over the segment extent (whatever
+     * their distance), or when the segment lies within GLOBAL_EPSILON of the
+     * line.
+     * @return the IntersectionResult, whose result is the intersection point
+     * if any.
      */
     [[nodiscard]] IntersectionResult< Point2D >
         opengeode_geometry_api segment_line_intersection(
             const Segment2D& segment, const InfiniteLine2D& line );
 
     /*!
-     * Compute the intersection between a segment and a cylinder
-     * @return an optional of the intersection points.
+     * Intersect a segment and a cylinder and return an IntersectionResult
+     * holding the intersection points
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     [[nodiscard]] IntersectionResult< absl::InlinedVector< Point3D, 2 > >
         opengeode_geometry_api segment_cylinder_intersection(
             const Segment3D& segment, const Cylinder& cylinder );
 
     /*!
-     * Compute the intersection between a line and a cylinder
-     * @return an optional of the intersection points.
+     * Intersect an infinite line and a cylinder and return an
+     * IntersectionResult holding the intersection points
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     [[nodiscard]] IntersectionResult< absl::InlinedVector< Point3D, 2 > >
         opengeode_geometry_api line_cylinder_intersection(
             const InfiniteLine3D& line, const Cylinder& cylinder );
 
     /*!
-     * Compute the intersection between a triangle and a circle
-     * @return an optional of the intersection points.
+     * Intersect a triangle and a circle and return an IntersectionResult
+     * holding the intersection points
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     [[nodiscard]] IntersectionResult< absl::InlinedVector< Point3D, 2 > >
         opengeode_geometry_api triangle_circle_intersection(
             const Triangle3D& triangle, const Circle& circle );
 
     /*!
-     * Compute the intersection between a plane and a circle
-     * @return an optional of the intersection points.
-     * @details parallel when the circle lies within GLOBAL_EPSILON of the
-     * plane, none when it is parallel to the plane over its extent and
-     * farther than GLOBAL_EPSILON.
+     * Intersect a plane and a circle and return an IntersectionResult holding
+     * the intersection points
+     *
+     * The result is parallel when the circle lies within GLOBAL_EPSILON of the
+     * plane, none when it is parallel to the plane over its extent and farther
+     * than GLOBAL_EPSILON.
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     [[nodiscard]] IntersectionResult< absl::InlinedVector< Point3D, 2 > >
         opengeode_geometry_api plane_circle_intersection(
@@ -253,7 +302,8 @@ namespace geode
 
     /*!
      * Compute the intersection between two planes
-     * @return an optional of the intersection line.
+     * @return the IntersectionResult, whose result is the intersection line
+     * if any.
      * @details the planes are parallel when the sine of their angle is below
      * GLOBAL_EPSILON: parallel when the plane0 origin is within GLOBAL_EPSILON
      * of plane1, none otherwise.
@@ -264,7 +314,8 @@ namespace geode
 
     /*!
      * Compute the intersection between a segment and an ellipse
-     * @return an optional of the intersection points.
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     template < index_t dimension >
     [[nodiscard]] IntersectionResult<
@@ -275,7 +326,8 @@ namespace geode
 
     /*!
      * Compute the intersection between a line and an ellipse
-     * @return an optional of the intersection points.
+     * @return the IntersectionResult, whose result holds the intersection
+     * points if any.
      */
     template < index_t dimension >
     [[nodiscard]] IntersectionResult<

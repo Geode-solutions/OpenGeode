@@ -32,6 +32,9 @@
 
 namespace geode
 {
+    /*!
+     * Registry of the mesh data structures
+     */
     class opengeode_mesh_api MeshFactory : public Factory< MeshImpl, VertexSet >
     {
     public:
@@ -57,8 +60,16 @@ namespace geode
             register_default( type, key );
         }
 
+        /*!
+         * Return the mesh type implemented by the data structure
+         * @exception OpenGeodeException if the data structure is unknown
+         */
         [[nodiscard]] static const MeshType& type( const MeshImpl& key );
 
+        /*!
+         * Return the default data structure of the mesh type
+         * @exception OpenGeodeException if there is none
+         */
         [[nodiscard]] static const MeshImpl& default_impl(
             const MeshType& type );
 

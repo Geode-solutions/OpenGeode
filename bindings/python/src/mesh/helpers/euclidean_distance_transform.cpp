@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/helpers/euclidean_distance_transform.hpp>
 
@@ -52,21 +54,15 @@ namespace geode
             &checked_euclidean_distance_transform< 2 >, pybind11::arg( "grid" ),
             pybind11::arg( "grid_cell_ids" ),
             pybind11::arg( "distance_map_name" ),
-            "Compute the exact euclidean distance, in the units of the grid, "
-            "from every cell of the 2D grid to the nearest cell of "
-            "grid_cell_ids, store it in a new cell attribute named "
-            "distance_map_name and return the attribute; cells keep the "
-            "maximum double value if grid_cell_ids is empty. Raise "
-            "IndexError if a cell of grid_cell_ids is out of the grid" );
+            DOC( euclidean_distance_transform ) "\n\nRaise IndexError if "
+                                                "a cell of grid_cell_ids "
+                                                "is out of the grid" );
         module.def( "euclidean_distance_transform3D",
             &checked_euclidean_distance_transform< 3 >, pybind11::arg( "grid" ),
             pybind11::arg( "grid_cell_ids" ),
             pybind11::arg( "distance_map_name" ),
-            "Compute the exact euclidean distance, in the units of the grid, "
-            "from every cell of the 3D grid to the nearest cell of "
-            "grid_cell_ids, store it in a new cell attribute named "
-            "distance_map_name and return the attribute; cells keep the "
-            "maximum double value if grid_cell_ids is empty. Raise "
-            "IndexError if a cell of grid_cell_ids is out of the grid" );
+            DOC( euclidean_distance_transform ) "\n\nRaise IndexError if "
+                                                "a cell of grid_cell_ids "
+                                                "is out of the grid" );
     }
 } // namespace geode

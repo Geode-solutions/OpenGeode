@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -31,13 +33,12 @@
 #define PYTHON_BLOCK_COLLECTIONS_BUILDER( dimension )                          \
     const auto name##dimension =                                               \
         "BlockCollectionsBuilder" + std::to_string( dimension ) + "D";         \
-    pybind11::class_< BlockCollectionsBuilder##dimension##D >( module,         \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the BlockCollections of a model" )                  \
+    pybind11::class_< BlockCollectionsBuilder##dimension##D >(                 \
+        module, name##dimension.c_str(), DOC( BlockCollectionsBuilder ) )      \
         .def( "set_block_collection_name",                                     \
             &BlockCollectionsBuilder##dimension##D::set_block_collection_name, \
             pybind11::arg( "block_collection" ), pybind11::arg( "name" ),      \
-            "Set the name of the block collection" )
+            DOC( BlockCollectionsBuilder, set_block_collection_name ) )
 
 namespace geode
 {

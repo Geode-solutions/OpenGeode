@@ -46,7 +46,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * Named storage of the CRSs of one dimension.
+     * Named coordinate reference systems of a mesh, one of which is active
+     *
+     * All the coordinate reference systems of a manager have its dimension.
      *
      * The interpolable property of each AttributeCoordinateReferenceSystem
      * follows the active CRS: in the main manager of a
@@ -86,20 +88,42 @@ namespace geode
             CoordinateReferenceSystemManager&& other ) noexcept;
         ~CoordinateReferenceSystemManager();
 
+        /*!
+         * Return the number of registered coordinate reference systems
+         */
         [[nodiscard]] index_t nb_coordinate_reference_systems() const;
 
+        /*!
+         * Return the coordinate reference system with this name
+         * @exception OpenGeodeException if there is none
+         */
         [[nodiscard]] const CoordinateReferenceSystem< dimension >&
             find_coordinate_reference_system( std::string_view name ) const;
 
+        /*!
+         * Return the active coordinate reference system
+         * @exception OpenGeodeException if none is active
+         */
         [[nodiscard]] const CoordinateReferenceSystem< dimension >&
             active_coordinate_reference_system() const;
 
+        /*!
+         * Return the name of the active coordinate reference system, empty if
+         * none is active
+         */
         [[nodiscard]] std::string_view
             active_coordinate_reference_system_name() const;
 
+        /*!
+         * Return the names of the registered coordinate reference systems, in
+         * no particular order
+         */
         [[nodiscard]] absl::FixedArray< std::string >
             coordinate_reference_system_names() const;
 
+        /*!
+         * Return true if a coordinate reference system has this name
+         */
         [[nodiscard]] bool coordinate_reference_system_exists(
             std::string_view name ) const;
 

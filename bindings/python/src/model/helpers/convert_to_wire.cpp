@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/edged_curve.hpp>
 
@@ -97,12 +99,6 @@ namespace geode
             "a linear chain or if an abscissa is outside [0, chain length]" );
         module.def( "wire_trajectory_point", &wire_trajectory_point,
             pybind11::arg( "wire" ), pybind11::arg( "abscissa" ),
-            "Return the 3D point (Point3D) of the Wire at the given abscissa "
-            "(native 1D coordinate), linearly interpolated in abscissa in the "
-            "active 3D coordinate reference system of the Line (or Corner) "
-            "holding it, created as COMPONENT_MESH_3D_CRS_NAME by "
-            "convert_curve_into_wire. Raise an error if the abscissa is "
-            "outside the Wire or if the component holding it has no active 3D "
-            "coordinate reference system" );
+            DOC( wire_trajectory_point ) );
     }
 } // namespace geode

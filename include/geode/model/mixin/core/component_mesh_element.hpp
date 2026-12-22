@@ -31,12 +31,21 @@
 namespace geode
 {
     /*!
-     * Identify an element in a model component
+     * Identify an element (an edge, a polygon, a polyhedron...) of the mesh of
+     * a model component by the component and the element index in its mesh
      */
     struct ComponentMeshElement
     {
+        /*!
+         * Build an identifier with an undefined ComponentID (type 'undefined'
+         * and a newly generated uuid) and an invalid index (NO_ID)
+         */
         ComponentMeshElement() = default;
 
+        /*!
+         * Build the identifier of the element element_id of the mesh of the
+         * component
+         */
         ComponentMeshElement(
             ComponentID component_id_in, index_t element_id_in )
             : component_id( std::move( component_id_in ) ),
@@ -44,6 +53,10 @@ namespace geode
         {
         }
 
+        /*!
+         * Return the MeshElement of this element: the uuid of the component
+         * (also the uuid of its mesh) and the element index
+         */
         [[nodiscard]] MeshElement mesh_element() const
         {
             return { component_id.id, element_id };
@@ -78,7 +91,13 @@ namespace geode
                 "[", component_id.string(), " ", element_id, "]" );
         }
 
+        /*!
+         * Component whose mesh holds the element
+         */
         ComponentID component_id;
+        /*!
+         * Index of the element in the mesh of the component
+         */
         index_t element_id{ NO_ID };
     };
 } // namespace geode

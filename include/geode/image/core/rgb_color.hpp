@@ -33,42 +33,70 @@
 
 namespace geode
 {
+    /*!
+     * Color of a pixel given by its red, green and blue levels, between 0 and
+     * 255
+     */
     class opengeode_image_api RGBColor
     {
     public:
+        /*!
+         * Build a black color
+         */
         constexpr RGBColor() = default;
 
+        /*!
+         * Build a color from its red, green and blue levels (0 to 255)
+         */
         constexpr RGBColor(
             local_index_t red, local_index_t green, local_index_t blue )
             : values_{ red, green, blue }
         {
         }
 
+        /*!
+         * Return the red level (0 to 255)
+         */
         [[nodiscard]] constexpr local_index_t red() const
         {
             return values_[0];
         }
 
+        /*!
+         * Return the green level (0 to 255)
+         */
         [[nodiscard]] constexpr local_index_t green() const
         {
             return values_[1];
         }
 
+        /*!
+         * Return the blue level (0 to 255)
+         */
         [[nodiscard]] constexpr local_index_t blue() const
         {
             return values_[2];
         }
 
+        /*!
+         * Set the red level (0 to 255)
+         */
         constexpr void set_red( local_index_t red_scale )
         {
             values_[0] = red_scale;
         }
 
+        /*!
+         * Set the green level (0 to 255)
+         */
         constexpr void set_green( local_index_t green_scale )
         {
             values_[1] = green_scale;
         }
 
+        /*!
+         * Set the blue level (0 to 255)
+         */
         constexpr void set_blue( local_index_t blue_scale )
         {
             values_[2] = blue_scale;

@@ -36,19 +36,39 @@
 
 namespace geode
 {
+    /*!
+     * File used together with a main file when loading it
+     */
     struct AdditionalFile
     {
+        /*!
+         * Describe an additional file by its name and whether it is missing on
+         * disk
+         */
         AdditionalFile( std::string filename_in, bool is_missing_in )
             : filename{ std::move( filename_in ) }, is_missing{ is_missing_in }
         {
         }
 
+        /*!
+         * Path of the file
+         */
         std::string filename;
+        /*!
+         * true if the file does not exist
+         */
         bool is_missing;
     };
 
+    /*!
+     * Optional and mandatory additional files of a file format
+     */
     struct AdditionalFiles
     {
+        /*!
+         * Return true if at least one additional file, optional or mandatory,
+         * is missing
+         */
         [[nodiscard]] bool has_additional_files() const
         {
             const auto check_missing = []( const auto& file ) {
@@ -60,7 +80,13 @@ namespace geode
                           != mandatory_files.end();
         }
 
+        /*!
+         * Additional files which can be absent
+         */
         std::vector< AdditionalFile > optional_files;
+        /*!
+         * Additional files required to load the main file
+         */
         std::vector< AdditionalFile > mandatory_files;
     };
 

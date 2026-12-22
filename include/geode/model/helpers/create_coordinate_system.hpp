@@ -39,12 +39,24 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Register and activate a coordinate reference system named
+     * new_coordinate_system_name on the mesh of each component of the BRep,
+     * whose points are the mesh points with their first two coordinates
+     * converted from the input coordinate system to the output one
+     */
     void opengeode_model_api create_brep_coordinate_system( const BRep& model,
         BRepBuilder& builder,
         std::string_view new_coordinate_system_name,
         const CoordinateSystem2D& input,
         const CoordinateSystem2D& output );
 
+    /*!
+     * Register and activate a coordinate reference system named
+     * new_coordinate_system_name on the mesh of each component of the Section,
+     * whose points are the mesh points with their first two coordinates
+     * converted from the input coordinate system to the output one
+     */
     void opengeode_model_api create_section_coordinate_system(
         const Section& model,
         SectionBuilder& builder,
@@ -52,11 +64,19 @@ namespace geode
         const CoordinateSystem2D& input,
         const CoordinateSystem2D& output );
 
+    /*!
+     * Activate the coordinate reference system with the given name on the mesh
+     * of each component of the BRep
+     */
     void opengeode_model_api set_brep_active_coordinate_system(
         const BRep& model,
         BRepBuilder& builder,
         std::string_view coordinate_system_name );
 
+    /*!
+     * Activate the coordinate reference system with the given name on the mesh
+     * of each component of the Section
+     */
     void opengeode_model_api set_section_active_coordinate_system(
         const Section& model,
         SectionBuilder& builder,

@@ -42,6 +42,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the CornerCollections of a model
+     */
     template < index_t dimension >
     class CornerCollectionsBuilder
     {
@@ -50,6 +53,9 @@ namespace geode
 
         void load_corner_collections( const detail::InputFiles& files );
 
+        /*!
+         * Set the name of the corner collection
+         */
         void set_corner_collection_name(
             const CornerCollection< dimension >& corner_collection,
             std::string_view name );
