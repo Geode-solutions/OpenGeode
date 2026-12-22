@@ -406,11 +406,10 @@ namespace geode
 
         void enable_edges( const SurfaceMesh< dimension >& surface ) const
         {
+            absl::MutexLock lock{ enable_edges_mutex_ };
+            if( are_edges_enabled() )
             {
-                if( are_edges_enabled() )
-                {
-                    return;
-                }
+                return;
             }
             edges_.reset( new SurfaceEdges< dimension >{ surface } );
         }
@@ -581,6 +580,7 @@ namespace geode
         mutable AttributeManager polygon_attribute_manager_;
         std::vector< PolygonVertex > polygon_around_vertex_;
         mutable std::vector< CachedPolygons > polygons_around_vertex_;
+        mutable absl::Mutex enable_edges_mutex_;
         mutable std::unique_ptr< SurfaceEdges< dimension > > edges_;
         mutable TextureStorage2D texture_storage_;
         detail::LegacyAttributes legacy_attributes_;

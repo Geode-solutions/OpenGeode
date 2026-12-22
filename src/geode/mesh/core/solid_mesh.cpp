@@ -764,11 +764,10 @@ namespace geode
 
         void enable_edges( const SolidMesh< dimension >& solid ) const
         {
+            absl::MutexLock lock{ enable_edges_mutex_ };
+            if( are_edges_enabled() )
             {
-                if( are_edges_enabled() )
-                {
-                    return;
-                }
+                return;
             }
             edges_.reset( new SolidEdges< dimension >{ solid } );
         }
@@ -814,11 +813,10 @@ namespace geode
 
         void enable_facets( const SolidMesh< dimension >& solid ) const
         {
+            absl::MutexLock lock{ enable_facets_mutex_ };
+            if( are_facets_enabled() )
             {
-                if( are_facets_enabled() )
-                {
-                    return;
-                }
+                return;
             }
             facets_.reset( new SolidFacets< dimension >{ solid } );
         }
@@ -1036,7 +1034,9 @@ namespace geode
             std::vector< std::unique_ptr< PolyhedraAroundVertex > > >
             other_polyhedra_around_vertex_;
         mutable absl::Mutex other_polyhedra_around_vertex_mutex_;
+        mutable absl::Mutex enable_edges_mutex_;
         mutable std::unique_ptr< SolidEdges< dimension > > edges_;
+        mutable absl::Mutex enable_facets_mutex_;
         mutable std::unique_ptr< SolidFacets< dimension > > facets_;
         mutable TextureStorage3D texture_storage_;
         detail::LegacyAttributes legacy_attributes_;

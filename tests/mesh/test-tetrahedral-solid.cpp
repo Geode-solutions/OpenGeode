@@ -22,12 +22,16 @@
  */
 
 #include <algorithm>
+#include <array>
 #include <atomic>
+#include <memory>
 #include <thread>
+#include <vector>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/mapping.hpp>
+#include <geode/basic/range.hpp>
 #include <geode/basic/variable_attribute.hpp>
 
 #include <geode/geometry/basic_objects/tetrahedron.hpp>
@@ -1053,6 +1057,83 @@ void test_clone_keeps_coordinate_reference_systems()
         "Clone CRS should not read the source attribute" );
 }
 
+std::unique_ptr< geode::TetrahedralSolid3D > create_tetrahedra_strip()
+{
+    constexpr geode::index_t NB_TETRAHEDRA{ 20000 };
+    auto solid = geode::TetrahedralSolid3D::create(
+        geode::OpenGeodeTetrahedralSolid3D::impl_name_static() );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_vertices( NB_TETRAHEDRA + 3 );
+    for( const auto tetrahedron : geode::Range{ NB_TETRAHEDRA } )
+    {
+        builder->create_tetrahedron( { tetrahedron, tetrahedron + 1,
+            tetrahedron + 2, tetrahedron + 3 } );
+    }
+    return solid;
+}
+
+void test_concurrent_enable_edges()
+{
+    const auto solid = create_tetrahedra_strip();
+    constexpr geode::index_t NB_THREADS{ 8 };
+    std::atomic< geode::index_t > nb_ready{ 0 };
+    std::array< const geode::SolidEdges3D*, NB_THREADS > edges{};
+    std::vector< std::thread > threads;
+    threads.reserve( NB_THREADS );
+    for( const auto thread_id : geode::Range{ NB_THREADS } )
+    {
+        threads.emplace_back( [&solid, &nb_ready, &edges, thread_id] {
+            nb_ready++;
+            while( nb_ready < NB_THREADS )
+            {
+                std::this_thread::yield();
+            }
+            solid->enable_edges();
+            edges[thread_id] = &solid->edges();
+        } );
+    }
+    for( auto& thread : threads )
+    {
+        thread.join();
+    }
+    for( const auto* thread_edges : edges )
+    {
+        geode::OpenGeodeMeshException::test( thread_edges == &solid->edges(),
+            "[concurrent enable_edges] Edges should be computed only once" );
+    }
+}
+
+void test_concurrent_enable_facets()
+{
+    const auto solid = create_tetrahedra_strip();
+    constexpr geode::index_t NB_THREADS{ 8 };
+    std::atomic< geode::index_t > nb_ready{ 0 };
+    std::array< const geode::SolidFacets3D*, NB_THREADS > facets{};
+    std::vector< std::thread > threads;
+    threads.reserve( NB_THREADS );
+    for( const auto thread_id : geode::Range{ NB_THREADS } )
+    {
+        threads.emplace_back( [&solid, &nb_ready, &facets, thread_id] {
+            nb_ready++;
+            while( nb_ready < NB_THREADS )
+            {
+                std::this_thread::yield();
+            }
+            solid->enable_facets();
+            facets[thread_id] = &solid->facets();
+        } );
+    }
+    for( auto& thread : threads )
+    {
+        thread.join();
+    }
+    for( const auto* thread_facets : facets )
+    {
+        geode::OpenGeodeMeshException::test( thread_facets == &solid->facets(),
+            "[concurrent enable_facets] Facets should be computed only once" );
+    }
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -1087,6 +1168,8 @@ void test()
     test_degenerated_tetrahedron_with_repeated_vertex();
     test_polyhedra_around_non_manifold_vertex();
     test_concurrent_polyhedra_around_vertex();
+    test_concurrent_enable_edges();
+    test_concurrent_enable_facets();
     test_std_hash();
 }
 
