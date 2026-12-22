@@ -62,20 +62,15 @@ namespace geode
 namespace geode
 {
     /*!
-     * A BRep (for Boundary Representation) is a 3D model composed of
-     * Corners, Lines, Surfaces and Blocks.
+     * Boundary representation: a 3D model made of Corners, Lines, Surfaces and
+     * Blocks linked by boundary relationships (a Line is bounded by Corners, a
+     * Surface by Lines, a Block by Surfaces), internal relationships, and
+     * organized by ModelBoundaries and collections. A BRep is modified through
+     * BRepBuilder. Besides its own methods it inherits those of the Topology,
+     * of the component containers and of PhysicalProperties
+     *
      * This class provides classes for range-based iteration on Component
      * boundaries and incidences.
-     * @extends Corners
-     * @extends Lines
-     * @extends Surfaces
-     * @extends Blocks
-     * @extends ModelBoundaries
-     * @extends CornerCollections
-     * @extends LineCollections
-     * @extends SurfaceCollections
-     * @extends BlockCollections
-     * @extends PhysicalProperties
      */
     class opengeode_model_api BRep : public Topology,
                                      public Corners3D,
@@ -414,6 +409,9 @@ namespace geode
         };
 
     public:
+        /*!
+         * Build an empty BRep
+         */
         BRep();
         BRep( BITSERY );
         BRep( BRep&& brep ) noexcept;
@@ -422,6 +420,12 @@ namespace geode
 
         [[nodiscard]] BRep clone() const;
 
+        /*!
+         * Return the component of the BRep with the given uuid, whatever its
+         * type
+         * @exception OpenGeodeException if the BRep has no component with this
+         * uuid (data error)
+         */
         [[nodiscard]] const Component3D& component(
             const uuid& component_id ) const;
 
@@ -443,67 +447,107 @@ namespace geode
         [[nodiscard]] IncidentBlockRange incidences(
             const Surface3D& surface ) const;
 
+        /*!
+         * Return the number of Corners internal to the Line, i.e. lying on it
+         * without being one of its boundaries
+         */
         [[nodiscard]] index_t nb_internal_corners( const Line3D& line ) const;
 
         [[nodiscard]] InternalCornerRange internal_corners(
             const Line3D& line ) const;
 
+        /*!
+         * Return the number of Corners internal to the Surface, i.e. lying on
+         * it without bounding any of its Lines
+         */
         [[nodiscard]] index_t nb_internal_corners(
             const Surface3D& surface ) const;
 
         [[nodiscard]] InternalCornerRange internal_corners(
             const Surface3D& surface ) const;
 
+        /*!
+         * Return the number of Lines internal to the Surface, i.e. lying on it
+         * without being one of its boundaries
+         */
         [[nodiscard]] index_t nb_internal_lines(
             const Surface3D& surface ) const;
 
         [[nodiscard]] InternalLineRange internal_lines(
             const Surface3D& surface ) const;
 
+        /*!
+         * Return the number of Corners internal to the Block, i.e. inside it
+         */
         [[nodiscard]] index_t nb_internal_corners( const Block3D& block ) const;
 
         [[nodiscard]] InternalCornerRange internal_corners(
             const Block3D& block ) const;
 
+        /*!
+         * Return the number of Lines internal to the Block, i.e. inside it
+         */
         [[nodiscard]] index_t nb_internal_lines( const Block3D& block ) const;
 
         [[nodiscard]] InternalLineRange internal_lines(
             const Block3D& block ) const;
 
+        /*!
+         * Return the number of Surfaces internal to the Block, i.e. inside it
+         * without being one of its boundaries
+         */
         [[nodiscard]] index_t nb_internal_surfaces(
             const Block3D& block ) const;
 
         [[nodiscard]] InternalSurfaceRange internal_surfaces(
             const Block3D& block ) const;
 
+        /*!
+         * Return the number of Lines in which the Corner is internal
+         */
         [[nodiscard]] index_t nb_embedding_lines(
             const Corner3D& corner ) const;
 
         [[nodiscard]] EmbeddingLineRange embedding_lines(
             const Corner3D& corner ) const;
 
+        /*!
+         * Return the number of Surfaces in which the Corner is internal
+         */
         [[nodiscard]] index_t nb_embedding_surfaces(
             const Corner3D& corner ) const;
 
         [[nodiscard]] EmbeddingSurfaceRange embedding_surfaces(
             const Corner3D& corner ) const;
 
+        /*!
+         * Return the number of Surfaces in which the Line is internal
+         */
         [[nodiscard]] index_t nb_embedding_surfaces( const Line3D& line ) const;
 
         [[nodiscard]] EmbeddingSurfaceRange embedding_surfaces(
             const Line3D& line ) const;
 
+        /*!
+         * Return the number of Blocks in which the Corner is internal
+         */
         [[nodiscard]] index_t nb_embedding_blocks(
             const Corner3D& corner ) const;
 
         [[nodiscard]] EmbeddingBlockRange embedding_blocks(
             const Corner3D& corner ) const;
 
+        /*!
+         * Return the number of Blocks in which the Line is internal
+         */
         [[nodiscard]] index_t nb_embedding_blocks( const Line3D& line ) const;
 
         [[nodiscard]] EmbeddingBlockRange embedding_blocks(
             const Line3D& line ) const;
 
+        /*!
+         * Return the number of Blocks in which the Surface is internal
+         */
         [[nodiscard]] index_t nb_embedding_blocks(
             const Surface3D& surface ) const;
 
@@ -525,52 +569,106 @@ namespace geode
         [[nodiscard]] ItemBlockRange block_collection_items(
             const BlockCollection3D& collection ) const;
 
+        /*!
+         * Return true if the Line has fewer than two boundary Corners (it is a
+         * loop or has none), false otherwise
+         */
         [[nodiscard]] bool is_closed( const Line3D& line ) const;
 
+        /*!
+         * Return true if the Surface has no boundary Line, false otherwise
+         */
         [[nodiscard]] bool is_closed( const Surface3D& surface ) const;
 
+        /*!
+         * Return true if the Corner is a boundary of the Line
+         */
         [[nodiscard]] bool is_boundary(
             const Corner3D& corner, const Line3D& line ) const;
 
+        /*!
+         * Return true if the Line is a boundary of the Surface
+         */
         [[nodiscard]] bool is_boundary(
             const Line3D& line, const Surface3D& surface ) const;
 
+        /*!
+         * Return true if the Surface is a boundary of the Block
+         */
         [[nodiscard]] bool is_boundary(
             const Surface3D& surface, const Block3D& block ) const;
 
+        /*!
+         * Return true if the Corner is internal to the given Line or Surface
+         */
         [[nodiscard]] bool is_internal(
             const Corner3D& corner, const Line3D& surface ) const;
 
+        /*!
+         * Return true if the Corner is internal to the given Line or Surface
+         */
         [[nodiscard]] bool is_internal(
             const Corner3D& corner, const Surface3D& surface ) const;
 
+        /*!
+         * Return true if the Line is internal to the Surface
+         */
         [[nodiscard]] bool is_internal(
             const Line3D& line, const Surface3D& surface ) const;
 
+        /*!
+         * Return true if the Corner is internal to the Block
+         */
         [[nodiscard]] bool is_internal(
             const Corner3D& corner, const Block3D& block ) const;
 
+        /*!
+         * Return true if the Line is internal to the Block
+         */
         [[nodiscard]] bool is_internal(
             const Line3D& line, const Block3D& block ) const;
 
+        /*!
+         * Return true if the Surface is internal to the Block
+         */
         [[nodiscard]] bool is_internal(
             const Surface3D& surface, const Block3D& block ) const;
 
+        /*!
+         * Return true if the Surface belongs to the ModelBoundary
+         */
         [[nodiscard]] bool is_model_boundary_item(
             const Surface3D& surface, const ModelBoundary3D& boundary ) const;
 
+        /*!
+         * Return true if the Corner belongs to the CornerCollection
+         */
         [[nodiscard]] bool is_corner_collection_item( const Corner3D& corner,
             const CornerCollection3D& corner_collection ) const;
 
+        /*!
+         * Return true if the Line belongs to the LineCollection
+         */
         [[nodiscard]] bool is_line_collection_item(
             const Line3D& line, const LineCollection3D& line_collection ) const;
 
+        /*!
+         * Return true if the Surface belongs to the SurfaceCollection
+         */
         [[nodiscard]] bool is_surface_collection_item( const Surface3D& surface,
             const SurfaceCollection3D& surface_collection ) const;
 
+        /*!
+         * Return true if the Block belongs to the BlockCollection
+         */
         [[nodiscard]] bool is_block_collection_item( const Block3D& block,
             const BlockCollection3D& block_collection ) const;
 
+        /*!
+         * Return the bounding box of the meshes of all the components, active
+         * or not
+         * @exception OpenGeodeException if the model has no vertex (data error)
+         */
         [[nodiscard]] BoundingBox3D bounding_box() const;
 
         [[nodiscard]] BoundingBox3D active_components_bounding_box() const;
@@ -582,8 +680,8 @@ namespace geode
          * @param[in] unique_vertex Index of the unique vertex.
          * @pre unique_vertex < nb_unique_vertices(). This is only checked by an
          * assertion (debug builds): otherwise the behavior is undefined.
-         * @exception OpenGeodeException of type data if the unique vertex has
-         * no component mesh vertex.
+         * @exception OpenGeodeException if the unique vertex has no component
+         * mesh vertex (data error)
          */
         [[nodiscard]] const Point3D& point( index_t unique_vertex ) const;
 
@@ -593,6 +691,9 @@ namespace geode
             return extension;
         }
 
+        /*!
+         * Return the extension of the native file format of the class
+         */
         [[nodiscard]] std::string_view native_extension() const
         {
             return native_extension_static();

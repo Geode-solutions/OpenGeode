@@ -45,8 +45,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Geometric component describing a Point.
-     * This component is described by a mesh.
+     * Geometric component of a model described by a PointSet mesh
      */
     template < index_t dimension >
     class Corner final : public Component< dimension >
@@ -62,6 +61,10 @@ namespace geode
         Corner( Corner&& other ) noexcept;
         ~Corner();
 
+        /*!
+         * Return the ComponentType of all the Corners, without needing an
+         * instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "Corner" };
@@ -72,6 +75,10 @@ namespace geode
             return component_type_static();
         }
 
+        /*!
+         * Return the PointSet mesh of the corner; modify it through the mesh
+         * builder given by the model builder (corner_mesh_builder)
+         */
         [[nodiscard]] const Mesh& mesh() const;
 
         [[nodiscard]] const MeshImpl& mesh_type() const;

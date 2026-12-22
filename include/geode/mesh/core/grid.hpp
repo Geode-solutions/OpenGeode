@@ -48,6 +48,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Grid of cells aligned on the axes of a coordinate system, with cell and
+     * vertex indices given as one index per direction
+     */
     template < index_t dimension >
     class Grid : public CellArray< dimension >
     {
@@ -66,9 +70,16 @@ namespace geode
 
         ~Grid();
 
+        /*!
+         * Return the coordinate system of the grid: its origin and its cell
+         * directions
+         */
         [[nodiscard]] const CoordinateSystem< dimension >&
             grid_coordinate_system() const;
 
+        /*!
+         * Return the number of vertices of a cell: 4 in 2D, 8 in 3D
+         */
         [[nodiscard]] local_index_t nb_cell_vertices() const
         {
             return nb_cell_vertices_static();
@@ -83,16 +94,26 @@ namespace geode
         [[nodiscard]] double cell_length_in_direction(
             index_t direction ) const;
 
+        /*!
+         * Return the size of a cell: its area in 2D, its volume in 3D, computed
+         * as the product of its lengths
+         */
         [[nodiscard]] double cell_size() const;
 
         [[nodiscard]] Point< dimension > grid_point(
             const VertexIndices& index ) const;
 
+        /*!
+         * Return the total number of grid vertices
+         */
         [[nodiscard]] index_t nb_grid_vertices() const;
 
         [[nodiscard]] index_t nb_vertices_in_direction(
             index_t direction ) const;
 
+        /*!
+         * Return the number of grid vertices on the border of the grid
+         */
         [[nodiscard]] index_t nb_vertices_on_borders() const;
 
         [[nodiscard]] virtual index_t vertex_index(
@@ -123,25 +144,23 @@ namespace geode
             const CellIndices& cell_id ) const;
 
         /*!
-         * Return true if the query point is inside the grid, up to a
-         * GLOBAL_EPSILON away from the grid bounding box.
+         * Return true if the point is inside the grid, up to a GLOBAL_EPSILON
+         * away from its bounding box
          */
         [[nodiscard]] bool contains( const Point< dimension >& query ) const;
 
         /*!
-         * Returns the closest grid vertex to the query point.
+         * Return the indices of the grid vertex closest to the point
          */
         [[nodiscard]] VertexIndices closest_vertex(
             const Point< dimension >& query ) const;
 
         /*!
-         * Return the cell(s) containing the query point
+         * Return the indices of the cells containing the point: none if it is
+         * outside, several if it is near a cell limit
          * @param[in] query Position of point
          * @return None, one or several cell index/indices that contain the
          * query point.
-         * @detail When query point is geometrically near to cell limit, several
-         * cell indices are returned: they correspond the potential cells that
-         * may contain the point.
          */
         [[nodiscard]] CellsAroundVertex cells(
             const Point< dimension >& query ) const;
@@ -149,12 +168,22 @@ namespace geode
         [[nodiscard]] CellsAroundVertex cells_around(
             VertexIndices vertex_indices ) const;
 
+        /*!
+         * Return the manager of the attributes associated with the cells
+         */
         [[nodiscard]] virtual AttributeManager&
             cell_attribute_manager() const = 0;
 
+        /*!
+         * Return the manager of the attributes associated with the grid
+         * vertices
+         */
         [[nodiscard]] virtual AttributeManager&
             grid_vertex_attribute_manager() const = 0;
 
+        /*!
+         * Return the bounding box of the grid
+         */
         [[nodiscard]] BoundingBox< dimension > grid_bounding_box() const;
 
     public:

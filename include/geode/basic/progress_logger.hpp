@@ -33,27 +33,44 @@
 
 namespace geode
 {
+    /*!
+     * Report the progress of a long task to the registered clients
+     */
     class opengeode_basic_api ProgressLogger
     {
     public:
+        /*!
+         * Start a progress of nb_steps steps described by message
+         */
         ProgressLogger(
             Logger::LEVEL level, const std::string& message, index_t nb_steps );
         ~ProgressLogger();
 
         /*!
-         * Each increment is a cancellation point: it throws
-         * OperationCancelled if a cancellation has been requested.
+         * Advance the progress by one step and return the current step
+         * @exception OperationCancelled if a cancellation has been requested:
+         * each increment is a cancellation point.
          * @see Cancellation
          */
         index_t increment();
 
         /*!
-         * @see increment()
+         * Advance the progress by nb_increments steps and return the current
+         * step
+         * @exception OperationCancelled if a cancellation has been requested:
+         * each increment is a cancellation point.
+         * @see Cancellation
          */
         index_t increment( index_t nb_increments );
 
+        /*!
+         * Add one step to the total number of steps and return it
+         */
         index_t increment_nb_steps();
 
+        /*!
+         * Add nb_steps steps to the total number of steps and return it
+         */
         index_t increment_nb_steps( index_t nb_steps );
 
         void set_refresh_interval( absl::Duration refresh_interval );

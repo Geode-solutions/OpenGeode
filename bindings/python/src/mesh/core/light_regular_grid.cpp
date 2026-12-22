@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/basic/attribute_manager.hpp>
 
@@ -40,9 +42,8 @@ namespace
             absl::StrCat( "LightRegularGrid", dimension, "D" );
         pybind11::class_< geode::LightRegularGrid< dimension >,
             geode::Grid< dimension >, geode::Identifier,
-            pybind11::smart_holder >( module, class_name.c_str(),
-            "Regular grid that only stores its geometry (origin, cell numbers "
-            "and lengths), without explicit vertices or cells" )
+            pybind11::smart_holder >(
+            module, class_name.c_str(), DOC( LightRegularGrid ) )
             .def(
                 "__repr__",
                 []( const geode::LightRegularGrid< dimension >& object ) {
@@ -56,25 +57,26 @@ namespace
             .def( pybind11::init< geode::Point< dimension >,
                       std::array< geode::index_t, dimension >,
                       std::array< double, dimension > >(),
-                "Build a grid from its origin, the number of cells and the "
-                "cell length in each direction, the directions being the axes",
+                DOC( LightRegularGrid,
+                    LightRegularGrid__origin_cells_number_cells_length ),
                 pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),
                 pybind11::arg( "cells_length" ) )
             .def( pybind11::init< geode::Point< dimension >,
                       std::array< geode::index_t, dimension >,
                       std::array< geode::Vector< dimension >, dimension > >(),
-                "Build a grid from its origin, the number of cells in each "
-                "direction and the vector of a cell along each direction",
+                DOC( LightRegularGrid,
+                    LightRegularGrid__origin_cells_number_directions ),
                 pybind11::arg( "origin" ), pybind11::arg( "cells_number" ),
                 pybind11::arg( "directions" ) )
             .def( "native_extension",
                 &geode::LightRegularGrid< dimension >::native_extension,
-                "Return the file extension of the native format of the grid" )
+                DOC( LightRegularGrid, native_extension ) )
             .def( "grid_coordinate_reference_system_manager",
                 &geode::LightRegularGrid<
                     dimension >::grid_coordinate_reference_system_manager,
                 pybind11::return_value_policy::reference_internal,
-                "Return the manager of the grid coordinate reference systems" );
+                DOC( LightRegularGrid,
+                    grid_coordinate_reference_system_manager ) );
     }
 } // namespace
 

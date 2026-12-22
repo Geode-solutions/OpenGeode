@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../../mesh/index_check.hpp"
 
 #include <geode/model/helpers/component_mesh_polygons.hpp>
@@ -61,55 +63,44 @@ namespace geode
     void define_component_mesh_polygons( pybind11::module& module )
     {
         auto cls_BlockPolyhedronFacet =
-            pybind11::class_< BlockPolyhedronFacet >( module,
-                "BlockPolyhedronFacet",
-                "A polyhedron facet of a Block mesh together with the indices "
-                "of its vertices in the Block mesh" )
-                .def(
-                    pybind11::init<>(), "Build an empty BlockPolyhedronFacet" )
+            pybind11::class_< BlockPolyhedronFacet >(
+                module, "BlockPolyhedronFacet", DOC( BlockPolyhedronFacet ) )
+                .def( pybind11::init<>(),
+                    DOC( BlockPolyhedronFacet, BlockPolyhedronFacet__ ) )
                 .def( pybind11::init< PolyhedronFacet >(),
                     pybind11::arg( "facet" ),
-                    "Build a BlockPolyhedronFacet of the given facet, without "
-                    "vertices yet" )
+                    DOC(
+                        BlockPolyhedronFacet, BlockPolyhedronFacet__facet_in ) )
 
             ;
         def_readwrite_named( cls_BlockPolyhedronFacet, "facet",
-            &BlockPolyhedronFacet::facet,
-            "Polyhedron facet: polyhedron index and facet index in the Block "
-            "mesh" );
+            &BlockPolyhedronFacet::facet, DOC( BlockPolyhedronFacet, facet ) );
         def_readwrite_named( cls_BlockPolyhedronFacet, "vertices",
             &BlockPolyhedronFacet::vertices,
-            "Block mesh vertices of the facet; in the results of the helpers, "
-            "they follow the order of the vertices of the Surface polygon" );
+            DOC( BlockPolyhedronFacet, vertices ) );
 
         auto cls_BlockPolyhedraFacetVertices =
             pybind11::class_< BlockPolyhedraFacetVertices >( module,
                 "BlockPolyhedraFacetVertices",
-                "The Block polyhedron facets coincident with a Surface "
-                "polygon: the one with the same orientation and the one with "
-                "the opposite orientation, each possibly None" )
+                DOC( BlockPolyhedraFacetVertices ) )
                 .def( pybind11::init<>(), "Build an empty result" )
                 .def( "nb_facets", &BlockPolyhedraFacetVertices::nb_facets,
-                    "Return the number of facets found, between 0 and 2" )
+                    DOC( BlockPolyhedraFacetVertices, nb_facets ) )
 
             ;
         def_readwrite_named( cls_BlockPolyhedraFacetVertices,
             "oriented_polyhedron_facet",
             &BlockPolyhedraFacetVertices::oriented_polyhedron_facet,
-            "Block facet with the same orientation as the Surface polygon, or "
-            "None" );
+            DOC( BlockPolyhedraFacetVertices, oriented_polyhedron_facet ) );
         def_readwrite_named( cls_BlockPolyhedraFacetVertices,
             "opposite_polyhedron_facet",
             &BlockPolyhedraFacetVertices::opposite_polyhedron_facet,
-            "Block facet with the opposite orientation to the Surface polygon, "
-            "or None" );
+            DOC( BlockPolyhedraFacetVertices, opposite_polyhedron_facet ) );
 
         auto cls_SurfacePolygonEdge =
             pybind11::class_< SurfacePolygonEdge >( module,
                 "SurfacePolygonEdge",
-                "A polygon edge of a Surface mesh (field facet) together with "
-                "the indices of its two vertices in the Surface mesh (field "
-                "vertices)" )
+                DOC( SurfacePolygonEdge ) " (fields facet and vertices)" )
                 .def(
                     "__repr__",
                     []( const SurfacePolygonEdge& object ) {
@@ -120,40 +111,33 @@ namespace geode
                     },
                     "Return an unambiguous description of the edge: its type, "
                     "its polygon edge and the indices of its two vertices" )
-                .def( pybind11::init<>(), "Build an empty SurfacePolygonEdge" )
+                .def( pybind11::init<>(),
+                    DOC( SurfacePolygonEdge, SurfacePolygonEdge__ ) )
                 .def( pybind11::init< PolygonEdge >(), pybind11::arg( "edge" ),
-                    "Build a SurfacePolygonEdge of the given polygon edge, "
-                    "without vertices yet" )
+                    DOC( SurfacePolygonEdge, SurfacePolygonEdge__edge_in ) )
 
             ;
         def_readwrite_named( cls_SurfacePolygonEdge, "facet",
-            &SurfacePolygonEdge::edge,
-            "Polygon edge: polygon index and edge index in the Surface mesh" );
+            &SurfacePolygonEdge::edge, DOC( SurfacePolygonEdge, edge ) );
         def_readwrite_named( cls_SurfacePolygonEdge, "vertices",
             &SurfacePolygonEdge::vertices,
-            "Surface mesh vertices of the two ends of the edge; in the results "
-            "of the helpers, they follow the order of the vertices of the Line "
-            "edge" );
+            DOC( SurfacePolygonEdge, vertices ) );
 
         auto cls_SurfacePolygonsEdgeVertices =
             pybind11::class_< SurfacePolygonsEdgeVertices >( module,
                 "SurfacePolygonsEdgeVertices",
-                "The Surface polygon edges coincident with a Line edge: the "
-                "one with the same orientation and the one with the opposite "
-                "orientation, each possibly None" )
+                DOC( SurfacePolygonsEdgeVertices ) )
                 .def( pybind11::init<>(), "Build an empty result" )
                 .def( "nb_edges", &SurfacePolygonsEdgeVertices::nb_edges,
-                    "Return the number of edges found, between 0 and 2" )
+                    DOC( SurfacePolygonsEdgeVertices, nb_edges ) )
 
             ;
         def_readwrite_named( cls_SurfacePolygonsEdgeVertices, "oriented_edge",
             &SurfacePolygonsEdgeVertices::oriented_edge,
-            "Surface edge with the same orientation as the Line edge, or "
-            "None" );
+            DOC( SurfacePolygonsEdgeVertices, oriented_edge ) );
         def_readwrite_named( cls_SurfacePolygonsEdgeVertices, "opposite_edge",
             &SurfacePolygonsEdgeVertices::opposite_edge,
-            "Surface edge with the opposite orientation to the Line edge, or "
-            "None" );
+            DOC( SurfacePolygonsEdgeVertices, opposite_edge ) );
 
         module
             .def( "block_polygon_unique_vertices",
@@ -164,10 +148,13 @@ namespace geode
                     PolyhedronFacetCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "facet" ),
-                "Return the unique vertex of each vertex of the polyhedron "
-                "facet of the Block mesh, NO_ID for a vertex without unique "
-                "vertex; raise IndexError if facet is not a facet of the Block "
-                "mesh" )
+                DOC(
+                    polygon_unique_vertices__model_block_facet ) "; raise "
+                                                                 "IndexError "
+                                                                 "if facet is "
+                                                                 "not a facet "
+                                                                 "of the Block "
+                                                                 "mesh" )
             .def( "surface_polygon_unique_vertices",
                 checked_component_index< 1 >( "surface_polygon_unique_vertices",
                     static_cast< PolygonVertices ( * )(
@@ -176,10 +163,22 @@ namespace geode
                     PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "polygon_id" ),
-                "Return the unique vertex of each vertex of the polygon of the "
-                "Surface mesh, NO_ID for a vertex without unique vertex; raise "
-                "IndexError if polygon_id is not a polygon of the Surface "
-                "mesh" )
+                DOC(
+                    polygon_unique_vertices__model_surface_polygon_id ) "; "
+                                                                        "raise "
+                                                                        "IndexE"
+                                                                        "rror "
+                                                                        "if "
+                                                                        "polygo"
+                                                                        "n_id "
+                                                                        "is "
+                                                                        "not a "
+                                                                        "polygo"
+                                                                        "n of "
+                                                                        "the "
+                                                                        "Surfac"
+                                                                        "e "
+                                                                        "mesh" )
             .def( "block_mesh_polyhedra_from_surface_polygon",
                 checked_component_index< 2 >(
                     "block_mesh_polyhedra_from_surface_polygon",
@@ -187,24 +186,25 @@ namespace geode
                     PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "surface" ), pybind11::arg( "polygon_id" ),
-                "Return the polyhedron facets of the Block mesh whose vertices "
-                "are identified with those of the Surface polygon (0 to 2 "
-                "facets); only triangles and quadrangles are supported, other "
-                "polygons raise an error; raise IndexError if polygon_id is "
-                "not a polygon of the Surface mesh" )
+                DOC(
+                    block_mesh_polyhedra_from_surface_polygon ) "\n\nRaise "
+                                                                "IndexError if "
+                                                                "polygon_id is "
+                                                                "not a polygon "
+                                                                "of the "
+                                                                "Surface mesh" )
             .def( "block_vertices_from_surface_polygon",
                 checked_component_index< 2 >(
                     "block_vertices_from_surface_polygon",
                     &block_vertices_from_surface_polygon, PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "surface" ), pybind11::arg( "polygon_id" ),
-                "Return the BlockPolyhedronFacet coincident with the Surface "
-                "polygon (0 to 2): each gives the polyhedron facet and, in "
-                "'vertices', the Block mesh vertices matching the polygon "
-                "vertices in the polygon order; only triangles and quadrangles "
-                "are supported, other polygons raise an error; raise "
-                "IndexError if polygon_id is not a polygon of the Surface "
-                "mesh" )
+                DOC(
+                    block_vertices_from_surface_polygon ) "\n\nRaise "
+                                                          "IndexError if "
+                                                          "polygon_id is not a "
+                                                          "polygon of the "
+                                                          "Surface mesh" )
             .def( "oriented_block_vertices_from_surface_polygon",
                 checked_component_index< 2 >(
                     "oriented_block_vertices_from_surface_polygon",
@@ -212,12 +212,16 @@ namespace geode
                     PolygonCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "block" ),
                 pybind11::arg( "surface" ), pybind11::arg( "polygon_id" ),
-                "Same as block_vertices_from_surface_polygon, the facets being "
-                "sorted: oriented_polyhedron_facet is the one with the same "
-                "orientation as the Surface polygon, opposite_polyhedron_facet "
-                "the one with the opposite orientation (None if absent); raise "
-                "IndexError if polygon_id is not a polygon of the Surface "
-                "mesh" )
+                DOC(
+                    oriented_block_vertices_from_surface_polygon ) "\n\nRaise "
+                                                                   "IndexError "
+                                                                   "if "
+                                                                   "polygon_id "
+                                                                   "is not a "
+                                                                   "polygon of "
+                                                                   "the "
+                                                                   "Surface "
+                                                                   "mesh" )
             .def( "brep_surface_vertices_from_line_edge",
                 checked_component_index< 2 >(
                     "brep_surface_vertices_from_line_edge",
@@ -227,13 +231,10 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                "Return the SurfacePolygonEdge of the Surface coincident with "
-                "the edge of the Line (0 to 2): each gives the polygon edge "
-                "(in 'facet') and, in 'vertices', the Surface mesh vertices "
-                "matching the Line edge vertices in the edge order; the edge "
-                "vertices must be identified with Surface vertices (unique "
-                "vertices); raise IndexError if edge_id is not a edge of the "
-                "Line mesh" )
+                DOC(
+                    surface_vertices_from_line_edge ) "\n\nRaise IndexError if "
+                                                      "edge_id is not an edge "
+                                                      "of the Line mesh" )
             .def( "brep_oriented_surface_vertices_from_line_edge",
                 checked_component_index< 2 >(
                     "brep_oriented_surface_vertices_from_line_edge",
@@ -243,11 +244,12 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                "Same as brep_surface_vertices_from_line_edge, the edges being "
-                "sorted: oriented_edge is the one with the same orientation as "
-                "the Line edge, opposite_edge the one with the opposite "
-                "orientation (None if absent); raise IndexError if edge_id is "
-                "not a edge of the Line mesh" )
+                DOC(
+                    oriented_surface_vertices_from_line_edge ) "\n\nRaise "
+                                                               "IndexError if "
+                                                               "edge_id is not "
+                                                               "an edge of the "
+                                                               "Line mesh" )
             .def( "section_surface_vertices_from_line_edge",
                 checked_component_index< 2 >(
                     "section_surface_vertices_from_line_edge",
@@ -258,13 +260,10 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                "Return the SurfacePolygonEdge of the Surface coincident with "
-                "the edge of the Line (0 to 2): each gives the polygon edge "
-                "(in 'facet') and, in 'vertices', the Surface mesh vertices "
-                "matching the Line edge vertices in the edge order; the edge "
-                "vertices must be identified with Surface vertices (unique "
-                "vertices); raise IndexError if edge_id is not a edge of the "
-                "Line mesh" )
+                DOC(
+                    surface_vertices_from_line_edge ) "\n\nRaise IndexError if "
+                                                      "edge_id is not an edge "
+                                                      "of the Line mesh" )
             .def( "section_oriented_surface_vertices_from_line_edge",
                 checked_component_index< 2 >(
                     "section_oriented_surface_vertices_from_line_edge",
@@ -275,10 +274,11 @@ namespace geode
                     EdgeCheck{} ),
                 pybind11::arg( "model" ), pybind11::arg( "surface" ),
                 pybind11::arg( "line" ), pybind11::arg( "edge_id" ),
-                "Same as section_surface_vertices_from_line_edge, the edges "
-                "being sorted: oriented_edge is the one with the same "
-                "orientation as the Line edge, opposite_edge the one with the "
-                "opposite orientation (None if absent); raise IndexError if "
-                "edge_id is not a edge of the Line mesh" );
+                DOC(
+                    oriented_surface_vertices_from_line_edge ) "\n\nRaise "
+                                                               "IndexError if "
+                                                               "edge_id is not "
+                                                               "an edge of the "
+                                                               "Line mesh" );
     }
 } // namespace geode

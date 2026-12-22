@@ -37,7 +37,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * This abstract class represents a component that can be used in assembly.
+     * Base class of the components of a model (Corner, Line, Surface, Block,
+     * ModelBoundary and the collections): it has a uuid, an optional name, a
+     * component type and an active flag
      */
     template < index_t dimension >
     class Component : public Identifier
@@ -50,10 +52,19 @@ namespace geode
         Component( Component&& other ) noexcept;
         virtual ~Component();
 
+        /*!
+         * Return the type of the component, for instance 'Surface'
+         */
         [[nodiscard]] virtual ComponentType component_type() const = 0;
 
+        /*!
+         * Return the ComponentID (type and uuid) of the component
+         */
         [[nodiscard]] ComponentID component_id() const;
 
+        /*!
+         * Return true if the component is active, which is the case by default
+         */
         [[nodiscard]] bool is_active() const;
 
     protected:

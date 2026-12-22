@@ -40,10 +40,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a EdgedCurve.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the edged curve in the file, whose extension selects the format, and
+     * return the list of the written files
      * @param[in] edged_curve EdgedCurve to save.
      * @param[in] filename Path to the file where save the EdgedCurve.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     template < index_t dimension >
     std::vector< std::string > save_edged_curve(
@@ -60,6 +62,10 @@ namespace geode
     };
     ALIAS_1D_AND_2D_AND_3D( EdgedCurveOutput );
 
+    /*!
+     * Return true if the edged curve can be saved in the file format given by
+     * the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_edged_curve_saveable(
         const EdgedCurve< dimension >& edged_curve, std::string_view filename );

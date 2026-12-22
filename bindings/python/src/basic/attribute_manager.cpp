@@ -21,6 +21,8 @@
  *
  */
 
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 #include "attribute.hpp"
 
 #include <typeinfo>
@@ -29,20 +31,17 @@ namespace geode
 {
     void define_attribute_manager( pybind11::module& module )
     {
-        pybind11::class_< AttributeTimeStep >( module, "AttributeTimeStep",
-            "Step of a time series: a time and the attribute holding its "
-            "values" )
-            .def_readonly(
-                "time", &AttributeTimeStep::time, "Time of the step" )
+        pybind11::class_< AttributeTimeStep >(
+            module, "AttributeTimeStep", DOC( AttributeTimeStep ) )
+            .def_readonly( "time", &AttributeTimeStep::time,
+                DOC( AttributeTimeStep, time ) )
             .def_readonly( "attribute_id", &AttributeTimeStep::attribute_id,
-                "Uuid of the attribute holding the values of the step" );
-        pybind11::class_< AttributeManager > manager( module,
-            "AttributeManager",
-            "Container of the attributes of a set of elements (vertices, "
-            "polygons...). All the attributes have one value per element" );
+                DOC( AttributeTimeStep, attribute_id ) );
+        pybind11::class_< AttributeManager > manager(
+            module, "AttributeManager", DOC( AttributeManager ) );
         manager
-            .def( pybind11::init<>(),
-                "Build a manager without attributes nor elements" )
+            .def(
+                pybind11::init<>(), DOC( AttributeManager, AttributeManager ) )
             .def(
                 "find_generic_attribute",
                 // std::optional makes the generated stub return
@@ -69,61 +68,47 @@ namespace geode
                 "Return the attribute with the given id whatever its type, "
                 "or None if there is none" )
             .def( "attribute_ids", &AttributeManager::attribute_ids,
-                "Return the ids of all the attributes" )
+                DOC( AttributeManager, attribute_ids ) )
             .def( "attribute_type", &AttributeManager::attribute_type,
                 pybind11::arg( "attribute_id" ),
-                "Return the C++ type id name of the values of the attribute "
-                "(for example \"i\" for int), or \"undefined\" if there is no "
-                "such attribute" )
+                DOC( AttributeManager, attribute_type ) )
             .def( "attribute_exists", &AttributeManager::attribute_exists,
                 pybind11::arg( "attribute_id" ),
-                "Return True if an attribute has the given id" )
+                DOC( AttributeManager, attribute_exists ) )
             .def( "nb_elements", &AttributeManager::nb_elements,
-                "Return the number of elements of the attributes" )
+                DOC( AttributeManager, nb_elements ) )
             .def( "reserve", &AttributeManager::reserve,
-                pybind11::arg( "capacity" ),
-                "Reserve memory for capacity elements" )
+                pybind11::arg( "capacity" ), DOC( AttributeManager, reserve ) )
             .def( "resize", &AttributeManager::resize, pybind11::arg( "size" ),
-                "Set the number of elements of all the attributes" )
+                DOC( AttributeManager, resize ) )
             .def( "clear", &AttributeManager::clear,
-                "Delete all the attributes and set the number of elements to "
-                "0" )
+                DOC( AttributeManager, clear ) )
             .def( "clear_attributes", &AttributeManager::clear_attributes,
-                "Remove all the elements of all the attributes, which are "
-                "kept, and set the number of elements to 0" )
+                DOC( AttributeManager, clear_attributes ) )
             .def( "delete_attribute", &AttributeManager::delete_attribute,
                 pybind11::arg( "attribute_id" ),
-                "Delete the attribute with the given id, if it exists" )
+                DOC( AttributeManager, delete_attribute ) )
             .def( "copy_attribute", &AttributeManager::copy_attribute,
                 pybind11::arg( "attribute_id" ),
                 pybind11::arg( "new_attribute_id" ),
-                "Create the attribute new_attribute_id as a copy of the "
-                "attribute attribute_id. Raise an error if attribute_id does "
-                "not exist, new_attribute_id already exists or attribute_id is "
-                "a step of a time series" )
+                DOC( AttributeManager, copy_attribute ) )
             .def( "set_attribute_properties",
                 &AttributeManager::set_attribute_properties,
                 pybind11::arg( "attribute_id" ),
                 pybind11::arg( "new_properties" ),
-                "Replace all the properties of the attribute, time included. "
-                "Raise an error if the attribute does not exist or if the time "
-                "is already used by another step of the same time series" )
+                DOC( AttributeManager, set_attribute_properties ) )
             .def( "delete_elements", &AttributeManager::delete_elements,
                 pybind11::arg( "to_delete" ),
-                "Delete the elements e for which to_delete[e] is True and "
-                "shift the following ones. to_delete must have nb_elements() "
-                "items" )
+                DOC( AttributeManager, delete_elements ) )
             .def( "attribute_ids_matching_name",
                 &AttributeManager::attribute_ids_matching_name,
                 pybind11::arg( "name" ),
-                "Return the ids of the attributes called name, or None if "
-                "there is none" )
+                DOC( AttributeManager, attribute_ids_matching_name ) )
             .def( "time_steps", &AttributeManager::time_steps,
                 pybind11::arg( "attribute_name" ),
-                "Return the steps (time and attribute id) of the time series "
-                "called attribute_name, ordered by increasing time" )
+                DOC( AttributeManager, time_steps ) )
             .def( "time_series_names", &AttributeManager::time_series_names,
-                "Return the names of all the time series" );
+                DOC( AttributeManager, time_series_names ) );
         python_attribute_manager_type< bool >( manager, "bool" );
         python_attribute_manager_type< int >( manager, "int" );
         python_attribute_manager_type< unsigned int >( manager, "uint" );

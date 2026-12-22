@@ -40,16 +40,26 @@ namespace geode
 {
     /*!
      * Compute the gradient of a scalar vertex attribute and store it in a new
-     * vertex attribute named "<scalar attribute name>_gradient", whose id is
-     * returned. Vertices where the gradient cannot be computed (no scalar
-     * value on the vertex or on one of its neighbors, or no usable neighbor)
-     * are set to the attribute no_value, a vector of NaN: has_value() is
-     * false for them.
+     * vertex attribute named <attribute name>_gradient, whose id is returned;
+     * vertices where the gradient cannot be computed (a NaN scalar value on the
+     * vertex or on a neighbor, or no usable neighbor) hold the no_value of the
+     * attribute, a vector of NaN, and has_value() is false for them
+     * @exception OpenGeodeException if no vertex attribute has this id or if
+     * it does not store double values
      */
     template < index_t dimension >
     [[nodiscard]] uuid compute_surface_scalar_function_gradient(
         const SurfaceMesh< dimension >& mesh, const uuid& scalar_function_id );
 
+    /*!
+     * Compute the gradient of a scalar vertex attribute and store it in a new
+     * vertex attribute named <attribute name>_gradient, whose id is returned;
+     * vertices where the gradient cannot be computed (a NaN scalar value on the
+     * vertex or on a neighbor, or no usable neighbor) hold the no_value of the
+     * attribute, a vector of NaN, and has_value() is false for them
+     * @exception OpenGeodeException if no vertex attribute has this id or if
+     * it does not store double values
+     */
     [[nodiscard]] uuid opengeode_mesh_api
         compute_solid_scalar_function_gradient(
             const SolidMesh3D& mesh, const uuid& scalar_function_id );

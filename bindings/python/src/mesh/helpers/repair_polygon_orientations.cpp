@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/builder/surface_mesh_builder.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
@@ -35,14 +37,11 @@ namespace geode
             &repair_polygon_orientations< 2 >, pybind11::arg( "mesh" ),
             pybind11::arg( "builder" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Reverse the polygons whose orientation is negative, using the "
-            "polygon adjacencies to orient the polygons with a null area; "
-            "raise an error if all the polygons have a null area" );
+            DOC( repair_polygon_orientations ) );
         module.def( "repair_polygon_orientations3D",
             &repair_polygon_orientations< 3 >, pybind11::arg( "mesh" ),
             pybind11::arg( "builder" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Reverse the polygons so that adjacent polygons have a consistent "
-            "orientation; raise an error if the surface is a Mobius strip" );
+            DOC( repair_polygon_orientations ) );
     }
 } // namespace geode

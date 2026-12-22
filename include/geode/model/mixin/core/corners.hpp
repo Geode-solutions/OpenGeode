@@ -47,7 +47,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * Storage class providing range loop to iterate on Corners
+     * Storage of the Corner components of a model, read through the model class
+     *
+     * It provides ranges iterating on the Corners.
      */
     template < index_t dimension >
     class opengeode_model_api Corners
@@ -103,14 +105,23 @@ namespace geode
     public:
         ~Corners();
 
+        /*!
+         * Return the number of Corner components of the model
+         */
         [[nodiscard]] index_t nb_corners() const;
 
         [[nodiscard]] index_t nb_active_corners() const;
 
+        /*!
+         * Return true if the model has a Corner with the given uuid (false once
+         * it is removed)
+         */
         [[nodiscard]] bool has_corner( const uuid& id ) const;
 
         /*!
-         * Access to an unmodifiable Corner by its unique index
+         * Return the Corner with the given uuid
+         * @exception OpenGeodeException if the model has no Corner with this
+         * uuid (data error)
          */
         [[nodiscard]] const Corner< dimension >& corner( const uuid& id ) const;
 

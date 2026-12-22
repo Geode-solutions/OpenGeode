@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/line_collection.hpp>
 
@@ -29,15 +31,13 @@
     const auto name##dimension =                                               \
         "LineCollection" + std::to_string( dimension ) + "D";                  \
     pybind11::class_< LineCollection##dimension##D, Component##dimension##D,   \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Collection component grouping Lines; its items are given by "         \
-        "line_collection_items()" )                                            \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( LineCollection ) )               \
         .def( "component_id", &LineCollection##dimension##D::component_id,     \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &LineCollection##dimension##D::component_type_static,              \
-            "Return the ComponentType of all the LineCollections, without "    \
-            "needing an instance" )
+            DOC( LineCollection, component_type_static ) )
 
 namespace geode
 {

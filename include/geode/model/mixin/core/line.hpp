@@ -44,8 +44,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Geometric component describing a Line.
-     * This component is described by a mesh.
+     * Geometric component of a model described by an EdgedCurve mesh
      */
     template < index_t dimension >
     class Line final : public Component< dimension >
@@ -61,6 +60,10 @@ namespace geode
         Line( Line&& other ) noexcept;
         ~Line();
 
+        /*!
+         * Return the ComponentType of all the Lines, without needing an
+         * instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "Line" };
@@ -71,6 +74,10 @@ namespace geode
             return component_type_static();
         }
 
+        /*!
+         * Return the EdgedCurve mesh of the line; modify it through the mesh
+         * builder given by the model builder (line_mesh_builder)
+         */
         [[nodiscard]] const Mesh& mesh() const;
 
         [[nodiscard]] const MeshImpl& mesh_type() const;

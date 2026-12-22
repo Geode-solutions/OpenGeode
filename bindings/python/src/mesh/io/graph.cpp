@@ -23,6 +23,8 @@
 
 #include "../../basic/factory.hpp"
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/graph.hpp>
 #include <geode/mesh/io/graph_input.hpp>
@@ -35,40 +37,31 @@ namespace geode
         module.def( "save_graph", &save_graph, pybind11::arg( "graph" ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Save the graph in the file, whose extension selects the format, "
-            "and return the list of the written files; raise an error if the "
-            "format is not supported" );
+            DOC( save_graph ) );
         module.def( "load_graph",
             static_cast< std::vector< std::unique_ptr< Graph > > ( * )(
                 std::string_view ) >( &load_graph ),
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Load the graph objects of the file, with the default data "
-            "structure, and return them as a list; raise an error if the file "
-            "cannot be read. A file can hold several objects: "
-            "load_one(objects, filename) returns the only one; "
-            "opengeode.load(Graph, filename) loads it directly" );
+            DOC( load_graph__filename ) "\n\nopengeode.load(Graph, "
+                                        "filename) loads the only "
+                                        "object of the file directly" );
         module.def( "graph_object_priority", &graph_object_priority,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the priority of the loader chosen for the file, used to "
-            "select the geode object type when several can load it; raise an "
-            "error if no loader handles the file" );
+            DOC( graph_object_priority ) );
         module.def( "is_graph_loadable", &is_graph_loadable,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return a Percentage of how well the file can be loaded as a "
-            "graph, 0 if it cannot" );
+            DOC( is_graph_loadable ) );
         module.def( "is_graph_saveable", &is_graph_saveable,
             pybind11::arg( "graph" ), pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return True if the graph can be saved in the file format given by "
-            "the filename" );
+            DOC( is_graph_saveable ) );
         module.def( "graph_additional_files", &graph_additional_files,
             pybind11::arg( "filename" ),
             pybind11::call_guard< pybind11::gil_scoped_release >(),
-            "Return the additional files used when loading the file; raise an "
-            "error if no loader handles the file" );
+            DOC( graph_additional_files ) );
         PYTHON_FACTORY_CLASS( GraphInputFactory );
         PYTHON_FACTORY_CLASS( GraphOutputFactory );
     }

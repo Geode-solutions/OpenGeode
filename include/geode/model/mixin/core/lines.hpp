@@ -46,6 +46,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the Line components of a model, read through the model class
+     */
     template < index_t dimension >
     class opengeode_model_api Lines
     {
@@ -94,12 +97,24 @@ namespace geode
     public:
         ~Lines();
 
+        /*!
+         * Return the number of Line components of the model
+         */
         [[nodiscard]] index_t nb_lines() const;
 
         [[nodiscard]] index_t nb_active_lines() const;
 
+        /*!
+         * Return true if the model has a Line with the given uuid (false once
+         * it is removed)
+         */
         [[nodiscard]] bool has_line( const uuid& id ) const;
 
+        /*!
+         * Return the Line with the given uuid
+         * @exception OpenGeodeException if the model has no Line with this uuid
+         * (data error)
+         */
         [[nodiscard]] const Line< dimension >& line( const uuid& id ) const;
 
         [[nodiscard]] LineRange lines() const;

@@ -43,6 +43,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Regular grid that only stores its geometry (origin, cell numbers and
+     * lengths), without explicit vertices or cells
+     */
     template < index_t dimension >
     class LightRegularGrid : public Grid< dimension >, public Identifier
     {
@@ -56,9 +60,17 @@ namespace geode
         using VerticesAroundVertex =
             absl::InlinedVector< index_t, 2 * dimension >;
 
+        /*!
+         * Build a grid from its origin, the number of cells and the cell length
+         * in each direction, the directions being the axes
+         */
         LightRegularGrid( Point< dimension > origin,
             std::array< index_t, dimension > cells_number,
             std::array< double, dimension > cells_length );
+        /*!
+         * Build a grid from its origin, the number of cells in each direction
+         * and the vector of a cell along each direction
+         */
         LightRegularGrid( Point< dimension > origin,
             std::array< index_t, dimension > cells_number,
             std::array< Vector< dimension >, dimension > directions );
@@ -73,6 +85,9 @@ namespace geode
             return extension;
         }
 
+        /*!
+         * Return the file extension of the native format of the grid
+         */
         [[nodiscard]] std::string_view native_extension() const
         {
             return native_extension_static();
@@ -103,6 +118,9 @@ namespace geode
 
         [[nodiscard]] LightRegularGrid< dimension > clone() const;
 
+        /*!
+         * Return the manager of the grid coordinate reference systems
+         */
         [[nodiscard]] const GridCoordinateReferenceSystemManager< dimension >&
             grid_coordinate_reference_system_manager() const;
 

@@ -39,12 +39,15 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for loading an PolyhedralSolid.
+     * Load the polyhedral solid objects of the file, with the given data
+     * structure, and return them
+     *
      * The adequate loader is called depending on the filename extension.
      * @param[in] impl Data structure implementation.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< PolyhedralSolid< dimension > > >
@@ -52,12 +55,14 @@ namespace geode
             const MeshImpl& impl, std::string_view filename );
 
     /*!
-     * API function for loading an PolyhedralSolid.
+     * Load the polyhedral solid objects of the file, with the default data
+     * structure, and return them
+     *
      * The adequate loader is called depending on the filename extension.
-     * Default data structure implémentation is used.
      * @param[in] filename Path to the file to load.
-     * @return All the objects held by the file (geode::load_one extracts
-     * the only one).
+     * @return All the objects held by the file (load_one extracts the only
+     * one).
+     * @exception OpenGeodeException if the file cannot be read
      */
     template < index_t dimension >
     [[nodiscard]] std::vector< std::unique_ptr< PolyhedralSolid< dimension > > >
@@ -77,14 +82,27 @@ namespace geode
     };
     ALIAS_3D( PolyhedralSolidInput );
 
+    /*!
+     * Return the additional files used when loading the file
+     * @exception OpenGeodeException if no loader handles the file
+     */
     template < index_t dimension >
     [[nodiscard]] AdditionalFiles polyhedral_solid_additional_files(
         std::string_view filename );
 
+    /*!
+     * Return a Percentage of how well the file can be loaded as a polyhedral
+     * solid, 0 if it cannot
+     */
     template < index_t dimension >
     [[nodiscard]] Percentage is_polyhedral_solid_loadable(
         std::string_view filename );
 
+    /*!
+     * Return the priority of the loader chosen for the file, used to select the
+     * geode object type when several can load it
+     * @exception OpenGeodeException if no loader handles the file
+     */
     template < index_t dimension >
     [[nodiscard]] index_t polyhedral_solid_object_priority(
         std::string_view filename );

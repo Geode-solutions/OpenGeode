@@ -69,14 +69,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * Class managing modification of a Section
-     * @extends CornersBuilder
-     * @extends LinesBuilder
-     * @extends SurfacesBuilder
-     * @extends ModelBoundariesBuilder
-     * @extends CornerCollectionsBuilder2D
-     * @extends LineCollectionsBuilder2D
-     * @extends SurfaceCollectionsBuilder2D
+     * Builder of a Section: the only way to modify it. It also gives the
+     * builders of the component meshes and inherits the methods of the
+     * topology, component and collection builders
      */
     class opengeode_model_api SectionBuilder
         : public TopologyBuilder,
@@ -94,9 +89,20 @@ namespace geode
     public:
         static constexpr index_t dim{ 2 };
 
+        /*!
+         * Build a builder of the Section
+         */
         explicit SectionBuilder( Section& section );
         SectionBuilder( SectionBuilder&& other ) = default;
 
+        /*!
+         * Copy the components, relationships, unique vertices and geometry of
+         * section into the empty Section, and return the ModelCopyMapping from
+         * the uuids of section to the new ones; the name of section is copied
+         * too if it has one
+         * @exception OpenGeodeException if the Section is not empty (data
+         * error): use SectionConcatener to add to a non-empty Section
+         */
         ModelCopyMapping copy( const Section& section );
 
         void replace_components_meshes_by_others(
@@ -110,24 +116,62 @@ namespace geode
         void copy_component_geometry(
             const ModelCopyMapping& mapping, const Section& section );
 
+        /*!
+         * Create a corner with the default mesh implementation, register it in
+         * the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_corner();
 
+        /*!
+         * Create a corner whose mesh uses the given implementation, register it
+         * in the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_corner( const MeshImpl& impl );
 
+        /*!
+         * Create a line with the default mesh implementation, register it in
+         * the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_line();
 
+        /*!
+         * Create a line whose mesh uses the given implementation, register it
+         * in the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_line( const MeshImpl& impl );
 
+        /*!
+         * Create a surface with the default mesh implementation, register it in
+         * the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_surface();
 
+        /*!
+         * Create a surface whose mesh uses the given implementation, register
+         * it in the model (also for the unique vertices) and return its uuid
+         */
         [[nodiscard]] const uuid& add_surface( const MeshImpl& impl );
 
+        /*!
+         * Create a ModelBoundary, register it in the model and return its uuid
+         */
         [[nodiscard]] const uuid& add_model_boundary();
 
+        /*!
+         * Create a CornerCollection, register it in the model and return its
+         * uuid
+         */
         [[nodiscard]] const uuid& add_corner_collection();
 
+        /*!
+         * Create a LineCollection, register it in the model and return its uuid
+         */
         [[nodiscard]] const uuid& add_line_collection();
 
+        /*!
+         * Create a SurfaceCollection, register it in the model and return its
+         * uuid
+         */
         [[nodiscard]] const uuid& add_surface_collection();
 
         void add_corner( const uuid& corner_id );
@@ -159,10 +203,25 @@ namespace geode
         void update_surface_mesh(
             const Surface2D& surface, std::unique_ptr< SurfaceMesh2D > mesh );
 
+        /*!
+         * Remove the corner from the model with all its relationships and the
+         * identification of its vertices; the unique vertices left without any
+         * component vertex are kept (delete_isolated_vertices removes them)
+         */
         void remove_corner( const Corner2D& corner );
 
+        /*!
+         * Remove the line from the model with all its relationships and the
+         * identification of its vertices; the unique vertices left without any
+         * component vertex are kept (delete_isolated_vertices removes them)
+         */
         void remove_line( const Line2D& line );
 
+        /*!
+         * Remove the surface from the model with all its relationships and the
+         * identification of its vertices; the unique vertices left without any
+         * component vertex are kept (delete_isolated_vertices removes them)
+         */
         void remove_surface( const Surface2D& surface );
 
         /*!
@@ -181,38 +240,78 @@ namespace geode
          */
         void remove_surfaces( absl::Span< const uuid > surface_ids );
 
+        /*!
+         * Remove the ModelBoundary and its relationships; its items are kept
+         */
         void remove_model_boundary( const ModelBoundary2D& boundary );
 
+        /*!
+         * Remove the CornerCollection and its relationships; its items are kept
+         */
         void remove_corner_collection( const CornerCollection2D& collection );
 
+        /*!
+         * Remove the LineCollection and its relationships; its items are kept
+         */
         void remove_line_collection( const LineCollection2D& collection );
 
+        /*!
+         * Remove the SurfaceCollection and its relationships; its items are
+         * kept
+         */
         void remove_surface_collection( const SurfaceCollection2D& collection );
 
+        /*!
+         * Make the Corner a boundary of the Line
+         */
         void add_corner_line_boundary_relationship(
             const Corner2D& corner, const Line2D& line );
 
+        /*!
+         * Make the Line a boundary of the Surface
+         */
         void add_line_surface_boundary_relationship(
             const Line2D& line, const Surface2D& surface );
 
+        /*!
+         * Make the Corner internal to the Line
+         */
         void add_corner_line_internal_relationship(
             const Corner2D& corner, const Line2D& line );
 
+        /*!
+         * Make the Corner internal to the Surface
+         */
         void add_corner_surface_internal_relationship(
             const Corner2D& corner, const Surface2D& surface );
 
+        /*!
+         * Make the Line internal to the Surface
+         */
         void add_line_surface_internal_relationship(
             const Line2D& line, const Surface2D& surface );
 
+        /*!
+         * Add the Line to the ModelBoundary
+         */
         void add_line_in_model_boundary(
             const Line2D& line, const ModelBoundary2D& boundary );
 
+        /*!
+         * Add the Corner to the CornerCollection
+         */
         void add_corner_in_corner_collection(
             const Corner2D& surface, const CornerCollection2D& collection );
 
+        /*!
+         * Add the Line to the LineCollection
+         */
         void add_line_in_line_collection(
             const Line2D& surface, const LineCollection2D& collection );
 
+        /*!
+         * Add the Surface to the SurfaceCollection
+         */
         void add_surface_in_surface_collection(
             const Surface2D& surface, const SurfaceCollection2D& collection );
 

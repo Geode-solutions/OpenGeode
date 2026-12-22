@@ -40,10 +40,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a PolyhedralSolid.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the polyhedral solid in the file, whose extension selects the
+     * format, and return the list of the written files
      * @param[in] polyhedral_solid PolyhedralSolid to save.
      * @param[in] filename Path to the file where save the PolyhedralSolid.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     template < index_t dimension >
     std::vector< std::string > save_polyhedral_solid(
@@ -63,6 +65,10 @@ namespace geode
     };
     ALIAS_3D( PolyhedralSolidOutput );
 
+    /*!
+     * Return true if the polyhedral solid can be saved in the file format given
+     * by the filename
+     */
     template < index_t dimension >
     [[nodiscard]] bool is_polyhedral_solid_saveable(
         const PolyhedralSolid< dimension >& polyhedral_solid,

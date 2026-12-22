@@ -37,7 +37,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a TriangulatedSurface
+     * Builder to modify a triangulated surface
      */
     template < index_t dimension >
     class TriangulatedSurfaceBuilder : public SurfaceMeshBuilder< dimension >
@@ -49,7 +49,7 @@ namespace geode
             TriangulatedSurfaceBuilder&& ) noexcept = default;
 
         /*!
-         * Create the builder associated with a TriangulatedSurface.
+         * Return the builder to modify the triangulated surface
          * @param[in] mesh The TriangulatedSurface to build/modify
          */
         [[nodiscard]] static std::unique_ptr<
@@ -57,7 +57,7 @@ namespace geode
             create( TriangulatedSurface< dimension >& mesh );
 
         /*!
-         * Create a new triangle from three vertices.
+         * Create a triangle from its three vertices and return its index
          * @param[in] vertices The three vertices defining the triangle to
          * create
          * @return the index of the created triangle

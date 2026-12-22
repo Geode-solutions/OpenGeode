@@ -39,7 +39,8 @@ namespace geode
 {
     /*!
      * Collection component grouping the components (Surfaces in a BRep, Lines
-     * in a Section) that form a boundary of the model.
+     * in a Section, Corners in a Wire) that form a boundary of the model; its
+     * items are given by model_boundary_items()
      */
     template < index_t dimension >
     class ModelBoundary : public Component< dimension >
@@ -54,6 +55,10 @@ namespace geode
         ModelBoundary( ModelBoundary&& other ) noexcept = default;
         ~ModelBoundary() = default;
 
+        /*!
+         * Return the ComponentType of all the ModelBoundaries, without needing
+         * an instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "ModelBoundary" };

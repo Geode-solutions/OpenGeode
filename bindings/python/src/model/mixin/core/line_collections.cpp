@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/line_collection.hpp>
 #include <geode/model/mixin/core/line_collections.hpp>
@@ -30,24 +32,19 @@
     const auto name##dimension =                                               \
         "LineCollections" + std::to_string( dimension ) + "D";                 \
     pybind11::class_< LineCollections##dimension##D, pybind11::smart_holder >( \
-        module, name##dimension.c_str(),                                       \
-        "Storage of the LineCollection components of a model, read through "   \
-        "the model class" )                                                    \
+        module, name##dimension.c_str(), DOC( LineCollections ) )              \
         .def( "nb_line_collections",                                           \
             &LineCollections##dimension##D::nb_line_collections,               \
-            "Return the number of LineCollection components of the model" )    \
+            DOC( LineCollections, nb_line_collections ) )                      \
         .def( "has_line_collection",                                           \
             &LineCollections##dimension##D::has_line_collection,               \
             pybind11::arg( "id" ),                                             \
-            "Return True if the model has a LineCollection with the given "    \
-            "uuid "                                                            \
-            "(False once it is removed)" )                                     \
+            DOC( LineCollections, has_line_collection ) )                      \
         .def( "line_collection",                                               \
             &LineCollections##dimension##D::line_collection,                   \
             pybind11::arg( "id" ),                                             \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the LineCollection with the given uuid; raise an error "   \
-            "if the model has none" )                                          \
+            DOC( LineCollections, line_collection ) )                          \
         .def(                                                                  \
             "line_collections",                                                \
             []( const LineCollections##dimension##D& self ) {                  \

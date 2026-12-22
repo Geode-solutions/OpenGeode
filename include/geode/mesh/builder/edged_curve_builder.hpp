@@ -36,7 +36,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a EdgedCurve
+     * Builder to modify an edged curve
      */
     template < index_t dimension >
     class EdgedCurveBuilder
@@ -49,14 +49,14 @@ namespace geode
         EdgedCurveBuilder( EdgedCurveBuilder&& ) noexcept = default;
 
         /*!
-         * Create the builder associated with an EdgedCurve.
+         * Return the builder to modify the edged curve
          * @param[in] mesh The EdgedCurve to build/modify
          */
         [[nodiscard]] static std::unique_ptr< EdgedCurveBuilder< dimension > >
             create( EdgedCurve< dimension >& mesh );
 
         /*!
-         * Create a new point with associated coordinates.
+         * Create a vertex with these coordinates and return its index
          * @param[in] point The point to create
          * @return the index of the created point
          */

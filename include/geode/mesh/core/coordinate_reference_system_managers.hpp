@@ -44,6 +44,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Coordinate reference system managers of a mesh, one per dimension (1D,
+     * 2D, 3D): the main one has the dimension of the mesh
+     */
     template < index_t dimension >
     class CoordinateReferenceSystemManagers
     {
@@ -55,18 +59,35 @@ namespace geode
 
         ~CoordinateReferenceSystemManagers();
 
+        /*!
+         * Return the 1D coordinate reference system manager
+         */
         [[nodiscard]] const CoordinateReferenceSystemManager1D&
             coordinate_reference_system_manager1D() const;
 
+        /*!
+         * Return the 2D coordinate reference system manager
+         */
         [[nodiscard]] const CoordinateReferenceSystemManager2D&
             coordinate_reference_system_manager2D() const;
 
+        /*!
+         * Return the 3D coordinate reference system manager
+         */
         [[nodiscard]] const CoordinateReferenceSystemManager3D&
             coordinate_reference_system_manager3D() const;
 
+        /*!
+         * Return the coordinate reference system manager with the dimension of
+         * the mesh
+         */
         [[nodiscard]] const CoordinateReferenceSystemManager< dimension >&
             main_coordinate_reference_system_manager() const;
 
+        /*!
+         * Return the coordinates of a vertex in the active coordinate reference
+         * system
+         */
         [[nodiscard]] const Point< dimension >& point( index_t vertex ) const;
 
     public:

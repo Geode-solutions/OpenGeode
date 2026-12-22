@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/image/core/raster_image.hpp>
 #include <geode/image/core/rgb_color.hpp>
@@ -30,8 +32,8 @@
     const auto name##dimension =                                               \
         "RasterImage" + std::to_string( dimension ) + "D";                     \
     pybind11::class_< RasterImage##dimension##D, CellArray##dimension##D,      \
-        Identifier, pybind11::smart_holder >( module, name##dimension.c_str(), \
-        "Regular grid of colored cells (pixels or voxels)" )                   \
+        Identifier, pybind11::smart_holder >(                                  \
+        module, name##dimension.c_str(), DOC( RasterImage ) )                  \
         .def(                                                                  \
             "__repr__",                                                        \
             []( const RasterImage##dimension##D& object ) {                    \
@@ -41,13 +43,10 @@
             "Return an unambiguous description of the image: its type, its "   \
             "id, its name if it has one and its number of cells" )             \
         .def( pybind11::init< std::array< index_t, dimension > >(),            \
-            pybind11::arg( "cells_number" ),                                   \
-            "Build a raster image with the given number of cells in each "     \
-            "direction" )                                                      \
+            pybind11::arg( "cells_number" ), DOC( RasterImage, RasterImage ) ) \
         .def( "native_extension",                                              \
             &RasterImage##dimension##D::native_extension,                      \
-            "Return the extension of the native OpenGeode file format of the " \
-            "raster image" )                                                   \
+            DOC( RasterImage, native_extension ) )                             \
         .def(                                                                  \
             "color",                                                           \
             []( const RasterImage##dimension##D& raster, index_t index ) {     \
@@ -68,7 +67,7 @@
             "Set the color of the cell with the given cell index. Raise "      \
             "IndexError if the index is not in [0, nb_cells)" )                \
         .def( "clone", &RasterImage##dimension##D::clone,                      \
-            "Return a copy of the raster image" )
+            DOC( RasterImage, clone ) )
 
 namespace geode
 {

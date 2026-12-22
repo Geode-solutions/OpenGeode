@@ -32,12 +32,15 @@
 namespace geode
 {
     /*!
-     * Description of a vector in the given dimension with double coordinates
+     * Vector of the space, derived from Point
      */
     template < index_t dimension >
     class Vector : public Point< dimension >
     {
     public:
+        /*!
+         * Build a null vector
+         */
         Vector() = default;
 
         explicit Vector( const Point< dimension > &vector )
@@ -45,21 +48,33 @@ namespace geode
         {
         }
 
+        /*!
+         * Build a vector from its coordinates
+         */
         explicit Vector( std::array< double, dimension > values )
             : Point< dimension >( std::move( values ) )
         {
         }
 
+        /*!
+         * Build the vector going from the first point to the second one
+         */
         Vector( const Point< dimension > &from, const Point< dimension > &to )
             : Point< dimension >( to - from )
         {
         }
 
+        /*!
+         * Return the squared length of the vector
+         */
         [[nodiscard]] double length2() const
         {
             return dot( *this );
         }
 
+        /*!
+         * Return the length of the vector
+         */
         [[nodiscard]] double length() const
         {
             return std::sqrt( length2() );
@@ -105,11 +120,17 @@ namespace geode
             detail::coords_substract_equal( *this, other );
         }
 
+        /*!
+         * Return the vector divided by its length
+         */
         [[nodiscard]] Vector normalize() const
         {
             return *this / length();
         }
 
+        /*!
+         * Return the dot product with the other vector
+         */
         [[nodiscard]] double dot( const Vector &other ) const
         {
             double result{ 0 };
@@ -120,6 +141,9 @@ namespace geode
             return result;
         }
 
+        /*!
+         * Return the cross product with the other vector
+         */
         [[nodiscard]] Vector cross( const Vector &other ) const
         {
             static_assert(

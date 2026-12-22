@@ -35,7 +35,7 @@ namespace geode
     FORWARD_DECLARATION_DIMENSION_CLASS( Frame );
 
     /*!
-     * Given a list of points, this class returns neighboring points.
+     * Search tree returning the neighbors of a point among a list of points
      */
     template < index_t dimension >
     class NNSearch
@@ -44,14 +44,25 @@ namespace geode
         OPENGEODE_TEMPLATE_ASSERT_2D_OR_3D( dimension );
 
     public:
+        /*!
+         * Result of a colocation: mapping from the input points to the unique
+         * points
+         */
         struct ColocatedInfo
         {
             ColocatedInfo() = default;
+            /*!
+             * Return the number of unique points
+             */
             [[nodiscard]] index_t nb_unique_points() const
             {
                 return unique_points.size();
             }
 
+            /*!
+             * Return the number of points removed because they are colocated
+             * with another one
+             */
             [[nodiscard]] index_t nb_colocated_points() const
             {
                 return colocated_mapping.size() - nb_unique_points();
@@ -79,11 +90,13 @@ namespace geode
                 return mapping;
             }
 
+            /*!
+             * Unique points: one point per group of colocated points
+             */
             std::vector< Point< dimension > > unique_points;
             /*!
-             * This list has the size of the number of points in the tree.
-             * Each index is pointing to its new unique point stored in the
-             * unique_points vector.
+             * For each input point, the index of its unique point in
+             * unique_points
              */
             std::vector< index_t > colocated_mapping;
             /*!
@@ -95,16 +108,26 @@ namespace geode
         };
 
     public:
+        /*!
+         * Build the search tree from a list of points
+         */
         explicit NNSearch( std::vector< Point< dimension > > points );
         NNSearch( NNSearch&& other ) noexcept;
         ~NNSearch();
 
+        /*!
+         * Return the number of points in the tree
+         */
         [[nodiscard]] index_t nb_points() const;
 
+        /*!
+         * Return the point at the given index in the input list
+         */
         [[nodiscard]] const Point< dimension >& point( index_t index ) const;
 
         /*!
-         * Get the closest neighbor from the given point
+         * Return the index of the point closest to the given point, or NO_ID if
+         * the tree is empty
          * @param[in] point The requested point
          * @return the index of the closest point, NO_ID if there is no point
          */
@@ -112,8 +135,8 @@ namespace geode
             const Point< dimension >& point ) const;
 
         /*!
-         * Get the neighbors closer than a given distance from the given point
-         * or within a sphere
+         * Return the indices of the points closer than threshold_distance to
+         * the given point
          * @param[in] point The center of the sphere
          * @param[in] threshold_distance The radius of the sphere
          * @return the list of points inside this distance
@@ -122,18 +145,19 @@ namespace geode
             const Point< dimension >& point, double threshold_distance ) const;
 
         /*!
-         * Get the neighbors within an ellipse described by its frame, centered
-         * on the given point
+         * Return the indices of the points inside the ellipse described by
+         * epsilons_frame and centered on the given point
          * @param[in] point The center of the ellipse
          * @param[in] epsilons_frame The frame describing the ellipse
-         * @return the list of points inside this distance
+         * @return the list of points inside the ellipse
          */
         [[nodiscard]] std::vector< index_t > frame_neighbors(
             const Point< dimension >& point,
             const Frame< dimension >& epsilons_frame ) const;
 
         /*!
-         * Get a number of close neighbors from the given point
+         * Return the indices of the nb_neighbors points closest to the given
+         * point (fewer if the tree is smaller)
          * @param[in] point The requested point
          * @param[in] nb_neighbors The number of neighbors to return
          * @return the list of points, it can be smaller than the requested
@@ -144,14 +168,30 @@ namespace geode
             const Point< dimension >& point, index_t nb_neighbors ) const;
 
         /*!
-         * Compute a colocation mapping from the list of points
+         * Return the ColocatedInfo grouping the colocated points: the points
+         * closer than epsilon (a distance), or within the ellipse described by
+         * epsilon (a frame)
          * @param[in] epsilon The approximation allowed to test if two points
          * are identical
          * @return The information related to this colocated operation
+         * @exception OpenGeodeException if the distance epsilon is smaller than
+         * GLOBAL_EPSILON, or if a direction of the frame epsilon is shorter
+         * than GLOBAL_EPSILON
          */
         [[nodiscard]] ColocatedInfo colocated_index_mapping(
             double epsilon ) const;
 
+        /*!
+         * Return the ColocatedInfo grouping the colocated points: the points
+         * closer than epsilon (a distance), or within the ellipse described by
+         * epsilon (a frame)
+         * @param[in] epsilon The approximation allowed to test if two points
+         * are identical
+         * @return The information related to this colocated operation
+         * @exception OpenGeodeException if the distance epsilon is smaller than
+         * GLOBAL_EPSILON, or if a direction of the frame epsilon is shorter
+         * than GLOBAL_EPSILON
+         */
         [[nodiscard]] ColocatedInfo colocated_index_mapping(
             const Frame< dimension >& epsilon ) const;
 

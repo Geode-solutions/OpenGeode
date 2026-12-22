@@ -38,7 +38,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * Collection component grouping Surfaces of a model.
+     * Collection component grouping Surfaces; its items are given by
+     * surface_collection_items()
      */
     template < index_t dimension >
     class SurfaceCollection : public Component< dimension >
@@ -54,6 +55,10 @@ namespace geode
         SurfaceCollection( SurfaceCollection&& other ) noexcept = default;
         ~SurfaceCollection() = default;
 
+        /*!
+         * Return the ComponentType of all the SurfaceCollections, without
+         * needing an instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "SurfaceCollection" };

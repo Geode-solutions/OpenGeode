@@ -37,12 +37,28 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Return the volume of the Block: the sum of the volumes of its mesh
+     * polyhedra if it is meshed, otherwise the volume enclosed by its boundary
+     * Surfaces (0 if it has none)
+     */
     [[nodiscard]] double opengeode_model_api block_volume(
         const BRep& brep, const Block3D& block );
 
+    /*!
+     * Return the bounding box of the Block mesh, or if the Block has no mesh
+     * vertex, of the meshes of its boundary Surfaces (an empty box if none has
+     * vertices)
+     */
     [[nodiscard]] BoundingBox3D opengeode_model_api block_bounding_box(
         const BRep& brep, const Block3D& block );
 
+    /*!
+     * Return the area of the Surface: the sum of the areas of its polygons
+     * @note In 2D, the polygon areas are signed (see
+     * SurfaceMesh::polygon_area): negative for the polygons whose vertices are
+     * in clockwise order.
+     */
     template < index_t dimension >
     [[nodiscard]] double surface_area( const Surface< dimension >& surface );
 } // namespace geode

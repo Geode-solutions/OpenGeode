@@ -35,21 +35,31 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Add the content of other models to a model (BRepConcatener,
+     * SectionConcatener)
+     */
     template < typename Model >
     class ModelConcatener
     {
     public:
+        /*!
+         * Build a concatener adding to the model
+         */
         explicit ModelConcatener( Model& model );
 
         ~ModelConcatener();
 
         /*!
-         * Copy all the components of the other model into the model, with new
-         * uuids, together with their geometry and relationships.
+         * Copy all the components of other_model into the model with new uuids,
+         * together with their geometry and relationships, and return the
+         * ModelCopyMapping from the uuids of other_model to the new ones
          * @param[in] other_model The model to copy. It must not be the model
-         * itself, otherwise an OpenGeodeException of type data is thrown.
+         * itself.
          * @return The mapping from the components of other_model to their
          * copies.
+         * @exception OpenGeodeException if other_model is the model itself
+         * (data error)
          */
         ModelCopyMapping concatenate( const Model& other_model );
 

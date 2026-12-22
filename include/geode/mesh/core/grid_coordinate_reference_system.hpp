@@ -35,8 +35,8 @@
 namespace geode
 {
     /*!
-     * Coordinate reference system of a LightRegularGrid: the grid geometry
-     * (origin and directions) expressed in this reference system.
+     * Coordinate reference system of a light regular grid: the grid geometry
+     * (origin and directions) expressed in this reference system
      */
     template < index_t dimension >
     class GridCoordinateReferenceSystem
@@ -44,15 +44,25 @@ namespace geode
         friend class bitsery::Access;
 
     public:
+        /*!
+         * Build a grid coordinate reference system from the coordinate system
+         * (origin and directions) of the grid
+         */
         explicit GridCoordinateReferenceSystem(
             CoordinateSystem< dimension > coordinate_system );
         virtual ~GridCoordinateReferenceSystem();
 
+        /*!
+         * Return the type of the grid coordinate reference system
+         */
         [[nodiscard]] static CRSType type_name_static()
         {
             return CRSType{ "GridCoordinateReferenceSystem" };
         }
 
+        /*!
+         * Return the type of the coordinate reference system
+         */
         [[nodiscard]] virtual CRSType type_name() const
         {
             return type_name_static();
@@ -62,6 +72,10 @@ namespace geode
             GridCoordinateReferenceSystem< dimension > >
             clone() const;
 
+        /*!
+         * Return the grid coordinate system (origin and directions) expressed
+         * in this coordinate reference system
+         */
         [[nodiscard]] const CoordinateSystem< dimension >&
             coordinate_system() const;
 

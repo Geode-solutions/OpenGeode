@@ -56,15 +56,25 @@ namespace geode
 namespace geode
 {
     /*!
-     * This struct represents a local vertex in a polygon
+     * Local vertex of a polygon: the polygon index and the index of the vertex
+     * in the polygon
      */
     struct opengeode_mesh_api PolygonVertex
     {
+        /*!
+         * Build a polygon vertex with invalid indices (NO_ID, NO_LID)
+         */
         PolygonVertex() = default;
+        /*!
+         * Build the local vertex vertex_id of the polygon polygon_id
+         */
         PolygonVertex( index_t polygon_id_in, local_index_t vertex_id_in )
             : polygon_id( polygon_id_in ), vertex_id( vertex_id_in )
         {
         }
+        /*!
+         * Build the polygon vertex at the start of the polygon edge
+         */
         explicit PolygonVertex( const PolygonEdge& polygon_edge );
         [[nodiscard]] bool operator==( const PolygonVertex& other ) const
         {
@@ -97,20 +107,36 @@ namespace geode
                 std::move( h ), value.polygon_id, value.vertex_id );
         }
 
+        /*!
+         * Index of the polygon
+         */
         index_t polygon_id{ NO_ID };
+        /*!
+         * Index of the vertex in the polygon
+         */
         local_index_t vertex_id{ NO_LID };
     };
 
     /*!
-     * This struct represents an edge in a polygon
+     * Local edge of a polygon: the polygon index and the index of the edge in
+     * the polygon, edge i going from the vertex i to the vertex i + 1
      */
     struct opengeode_mesh_api PolygonEdge
     {
+        /*!
+         * Build a polygon edge with invalid indices (NO_ID, NO_LID)
+         */
         PolygonEdge() = default;
+        /*!
+         * Build the local edge edge_id of the polygon polygon_id
+         */
         PolygonEdge( index_t polygon_id_in, local_index_t edge_id_in )
             : polygon_id( polygon_id_in ), edge_id( edge_id_in )
         {
         }
+        /*!
+         * Build the polygon edge starting at the polygon vertex
+         */
         explicit PolygonEdge( const PolygonVertex& polygon_vertex );
         [[nodiscard]] bool operator==( const PolygonEdge& other ) const
         {
@@ -142,7 +168,13 @@ namespace geode
                 std::move( h ), value.polygon_id, value.edge_id );
         }
 
+        /*!
+         * Index of the polygon
+         */
         index_t polygon_id{ NO_ID };
+        /*!
+         * Index of the edge in the polygon
+         */
         local_index_t edge_id{ NO_LID };
     };
 
@@ -155,8 +187,8 @@ namespace geode
     using PolygonsAroundEdge = absl::InlinedVector< PolygonEdge, 2 >;
 
     /*!
-     * This class represents a Surface made up with polygons (triangles, quads,
-     * ...) of arbitrary dimension and provides mesh functionnalities.
+     * Surface made of polygons (triangles, quads, ...) whose vertices have
+     * coordinates
      */
     template < index_t dimension >
     class opengeode_mesh_api SurfaceMesh
@@ -176,7 +208,7 @@ namespace geode
         ~SurfaceMesh();
 
         /*!
-         * Create a new SurfaceMesh using default data structure.
+         * Create an empty surface mesh with the default data structure
          */
         [[nodiscard]] static std::unique_ptr< SurfaceMesh< dimension > >
             create();
@@ -188,33 +220,40 @@ namespace geode
         [[nodiscard]] static std::unique_ptr< SurfaceMesh< dimension > > create(
             const MeshImpl& impl );
 
+        /*!
+         * Return a copy of the surface mesh, with the same data structure, name
+         * and identifier
+         */
         [[nodiscard]] std::unique_ptr< SurfaceMesh< dimension > > clone() const;
 
+        /*!
+         * Return the number of polygons
+         */
         [[nodiscard]] index_t nb_polygons() const;
 
         [[nodiscard]] bool is_vertex_isolated( index_t vertex_id ) const;
 
         /*!
-         * Return the number of vertices in a polygon
+         * Return the number of vertices of the polygon
          */
         [[nodiscard]] local_index_t nb_polygon_vertices(
             index_t polygon_id ) const;
 
         /*!
-         * Return the number of edges in a polygon
+         * Return the number of edges of the polygon
          */
         [[nodiscard]] local_index_t nb_polygon_edges(
             index_t polygon_id ) const;
 
         /*!
-         * Return the index in the mesh of a local vertex in a polygon
+         * Return the index in the mesh of a local vertex of a polygon
          * @param[in] polygon_vertex Local index of vertex in polygon
          */
         [[nodiscard]] index_t polygon_vertex(
             const PolygonVertex& polygon_vertex ) const;
 
         /*!
-         * Return all the indices in the mesh of polygon vertices.
+         * Return the indices in the mesh of all the vertices of the polygon
          * @param[in] polygon_id Index of polygon.
          */
         [[nodiscard]] PolygonVertices polygon_vertices(
@@ -233,7 +272,8 @@ namespace geode
         Polygon< dimension > polygon( index_t polygon_id ) const;
 
         /*!
-         * Return the index in the mesh of a given polygon edge vertex.
+         * Return the index in the mesh of a vertex of a polygon edge, vertex_id
+         * being the local vertex of the edge (0 or 1)
          * @param[in] polygon_edge Local index of edge in a polygon.
          * @param[in] vertex_id Local index of vertex in the edge (0 or 1).
          */
@@ -248,21 +288,21 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return the next vertex in a polygon (local indexation)
+         * Return the next vertex in the polygon (local indexation)
          * @param[in] polygon_vertex Local index of vertex in polygon
          */
         [[nodiscard]] PolygonVertex next_polygon_vertex(
             const PolygonVertex& polygon_vertex ) const;
 
         /*!
-         * Return the previous vertex in a polygon (local indexation)
+         * Return the previous vertex in the polygon (local indexation)
          * @param[in] polygon_vertex Local index of vertex in polygon
          */
         [[nodiscard]] PolygonVertex previous_polygon_vertex(
             const PolygonVertex& polygon_vertex ) const;
 
         /*!
-         * Return the next edge in a polygon (local indexation)
+         * Return the next edge in the polygon (local indexation)
          * @param[in] polygon_edge Local index of edge in polygon
          */
         [[nodiscard]] PolygonEdge next_polygon_edge(
@@ -276,7 +316,8 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return the index of the polygon adjacent through an edge.
+         * Return the index of the polygon adjacent through the edge, or
+         * std::nullopt if there is none
          * @param[in] polygon_edge Local index of edge in polygon.
          * @return the index of the adjacent polygon if it exists.
          */
@@ -284,8 +325,8 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return the index of the edge of the adjacent polygon through which
-         * polygons are adjacent.
+         * Return the edge of the adjacent polygon through which the polygons
+         * are adjacent, or std::nullopt if there is none
          * @param[in] polygon_edge Local index of edge in polygon.
          * @return the index of the adjacent polygon edge if it exists.
          */
@@ -293,15 +334,15 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return true if the vertex is on border, i.e. if there are polygons
-         * around this vertex and on the border.
+         * Return true if the vertex is on the border (the fan of polygons
+         * around the vertex is open), or if no polygon uses the vertex; the
+         * polygon adjacencies must be computed
          * @param[in] vertex_id Index the vertex.
          */
         [[nodiscard]] bool is_vertex_on_border( index_t vertex_id ) const;
 
         /*!
-         * Return true if the edge is on border, i.e. if the polygon has no
-         * adjacent through the specified edge.
+         * Return true if the polygon has no adjacent polygon through the edge
          * @param[in] polygon_edge Local index of edge in polygon.
          */
         [[nodiscard]] bool is_edge_on_border(
@@ -314,14 +355,15 @@ namespace geode
         [[nodiscard]] bool is_polygon_on_border( index_t polygon_id ) const;
 
         /*!
-         * Return all the edges of a polygon that are on border
+         * Return the edges of the polygon that are on the border
          * @param[in] polygon_id Index of a polygon
          */
         [[nodiscard]] PolygonEdgesOnBorder polygon_edges_on_border(
             index_t polygon_id ) const;
 
         /*!
-         * Return the next edge on the border (local indexation).
+         * Return the next edge on the border; the given edge must be on the
+         * border
          * @param[in] polygon_edge Local index of edge in a polygon.
          * @pre The given polygon edge should be on border.
          */
@@ -329,7 +371,8 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return the previous edge on the border (local indexation).
+         * Return the previous edge on the border; the given edge must be on the
+         * border
          * @param[in] polygon_edge Local index of edge in a polygon.
          * @pre The given polygon edge should be on border.
          */
@@ -337,39 +380,48 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Return the length of a given edge.
+         * Return the length of the polygon edge
          * @param[in] polygon_edge Local index of edge in a polygon.
          */
         [[nodiscard]] double edge_length(
             const PolygonEdge& polygon_edge ) const;
+        /*!
+         * Return the length of the edge between the two given vertices
+         */
         [[nodiscard]] double edge_length(
             const std::array< index_t, 2 >& polygon_edge_vertices ) const;
 
         /*!
-         * Return the coordinates of the barycenter of a given edge.
+         * Return the barycenter of the polygon edge
          * @param[in] polygon_edge Local index of edge in a polygon.
          */
         [[nodiscard]] Point< dimension > edge_barycenter(
             const PolygonEdge& polygon_edge ) const;
+        /*!
+         * Return the barycenter of the edge between the two given vertices
+         */
         [[nodiscard]] Point< dimension > edge_barycenter(
             const std::array< index_t, 2 >& polygon_edge_vertices ) const;
 
         /*!
-         * Return the barycenter of a polygon
+         * Return the barycenter of the polygon
          * @param[in] polygon_id Index of a polygon
          */
         [[nodiscard]] Point< dimension > polygon_barycenter(
             index_t polygon_id ) const;
 
         /*!
-         * Return the area of a polygon.
+         * Return the area of the polygon, guaranteed only for a convex polygon
          * @param[in] polygon_id Index of a polygon.
          * @warning Result guaranteed only for convex polygon.
+         * @note In 2D, the area is signed: negative if the polygon vertices are
+         * in clockwise order.
          */
         [[nodiscard]] double polygon_area( index_t polygon_id ) const;
 
         /*!
-         * Return the normal of a polygon
+         * Return the normal of the polygon, or std::nullopt if the polygon is
+         * degenerated
          */
         template < index_t T = dimension >
         [[nodiscard]]
@@ -377,7 +429,10 @@ namespace geode
             index_t polygon_id ) const;
 
         /*!
-         * Return the normal at a polygon vertex
+         * Return the normal at the vertex, the average of the normals of the
+         * polygons around it weighted by their angle at the vertex, or
+         * std::nullopt if it cannot be computed; the polygon adjacencies must
+         * be computed
          */
         template < index_t T = dimension >
         [[nodiscard]]
@@ -391,13 +446,15 @@ namespace geode
         [[nodiscard]] bool is_polygon_degenerated( index_t polygon_id ) const;
 
         /*!
-         * Returns the vertices linked by an edge to the given mesh vertex.
+         * Return the vertices linked to the vertex by a polygon edge; the
+         * polygon adjacencies must be computed
          */
         [[nodiscard]] virtual VerticesAroundVertex vertices_around_vertex(
             index_t vertex_id ) const;
 
         /*!
-         * Get all the polygons with one of the vertices matching given vertex.
+         * Return all the polygon vertices located at the vertex; the polygon
+         * adjacencies must be computed
          * @param[in] vertex_id Index of the vertex.
          * @pre This function needs that polygon adjacencies are computed
          * @warning The returned reference points into an internal cache. It is
@@ -410,7 +467,8 @@ namespace geode
             index_t vertex_id ) const;
 
         /*!
-         * Get all the polygons with one of the vertices matching given vertex.
+         * Return all the polygon vertices located at the vertex of the given
+         * polygon vertex; the polygon adjacencies must be computed
          * @param[in] polygon_vertex Local index of vertex in polygon.
          * @pre This function needs that polygon adjacencies are computed
          * @warning The returned reference points into an internal cache. It is
@@ -423,8 +481,9 @@ namespace geode
             const PolygonVertex& vertex ) const;
 
         /*!
-         * Find the polygon edge corresponding to an ordered pair of vertex
-         * indices.
+         * Return the polygon edge going from the first vertex to the second
+         * one, or std::nullopt if there is none; the polygon adjacencies must
+         * be computed
          * @param[in] from_vertex_id Index of the vertex from which starts the
          * edge
          * @param[in] to_vertex_id Index of the vertex to which ends the edge
@@ -434,8 +493,9 @@ namespace geode
             index_t from_vertex_id, index_t to_vertex_id ) const;
 
         /*!
-         * Find one polygon edge corresponding to an unordered pair of vertex
-         * indices.
+         * Return one polygon edge between the two vertices given in any order,
+         * or std::nullopt if there is none; the polygon adjacencies must be
+         * computed
          * @param[in] edge_vertices Indices of the two edge vertices, in any
          * order
          * @return Local index of one of the edges if found.
@@ -448,34 +508,54 @@ namespace geode
             const PolygonEdge& polygon_edge ) const;
 
         /*!
-         * Find the polygon edges corresponding to a pair of vertex indices.
+         * Return all the polygon edges between the two given vertices; the
+         * polygon adjacencies must be computed
          * @return Local indices of the edges found
          */
         [[nodiscard]] PolygonsAroundEdge polygons_from_edge_vertices(
             absl::Span< const index_t > edge_vertices ) const;
 
+        /*!
+         * Return true if the edges of the surface are enabled
+         */
         [[nodiscard]] bool are_edges_enabled() const;
 
+        /*!
+         * Compute and enable the edges of the surface, which are then available
+         * through edges(). Several threads can call it at the same time: the
+         * edges are computed once.
+         */
         void enable_edges() const;
 
+        /*!
+         * Disable the edges of the surface and free them
+         */
         void disable_edges() const;
 
+        /*!
+         * Return the edges of the surface
+         * @exception OpenGeodeException if they are not enabled
+         */
         [[nodiscard]] const SurfaceEdges< dimension >& edges() const;
 
         /*!
-         * Access to the manager of attributes associated with polygons.
+         * Return the manager of the attributes associated with the polygons
          */
         [[nodiscard]] AttributeManager& polygon_attribute_manager() const;
 
+        /*!
+         * Return the manager of the textures of the surface mesh
+         */
         [[nodiscard]] TextureManager2D texture_manager() const;
 
         /*!
-         * Compute the bounding box from mesh vertices
+         * Return the bounding box of the vertices of the surface mesh
          */
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
 
         /*!
-         * Return one polygon with one of the vertices matching given vertex.
+         * Return one polygon vertex located at the vertex, or std::nullopt if
+         * no polygon uses it
          * @param[in] vertex_id Index of the vertex.
          */
         [[nodiscard]] std::optional< PolygonVertex > polygon_around_vertex(

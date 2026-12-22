@@ -38,11 +38,11 @@ namespace geode
 namespace geode
 {
     /*!
-     * Compute the barycentric coordinates of a point with regards to a
-     * tetrahedron.
+     * Return the barycentric coordinates of a point in a tetrahedron, one per
+     * vertex
      * @return an array containing the parametric coordinates corresponding to
      * the tetrahedron vertices.
-     * @exception throws if the tetrahedron volume is null
+     * @exception OpenGeodeException if the tetrahedron volume is null
      */
     [[nodiscard]] std::array< double, 4 >
         opengeode_geometry_api tetrahedron_barycentric_coordinates(
@@ -61,10 +61,11 @@ namespace geode
             const Point3D& point, const Tetrahedron& tetrahedron ) noexcept;
 
     /*!
-     * Compute barycentric coordinates of a point with regards to a triangle.
+     * Return the barycentric coordinates of a point in a triangle, one per
+     * vertex
      * @return an array containing the parametric coordinates corresponding to
      * the triangle vertices.
-     * @exception throws if the triangle area is null
+     * @exception OpenGeodeException if the triangle area is null
      */
     template < index_t dimension >
     [[nodiscard]] std::array< double, 3 > triangle_barycentric_coordinates(
@@ -84,10 +85,11 @@ namespace geode
         const Triangle< dimension >& triangle ) noexcept;
 
     /*!
-     * Compute barycentric coordinates of a point with regards to a segment.
+     * Return the barycentric coordinates of a point on a segment, one per
+     * vertex
      * @return an array containing the parametric coordinates corresponding to
      * the segment vertices.
-     * @exception throws if the segment is degenerated
+     * @exception OpenGeodeException if the segment is degenerated
      */
     template < index_t dimension >
     [[nodiscard]] std::array< double, 2 > segment_barycentric_coordinates(

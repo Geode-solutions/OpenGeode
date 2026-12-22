@@ -40,6 +40,9 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder to initialize and modify a regular grid
+     */
     template <>
     class opengeode_mesh_api RegularGridBuilder< 2 >
         : public SurfaceMeshBuilder< 2 >, public GridBuilder< 2 >
@@ -49,21 +52,44 @@ namespace geode
 
         RegularGridBuilder( RegularGridBuilder&& ) noexcept = default;
 
+        /*!
+         * Return the builder to modify the regular grid
+         * @param[in] grid The RegularGrid to build/modify
+         */
         [[nodiscard]] static std::unique_ptr< RegularGridBuilder< 2 > > create(
             RegularGrid2D& grid );
 
+        /*!
+         * Create the vertices and the cells of the grid from its origin, the
+         * number of cells in each direction and the cell length in each
+         * direction, or one cell length shared by all the directions
+         */
         void initialize_grid( const Point2D& origin,
             std::array< index_t, 2 > cells_number,
             std::array< double, 2 > cells_length );
 
+        /*!
+         * Create the vertices and the cells of the grid from its origin, the
+         * number of cells in each direction and the cell length in each
+         * direction, or one cell length shared by all the directions
+         */
         void initialize_grid( const Point2D& origin,
             std::array< index_t, 2 > cells_number,
             double cells_length );
 
+        /*!
+         * Create the vertices and the cells of the grid from its origin, the
+         * number of cells in each direction and the vector of a cell along each
+         * direction
+         */
         void initialize_grid( Point2D origin,
             std::array< index_t, 2 > cells_number,
             std::array< Vector2D, 2 > cell_directions );
 
+        /*!
+         * Move the grid so that its origin is the given point, updating its
+         * vertices
+         */
         virtual void update_origin( const Point2D& origin ) = 0;
 
         virtual void update_origin_and_directions(

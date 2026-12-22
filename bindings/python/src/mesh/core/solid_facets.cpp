@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/basic/attribute_manager.hpp>
@@ -31,28 +33,23 @@
 #define PYTHON_SOLID_FACETS( dimension )                                       \
     const auto name##dimension =                                               \
         "SolidFacets" + std::to_string( dimension ) + "D";                     \
-    pybind11::class_< SolidFacets##dimension##D >( module,                     \
-        name##dimension.c_str(),                                               \
-        "Facets of a solid mesh, available once enabled with "                 \
-        "enable_facets()" )                                                    \
+    pybind11::class_< SolidFacets##dimension##D >(                             \
+        module, name##dimension.c_str(), DOC( SolidFacets ) )                  \
         .def( "nb_facets", &SolidFacets##dimension##D::nb_facets,              \
-            "Return the number of facets" )                                    \
+            DOC( SolidFacets, nb_facets ) )                                    \
         .def( "facet_vertices",                                                \
             geode::checked( "facet_vertices",                                  \
                 &SolidFacets##dimension##D::facet_vertices,                    \
                 geode::FacetCheck{} ),                                         \
-            "Return the indices of the vertices of the facet",                 \
-            pybind11::arg( "facet_id" ) )                                      \
+            DOC( SolidFacets, facet_vertices ), pybind11::arg( "facet_id" ) )  \
         .def( "facet_from_vertices",                                           \
             &SolidFacets##dimension##D::facet_from_vertices,                   \
-            "Return the index of the facet made of the given vertices, or "    \
-            "None if there is none",                                           \
+            DOC( SolidFacets, facet_from_vertices ),                           \
             pybind11::arg( "vertices" ) )                                      \
         .def( "facet_attribute_manager",                                       \
             &SolidFacets##dimension##D::facet_attribute_manager,               \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the manager of the attributes associated with the "        \
-            "facets" )
+            DOC( SolidFacets, facet_attribute_manager ) )
 
 namespace geode
 {

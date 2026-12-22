@@ -25,6 +25,8 @@
 
 #include "../../basic/factory.hpp"
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 
 #include <geode/mesh/core/point_set.hpp>
 #include <geode/mesh/io/point_set_input.hpp>
@@ -36,9 +38,7 @@
     module.def( save##dimension.c_str(), &save_point_set< dimension >,         \
         pybind11::arg( "point_set" ), pybind11::arg( "filename" ),             \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Save the point set in the file, whose extension selects the format, " \
-        "and return the list of the written files; raise an error if the "     \
-        "format is not supported" );                                           \
+        DOC( save_point_set ) );                                               \
     const auto load##dimension =                                               \
         "load_point_set" + std::to_string( dimension ) + "D";                  \
     module.def( load##dimension.c_str(),                                       \
@@ -47,42 +47,35 @@
                 std::string_view ) >( &load_point_set< dimension > ),          \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Load the point set objects of the file, with the default data "       \
-        "structure, and return them as a list; raise an error if the file "    \
-        "cannot be read. A file can hold several objects: "                    \
-        "load_one(objects, filename) returns the only one; "                   \
-        "opengeode.load(PointSet" #dimension                                   \
-        "D, filename) loads it directly" );                                    \
+        DOC( load_point_set__filename ) "\n\nopengeode.load("                  \
+                                        "PointSet" #dimension                  \
+                                        "D, filename) loads the only "         \
+                                        "object of the file directly" );       \
     const auto priority##dimension =                                           \
         "point_set_object_priority" + std::to_string( dimension ) + "D";       \
     module.def( priority##dimension.c_str(),                                   \
         &point_set_object_priority< dimension >, pybind11::arg( "filename" ),  \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return the priority of the loader chosen for the file, used to "      \
-        "select the geode object type when several can load it; raise an "     \
-        "error if no loader handles the file" );                               \
+        DOC( point_set_object_priority ) );                                    \
     const auto loadable##dimension =                                           \
         "is_point_set_loadable" + std::to_string( dimension ) + "D";           \
     module.def( loadable##dimension.c_str(),                                   \
         &is_point_set_loadable< dimension >, pybind11::arg( "filename" ),      \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return a Percentage of how well the file can be loaded as a point "   \
-        "set, 0 if it cannot" );                                               \
+        DOC( is_point_set_loadable ) );                                        \
     const auto check##dimension =                                              \
         "point_set_additional_files" + std::to_string( dimension ) + "D";      \
     module.def( check##dimension.c_str(),                                      \
         &point_set_additional_files< dimension >, pybind11::arg( "filename" ), \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return the additional files used when loading the file; raise an "    \
-        "error if no loader handles the file" );                               \
+        DOC( point_set_additional_files ) );                                   \
     const auto saveable##dimension =                                           \
         "is_point_set_saveable" + std::to_string( dimension ) + "D";           \
     module.def( saveable##dimension.c_str(),                                   \
         &is_point_set_saveable< dimension >, pybind11::arg( "point_set" ),     \
         pybind11::arg( "filename" ),                                           \
         pybind11::call_guard< pybind11::gil_scoped_release >(),                \
-        "Return True if the point set can be saved in the file format given "  \
-        "by the filename" );                                                   \
+        DOC( is_point_set_saveable ) );                                        \
     PYTHON_FACTORY_CLASS( PointSetInputFactory##dimension##D );                \
     PYTHON_FACTORY_CLASS( PointSetOutputFactory##dimension##D )
 

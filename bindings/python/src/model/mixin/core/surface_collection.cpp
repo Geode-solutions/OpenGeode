@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/surface_collection.hpp>
 
@@ -29,16 +31,13 @@
     const auto name##dimension =                                               \
         "SurfaceCollection" + std::to_string( dimension ) + "D";               \
     pybind11::class_< SurfaceCollection##dimension##D,                         \
-        Component##dimension##D, pybind11::smart_holder >( module,             \
-        name##dimension.c_str(),                                               \
-        "Collection component grouping Surfaces; its items are given by "      \
-        "surface_collection_items()" )                                         \
+        Component##dimension##D, pybind11::smart_holder >(                     \
+        module, name##dimension.c_str(), DOC( SurfaceCollection ) )            \
         .def( "component_id", &SurfaceCollection##dimension##D::component_id,  \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &SurfaceCollection##dimension##D::component_type_static,           \
-            "Return the ComponentType of all the SurfaceCollections, without " \
-            "needing an instance" )
+            DOC( SurfaceCollection, component_type_static ) )
 
 namespace geode
 {

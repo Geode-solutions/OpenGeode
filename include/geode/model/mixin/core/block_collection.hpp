@@ -38,7 +38,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * Collection component grouping Blocks of a model.
+     * Collection component grouping Blocks; its items are given by
+     * block_collection_items()
      */
     template < index_t dimension >
     class BlockCollection : public Component< dimension >
@@ -53,6 +54,10 @@ namespace geode
         BlockCollection( BlockCollection&& other ) noexcept = default;
         ~BlockCollection() = default;
 
+        /*!
+         * Return the ComponentType of all the BlockCollections, without needing
+         * an instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "BlockCollection" };

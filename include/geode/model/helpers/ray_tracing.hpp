@@ -46,8 +46,16 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Result of a point-in-block query: its position is outside, inside or
+     * on_border; the result converts to true only when the position is inside
+     */
     struct RayTracingResult
     {
+        /*!
+         * Position of a point relative to a block: outside, inside or on_border
+         * (on one of its boundary surfaces)
+         */
         enum struct POSITION
         {
             outside,
@@ -60,6 +68,10 @@ namespace geode
             return position == POSITION::inside;
         }
 
+        /*!
+         * Position of the point relative to the block: outside, inside or
+         * on_border
+         */
         POSITION position{ POSITION::outside };
     };
 
@@ -83,6 +95,11 @@ namespace geode
         IMPLEMENTATION_MEMBER( impl_ );
     };
 
+    /*!
+     * Locate points in the Blocks of a BRep by casting rays against the
+     * boundary Surfaces; the acceleration structures of the Surfaces are built
+     * on first use and kept, so create a new object after modifying the BRep
+     */
     class opengeode_model_api BRepRayTracing
     {
         OPENGEODE_DISABLE_COPY_AND_MOVE( BRepRayTracing );
@@ -91,6 +108,9 @@ namespace geode
         using BoundarySurfaceIntersections = absl::flat_hash_map< uuid,
             std::vector< RayTracing3D::PolygonDistance > >;
 
+        /*!
+         * Build a ray tracing of the BRep
+         */
         BRepRayTracing( const BRep& brep );
         ~BRepRayTracing();
 
@@ -108,9 +128,21 @@ namespace geode
             find_intersections_with_boundaries(
                 const InfiniteLine3D& infinite_line, const Block3D& block );
 
+        /*!
+         * Return the RayTracingResult of the point in the Block, deduced from
+         * the number of intersections of rays with its boundary Surfaces (they
+         * must enclose the Block); the result is true only for 'inside', not
+         * for 'on_border'
+         * @exception OpenGeodeException if the position remains ambiguous
+         * (internal error)
+         */
         [[nodiscard]] RayTracingResult is_point_inside_block(
             const Point3D& point, const Block3D& block );
 
+        /*!
+         * Return the uuid of the first Block of the BRep that strictly contains
+         * the point (not on its border), or std::nullopt if there is none
+         */
         [[nodiscard]] std::optional< uuid > block_containing_point(
             const Point3D& point );
 

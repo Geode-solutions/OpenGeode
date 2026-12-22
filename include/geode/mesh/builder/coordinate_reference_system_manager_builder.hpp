@@ -33,10 +33,16 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder to modify a coordinate reference system manager
+     */
     template < index_t dimension >
     class CoordinateReferenceSystemManagerBuilder
     {
     public:
+        /*!
+         * Build the builder of a coordinate reference system manager
+         */
         explicit CoordinateReferenceSystemManagerBuilder(
             CoordinateReferenceSystemManager< dimension >& crs_manager )
             : crs_manager_( crs_manager )
@@ -46,13 +52,30 @@ namespace geode
         void register_coordinate_reference_system( std::string_view name,
             std::shared_ptr< CoordinateReferenceSystem< dimension > >&& crs );
 
+        /*!
+         * Delete the coordinate reference system with this name (nothing
+         * happens if there is none); if it was active, no coordinate reference
+         * system is active anymore
+         */
         void delete_coordinate_reference_system( std::string_view name );
 
+        /*!
+         * Make the coordinate reference system with this name the active one
+         * @exception OpenGeodeException if there is none
+         */
         void set_active_coordinate_reference_system( std::string_view name );
 
+        /*!
+         * Return the active coordinate reference system to modify it
+         * @exception OpenGeodeException if none is active
+         */
         [[nodiscard]] CoordinateReferenceSystem< dimension >&
             active_coordinate_reference_system();
 
+        /*!
+         * Return the coordinate reference system with this name to modify it
+         * @exception OpenGeodeException if there is none
+         */
         [[nodiscard]] CoordinateReferenceSystem< dimension >&
             coordinate_reference_system( std::string_view name );
 

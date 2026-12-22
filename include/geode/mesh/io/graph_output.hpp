@@ -40,10 +40,12 @@ namespace geode
 namespace geode
 {
     /*!
-     * API function for saving a Graph.
-     * The adequate saver is called depending on the given filename extension.
+     * Save the graph in the file, whose extension selects the format, and
+     * return the list of the written files
      * @param[in] graph Graph to save.
      * @param[in] filename Path to the file where save the Graph.
+     * @exception OpenGeodeException if the format is not supported or the file
+     * cannot be written
      */
     std::vector< std::string > opengeode_mesh_api save_graph(
         const Graph& graph, std::string_view filename );
@@ -57,6 +59,10 @@ namespace geode
         }
     };
 
+    /*!
+     * Return true if the graph can be saved in the file format given by the
+     * filename
+     */
     [[nodiscard]] bool opengeode_mesh_api is_graph_saveable(
         const Graph& graph, std::string_view filename );
 

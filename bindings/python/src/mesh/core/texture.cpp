@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/geometry/point.hpp>
@@ -99,12 +101,10 @@ namespace geode
     const auto name##dimension =                                               \
         "Texture" + std::to_string( dimension ) + "D";                         \
     pybind11::class_< Texture< dimension > >( module, name##dimension.c_str(), \
-        pybind11::dynamic_attr(),                                              \
-        "Texture of a mesh: a raster image with texture coordinates for the "  \
-        "vertices of the mesh elements" )                                      \
+        pybind11::dynamic_attr(), DOC( Texture ) )                             \
         .def( "image", &Texture< dimension >::image,                           \
             pybind11::return_value_policy::reference_internal,                 \
-            "Return the raster image of the texture" )                         \
+            DOC( Texture, image ) )                                            \
         .def(                                                                  \
             "set_image",                                                       \
             []( Texture< dimension >& texture,                                 \

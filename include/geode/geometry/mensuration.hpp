@@ -38,23 +38,27 @@ namespace geode
 namespace geode
 {
     /*!
-     * Compute the (positive) area of a triangle
+     * Return the area of a triangle
+     *
+     * The area is positive or null.
      * @param[in] triangle Triangle to compute area
      */
     template < index_t dimension >
     [[nodiscard]] double triangle_area( const Triangle< dimension >& triangle );
 
     /*!
-     * Compute the signed area of a triangle
+     * Return the signed area of a 2D triangle: positive if its vertices are
+     * counter-clockwise
      * @param[in] triangle Triangle to compute area
-     * returned area is positive if the triangle vertices are ordered
+     * @return the area, positive if the triangle vertices are ordered
      * counter-clockwise, negative if clockwise.
      */
     [[nodiscard]] double opengeode_geometry_api triangle_signed_area(
         const Triangle2D& triangle );
 
     /*!
-     * Compute the signed area of a 3D triangle
+     * Return the signed area of a 3D triangle, the sign being given by the
+     * orientation of its normal relative to direction
      * @param[in] triangle Triangle to compute area
      * @param[in] direction Direction used to determined the sign of
      * returned area: positive if the triangle normal is in the same direction
@@ -65,13 +69,15 @@ namespace geode
         const Triangle3D& triangle, const Vector3D& direction );
 
     /*!
-     * Compute the signed volume of a tetrahedron
+     * Return the signed volume of a tetrahedron
      */
     [[nodiscard]] double opengeode_geometry_api tetrahedron_signed_volume(
         const Tetrahedron& tetra );
 
     /*!
-     * Compute the (positive) volume of a tetrahedron
+     * Return the volume of a tetrahedron
+     *
+     * The volume is positive or null.
      */
     [[nodiscard]] double opengeode_geometry_api tetrahedron_volume(
         const Tetrahedron& tetra );

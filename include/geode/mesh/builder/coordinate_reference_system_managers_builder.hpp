@@ -39,32 +39,51 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder to modify the coordinate reference system managers of a mesh
+     */
     template < index_t dimension >
     class CoordinateReferenceSystemManagersBuilder
     {
     public:
+        /*!
+         * Build the builder of coordinate reference system managers
+         */
         explicit CoordinateReferenceSystemManagersBuilder(
             CoordinateReferenceSystemManagers< dimension >& crs_managers )
             : crs_managers_( crs_managers )
         {
         }
 
+        /*!
+         * Return the builder of the 1D coordinate reference system manager
+         */
         [[nodiscard]] CoordinateReferenceSystemManagerBuilder1D
             coordinate_reference_system_manager_builder1D();
 
+        /*!
+         * Return the builder of the 2D coordinate reference system manager
+         */
         [[nodiscard]] CoordinateReferenceSystemManagerBuilder2D
             coordinate_reference_system_manager_builder2D();
 
+        /*!
+         * Return the builder of the 3D coordinate reference system manager
+         */
         [[nodiscard]] CoordinateReferenceSystemManagerBuilder3D
             coordinate_reference_system_manager_builder3D();
 
+        /*!
+         * Return the builder of the coordinate reference system manager with
+         * the dimension of the mesh
+         */
         [[nodiscard]] CoordinateReferenceSystemManagerBuilder< dimension >
             main_coordinate_reference_system_manager_builder();
 
         /*!
-         * Set coordinates to a vertex. This vertex should be created before.
-         * It will be set in the active CRS.
-         * @param[in] vertex_id The vertex, in [0, nb_vertices()-1].
+         * Set the coordinates of an existing vertex in the active coordinate
+         * reference system
+         * @param[in] vertex The vertex, in [0, nb_vertices()-1].
          * @param[in] point The vertex coordinates
          */
         void set_point( index_t vertex, Point< dimension > point );

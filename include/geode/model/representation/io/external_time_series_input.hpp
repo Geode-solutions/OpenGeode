@@ -35,11 +35,11 @@ namespace geode
 namespace geode
 {
     /*!
-     * Load an ExternalTimeSeries from a native file
-     * (ExternalTimeSeries::native_extension_static()).
+     * Load an ExternalTimeSeries from a native file (extension given by
+     * native_extension_static of ExternalTimeSeries)
      * @param[in] filename Path to the file to load.
-     * @exception OpenGeodeException if the file has another extension or
-     * cannot be read
+     * @exception OpenGeodeException if the file has another extension or cannot
+     * be read
      */
     [[nodiscard]] ExternalTimeSeries opengeode_model_api
         load_external_time_series( std::string_view filename );

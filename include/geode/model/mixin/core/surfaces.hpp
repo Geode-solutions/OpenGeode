@@ -46,6 +46,10 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Storage of the Surface components of a model, read through the model
+     * class
+     */
     template < index_t dimension >
     class opengeode_model_api Surfaces
     {
@@ -94,12 +98,24 @@ namespace geode
     public:
         ~Surfaces();
 
+        /*!
+         * Return the number of Surface components of the model
+         */
         [[nodiscard]] index_t nb_surfaces() const;
 
         [[nodiscard]] index_t nb_active_surfaces() const;
 
+        /*!
+         * Return true if the model has a Surface with the given uuid (false
+         * once it is removed)
+         */
         [[nodiscard]] bool has_surface( const uuid& id ) const;
 
+        /*!
+         * Return the Surface with the given uuid
+         * @exception OpenGeodeException if the model has no Surface with this
+         * uuid (data error)
+         */
         [[nodiscard]] const Surface< dimension >& surface(
             const uuid& id ) const;
 

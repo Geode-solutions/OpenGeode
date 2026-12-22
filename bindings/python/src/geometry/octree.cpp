@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/basic/attribute_manager.hpp>
 
@@ -42,48 +44,31 @@ namespace
     {
         using Octree = geode::Octree< dimension >;
         const auto name = absl::StrCat( "Octree", dimension, "D" );
-        pybind11::class_< Octree > octree( module, name.c_str(),
-            "Adaptive octree (quadtree in 2D) covering an axis-aligned box. "
-            "The box is split into a grid of root cells (along each axis, "
-            "round( side / smallest side ) cells, at least 1), then each leaf "
-            "can be refined into NB_CHILDREN children. Cells have stable "
-            "indices: roots first (axis 0 varying fastest), then children "
-            "appended by blocks of NB_CHILDREN each time a leaf is refined; "
-            "there is no coarsening. Each cell has an integer anchor (its "
-            "minimal corner) on the finest lattice: a cell at level L spans "
-            "2^(max_depth() - L) lattice units along each axis" );
+        pybind11::class_< Octree > octree(
+            module, name.c_str(), DOC( Octree ) );
         octree.attr( "NB_CHILDREN" ) = Octree::NB_CHILDREN;
         octree.attr( "NB_FACE_CHILDREN" ) = Octree::NB_FACE_CHILDREN;
-        pybind11::native_enum< typename Octree::FACE_SIDE >( octree, "FaceSide",
-            "enum.Enum",
-            "With an axis, one of the 2 * dimension faces of a cell: the face "
-            "of minimal (lower) or maximal (upper) coordinate along the axis" )
+        pybind11::native_enum< typename Octree::FACE_SIDE >(
+            octree, "FaceSide", "enum.Enum", DOC( Octree, FACE_SIDE ) )
             .value( "lower", Octree::FACE_SIDE::lower )
             .value( "upper", Octree::FACE_SIDE::upper )
             .finalize();
-        pybind11::native_enum< typename Octree::BALANCE_TYPE >( octree,
-            "BalanceType", "enum.Enum",
-            "Adjacency enforced by balance(): faces (leaves sharing a face, "
-            "an edge in 2D) or full (leaves sharing a face, an edge or a "
-            "vertex)" )
+        pybind11::native_enum< typename Octree::BALANCE_TYPE >(
+            octree, "BalanceType", "enum.Enum", DOC( Octree, BALANCE_TYPE ) )
             .value( "faces", Octree::BALANCE_TYPE::faces )
             .value( "full", Octree::BALANCE_TYPE::full )
             .finalize();
-        octree.def( pybind11::init<>(), "Create an empty octree (no cell)" )
+        octree.def( pybind11::init<>(), DOC( Octree, Octree__ ) )
             .def( pybind11::init< const geode::BoundingBox< dimension >& >(),
                 pybind11::arg( "bbox" ),
                 "Create an octree covering the box with only root cells. "
                 "Raise an OpenGeodeDataError if a box side is not larger "
                 "than GLOBAL_EPSILON or if the box is too elongated (more "
                 "root cells than the lattice can hold)" )
-            .def( "max_depth", &Octree::max_depth,
-                "Return the maximal level a cell can have (roots are at "
-                "level 0)" )
-            .def( "nb_cells", &Octree::nb_cells,
-                "Return the number of cells, roots and refined cells "
-                "included" )
+            .def( "max_depth", &Octree::max_depth, DOC( Octree, max_depth ) )
+            .def( "nb_cells", &Octree::nb_cells, DOC( Octree, nb_cells ) )
             .def( "nb_root_cells", &Octree::nb_root_cells,
-                "Return the number of root cells along each axis" )
+                DOC( Octree, nb_root_cells ) )
             .def(
                 "is_leaf",
                 []( const Octree& self, geode::index_t cell ) {
@@ -154,14 +139,10 @@ namespace
                 "Return the minimal corner of the cell on the finest lattice "
                 "(a copy)" )
             .def( "cell", &Octree::cell, pybind11::arg( "level" ),
-                pybind11::arg( "anchor" ),
-                "Return the cell with the given level and anchor, None if it "
-                "does not exist (not created, level above max_depth(), "
-                "anchor outside the domain or not aligned on the cell size "
-                "of this level)" )
+                pybind11::arg( "anchor" ), DOC( Octree, cell ) )
             .def( "leaves",
                 pybind11::overload_cast<>( &Octree::leaves, pybind11::const_ ),
-                "Return all the leaf cells, sorted by cell index" )
+                DOC( Octree, leaves__ ) )
             .def(
                 "leaves",
                 []( const Octree& self, geode::index_t cell ) {
@@ -173,14 +154,9 @@ namespace
                 "itself if it is a leaf), in depth-first order, children in "
                 "index order" )
             .def( "domain_bounding_box", &Octree::domain_bounding_box,
-                "Return the domain covered by the root cells: exactly the "
-                "bounding box given at construction" )
+                DOC( Octree, domain_bounding_box ) )
             .def( "leaf_containing", &Octree::leaf_containing,
-                pybind11::arg( "point" ),
-                "Return the leaf containing the point, None if the point is "
-                "outside domain_bounding_box() (no tolerance). Cells are "
-                "closed: on a face shared by several leaves, the leaf on the "
-                "upper side is returned, except on the domain upper border" )
+                pybind11::arg( "point" ), DOC( Octree, leaf_containing ) )
             .def(
                 "root_cells_intersecting",
                 []( const Octree& self,
@@ -248,16 +224,10 @@ namespace
                 "on the domain border" )
             .def( "balance", &Octree::balance,
                 pybind11::call_guard< pybind11::gil_scoped_release >(),
-                pybind11::arg( "type" ),
-                "Refine leaves until any two adjacent leaves (see "
-                "BalanceType) differ by at most one level. Existing indices "
-                "are unchanged, new cells inherit attribute values as in "
-                "refine(); the result is deterministic" )
+                pybind11::arg( "type" ), DOC( Octree, balance ) )
             .def( "cell_attribute_manager", &Octree::cell_attribute_manager,
                 pybind11::return_value_policy::reference_internal,
-                "Return the manager of the attributes on all the cells "
-                "(refined cells included); refine() copies the values of a "
-                "leaf to its children" );
+                DOC( Octree, cell_attribute_manager ) );
     }
 } // namespace
 

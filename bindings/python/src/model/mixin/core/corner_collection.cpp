@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/model/mixin/core/corner_collection.hpp>
 
@@ -29,15 +31,13 @@
     const auto name##dimension =                                               \
         "CornerCollection" + std::to_string( dimension ) + "D";                \
     pybind11::class_< CornerCollection##dimension##D, Component##dimension##D, \
-        pybind11::smart_holder >( module, name##dimension.c_str(),             \
-        "Collection component grouping Corners; its items are given by "       \
-        "corner_collection_items()" )                                          \
+        pybind11::smart_holder >(                                              \
+        module, name##dimension.c_str(), DOC( CornerCollection ) )             \
         .def( "component_id", &CornerCollection##dimension##D::component_id,   \
-            "Return the ComponentID (type and uuid) of the component" )        \
+            DOC( Component, component_id ) )                                   \
         .def_static( "component_type_static",                                  \
             &CornerCollection##dimension##D::component_type_static,            \
-            "Return the ComponentType of all the CornerCollections, without "  \
-            "needing an instance" )
+            DOC( CornerCollection, component_type_static ) )
 
 namespace geode
 {

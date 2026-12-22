@@ -38,7 +38,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * Collection component grouping Corners of a model.
+     * Collection component grouping Corners; its items are given by
+     * corner_collection_items()
      */
     template < index_t dimension >
     class CornerCollection : public Component< dimension >
@@ -53,6 +54,10 @@ namespace geode
         CornerCollection( CornerCollection&& other ) noexcept = default;
         ~CornerCollection() = default;
 
+        /*!
+         * Return the ComponentType of all the CornerCollections, without
+         * needing an instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "CornerCollection" };

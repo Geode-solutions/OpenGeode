@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/basic/uuid.hpp>
 
@@ -31,14 +33,13 @@
 #define PYTHON_CORNER_COLLECTIONS_BUILDER( dimension )                         \
     const auto name##dimension =                                               \
         "CornerCollectionsBuilder" + std::to_string( dimension ) + "D";        \
-    pybind11::class_< CornerCollectionsBuilder##dimension##D >( module,        \
-        name##dimension.c_str(),                                               \
-        "Builder modifying the CornerCollections of a model" )                 \
+    pybind11::class_< CornerCollectionsBuilder##dimension##D >(                \
+        module, name##dimension.c_str(), DOC( CornerCollectionsBuilder ) )     \
         .def( "set_corner_collection_name",                                    \
             &CornerCollectionsBuilder##dimension##D::                          \
                 set_corner_collection_name,                                    \
             pybind11::arg( "corner_collection" ), pybind11::arg( "name" ),     \
-            "Set the name of the corner collection" )
+            DOC( CornerCollectionsBuilder, set_corner_collection_name ) )
 
 namespace geode
 {

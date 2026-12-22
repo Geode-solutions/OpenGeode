@@ -38,7 +38,8 @@ namespace geode
 namespace geode
 {
     /*!
-     * Collection component grouping Lines of a model.
+     * Collection component grouping Lines; its items are given by
+     * line_collection_items()
      */
     template < index_t dimension >
     class LineCollection : public Component< dimension >
@@ -53,6 +54,10 @@ namespace geode
         LineCollection( LineCollection&& other ) noexcept = default;
         ~LineCollection() = default;
 
+        /*!
+         * Return the ComponentType of all the LineCollections, without needing
+         * an instance
+         */
         [[nodiscard]] static ComponentType component_type_static()
         {
             return ComponentType{ "LineCollection" };

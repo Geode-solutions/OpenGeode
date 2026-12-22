@@ -47,7 +47,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Read and write interface for constant attribute storage
+     * Attribute with the same value for all the elements
      */
     template < typename T >
     class ConstantAttribute : public ReadOnlyAttribute< T >
@@ -75,16 +75,25 @@ namespace geode
             return true;
         }
 
+        /*!
+         * Return the value shared by all the elements
+         */
         [[nodiscard]] const T& value() const
         {
             return value_;
         }
 
+        /*!
+         * Set the value shared by all the elements
+         */
         void set_value( T value )
         {
             value_ = std::move( value );
         }
 
+        /*!
+         * Return the value shared by all the elements
+         */
         [[nodiscard]] const T& default_value() const
         {
             return value();

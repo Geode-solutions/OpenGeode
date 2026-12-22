@@ -38,7 +38,7 @@ namespace geode
 namespace geode
 {
     /*!
-     * Interface class to represent the builder of a PolygonalSurface
+     * Builder to modify a polygonal surface
      */
     template < index_t dimension >
     class PolygonalSurfaceBuilder : public SurfaceMeshBuilder< dimension >
@@ -49,7 +49,7 @@ namespace geode
         PolygonalSurfaceBuilder( PolygonalSurfaceBuilder&& ) noexcept = default;
 
         /*!
-         * Create the builder associated with a PolygonalSurface.
+         * Return the builder to modify the polygonal surface
          * @param[in] mesh The PolygonalSurface to build/modify
          */
         [[nodiscard]] static std::unique_ptr<

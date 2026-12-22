@@ -22,6 +22,8 @@
  */
 
 #include "../../../common.hpp"
+#include "../../../doc.hpp"
+#include "../../../docstrings.hpp"
 
 #include <geode/geometry/bounding_box.hpp>
 
@@ -43,15 +45,8 @@ namespace geode
         pybind11::class_< BRep, Topology, Corners3D, Lines3D, Surfaces3D,
             Blocks3D, ModelBoundaries3D, CornerCollections3D, LineCollections3D,
             SurfaceCollections3D, BlockCollections3D, PhysicalProperties,
-            Identifier, pybind11::smart_holder >( module, "BRep",
-            "Boundary representation: a 3D model made of Corners, Lines, "
-            "Surfaces and Blocks linked by boundary relationships (a Line is "
-            "bounded by Corners, a Surface by Lines, a Block by Surfaces), "
-            "internal relationships, and organized by ModelBoundaries and "
-            "collections. A BRep is modified through BRepBuilder. Besides its "
-            "own methods it inherits those of the Topology, of the component "
-            "containers and of PhysicalProperties" )
-            .def( pybind11::init<>(), "Build an empty BRep" )
+            Identifier, pybind11::smart_holder >( module, "BRep", DOC( BRep ) )
+            .def( pybind11::init<>(), DOC( BRep, BRep ) )
             .def(
                 "__repr__",
                 []( const BRep& model ) {
@@ -147,8 +142,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Line3D& ) const >(
                     &BRep::nb_internal_corners ),
                 pybind11::arg( "line" ),
-                "Return the number of Corners internal to the Line, i.e. lying "
-                "on it without being one of its boundaries" )
+                DOC( BRep, nb_internal_corners__line ) )
             .def(
                 "internal_corners_of_line",
                 []( const BRep& brep, const Line3D& line ) {
@@ -167,8 +161,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Surface3D& ) const >(
                     &BRep::nb_internal_corners ),
                 pybind11::arg( "surface" ),
-                "Return the number of Corners internal to the Surface, i.e. "
-                "lying on it without bounding any of its Lines" )
+                DOC( BRep, nb_internal_corners__surface ) )
             .def(
                 "internal_corners_of_surface",
                 []( const BRep& brep, const Surface3D& surface ) {
@@ -188,8 +181,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Surface3D& ) const >(
                     &BRep::nb_internal_lines ),
                 pybind11::arg( "surface" ),
-                "Return the number of Lines internal to the Surface, i.e. "
-                "lying on it without being one of its boundaries" )
+                DOC( BRep, nb_internal_lines__surface ) )
             .def(
                 "internal_lines_of_surface",
                 []( const BRep& brep, const Surface3D& surface ) {
@@ -209,8 +201,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Block3D& ) const >(
                     &BRep::nb_internal_corners ),
                 pybind11::arg( "block" ),
-                "Return the number of Corners internal to the Block, i.e. "
-                "inside it" )
+                DOC( BRep, nb_internal_corners__block ) )
             .def(
                 "internal_corners_of_block",
                 []( const BRep& brep, const Block3D& block ) {
@@ -229,8 +220,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Block3D& ) const >(
                     &BRep::nb_internal_lines ),
                 pybind11::arg( "block" ),
-                "Return the number of Lines internal to the Block, i.e. inside "
-                "it" )
+                DOC( BRep, nb_internal_lines__block ) )
             .def(
                 "internal_lines_of_block",
                 []( const BRep& brep, const Block3D& block ) {
@@ -245,9 +235,7 @@ namespace geode
                 pybind11::return_value_policy::reference_internal,
                 "Return the Lines internal to the Block, i.e. inside it" )
             .def( "nb_internal_surfaces_of_block", &BRep::nb_internal_surfaces,
-                pybind11::arg( "block" ),
-                "Return the number of Surfaces internal to the Block, i.e. "
-                "inside it without being one of its boundaries" )
+                pybind11::arg( "block" ), DOC( BRep, nb_internal_surfaces ) )
             .def(
                 "internal_surfaces_of_block",
                 []( const BRep& brep, const Block3D& block ) {
@@ -266,8 +254,7 @@ namespace geode
             .def( "nb_embedding_lines_of_corner",
                 static_cast< index_t ( BRep::* )( const Corner3D& ) const >(
                     &BRep::nb_embedding_lines ),
-                pybind11::arg( "corner" ),
-                "Return the number of Lines in which the Corner is internal" )
+                pybind11::arg( "corner" ), DOC( BRep, nb_embedding_lines ) )
             .def(
                 "embedding_lines_of_corner",
                 []( const BRep& brep, const Corner3D& corner ) {
@@ -286,8 +273,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Corner3D& ) const >(
                     &BRep::nb_embedding_surfaces ),
                 pybind11::arg( "corner" ),
-                "Return the number of Surfaces in which the Corner is "
-                "internal" )
+                DOC( BRep, nb_embedding_surfaces__corner ) )
             .def(
                 "embedding_surfaces_of_corner",
                 []( const BRep& brep, const Corner3D& corner ) {
@@ -306,7 +292,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Line3D& ) const >(
                     &BRep::nb_embedding_surfaces ),
                 pybind11::arg( "line" ),
-                "Return the number of Surfaces in which the Line is internal" )
+                DOC( BRep, nb_embedding_surfaces__line ) )
             .def(
                 "embedding_surfaces_of_line",
                 []( const BRep& brep, const Line3D& line ) {
@@ -325,7 +311,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Corner3D& ) const >(
                     &BRep::nb_embedding_blocks ),
                 pybind11::arg( "corner" ),
-                "Return the number of Blocks in which the Corner is internal" )
+                DOC( BRep, nb_embedding_blocks__corner ) )
             .def(
                 "embedding_blocks_of_corner",
                 []( const BRep& brep, const Corner3D& corner ) {
@@ -344,7 +330,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Line3D& ) const >(
                     &BRep::nb_embedding_blocks ),
                 pybind11::arg( "line" ),
-                "Return the number of Blocks in which the Line is internal" )
+                DOC( BRep, nb_embedding_blocks__line ) )
             .def(
                 "embedding_blocks_of_line",
                 []( const BRep& brep, const Line3D& line ) {
@@ -362,7 +348,7 @@ namespace geode
                 static_cast< index_t ( BRep::* )( const Surface3D& ) const >(
                     &BRep::nb_embedding_blocks ),
                 pybind11::arg( "surface" ),
-                "Return the number of Blocks in which the Surface is internal" )
+                DOC( BRep, nb_embedding_blocks__surface ) )
             .def(
                 "embedding_blocks_of_surface",
                 []( const BRep& brep, const Surface3D& surface ) {
@@ -450,79 +436,74 @@ namespace geode
             .def( "is_line_closed",
                 static_cast< bool ( BRep::* )( const Line3D& ) const >(
                     &BRep::is_closed ),
-                pybind11::arg( "line" ),
-                "Return True if the Line has fewer than two boundary Corners "
-                "(it is a loop or has none), False otherwise" )
+                pybind11::arg( "line" ), DOC( BRep, is_closed__line ) )
             .def( "is_surface_closed",
                 static_cast< bool ( BRep::* )( const Surface3D& ) const >(
                     &BRep::is_closed ),
-                pybind11::arg( "surface" ),
-                "Return True if the Surface has no boundary Line, False "
-                "otherwise" )
+                pybind11::arg( "surface" ), DOC( BRep, is_closed__surface ) )
             .def( "is_line_boundary",
                 static_cast< bool ( BRep::* )( const Corner3D&, const Line3D& )
                         const >( &BRep::is_boundary ),
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                "Return True if the Corner is a boundary of the Line" )
+                DOC( BRep, is_boundary__corner_line ) )
             .def( "is_surface_boundary",
                 static_cast< bool ( BRep::* )( const Line3D&, const Surface3D& )
                         const >( &BRep::is_boundary ),
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                "Return True if the Line is a boundary of the Surface" )
+                DOC( BRep, is_boundary__line_surface ) )
             .def( "is_block_boundary",
                 static_cast< bool ( BRep::* )( const Surface3D&,
                     const Block3D& ) const >( &BRep::is_boundary ),
                 pybind11::arg( "surface" ), pybind11::arg( "block" ),
-                "Return True if the Surface is a boundary of the Block" )
+                DOC( BRep, is_boundary__surface_block ) )
             .def( "is_corner_in_line_internals",
                 static_cast< bool ( BRep::* )( const Corner3D&, const Line3D& )
                         const >( &BRep::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "line" ),
-                "Return True if the Corner is internal to the Line" )
+                DOC( BRep, is_internal__corner_surface ) )
             .def( "is_corner_in_surface_internals",
                 static_cast< bool ( BRep::* )( const Corner3D&,
                     const Surface3D& ) const >( &BRep::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "surface" ),
-                "Return True if the Corner is internal to the Surface" )
+                DOC( BRep, is_internal__corner_surface ) )
             .def( "is_line_in_surface_internals",
                 static_cast< bool ( BRep::* )( const Line3D&, const Surface3D& )
                         const >( &BRep::is_internal ),
                 pybind11::arg( "line" ), pybind11::arg( "surface" ),
-                "Return True if the Line is internal to the Surface" )
+                DOC( BRep, is_internal__line_surface ) )
             .def( "is_corner_in_block_internals",
                 static_cast< bool ( BRep::* )( const Corner3D&, const Block3D& )
                         const >( &BRep::is_internal ),
                 pybind11::arg( "corner" ), pybind11::arg( "block" ),
-                "Return True if the Corner is internal to the Block" )
+                DOC( BRep, is_internal__corner_block ) )
             .def( "is_line_in_block_internals",
                 static_cast< bool ( BRep::* )( const Line3D&, const Block3D& )
                         const >( &BRep::is_internal ),
                 pybind11::arg( "line" ), pybind11::arg( "block" ),
-                "Return True if the Line is internal to the Block" )
+                DOC( BRep, is_internal__line_block ) )
             .def( "is_surface_in_block_internals",
                 static_cast< bool ( BRep::* )( const Surface3D&,
                     const Block3D& ) const >( &BRep::is_internal ),
                 pybind11::arg( "surface" ), pybind11::arg( "block" ),
-                "Return True if the Surface is internal to the Block" )
+                DOC( BRep, is_internal__surface_block ) )
             .def( "is_model_boundary_item", &BRep::is_model_boundary_item,
                 pybind11::arg( "surface" ), pybind11::arg( "boundary" ),
-                "Return True if the Surface belongs to the ModelBoundary" )
+                DOC( BRep, is_model_boundary_item ) )
             .def( "is_corner_collection_item", &BRep::is_corner_collection_item,
                 pybind11::arg( "corner" ), pybind11::arg( "corner_collection" ),
-                "Return True if the Corner belongs to the CornerCollection" )
+                DOC( BRep, is_corner_collection_item ) )
             .def( "is_line_collection_item", &BRep::is_line_collection_item,
                 pybind11::arg( "line" ), pybind11::arg( "line_collection" ),
-                "Return True if the Line belongs to the LineCollection" )
+                DOC( BRep, is_line_collection_item ) )
             .def( "is_surface_collection_item",
                 &BRep::is_surface_collection_item, pybind11::arg( "surface" ),
                 pybind11::arg( "surface_collection" ),
-                "Return True if the Surface belongs to the SurfaceCollection" )
+                DOC( BRep, is_surface_collection_item ) )
             .def( "is_block_collection_item", &BRep::is_block_collection_item,
                 pybind11::arg( "block" ), pybind11::arg( "block_collection" ),
-                "Return True if the Block belongs to the BlockCollection" )
-            .def( "bounding_box", &BRep::bounding_box,
-                "Return the bounding box of the meshes of all the components, "
-                "active or not; raise an error if the model has no vertex" )
+                DOC( BRep, is_block_collection_item ) )
+            .def(
+                "bounding_box", &BRep::bounding_box, DOC( BRep, bounding_box ) )
             .def(
                 "point",
                 []( const BRep& model, index_t unique_vertex_id ) {
@@ -539,12 +520,12 @@ namespace geode
                 "OpenGeodeDataError if the unique vertex has no component "
                 "mesh vertex" )
             .def( "native_extension", &BRep::native_extension,
-                "Return the extension of the native file format of the class" )
+                DOC( BRep, native_extension ) )
             .def( "brep_component", &BRep::component,
                 pybind11::arg( "component_id" ),
                 pybind11::return_value_policy::reference_internal,
-                "Return the component of the BRep with the given uuid, "
-                "whatever its type (an instance of its own class: Corner3D, "
-                "Block3D, ...); raise an error if the BRep has none" );
+                DOC( BRep,
+                    component ) "\n\nThe component is returned as an instance "
+                                "of its own class (Corner3D, Block3D, ...)" );
     }
 } // namespace geode

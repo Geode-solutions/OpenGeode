@@ -22,6 +22,8 @@
  */
 
 #include "../common.hpp"
+#include "../doc.hpp"
+#include "../docstrings.hpp"
 
 #include <geode/geometry/basic_objects/tetrahedron.hpp>
 #include <geode/geometry/basic_objects/triangle.hpp>
@@ -31,7 +33,7 @@
     const auto triangle_area##dimension =                                      \
         "triangle_area" + std::to_string( dimension ) + "D";                   \
     module.def( triangle_area##dimension.c_str(), &triangle_area< dimension >, \
-        pybind11::arg( "triangle" ), "Return the area of a triangle" )
+        pybind11::arg( "triangle" ), DOC( triangle_area ) )
 
 namespace geode
 {
@@ -43,18 +45,15 @@ namespace geode
             static_cast< double ( * )( const Triangle2D& ) >(
                 &triangle_signed_area ),
             pybind11::arg( "triangle" ),
-            "Return the signed area of a 2D triangle: positive if its vertices "
-            "are counter-clockwise" );
+            DOC( triangle_signed_area__triangle ) );
         module.def( "triangle_signed_area3D",
             static_cast< double ( * )( const Triangle3D&, const Vector3D& ) >(
                 &triangle_signed_area ),
             pybind11::arg( "triangle" ), pybind11::arg( "direction" ),
-            "Return the signed area of a 3D triangle, the sign being given by "
-            "the orientation of its normal relative to direction" );
+            DOC( triangle_signed_area__triangle_direction ) );
         module.def( "tetrahedron_signed_volume", &tetrahedron_signed_volume,
-            pybind11::arg( "tetra" ),
-            "Return the signed volume of a tetrahedron" );
+            pybind11::arg( "tetra" ), DOC( tetrahedron_signed_volume ) );
         module.def( "tetrahedron_volume", &tetrahedron_volume,
-            pybind11::arg( "tetra" ), "Return the volume of a tetrahedron" );
+            pybind11::arg( "tetra" ), DOC( tetrahedron_volume ) );
     }
 } // namespace geode

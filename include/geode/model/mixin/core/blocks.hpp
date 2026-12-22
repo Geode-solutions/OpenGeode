@@ -47,7 +47,9 @@ namespace geode
 namespace geode
 {
     /*!
-     * Storage class providing range loop to iterate on Blocks
+     * Storage of the Block components of a model, read through the model class
+     *
+     * It provides ranges iterating on the Blocks.
      */
     template < index_t dimension >
     class opengeode_model_api Blocks
@@ -104,14 +106,23 @@ namespace geode
     public:
         ~Blocks();
 
+        /*!
+         * Return the number of Block components of the model
+         */
         [[nodiscard]] index_t nb_blocks() const;
 
         [[nodiscard]] index_t nb_active_blocks() const;
 
+        /*!
+         * Return true if the model has a Block with the given uuid (false once
+         * it is removed)
+         */
         [[nodiscard]] bool has_block( const uuid& id ) const;
 
         /*!
-         * Access to an unmodifiable Block by its unique index
+         * Return the Block with the given uuid
+         * @exception OpenGeodeException if the model has no Block with this
+         * uuid (data error)
          */
         [[nodiscard]] const Block< dimension >& block( const uuid& id ) const;
 

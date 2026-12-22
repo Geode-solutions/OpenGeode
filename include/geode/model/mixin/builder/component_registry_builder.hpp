@@ -36,22 +36,40 @@ namespace geode
 
 namespace geode
 {
+    /*!
+     * Builder modifying the ComponentRegistry of a model
+     */
     class opengeode_model_api ComponentRegistryBuilder
     {
     public:
+        /*!
+         * Build a builder of the given ComponentRegistry
+         */
         ComponentRegistryBuilder( ComponentRegistry& component_registry );
         ~ComponentRegistryBuilder();
 
+        /*!
+         * Register the uuid id as a mesh component of the given type
+         */
         void add_mesh_component( const ComponentType& type, const uuid& id );
 
+        /*!
+         * Register the uuid id as a collection component of the given type
+         */
         void add_collection_component(
             const ComponentType& type, const uuid& id );
 
+        /*!
+         * Unregister the uuid id of the mesh components of the given type
+         */
         void remove_mesh_component( const ComponentType& type, const uuid& id );
 
         void remove_mesh_components(
             const ComponentType& type, absl::Span< const uuid > ids );
 
+        /*!
+         * Unregister the uuid id of the collection components of the given type
+         */
         void remove_collection_component(
             const ComponentType& type, const uuid& id );
 

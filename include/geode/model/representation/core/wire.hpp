@@ -52,19 +52,18 @@ namespace geode
 namespace geode
 {
     /*!
-     * A Wire is a 1D model composed of Corners and Lines: a chain of Lines
-     * between Corners. It is the 1D sibling of Section (2D) and BRep (3D).
-     * The linearity of the chain (no branching, connected) is not enforced
-     * by the WireBuilder: it is meant to be checked afterwards (by the
-     * Inspector).
-     * The items of its ModelBoundaries are Corners (the ends of the chain).
-     * This class provides classes for range-based iteration on Component
-     * boundaries and incidences.
-     * @extends Corners
-     * @extends Lines
-     * @extends ModelBoundaries
-     * @extends CornerCollections
-     * @extends LineCollections
+     * A 1D model made of Corners and Lines linked by boundary relationships (a
+     * Line is bounded by Corners), internal relationships, and organized by
+     * ModelBoundaries and collections. The linearity of the chain (connected,
+     * no branching) is not enforced by the WireBuilder. A Wire is modified
+     * through WireBuilder. Besides its own methods it inherits those of the
+     * Topology and of the component containers
+     *
+     * A Wire is a chain of Lines between Corners, the 1D sibling of Section
+     * (2D) and BRep (3D). Its linearity is meant to be checked afterwards (by
+     * the Inspector). The items of its ModelBoundaries are Corners (the ends of
+     * the chain). This class provides classes for range-based iteration on
+     * Component boundaries and incidences.
      */
     class opengeode_model_api Wire : public Topology,
                                      public Corners1D,
@@ -199,6 +198,9 @@ namespace geode
         };
 
     public:
+        /*!
+         * Build an empty Wire
+         */
         Wire();
         Wire( BITSERY );
         Wire( Wire&& wire ) noexcept;
@@ -207,6 +209,12 @@ namespace geode
 
         [[nodiscard]] Wire clone() const;
 
+        /*!
+         * Return the component of the Wire with the given uuid, whatever its
+         * type
+         * @exception OpenGeodeException if the Wire has no component with this
+         * uuid (data error)
+         */
         [[nodiscard]] const Component1D& component( const uuid& id ) const;
 
         [[nodiscard]] BoundaryCornerRange boundaries(
@@ -215,11 +223,18 @@ namespace geode
         [[nodiscard]] IncidentLineRange incidences(
             const Corner1D& corner ) const;
 
+        /*!
+         * Return the number of Corners internal to the Line, i.e. lying on it
+         * without being one of its boundaries
+         */
         [[nodiscard]] index_t nb_internal_corners( const Line1D& line ) const;
 
         [[nodiscard]] InternalCornerRange internal_corners(
             const Line1D& line ) const;
 
+        /*!
+         * Return the number of Lines in which the Corner is internal
+         */
         [[nodiscard]] index_t nb_embedding_lines(
             const Corner1D& corner ) const;
 
@@ -235,21 +250,41 @@ namespace geode
         [[nodiscard]] ItemLineRange line_collection_items(
             const LineCollection1D& collection ) const;
 
+        /*!
+         * Return true if the Corner is a boundary of the Line
+         */
         [[nodiscard]] bool is_boundary(
             const Corner1D& corner, const Line1D& line ) const;
 
+        /*!
+         * Return true if the Corner is internal to the Line
+         */
         [[nodiscard]] bool is_internal(
             const Corner1D& corner, const Line1D& line ) const;
 
+        /*!
+         * Return true if the Corner belongs to the ModelBoundary
+         */
         [[nodiscard]] bool is_model_boundary_item(
             const Corner1D& corner, const ModelBoundary1D& boundary ) const;
 
+        /*!
+         * Return true if the Corner belongs to the CornerCollection
+         */
         [[nodiscard]] bool is_corner_collection_item( const Corner1D& corner,
             const CornerCollection1D& collection ) const;
 
+        /*!
+         * Return true if the Line belongs to the LineCollection
+         */
         [[nodiscard]] bool is_line_collection_item(
             const Line1D& line, const LineCollection1D& collection ) const;
 
+        /*!
+         * Return the bounding box of the meshes of all the components, active
+         * or not, in their native (1D) coordinates
+         * @exception OpenGeodeException if the model has no vertex (data error)
+         */
         [[nodiscard]] BoundingBox1D bounding_box() const;
 
         [[nodiscard]] BoundingBox1D active_components_bounding_box() const;
@@ -260,6 +295,9 @@ namespace geode
             return extension;
         }
 
+        /*!
+         * Return the extension of the native file format of the class
+         */
         [[nodiscard]] std::string_view native_extension() const
         {
             return native_extension_static();

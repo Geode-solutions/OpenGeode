@@ -22,6 +22,8 @@
  */
 
 #include "../../common.hpp"
+#include "../../doc.hpp"
+#include "../../docstrings.hpp"
 #include "../index_check.hpp"
 
 #include <geode/geometry/point.hpp>
@@ -32,13 +34,11 @@
 #define PYTHON_CRS( dimension )                                                \
     const auto name##dimension =                                               \
         "CoordinateReferenceSystem" + std::to_string( dimension ) + "D";       \
-    pybind11::class_< CoordinateReferenceSystem##dimension##D >( module,       \
-        name##dimension.c_str(),                                               \
-        "Coordinate reference system of a mesh: it gives the coordinates of "  \
-        "the mesh vertices" )                                                  \
+    pybind11::class_< CoordinateReferenceSystem##dimension##D >(               \
+        module, name##dimension.c_str(), DOC( CoordinateReferenceSystem ) )    \
         .def( "type_name",                                                     \
             &CoordinateReferenceSystem##dimension##D::type_name,               \
-            "Return the type of the coordinate reference system" )             \
+            DOC( CoordinateReferenceSystem, type_name ) )                      \
         .def(                                                                  \
             "point",                                                           \
             []( const CoordinateReferenceSystem< dimension >& crs,             \

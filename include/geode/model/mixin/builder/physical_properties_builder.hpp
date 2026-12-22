@@ -41,16 +41,21 @@ namespace geode
 namespace geode
 {
     /*!
-     * Class managing modification of PhysicalProperties
+     * Builder modifying the PhysicalProperties of a model
      */
     class opengeode_model_api PhysicalPropertiesBuilder
     {
     public:
+        /*!
+         * Build a builder of the given PhysicalProperties
+         */
         explicit PhysicalPropertiesBuilder(
             PhysicalProperties& physical_properties );
 
         /*!
-         * Associate a physical property name to a model component.
+         * Associate the physical property to the attribute attribute_id stored
+         * in the meshes of the components of the given type; replace the
+         * previous association of this property
          * @param[in] name Name of the physical property.
          * @param[in] component_type Type of the component carrying the
          * physical property values.
@@ -61,6 +66,9 @@ namespace geode
             ComponentType component_type,
             uuid attribute_id );
 
+        /*!
+         * Replace all the physical properties by the ones of other
+         */
         void copy_physical_properties( const PhysicalProperties& other );
 
         void load_physical_properties( std::string_view directory );
