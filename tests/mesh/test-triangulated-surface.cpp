@@ -22,10 +22,15 @@
  */
 
 #include <algorithm>
+#include <array>
+#include <atomic>
+#include <thread>
+#include <vector>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
 #include <geode/basic/mapping.hpp>
+#include <geode/basic/range.hpp>
 #include <geode/basic/variable_attribute.hpp>
 
 #include <geode/geometry/point.hpp>
@@ -287,6 +292,11 @@ void test_io(
     }
     geode::OpenGeodeMeshException::test( surface2->id() == surface.id(),
         "Reloaded TriangulatedSurface should keep its id" );
+    geode::OpenGeodeMeshException::test( surface2->are_edges_enabled(),
+        "Reloaded TriangulatedSurface should have its edges enabled" );
+    geode::OpenGeodeMeshException::test(
+        surface2->edges().nb_edges() == surface.edges().nb_edges(),
+        "Reloaded TriangulatedSurface should have the same edges" );
     check_same_attribute_ids( surface.vertex_attribute_manager(),
         surface2->vertex_attribute_manager() );
     check_same_attribute_ids( surface.polygon_attribute_manager(),
@@ -871,6 +881,45 @@ void test_clone_keeps_coordinate_reference_systems()
         "Clone CRS should not read the source attribute" );
 }
 
+void test_concurrent_enable_edges()
+{
+    constexpr geode::index_t NB_TRIANGLES{ 20000 };
+    auto surface = geode::TriangulatedSurface3D::create(
+        geode::OpenGeodeTriangulatedSurface3D::impl_name_static() );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    builder->create_vertices( NB_TRIANGLES + 2 );
+    for( const auto triangle : geode::Range{ NB_TRIANGLES } )
+    {
+        builder->create_triangle( { triangle, triangle + 1, triangle + 2 } );
+    }
+    static constexpr geode::index_t NB_THREADS{ 8 };
+    std::atomic< geode::index_t > nb_ready{ 0 };
+    std::array< const geode::SurfaceEdges3D*, NB_THREADS > edges{};
+    std::vector< std::thread > threads;
+    threads.reserve( NB_THREADS );
+    for( const auto thread_id : geode::Range{ NB_THREADS } )
+    {
+        threads.emplace_back( [&surface, &nb_ready, &edges, thread_id] {
+            nb_ready++;
+            while( nb_ready < NB_THREADS )
+            {
+                std::this_thread::yield();
+            }
+            surface->enable_edges();
+            edges[thread_id] = &surface->edges();
+        } );
+    }
+    for( auto& thread : threads )
+    {
+        thread.join();
+    }
+    for( const auto* thread_edges : edges )
+    {
+        geode::OpenGeodeMeshException::test( thread_edges == &surface->edges(),
+            "[concurrent enable_edges] Edges should be computed only once" );
+    }
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -904,6 +953,7 @@ void test()
     test_replace_vertices_chained_mapping();
     test_polygon_vertex_edge_hash();
     test_reserve_with_edges();
+    test_concurrent_enable_edges();
 }
 
 OPENGEODE_TEST( "triangulated-surface" )

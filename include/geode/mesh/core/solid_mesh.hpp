@@ -683,7 +683,8 @@ namespace geode
 
         /*!
          * Compute and enable the edges of the solid, which are then available
-         * through edges()
+         * through edges(). Several threads can call it at the same time: the
+         * edges are computed once.
          */
         void enable_edges() const;
 
@@ -705,7 +706,8 @@ namespace geode
 
         /*!
          * Compute and enable the facets of the solid, which are then available
-         * through facets()
+         * through facets(). Several threads can call it at the same time: the
+         * facets are computed once.
          */
         void enable_facets() const;
 

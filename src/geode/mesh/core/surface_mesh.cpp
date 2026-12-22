@@ -24,6 +24,8 @@
 #include <geode/mesh/core/surface_mesh.hpp>
 
 #include <algorithm>
+#include <atomic>
+#include <memory>
 #include <stack>
 
 #include <absl/container/flat_hash_set.h>
@@ -401,18 +403,22 @@ namespace geode
 
         bool are_edges_enabled() const
         {
-            return edges_.get() != nullptr;
+            return edges_enabled_;
         }
 
         void enable_edges( const SurfaceMesh< dimension >& surface ) const
         {
+            if( are_edges_enabled() )
             {
-                if( are_edges_enabled() )
-                {
-                    return;
-                }
+                return;
+            }
+            absl::MutexLock lock{ enable_edges_mutex_ };
+            if( are_edges_enabled() )
+            {
+                return;
             }
             edges_.reset( new SurfaceEdges< dimension >{ surface } );
+            edges_enabled_ = true;
         }
 
         void copy_edges( const SurfaceMesh< dimension >& from_surface ) const
@@ -424,10 +430,12 @@ namespace geode
             edges_.reset( new SurfaceEdges< dimension >{} );
             SurfaceEdgesBuilder< dimension > edges_builder{ *edges_ };
             edges_builder.copy( from_surface.edges() );
+            edges_enabled_ = true;
         }
 
         void disable_edges() const
         {
+            edges_enabled_ = false;
             edges_.reset();
         }
 
@@ -556,6 +564,7 @@ namespace geode
                                 impl.edges_, bitsery::ext::StdSmartPtr{} );
                             archive.object( impl.texture_storage_ );
                         } } } );
+            edges_enabled_ = edges_ != nullptr;
         }
 
         const internal::PolygonsAroundVertexImpl&
@@ -581,7 +590,9 @@ namespace geode
         mutable AttributeManager polygon_attribute_manager_;
         std::vector< PolygonVertex > polygon_around_vertex_;
         mutable std::vector< CachedPolygons > polygons_around_vertex_;
+        mutable absl::Mutex enable_edges_mutex_;
         mutable std::unique_ptr< SurfaceEdges< dimension > > edges_;
+        mutable std::atomic< bool > edges_enabled_{ false };
         mutable TextureStorage2D texture_storage_;
         detail::LegacyAttributes legacy_attributes_;
     };
