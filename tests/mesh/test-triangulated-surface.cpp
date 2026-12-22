@@ -292,6 +292,11 @@ void test_io(
     }
     geode::OpenGeodeMeshException::test( surface2->id() == surface.id(),
         "Reloaded TriangulatedSurface should keep its id" );
+    geode::OpenGeodeMeshException::test( surface2->are_edges_enabled(),
+        "Reloaded TriangulatedSurface should have its edges enabled" );
+    geode::OpenGeodeMeshException::test(
+        surface2->edges().nb_edges() == surface.edges().nb_edges(),
+        "Reloaded TriangulatedSurface should have the same edges" );
     check_same_attribute_ids( surface.vertex_attribute_manager(),
         surface2->vertex_attribute_manager() );
     check_same_attribute_ids( surface.polygon_attribute_manager(),

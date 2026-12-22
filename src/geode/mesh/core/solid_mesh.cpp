@@ -759,17 +759,22 @@ namespace geode
 
         bool are_edges_enabled() const
         {
-            return edges_.get() != nullptr;
+            return edges_enabled_;
         }
 
         void enable_edges( const SolidMesh< dimension >& solid ) const
         {
+            if( are_edges_enabled() )
+            {
+                return;
+            }
             absl::MutexLock lock{ enable_edges_mutex_ };
             if( are_edges_enabled() )
             {
                 return;
             }
             edges_.reset( new SolidEdges< dimension >{ solid } );
+            edges_enabled_ = true;
         }
 
         void copy_edges( const SolidMesh< dimension >& solid )
@@ -781,10 +786,12 @@ namespace geode
             edges_.reset( new SolidEdges< dimension >{} );
             SolidEdgesBuilder< dimension > edges_builder{ *edges_ };
             edges_builder.copy( solid.edges() );
+            edges_enabled_ = true;
         }
 
         void disable_edges() const
         {
+            edges_enabled_ = false;
             edges_.reset();
         }
 
@@ -808,17 +815,22 @@ namespace geode
 
         bool are_facets_enabled() const
         {
-            return facets_.get() != nullptr;
+            return facets_enabled_;
         }
 
         void enable_facets( const SolidMesh< dimension >& solid ) const
         {
+            if( are_facets_enabled() )
+            {
+                return;
+            }
             absl::MutexLock lock{ enable_facets_mutex_ };
             if( are_facets_enabled() )
             {
                 return;
             }
             facets_.reset( new SolidFacets< dimension >{ solid } );
+            facets_enabled_ = true;
         }
 
         void copy_facets( const SolidMesh< dimension >& solid )
@@ -830,10 +842,12 @@ namespace geode
             facets_.reset( new SolidFacets< dimension >{} );
             SolidFacetsBuilder< dimension > facets_builder{ *facets_ };
             facets_builder.copy( solid.facets() );
+            facets_enabled_ = true;
         }
 
         void disable_facets() const
         {
+            facets_enabled_ = false;
             facets_.reset();
         }
 
@@ -1024,6 +1038,8 @@ namespace geode
                                 impl.facets_, bitsery::ext::StdSmartPtr{} );
                             archive.object( impl.texture_storage_ );
                         } } } );
+            edges_enabled_ = edges_ != nullptr;
+            facets_enabled_ = facets_ != nullptr;
         }
 
     private:
@@ -1036,8 +1052,10 @@ namespace geode
         mutable absl::Mutex other_polyhedra_around_vertex_mutex_;
         mutable absl::Mutex enable_edges_mutex_;
         mutable std::unique_ptr< SolidEdges< dimension > > edges_;
+        mutable std::atomic< bool > edges_enabled_{ false };
         mutable absl::Mutex enable_facets_mutex_;
         mutable std::unique_ptr< SolidFacets< dimension > > facets_;
+        mutable std::atomic< bool > facets_enabled_{ false };
         mutable TextureStorage3D texture_storage_;
         detail::LegacyAttributes legacy_attributes_;
     };
