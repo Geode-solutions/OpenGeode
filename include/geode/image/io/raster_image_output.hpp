@@ -44,9 +44,8 @@ namespace geode
      * and return the list of the written files
      * @param[in] raster RasterImage to save.
      * @param[in] filename Path to the file where save the RasterImage.
-     * Every progress step of the save is a cancellation point (see
-     * ProgressLogger::increment): a cancelled save may leave an incomplete
-     * file, like any exception raised while writing.
+     * @exception OperationCancelled if a cancellation has been requested:
+     * the save stops at a progress step and may leave an incomplete file.
      */
     template < index_t dimension >
     std::vector< std::string > save_raster_image(
