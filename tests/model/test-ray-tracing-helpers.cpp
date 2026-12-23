@@ -21,14 +21,22 @@
  *
  */
 
+#include <string_view>
+
+#include <absl/strings/match.h>
+
 #include <geode/basic/assert.hpp>
 #include <geode/basic/logger.hpp>
+#include <geode/basic/logger_client.hpp>
+#include <geode/basic/logger_manager.hpp>
 
 #include <geode/geometry/aabb.hpp>
 #include <geode/geometry/basic_objects/infinite_line.hpp>
 #include <geode/geometry/bounding_box.hpp>
 
+#include <geode/mesh/builder/solid_mesh_builder.hpp>
 #include <geode/mesh/builder/surface_mesh_builder.hpp>
+#include <geode/mesh/core/solid_mesh.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
 #include <geode/mesh/helpers/aabb_surface_helpers.hpp>
 
@@ -43,6 +51,122 @@
 #include <geode/model/representation/io/section_input.hpp>
 
 #include <geode/tests/common.hpp>
+
+namespace
+{
+    class EmptyMeshesClient : public geode::LoggerClient
+    {
+    public:
+        void trace( const std::string& message ) override
+        {
+            count( message, nb_others_ );
+        }
+
+        void debug( const std::string& message ) override
+        {
+            count( message, nb_debugs_ );
+        }
+
+        void info( const std::string& message ) override
+        {
+            count( message, nb_others_ );
+        }
+
+        void warning( const std::string& message ) override
+        {
+            count( message, nb_warnings_ );
+        }
+
+        void error( const std::string& message ) override
+        {
+            count( message, nb_others_ );
+        }
+
+        void critical( const std::string& message ) override
+        {
+            count( message, nb_others_ );
+        }
+
+        void check( geode::index_t nb_debugs, std::string_view context ) const
+        {
+            geode::OpenGeodeModelException::test( nb_warnings_ == 0, context,
+                ": empty meshes should not be logged as a warning" );
+            geode::OpenGeodeModelException::test( nb_debugs_ == nb_debugs,
+                context, ": empty meshes logged ", nb_debugs_,
+                " times at debug level instead of ", nb_debugs );
+            geode::OpenGeodeModelException::test( nb_others_ == 0, context,
+                ": empty meshes should only be logged at debug level" );
+        }
+
+    private:
+        static void count(
+            const std::string& message, geode::index_t& nb_messages )
+        {
+            if( absl::StrContains( message, "components have empty meshes" ) )
+            {
+                nb_messages++;
+            }
+        }
+
+    private:
+        geode::index_t nb_debugs_{ 0 };
+        geode::index_t nb_warnings_{ 0 };
+        geode::index_t nb_others_{ 0 };
+    };
+} // namespace
+
+void test_empty_components_log_level()
+{
+    const auto brep_filename =
+        absl::StrCat( geode::DATA_PATH, "box_brep.og_brep" );
+    auto brep =
+        geode::load_one( geode::load_brep( brep_filename ), brep_filename );
+    geode::BRepBuilder builder{ brep };
+    // The Block of the file has no mesh, give it one
+    const auto& block = *brep.blocks().begin();
+    const auto mesh_builder = builder.block_mesh_builder( block );
+    mesh_builder->create_point( geode::Point3D{ { 0., 0., 0. } } );
+    mesh_builder->create_point( geode::Point3D{ { 1., 0., 0. } } );
+    mesh_builder->create_point( geode::Point3D{ { 0., 1., 0. } } );
+    mesh_builder->create_point( geode::Point3D{ { 0., 0., 1. } } );
+    mesh_builder->create_polyhedron( { 0, 1, 2, 3 },
+        { { 1, 3, 2 }, { 0, 2, 3 }, { 3, 1, 0 }, { 0, 1, 2 } } );
+    const auto empty_block_id = builder.add_block();
+
+    const auto& client = dynamic_cast< const EmptyMeshesClient& >(
+        geode::LoggerManager::register_client(
+            std::make_unique< EmptyMeshesClient >() ) );
+    const auto check_trees = [&brep, &block, &empty_block_id, &client](
+                                 geode::index_t nb_debugs_by_call ) {
+        const auto [tree, mapping] = geode::create_blocks_aabb_tree( brep );
+        client.check( nb_debugs_by_call, "create_blocks_aabb_tree" );
+        geode::OpenGeodeModelException::test(
+            mapping.size() == 1 && mapping[0] == block.id(),
+            "Block without mesh should not be in the AABB tree" );
+
+        const auto trees = geode::create_block_meshes_aabb_trees( brep );
+        client.check( 2 * nb_debugs_by_call, "create_block_meshes_aabb_trees" );
+        geode::OpenGeodeModelException::test(
+            trees.mesh_tree_ids_.size() == 1
+                && trees.mesh_tree_ids_.contains( block.id() )
+                && !trees.mesh_tree_ids_.contains( empty_block_id ),
+            "Block without mesh should not be in the AABB trees" );
+    };
+
+    {
+        // Default level of the Logger, the tests are run at trace level
+        const geode::detail::ScopedLoggerLevel scoped_level{
+            geode::Logger::LEVEL::info
+        };
+        check_trees( 0 );
+    }
+    {
+        const geode::detail::ScopedLoggerLevel scoped_level{
+            geode::Logger::LEVEL::debug
+        };
+        check_trees( 1 );
+    }
+}
 
 void test_surface_without_polygon()
 {
@@ -93,6 +217,7 @@ void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
     test_surface_without_polygon();
+    test_empty_components_log_level();
 
     // load a 40x40x40 aligned cubic box brep
     const auto brep_filename =
