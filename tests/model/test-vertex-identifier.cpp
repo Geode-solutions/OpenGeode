@@ -35,6 +35,7 @@
 
 #include <geode/mesh/builder/point_set_builder.hpp>
 #include <geode/mesh/builder/surface_mesh_builder.hpp>
+#include <geode/mesh/core/edged_curve.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
 
 #include <geode/model/mixin/builder/corners_builder.hpp>
@@ -42,6 +43,7 @@
 #include <geode/model/mixin/builder/topology_builder.hpp>
 #include <geode/model/mixin/core/corner.hpp>
 #include <geode/model/mixin/core/corners.hpp>
+#include <geode/model/mixin/core/line.hpp>
 #include <geode/model/mixin/core/surface.hpp>
 #include <geode/model/mixin/core/surfaces.hpp>
 #include <geode/model/mixin/core/topology.hpp>
@@ -468,6 +470,57 @@ void test_unregister_after_load()
     }
 }
 
+template < typename MeshComponent >
+geode::index_t check_unique_vertices_after_assignment(
+    const geode::BRep& brep, const MeshComponent& component )
+{
+    const auto& mesh = component.mesh();
+    geode::index_t nb_assignments{ 0 };
+    for( const auto vertex : geode::Range{ 1, mesh.nb_vertices() } )
+    {
+        const geode::ComponentMeshVertex source{ component.component_id(),
+            vertex - 1 };
+        const geode::ComponentMeshVertex target{ component.component_id(),
+            vertex };
+        const auto unique_vertex = brep.unique_vertex( target );
+        if( brep.unique_vertex( source ) == unique_vertex )
+        {
+            continue;
+        }
+        mesh.vertex_attribute_manager().assign_attribute_value(
+            source.vertex, target.vertex );
+        geode::OpenGeodeModelException::test(
+            brep.unique_vertex( target ) == unique_vertex,
+            "[assign after load] Unique vertex of ", target.string(),
+            " should be ", unique_vertex, ", not ",
+            brep.unique_vertex( target ) );
+        nb_assignments++;
+    }
+    return nb_assignments;
+}
+
+/*
+ * Old files store the unique vertices attribute with other properties than
+ * the ones set when registering a component.
+ */
+void test_assign_vertex_attributes_after_load( std::string_view file )
+{
+    const auto filename = absl::StrCat( geode::DATA_PATH, file );
+    const auto brep = geode::load_one( geode::load_brep( filename ), filename );
+    geode::index_t nb_assignments{ 0 };
+    for( const auto& line : brep.lines() )
+    {
+        nb_assignments += check_unique_vertices_after_assignment( brep, line );
+    }
+    for( const auto& surface : brep.surfaces() )
+    {
+        nb_assignments +=
+            check_unique_vertices_after_assignment( brep, surface );
+    }
+    geode::OpenGeodeModelException::test( nb_assignments > 0,
+        "[assign after load] No vertex attribute assigned in ", file );
+}
+
 void test_component_mesh_vertex_deserialization()
 {
     const geode::uuid nil{ geode::BITSERY::constructor };
@@ -711,6 +764,9 @@ void test()
     test_batch_update_unique_vertices_empty_map();
     test_unregister_mesh_component();
     test_unregister_after_load();
+    test_assign_vertex_attributes_after_load( "box_brep.og_brep" );
+    test_assign_vertex_attributes_after_load(
+        "physical_properties_v1.og_brep" );
     test_delete_isolated_vertices();
 
     builder.unregister_mesh_component( provider.corner( corner2_id ) );
