@@ -35,6 +35,7 @@
 #include <geode/geometry/basic_objects/tetrahedron.hpp>
 #include <geode/geometry/basic_objects/triangle.hpp>
 #include <geode/geometry/bounding_box.hpp>
+#include <geode/geometry/detail/finite_points.hpp>
 #include <geode/geometry/detail/predicates.hpp>
 #include <geode/geometry/distance.hpp>
 #include <geode/geometry/internal/position_from_sides.hpp>
@@ -43,19 +44,6 @@
 
 namespace
 {
-    template < geode::index_t dimension >
-    bool is_finite( const geode::Point< dimension >& point )
-    {
-        for( const auto d : geode::LRange{ dimension } )
-        {
-            if( !std::isfinite( point.value( d ) ) )
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
     geode::POSITION point_segment_position_exact(
         const geode::Point3D& point, const geode::Segment3D& segment )
     {
@@ -221,7 +209,7 @@ namespace geode
     POSITION point_tetrahedron_position(
         const Point3D& point, const Tetrahedron& tetra )
     {
-        if( !is_finite( point ) )
+        if( !detail::is_point_finite( point ) )
         {
             return POSITION::outside;
         }
@@ -282,7 +270,7 @@ namespace geode
     POSITION opengeode_geometry_api point_triangle_position(
         const Point3D& point, const Triangle3D& triangle )
     {
-        if( !is_finite( point ) )
+        if( !detail::is_point_finite( point ) )
         {
             return POSITION::outside;
         }
