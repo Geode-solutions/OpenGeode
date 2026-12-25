@@ -89,6 +89,15 @@ namespace
             return result;
         }
 
+        /*
+         * Unit direction of the length, of the height or out of the plane
+         */
+        [[nodiscard]] const geode::Vector< dimension >& axis(
+            geode::local_index_t axis_id ) const
+        {
+            return axes_[axis_id];
+        }
+
         [[nodiscard]] const Coordinates& corner(
             geode::local_index_t corner_id ) const
         {

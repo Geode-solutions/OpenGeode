@@ -166,6 +166,12 @@ add_geode_test(
 )
 
 add_geode_test(
+    SOURCE "test-normal-flat-polygon.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
+add_geode_test(
     SOURCE "test-normal-flat-triangle.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::basic
