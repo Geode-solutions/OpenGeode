@@ -204,21 +204,17 @@ namespace geode
         const Point3D& point1 = vertices_[e1];
         const auto e2 = e1 == 2 ? 0 : e1 + 1;
         const Point3D& point2 = vertices_[e2];
-        if( point_segment_distance( point2, { point0, point1 } )
-            > GLOBAL_EPSILON )
+        // The edges are nearly parallel: the normal is given by the longest one
+        // and the height over it, scaled by the squared length of the edge.
+        const Vector3D edge{ point0, point1 };
+        const Vector3D edge_to_apex{ point0, point2 };
+        const auto edge_length2 = edge.length2();
+        const auto height =
+            edge_to_apex * edge_length2 - edge * edge_to_apex.dot( edge );
+        if( height.length() > GLOBAL_EPSILON * edge_length2 )
         {
-            const auto ratio = result->lengths[e2]
-                               / ( result->lengths[e2] + result->lengths[e1] );
-            const auto new_point = point0 * ( 1. - ratio ) + point1 * ratio;
-            const auto result_left =
-                simple_pivot_and_normal( { point0, new_point, point2 } );
-            if( !result_left || result_left->pivot == NO_LID )
-            {
-                return std::nullopt;
-            }
-            return std::optional<
-                std::pair< local_index_t, Vector< dimension > > >{
-                std::in_place, e2, result_left->normal
+            return std::optional< std::pair< local_index_t, Vector3D > >{
+                std::in_place, e2, edge.cross( height ).normalize()
             };
         }
         return std::nullopt;
