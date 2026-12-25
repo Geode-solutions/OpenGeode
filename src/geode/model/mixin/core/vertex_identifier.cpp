@@ -217,18 +217,8 @@ namespace geode
         template < typename MeshComponent >
         void register_component( const MeshComponent& component )
         {
-            AttributeProperties attribute_properties;
-            attribute_properties.assignable = false;
-            attribute_properties.interpolable = false;
-            attribute_properties.transferable = false;
-            AttributeValues< index_t > unique_vertex_attribute_values;
-            unique_vertex_attribute_values.default_value = NO_ID;
-            unique_vertex_attribute_values.no_value = NO_ID;
             const auto& mesh = component.mesh();
-            mesh.vertex_attribute_manager()
-                .template create_attribute< VariableAttribute, index_t >(
-                    UNIQUE_VERTICES_NAME, unique_vertex_id_,
-                    unique_vertex_attribute_values, attribute_properties );
+            create_unique_vertices_attribute( mesh.vertex_attribute_manager() );
             const auto [_, inserted] = vertex2unique_vertex_.try_emplace(
                 component.id(), component.component_id(),
                 mesh.vertex_attribute_manager()
@@ -246,8 +236,14 @@ namespace geode
         void load_component( const MeshComponent& component )
         {
             const auto& mesh = component.mesh();
-            if( !mesh.vertex_attribute_manager().attribute_exists(
+            if( mesh.vertex_attribute_manager().attribute_exists(
                     unique_vertex_id_ ) )
+            {
+                // Old files store other properties
+                mesh.vertex_attribute_manager().set_attribute_properties(
+                    unique_vertex_id_, unique_vertices_properties() );
+            }
+            else
             {
                 import_old_attribute_based_on_name(
                     mesh.vertex_attribute_manager(), mesh.nb_vertices() );
@@ -897,6 +893,27 @@ namespace geode
             nb_component_mesh_vertices_up_to_date_ = true;
         }
 
+        [[nodiscard]] static AttributeProperties unique_vertices_properties()
+        {
+            AttributeProperties properties;
+            properties.assignable = false;
+            properties.interpolable = false;
+            properties.transferable = false;
+            return properties;
+        }
+
+        void create_unique_vertices_attribute(
+            AttributeManager& vertex_attribute_manager ) const
+        {
+            AttributeValues< index_t > values;
+            values.default_value = NO_ID;
+            values.no_value = NO_ID;
+            vertex_attribute_manager
+                .template create_attribute< VariableAttribute, index_t >(
+                    UNIQUE_VERTICES_NAME, unique_vertex_id_, values,
+                    unique_vertices_properties() );
+        }
+
         void import_old_attribute_based_on_name(
             AttributeManager& vertex_attribute_manager,
             const index_t nb_vertices )
@@ -910,17 +927,7 @@ namespace geode
                     "[VertexIdentifier::load_component] Unique vertices "
                     "attribute not found, it will be restored from the "
                     "unique vertices" );
-                AttributeProperties attribute_properties;
-                attribute_properties.assignable = false;
-                attribute_properties.interpolable = false;
-                attribute_properties.transferable = false;
-                AttributeValues< index_t > unique_vertex_attribute_values;
-                unique_vertex_attribute_values.default_value = NO_ID;
-                unique_vertex_attribute_values.no_value = NO_ID;
-                vertex_attribute_manager
-                    .template create_attribute< VariableAttribute, index_t >(
-                        UNIQUE_VERTICES_NAME, unique_vertex_id_,
-                        unique_vertex_attribute_values, attribute_properties );
+                create_unique_vertices_attribute( vertex_attribute_manager );
                 return;
             }
             if( unique_vertices_ids.value().size() != 1 )
@@ -937,7 +944,7 @@ namespace geode
                 .template create_attribute< VariableAttribute, index_t >(
                     UNIQUE_VERTICES_NAME, unique_vertex_id_,
                     old_attribute->default_values(),
-                    old_attribute->properties() );
+                    unique_vertices_properties() );
             const auto new_attribute =
                 vertex_attribute_manager
                     .template find_attribute< VariableAttribute, index_t >(
