@@ -25,7 +25,6 @@
 #include <array>
 #include <cmath>
 #include <functional>
-#include <limits>
 #include <string>
 #include <vector>
 
@@ -113,10 +112,6 @@ namespace
         double warping,
         geode::index_t nb_vertices )
     {
-        // Rounding of the vector area, amplified by the smallest ratio between
-        // the area and the squared length for which it is used directly
-        const auto tolerance = length * std::numeric_limits< double >::epsilon()
-                               / geode::GLOBAL_ANGULAR_EPSILON;
         for( const auto trial : geode::Range{ NB_TRIALS } )
         {
             const FlatTriangle< 3 > frame{ length, height, trial };
@@ -150,8 +145,8 @@ namespace
                 const auto gap = std::fabs( normal->dot( frame.axis( axis ) )
                                             - expected.value( axis ) )
                                  * extents[axis];
-                check( gap <= tolerance, "Wrong polygon normal", "gap ", gap,
-                    " along axis ", axis, context );
+                check( gap <= geode::GLOBAL_EPSILON, "Wrong polygon normal",
+                    "gap ", gap, " along axis ", axis, context );
             }
         }
     }

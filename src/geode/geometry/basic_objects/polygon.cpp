@@ -23,6 +23,7 @@
 
 #include <geode/geometry/basic_objects/polygon.hpp>
 
+#include <limits>
 #include <optional>
 
 #include <mapbox/earcut.hpp>
@@ -261,6 +262,16 @@ namespace
             } );
     }
 
+    // The rounding of the cross products, proportional to the squared length,
+    // tilts the plane by more than GLOBAL_EPSILON at the end of the polygon
+    bool does_rounding_move_plane( double double_area2, double max_length2 )
+    {
+        const auto rounding =
+            std::numeric_limits< double >::epsilon() * max_length2;
+        return rounding * rounding * max_length2
+               > geode::GLOBAL_EPSILON * geode::GLOBAL_EPSILON * double_area2;
+    }
+
     // Twice the vector area of a long flat polygon. The vectors from the first
     // vertex to the others are nearly parallel: the rounding of their cross
     // products, proportional to the squared length, would tilt the normal along
@@ -363,8 +374,7 @@ namespace geode
             previous = current;
         }
         auto length2 = normal.length2();
-        if( length2 < GLOBAL_ANGULAR_EPSILON * GLOBAL_ANGULAR_EPSILON
-                          * max_length2 * max_length2 )
+        if( does_rounding_move_plane( length2, max_length2 ) )
         {
             normal = flat_polygon_double_area( *this );
             length2 = normal.length2();
