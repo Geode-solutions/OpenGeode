@@ -27,14 +27,13 @@
 
 #include <geode/basic/logger.hpp>
 
-#include <absl/algorithm/container.h>
-
 #include <geode/geometry/barycentric_coordinates.hpp>
 #include <geode/geometry/basic_objects/infinite_line.hpp>
 #include <geode/geometry/basic_objects/plane.hpp>
 #include <geode/geometry/basic_objects/segment.hpp>
 #include <geode/geometry/bounding_box.hpp>
 #include <geode/geometry/distance.hpp>
+#include <geode/geometry/internal/triangle_frame.hpp>
 #include <geode/geometry/perpendicular.hpp>
 #include <geode/geometry/vector.hpp>
 
@@ -196,28 +195,18 @@ namespace geode
                 std::in_place, result->pivot, result->normal
             };
         }
-        const auto max = absl::c_max_element( result->lengths );
-        const local_index_t longest_e =
-            std::distance( result->lengths.begin(), max );
-        const Point3D& point0 = vertices_[longest_e];
-        const auto e1 = longest_e == 2 ? 0 : longest_e + 1;
-        const Point3D& point1 = vertices_[e1];
-        const auto e2 = e1 == 2 ? 0 : e1 + 1;
-        const Point3D& point2 = vertices_[e2];
         // The edges are nearly parallel: the normal is given by the longest one
-        // and the height over it, scaled by the squared length of the edge.
-        const Vector3D edge{ point0, point1 };
-        const Vector3D edge_to_apex{ point0, point2 };
-        const auto edge_length2 = edge.length2();
-        const auto height =
-            edge_to_apex * edge_length2 - edge * edge_to_apex.dot( edge );
-        if( height.length() > GLOBAL_EPSILON * edge_length2 )
+        // and the height over it
+        const auto frame = internal::triangle_frame(
+            Triangle3D{ vertices_[0], vertices_[1], vertices_[2] } );
+        if( frame.is_degenerated() )
         {
-            return std::optional< std::pair< local_index_t, Vector3D > >{
-                std::in_place, e2, edge.cross( height ).normalize()
-            };
+            return std::nullopt;
         }
-        return std::nullopt;
+        return std::optional< std::pair< local_index_t, Vector3D > >{
+            std::in_place, frame.apex,
+            frame.edge.cross( frame.height ).normalize()
+        };
     }
 
     template < typename PointType, index_t dimension >

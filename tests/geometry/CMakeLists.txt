@@ -49,6 +49,12 @@ add_geode_test(
         ${PROJECT_NAME}::geometry
 )
 add_geode_test(
+    SOURCE "test-barycentric-flat-triangle.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
+add_geode_test(
     SOURCE "test-basic-objects.cpp" 
     DEPENDENCIES
         ${PROJECT_NAME}::basic

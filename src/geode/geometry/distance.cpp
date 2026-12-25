@@ -41,6 +41,7 @@
 #include <geode/geometry/basic_objects/triangle.hpp>
 #include <geode/geometry/information.hpp>
 #include <geode/geometry/internal/position_from_sides.hpp>
+#include <geode/geometry/internal/triangle_frame.hpp>
 #include <geode/geometry/mensuration.hpp>
 #include <geode/geometry/perpendicular.hpp>
 #include <geode/geometry/projection.hpp>
@@ -119,64 +120,10 @@ namespace
         return edge_distances[selected_edge];
     }
 
-    /*
-     * Orthogonal axes in the plane of a triangle: its longest edge, from its
-     * origin to its end, and its height, from this edge to the apex.
-     * Solving for the barycentric coordinates with two edges is not accurate
-     * enough: they are nearly parallel in a long flat triangle, and the
-     * rounding of their dot and cross products exceeds the height.
-     * To avoid divisions, the height and the abscissas along the edge are
-     * scaled by the squared length of the edge.
-     */
-    struct TriangleFrame
-    {
-        // The height over the longest edge is below GLOBAL_EPSILON
-        [[nodiscard]] bool is_degenerated() const
-        {
-            return !( height.length2() > geode::GLOBAL_EPSILON
-                                             * geode::GLOBAL_EPSILON
-                                             * edge_length2 * edge_length2 );
-        }
-
-        geode::local_index_t origin{ 0 };
-        geode::local_index_t end{ 1 };
-        geode::local_index_t apex{ 2 };
-        geode::Vector3D edge;
-        double edge_length2{ 0 };
-        double apex_abscissa{ 0 };
-        geode::Vector3D height;
-    };
-
-    TriangleFrame triangle_frame( const geode::Triangle3D& triangle )
-    {
-        const auto& vertices = triangle.vertices();
-        TriangleFrame frame;
-        for( const auto vertex : geode::LRange{ 3 } )
-        {
-            const geode::local_index_t next = vertex == 2 ? 0 : vertex + 1;
-            const geode::Vector3D edge{ vertices[vertex], vertices[next] };
-            const auto length2 = edge.length2();
-            if( length2 > frame.edge_length2 )
-            {
-                frame.origin = vertex;
-                frame.end = next;
-                frame.edge = edge;
-                frame.edge_length2 = length2;
-            }
-        }
-        frame.apex = frame.end == 2 ? 0 : frame.end + 1;
-        const geode::Vector3D origin_to_apex{ vertices[frame.origin],
-            vertices[frame.apex] };
-        frame.apex_abscissa = origin_to_apex.dot( frame.edge );
-        frame.height = origin_to_apex * frame.edge_length2
-                       - frame.edge * frame.apex_abscissa;
-        return frame;
-    }
-
     std::tuple< double, geode::Point3D > point_triangle_distance_in_frame(
         const geode::Point3D& point,
         const geode::Triangle3D& triangle,
-        const TriangleFrame& frame )
+        const geode::internal::TriangleFrame< 3 >& frame )
     {
         const auto& vertices = triangle.vertices();
         const geode::Vector3D origin_to_point{ vertices[frame.origin], point };
@@ -772,7 +719,7 @@ namespace geode
         opengeode_geometry_api point_triangle_distance(
             const Point3D& point, const Triangle3D& triangle )
     {
-        const auto frame = triangle_frame( triangle );
+        const auto frame = internal::triangle_frame( triangle );
         if( !frame.is_degenerated() )
         {
             return point_triangle_distance_in_frame( point, triangle, frame );
@@ -861,7 +808,7 @@ namespace geode
         }
         if( ( nb_positive == 0 ) != ( nb_negative == 0 ) )
         {
-            const auto frame = triangle_frame( triangle );
+            const auto frame = internal::triangle_frame( triangle );
             const auto normal = frame.edge.cross( frame.height );
             const auto normal_speed = normal.dot( line.direction() );
             if( !frame.is_degenerated() && normal_speed != 0 )
@@ -1123,7 +1070,7 @@ namespace geode
     std::tuple< double, Point3D > point_triangle_signed_distance(
         const Point3D& point, const Triangle3D& triangle )
     {
-        const auto frame = triangle_frame( triangle );
+        const auto frame = internal::triangle_frame( triangle );
         if( frame.is_degenerated() )
         {
             return point_triangle_edges_distance( point, triangle );
