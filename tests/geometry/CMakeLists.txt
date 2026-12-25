@@ -73,6 +73,12 @@ add_geode_test(
         ${PROJECT_NAME}::geometry
 )
 add_geode_test(
+    SOURCE "test-distance-flat-triangle.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
+add_geode_test(
     SOURCE "test-distance-point-brute-force.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::basic

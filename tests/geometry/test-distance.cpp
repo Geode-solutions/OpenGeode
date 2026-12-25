@@ -859,7 +859,7 @@ void test_random_point_triangle_distance()
         const auto query = random_point();
         const auto [distance, closest] =
             geode::point_triangle_distance( query, triangle );
-        // Reference: pivot-based signed distance from Triangle::pivot()
+        // The signed distance only adds the side of the triangle
         const auto [signed_distance, signed_closest] =
             geode::point_triangle_signed_distance( query, triangle );
         geode::OpenGeodeGeometryException::test(
@@ -1643,6 +1643,17 @@ void test_nan_point_triangle_distance()
         geode::point_triangle_signed_distance( point, degenerated );
     geode::OpenGeodeGeometryException::test( std::isnan( signed_distance ),
         "Wrong point_triangle_signed_distance with NaN point" );
+    const geode::Point3D c{ { 0.0, 1.0, 0.0 } };
+    const auto generic_distance = std::get< 0 >(
+        geode::point_triangle_distance( point, geode::Triangle3D{ a, b, c } ) );
+    geode::OpenGeodeGeometryException::test( std::isnan( generic_distance ),
+        "Wrong point_triangle_distance with NaN point and generic triangle" );
+    const auto nan_triangle_distance =
+        std::get< 0 >( geode::point_triangle_distance(
+            a, geode::Triangle3D{ point, point, point } ) );
+    geode::OpenGeodeGeometryException::test(
+        std::isnan( nan_triangle_distance ),
+        "Wrong point_triangle_distance with NaN triangle" );
 }
 
 void test_degenerated_point_triangle_distance_2d()
