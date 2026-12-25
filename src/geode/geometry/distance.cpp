@@ -147,10 +147,21 @@ namespace
             && from_side * height_length2 > ordinate * apex_from_side )
         {
             const auto normal = frame.edge.cross( frame.height );
-            closest = point
-                      - normal
-                            * ( origin_to_point.dot( normal )
-                                / ( frame.edge_length2 * height_length2 ) );
+            closest =
+                vertices[frame.origin].get()
+                + ( origin_to_point
+                    - normal
+                          * ( origin_to_point.dot( normal )
+                              / ( frame.edge_length2 * height_length2 ) ) );
+            for( const auto d : geode::LRange{ 3 } )
+            {
+                const auto [min, max] =
+                    std::minmax( { vertices[0].get().value( d ),
+                        vertices[1].get().value( d ),
+                        vertices[2].get().value( d ) } );
+                closest.set_value(
+                    d, std::clamp( closest.value( d ), min, max ) );
+            }
         }
         else
         {
@@ -164,7 +175,9 @@ namespace
                 geode::Vector3D{ edge_start, point }.dot( direction )
                     / direction.length2(),
                 0., 1. );
-            closest = edge_start * ( 1 - parameter ) + edge_end * parameter;
+            closest = parameter <= 0.5
+                          ? edge_start + direction * parameter
+                          : edge_end - direction * ( 1 - parameter );
         }
         return { geode::point_point_distance( point, closest ), closest };
     }

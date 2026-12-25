@@ -34,6 +34,7 @@
 #include <geode/geometry/basic_objects/triangle.hpp>
 #include <geode/geometry/common.hpp>
 #include <geode/geometry/distance.hpp>
+#include <geode/geometry/intersection.hpp>
 #include <geode/geometry/point.hpp>
 #include <geode/geometry/vector.hpp>
 
@@ -270,12 +271,100 @@ namespace
                 flat.string() );
         }
     }
+
+    void test_closest_point_in_axis_aligned_plane()
+    {
+        for( const auto trial : geode::Range{ NB_TRIALS } )
+        {
+            const auto axis =
+                static_cast< geode::local_index_t >( random_int( 0, 2 ) );
+            const auto plane = trial % 4 == 0 ? 0 : uniform( -10, 10 );
+            auto vertices = random_triangle< 3 >( trial % 3 );
+            for( auto& vertex : vertices )
+            {
+                vertex.set_value( axis, plane );
+            }
+            const geode::Triangle3D triangle{ vertices[0], vertices[1],
+                vertices[2] };
+            if( triangle.is_degenerated() )
+            {
+                continue;
+            }
+            const auto point = random_query( vertices, trial );
+            const auto context = absl::StrCat( " with query ", hex( point ),
+                "and triangle ", hex( vertices[0] ), "- ", hex( vertices[1] ),
+                "- ", hex( vertices[2] ) );
+            const auto closest = std::get< 1 >(
+                geode::point_triangle_distance( point, triangle ) );
+            check( closest.value( axis ) == plane,
+                "Closest point out of the plane of the triangle",
+                closest.value( axis ), " instead of ", plane, context );
+        }
+    }
+
+    /*
+     * The triangle crosses the first axis, its other coordinates are at least
+     * 2: the ones of the crossing point should be rounded likewise
+     */
+    void test_closest_point_rounding()
+    {
+        for( const auto trial : geode::Range{ NB_TRIALS } )
+        {
+            const auto angle = uniform( 0, 2 * M_PI );
+            std::array< geode::Point3D, 3 > vertices;
+            bool far_from_axes{ true };
+            for( const auto vertex : geode::LRange{ 3 } )
+            {
+                const auto vertex_angle =
+                    angle + vertex * 2 * M_PI / 3 + uniform( -0.3, 0.3 );
+                const auto radius = uniform( 5, 8 );
+                vertices[vertex] = geode::Point3D{ { uniform( -5, 5 ),
+                    radius * std::cos( vertex_angle ),
+                    radius * std::sin( vertex_angle ) } };
+                for( const auto axis : geode::LRange{ 1, 3 } )
+                {
+                    far_from_axes =
+                        far_from_axes
+                        && std::fabs( vertices[vertex].value( axis ) ) >= 2;
+                }
+            }
+            if( !far_from_axes )
+            {
+                continue;
+            }
+            const geode::Triangle3D triangle{ vertices[0], vertices[1],
+                vertices[2] };
+            const geode::Point3D start{ { -20, 0, 0 } };
+            const geode::Point3D end{ { 20, 0, 0 } };
+            const auto intersection = geode::segment_triangle_intersection(
+                geode::Segment3D{ start, end }, triangle );
+            const auto context =
+                absl::StrCat( " with triangle ", hex( vertices[0] ), "- ",
+                    hex( vertices[1] ), "- ", hex( vertices[2] ) );
+            check( intersection.has_intersection(), "No crossing of the axis",
+                "trial ", trial, context );
+            if( !intersection.has_intersection() )
+            {
+                continue;
+            }
+            const auto& on_triangle = intersection.correctness->second.second;
+            for( const auto axis : geode::LRange{ 1, 3 } )
+            {
+                const auto value = on_triangle.value( axis );
+                check( ( 1 + value ) - 1 == value,
+                    "Crossing point below the rounding of the triangle", value,
+                    context );
+            }
+        }
+    }
 } // namespace
 
 void test()
 {
     // Exact predicates need the library initialization
     geode::OpenGeodeGeometryLibrary::initialize();
+    test_closest_point_in_axis_aligned_plane();
+    test_closest_point_rounding();
     for( const auto length : { 1e2, 1e3, 1e4, 1e5 } )
     {
         for( const auto height : { 2 * geode::GLOBAL_EPSILON,
