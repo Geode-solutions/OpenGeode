@@ -55,6 +55,8 @@ namespace geode
          * @param bboxes container containing elements bounding boxes.
          * Each element can then be accessed using the index of its box in the
          * tree which should match the index in its initial container.
+         * @note Large trees are built in parallel. The tree does not depend on
+         * the number of threads.
          */
         AABBTree();
         explicit AABBTree(

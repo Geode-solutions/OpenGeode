@@ -112,6 +112,7 @@ add_geode_library(
     INTERNAL_HEADERS
         "internal/intersection_from_sides.hpp"
         "internal/position_from_sides.hpp"
+        "internal/triangle_frame.hpp"
     SKIP_UNITY
         "detail/predicates.cpp"
         "position.cpp"

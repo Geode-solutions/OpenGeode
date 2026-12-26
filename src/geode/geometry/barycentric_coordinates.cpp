@@ -29,6 +29,7 @@
 #include <geode/geometry/basic_objects/tetrahedron.hpp>
 #include <geode/geometry/basic_objects/triangle.hpp>
 #include <geode/geometry/distance.hpp>
+#include <geode/geometry/internal/triangle_frame.hpp>
 #include <geode/geometry/mensuration.hpp>
 #include <geode/geometry/perpendicular.hpp>
 
@@ -59,6 +60,50 @@ namespace
             lambda3 } };
     }
 
+    // In a long flat triangle, the rounding of the products of two edges gives
+    // each coordinate its own error, which moves the point along the triangle.
+    // The coordinate of the apex is still sensitive to the rounding of the
+    // vertices, but here the other ones compensate for it.
+    template < geode::index_t dimension >
+    std::optional< std::array< double, 3 > > try_flat_triangle_barycentric(
+        const geode::Point< dimension >& point,
+        const geode::Triangle< dimension >& triangle )
+    {
+        const auto frame = geode::internal::triangle_frame( triangle );
+        const auto height_length2 = frame.height.length2();
+        if( height_length2 == 0 )
+        {
+            return std::nullopt;
+        }
+        const geode::Vector< dimension > origin_to_point{
+            triangle.vertices()[frame.origin], point
+        };
+        const auto abscissa = origin_to_point.dot( frame.edge );
+        const auto ordinate =
+            ( origin_to_point * frame.edge_length2 - frame.edge * abscissa )
+                .dot( frame.height );
+        const auto apex_lambda = ordinate / height_length2;
+        const auto end_lambda = ( abscissa - apex_lambda * frame.apex_abscissa )
+                                / frame.edge_length2;
+        std::array< double, 3 > lambdas;
+        lambdas[frame.origin] = 1. - end_lambda - apex_lambda;
+        lambdas[frame.end] = end_lambda;
+        lambdas[frame.apex] = apex_lambda;
+        return lambdas;
+    }
+
+    // The angle between the edges from the first vertex is too small to use
+    // their products
+    template < geode::index_t dimension >
+    bool are_edges_nearly_parallel( const geode::Vector< dimension >& edge0,
+        const geode::Vector< dimension >& edge1,
+        double squared_double_area )
+    {
+        return squared_double_area < geode::GLOBAL_ANGULAR_EPSILON
+                                         * geode::GLOBAL_ANGULAR_EPSILON
+                                         * edge0.length2() * edge1.length2();
+    }
+
     template < geode::index_t dimension >
     std::optional< std::array< double, 3 > > try_triangle_barycentric(
         const geode::Point< dimension >& point,
@@ -77,6 +122,11 @@ namespace
             {
                 return std::nullopt;
             }
+            if( are_edges_nearly_parallel(
+                    edge01, edge02, double_area * double_area ) )
+            {
+                return try_flat_triangle_barycentric( point, triangle );
+            }
             lambda1 = geode::dot_perpendicular( edge0p, edge02 ) / double_area;
             lambda2 = geode::dot_perpendicular( edge01, edge0p ) / double_area;
         }
@@ -87,6 +137,11 @@ namespace
             if( squared_double_area == 0 )
             {
                 return std::nullopt;
+            }
+            if( are_edges_nearly_parallel(
+                    edge01, edge02, squared_double_area ) )
+            {
+                return try_flat_triangle_barycentric( point, triangle );
             }
             lambda1 =
                 normal.dot( edge0p.cross( edge02 ) ) / squared_double_area;
