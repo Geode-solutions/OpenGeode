@@ -21,6 +21,7 @@
  *
  */
 
+#include <algorithm>
 #include <optional>
 
 #include <geode/basic/logger.hpp>
@@ -40,6 +41,7 @@
 #include <geode/geometry/basic_objects/triangle.hpp>
 #include <geode/geometry/information.hpp>
 #include <geode/geometry/internal/position_from_sides.hpp>
+#include <geode/geometry/internal/triangle_frame.hpp>
 #include <geode/geometry/mensuration.hpp>
 #include <geode/geometry/perpendicular.hpp>
 #include <geode/geometry/projection.hpp>
@@ -76,62 +78,6 @@ namespace
                     && sign_3 != geode::SIGN::negative );
     }
 
-    void get_min_edge02( double a11, double b1, std::array< double, 2 >& p )
-    {
-        p[0] = 0;
-        if( b1 >= 0 )
-        {
-            p[1] = 0;
-        }
-        else if( a11 + b1 <= 0 )
-        {
-            p[1] = 1;
-        }
-        else
-        {
-            p[1] = -b1 / a11;
-        }
-    }
-
-    void get_min_edge12( double a01,
-        double a11,
-        double b1,
-        double f10,
-        double f01,
-        std::array< double, 2 >& p )
-    {
-        const auto h0 = a01 + b1 - f10;
-        if( h0 >= 0 )
-        {
-            p[1] = 0;
-        }
-        else
-        {
-            const auto h1 = a11 + b1 - f01;
-            if( h1 <= 0 )
-            {
-                p[1] = 1;
-            }
-            else
-            {
-                p[1] = h0 / ( h0 - h1 );
-            }
-        }
-        p[0] = 1 - p[1];
-    }
-
-    void get_min_interior( const std::array< double, 2 >& p0,
-        double h0,
-        const std::array< double, 2 >& p1,
-        double h1,
-        std::array< double, 2 >& p )
-    {
-        const auto z = h0 / ( h0 - h1 );
-        const auto omz = 1 - z;
-        p[0] = omz * p0[0] + z * p1[0];
-        p[1] = omz * p0[1] + z * p1[1];
-    }
-
     template < geode::index_t dimension >
     std::tuple< double, geode::Point< dimension > >
         point_segment_distance_using_projection(
@@ -152,7 +98,7 @@ namespace
         return { point_point_distance( point, nearest_p ), nearest_p };
     }
 
-    std::tuple< double, geode::Point3D > no_pivot_point_triangle_distance(
+    std::tuple< double, geode::Point3D > point_triangle_edges_distance(
         const geode::Point3D& point, const geode::Triangle3D& triangle )
     {
         std::array< std::tuple< double, geode::Point3D >, 3 > edge_distances;
@@ -174,194 +120,66 @@ namespace
         return edge_distances[selected_edge];
     }
 
-    // Pivot on the vertex opposite to the longest edge: this is cheaper than
-    // Triangle::pivot() and its height over the longest edge tells if the
-    // triangle is degenerated
-    std::optional< geode::local_index_t > longest_edge_opposite_pivot(
-        const geode::Triangle3D& triangle )
-    {
-        const auto& vertices = triangle.vertices();
-        std::array< double, 3 > squared_lengths;
-        for( const auto e : geode::LRange{ 3 } )
-        {
-            squared_lengths[e] =
-                geode::Vector3D{ vertices[e], vertices[e == 2 ? 0 : e + 1] }
-                    .length2();
-        }
-        geode::local_index_t longest_edge{ 0 };
-        for( const auto e : geode::LRange{ 1, 3 } )
-        {
-            if( squared_lengths[e] > squared_lengths[longest_edge] )
-            {
-                longest_edge = e;
-            }
-        }
-        const geode::local_index_t pivot =
-            longest_edge == 0 ? 2 : longest_edge - 1;
-        const auto next = pivot == 2 ? 0 : pivot + 1;
-        const auto previous = next == 2 ? 0 : next + 1;
-        const auto squared_double_area =
-            geode::Vector3D{ vertices[pivot], vertices[next] }
-                .cross( geode::Vector3D{ vertices[pivot], vertices[previous] } )
-                .length2();
-        // height over longest edge <= epsilon
-        if( !( squared_double_area > geode::GLOBAL_EPSILON
-                                         * geode::GLOBAL_EPSILON
-                                         * squared_lengths[longest_edge] ) )
-        {
-            return std::nullopt;
-        }
-        return pivot;
-    }
-
-    std::tuple< double, geode::Point3D > pivot_point_triangle_distance(
+    std::tuple< double, geode::Point3D > point_triangle_distance_in_frame(
         const geode::Point3D& point,
         const geode::Triangle3D& triangle,
-        geode::local_index_t v0 )
+        const geode::internal::TriangleFrame< 3 >& frame )
     {
-        const auto v1 = v0 == 2 ? 0 : v0 + 1;
-        const auto v2 = v1 == 2 ? 0 : v1 + 1;
         const auto& vertices = triangle.vertices();
-        const geode::Vector3D edge0{ vertices[v0], vertices[v1] };
-        const geode::Vector3D edge1{ vertices[v0], vertices[v2] };
-        const auto a00 = edge0.length2();
-        const auto a01 = edge0.dot( edge1 );
-        const auto a11 = edge1.length2();
-        const geode::Vector3D diff{ vertices[v0], point };
-        const auto b0 = -diff.dot( edge0 );
-        const auto b1 = -diff.dot( edge1 );
-
-        auto f00 = b0;
-        auto f10 = b0 + a00;
-        auto f01 = b0 + a01;
-
-        std::array< double, 2 > p0, p1, p;
-        double dt1, h0, h1;
-
-        if( f00 >= 0 )
+        const geode::Vector3D origin_to_point{ vertices[frame.origin], point };
+        const auto abscissa = origin_to_point.dot( frame.edge );
+        const auto ordinate =
+            ( origin_to_point * frame.edge_length2 - frame.edge * abscissa )
+                .dot( frame.height );
+        const auto height_length2 = frame.height.length2();
+        // The angles at both ends of the longest edge are acute: the closest
+        // point is on this edge for any point below it, and otherwise on the
+        // same side of the apex as the point
+        const auto is_below = ordinate <= 0;
+        const auto is_before_apex = abscissa <= frame.apex_abscissa;
+        const auto from_side =
+            is_before_apex ? abscissa : frame.edge_length2 - abscissa;
+        const auto apex_from_side =
+            is_before_apex ? frame.apex_abscissa
+                           : frame.edge_length2 - frame.apex_abscissa;
+        geode::Point3D closest;
+        if( !is_below
+            && from_side * height_length2 > ordinate * apex_from_side )
         {
-            if( f01 >= 0 )
-            { // (1) p0 = (0,0), p1 = (0,1), H(z) = G(L(z))
-                get_min_edge02( a11, b1, p );
-            }
-            else
-            { // (2) p0 = (0,t10), p1 = (t01,1-t01),
-                // H(z) = (t11 - t10)*G(L(z))
-                p0[0] = 0;
-                p0[1] = f00 / ( f00 - f01 );
-                p1[0] = f01 / ( f01 - f10 );
-                p1[1] = 1 - p1[0];
-                dt1 = p1[1] - p0[1];
-                h0 = dt1 * ( a11 * p0[1] + b1 );
-                if( h0 >= 0 )
-                {
-                    get_min_edge02( a11, b1, p );
-                }
-                else
-                {
-                    h1 = dt1 * ( a01 * p1[0] + a11 * p1[1] + b1 );
-                    if( h1 <= 0 )
-                    {
-                        get_min_edge12( a01, a11, b1, f10, f01, p );
-                    }
-                    else
-                    {
-                        get_min_interior( p0, h0, p1, h1, p );
-                    }
-                }
-            }
-        }
-        else if( f01 <= 0 )
-        {
-            if( f10 <= 0 )
+            const auto normal = frame.edge.cross( frame.height );
+            closest =
+                vertices[frame.origin].get()
+                + ( origin_to_point
+                    - normal
+                          * ( origin_to_point.dot( normal )
+                              / ( frame.edge_length2 * height_length2 ) ) );
+            for( const auto d : geode::LRange{ 3 } )
             {
-                // (3) p0 = (1,0), p1 = (0,1), H(z) = G(L(z)) - F(L(z))
-                get_min_edge12( a01, a11, b1, f10, f01, p );
-            }
-            else
-            {
-                // (4) p0 = (t00,0), p1 = (t01,1-t01), H(z) = t11*G(L(z))
-                p0[0] = f00 / ( f00 - f10 );
-                p0[1] = 0;
-                p1[0] = f01 / ( f01 - f10 );
-                p1[1] = 1 - p1[0];
-                h0 = p1[1] * ( a01 * p0[0] + b1 );
-                if( h0 >= 0 )
-                {
-                    p = p0; // GetMinEdge01
-                }
-                else
-                {
-                    h1 = p1[1] * ( a01 * p1[0] + a11 * p1[1] + b1 );
-                    if( h1 <= 0 )
-                    {
-                        get_min_edge12( a01, a11, b1, f10, f01, p );
-                    }
-                    else
-                    {
-                        get_min_interior( p0, h0, p1, h1, p );
-                    }
-                }
-            }
-        }
-        else if( f10 <= 0 )
-        {
-            // (5) p0 = (0,t10), p1 = (t01,1-t01),
-            // H(z) = (t11 - t10)*G(L(z))
-            p0[0] = 0;
-            p0[1] = f00 / ( f00 - f01 );
-            p1[0] = f01 / ( f01 - f10 );
-            p1[1] = 1 - p1[0];
-            dt1 = p1[1] - p0[1];
-            h0 = dt1 * ( a11 * p0[1] + b1 );
-            if( h0 >= 0 )
-            {
-                get_min_edge02( a11, b1, p );
-            }
-            else
-            {
-                h1 = dt1 * ( a01 * p1[0] + a11 * p1[1] + b1 );
-                if( h1 <= 0 )
-                {
-                    get_min_edge12( a01, a11, b1, f10, f01, p );
-                }
-                else
-                {
-                    get_min_interior( p0, h0, p1, h1, p );
-                }
+                const auto [min, max] =
+                    std::minmax( { vertices[0].get().value( d ),
+                        vertices[1].get().value( d ),
+                        vertices[2].get().value( d ) } );
+                closest.set_value(
+                    d, std::clamp( closest.value( d ), min, max ) );
             }
         }
         else
         {
-            // (6) p0 = (t00,0), p1 = (0,t11), H(z) = t11*G(L(z))
-            p0[0] = f00 / ( f00 - f10 );
-            p0[1] = 0;
-            p1[0] = 0;
-            p1[1] = f00 / ( f00 - f01 );
-            h0 = p1[1] * ( a01 * p0[0] + b1 );
-            if( h0 >= 0 )
-            {
-                p = p0; // GetMinEdge01
-            }
-            else
-            {
-                h1 = p1[1] * ( a11 * p1[1] + b1 );
-                if( h1 <= 0 )
-                {
-                    get_min_edge02( a11, b1, p );
-                }
-                else
-                {
-                    get_min_interior( p0, h0, p1, h1, p );
-                }
-            }
+            const auto& edge_start =
+                vertices[is_below || is_before_apex ? frame.origin : frame.end]
+                    .get();
+            const auto& edge_end =
+                vertices[is_below ? frame.end : frame.apex].get();
+            const geode::Vector3D direction{ edge_start, edge_end };
+            const auto parameter = std::clamp(
+                geode::Vector3D{ edge_start, point }.dot( direction )
+                    / direction.length2(),
+                0., 1. );
+            closest = parameter <= 0.5
+                          ? edge_start + direction * parameter
+                          : edge_end - direction * ( 1 - parameter );
         }
-        std::tuple< double, geode::Point3D > result;
-        auto& [distance, closest_point] = result;
-        closest_point =
-            geode::Point3D{ vertices[v0].get() + edge0 * p[0] + edge1 * p[1] };
-        distance = geode::point_point_distance( point, closest_point );
-        return result;
+        return { geode::point_point_distance( point, closest ), closest };
     }
 
     std::pair< std::vector< geode::local_index_t >,
@@ -914,12 +732,12 @@ namespace geode
         opengeode_geometry_api point_triangle_distance(
             const Point3D& point, const Triangle3D& triangle )
     {
-        const auto pivot = longest_edge_opposite_pivot( triangle );
-        if( !pivot )
+        const auto frame = internal::triangle_frame( triangle );
+        if( !frame.is_degenerated() )
         {
-            return no_pivot_point_triangle_distance( point, triangle );
+            return point_triangle_distance_in_frame( point, triangle, frame );
         }
-        return pivot_point_triangle_distance( point, triangle, pivot.value() );
+        return point_triangle_edges_distance( point, triangle );
     }
 
     template <>
@@ -983,7 +801,14 @@ namespace geode
         // distance is zero at the intersection with the triangle plane.
         const auto& vertices = triangle.vertices();
         const auto& origin = line.origin();
-        const Point3D destination = origin + line.direction();
+        // The predicates are exact for the rounded second point of the line:
+        // taken beyond the triangle, its rounding is not extrapolated there
+        double beyond_triangle{ 0 };
+        for( const auto& vertex : vertices )
+        {
+            beyond_triangle += point_point_distance( origin, vertex.get() );
+        }
+        const Point3D destination = origin + line.direction() * beyond_triangle;
         local_index_t nb_positive{ 0 };
         local_index_t nb_negative{ 0 };
         for( const auto v : LRange{ 3 } )
@@ -996,22 +821,24 @@ namespace geode
         }
         if( ( nb_positive == 0 ) != ( nb_negative == 0 ) )
         {
-            const Vector3D E1{ vertices[0], vertices[1] };
-            const Vector3D E2{ vertices[0], vertices[2] };
-            const auto N = E1.cross( E2 );
-            const auto NdD = N.dot( line.direction() );
-            if( NdD != 0 )
+            const auto frame = internal::triangle_frame( triangle );
+            const auto normal = frame.edge.cross( frame.height );
+            const auto normal_speed = normal.dot( line.direction() );
+            if( !frame.is_degenerated() && normal_speed != 0 )
             {
-                const Vector3D PmV0{ vertices[0], origin };
-                const auto Y =
-                    origin + line.direction() * ( -N.dot( PmV0 ) / NdD );
-                // Y is approximated: far from the triangle for nearly
+                const Vector3D triangle_to_line{ vertices[frame.origin],
+                    origin };
+                const auto on_plane =
+                    origin
+                    + line.direction()
+                          * ( -normal.dot( triangle_to_line ) / normal_speed );
+                // The point is approximated: far from the triangle for nearly
                 // parallel lines, then decided by the edge distances
-                auto [distance, closest] =
-                    point_triangle_distance( Y, triangle );
+                auto [distance, closest] = point_triangle_distance_in_frame(
+                    on_plane, triangle, frame );
                 if( distance <= GLOBAL_EPSILON )
                 {
-                    return { distance, Y, std::move( closest ) };
+                    return { distance, on_plane, std::move( closest ) };
                 }
             }
         }
@@ -1256,19 +1083,20 @@ namespace geode
     std::tuple< double, Point3D > point_triangle_signed_distance(
         const Point3D& point, const Triangle3D& triangle )
     {
-        if( const auto pivot_and_normal = triangle.pivot_and_normal() )
+        const auto frame = internal::triangle_frame( triangle );
+        if( frame.is_degenerated() )
         {
-            const auto output = pivot_point_triangle_distance(
-                point, triangle, pivot_and_normal->first );
-            const auto& nearest_point = std::get< 1 >( output );
-            const Vector3D proj2point{ nearest_point, point };
-            if( proj2point.dot( pivot_and_normal->second ) >= 0 )
-            {
-                return output;
-            }
-            return { -std::get< 0 >( output ), nearest_point };
+            return point_triangle_edges_distance( point, triangle );
         }
-        return no_pivot_point_triangle_distance( point, triangle );
+        auto output =
+            point_triangle_distance_in_frame( point, triangle, frame );
+        auto& [distance, nearest_point] = output;
+        const auto normal = frame.edge.cross( frame.height );
+        if( Vector3D{ nearest_point, point }.dot( normal ) < 0 )
+        {
+            distance = -distance;
+        }
+        return output;
     }
 
     std::tuple< double, Point3D > point_plane_signed_distance(

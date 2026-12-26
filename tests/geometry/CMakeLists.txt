@@ -49,6 +49,12 @@ add_geode_test(
         ${PROJECT_NAME}::geometry
 )
 add_geode_test(
+    SOURCE "test-barycentric-flat-triangle.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
+add_geode_test(
     SOURCE "test-basic-objects.cpp" 
     DEPENDENCIES
         ${PROJECT_NAME}::basic
@@ -68,6 +74,12 @@ add_geode_test(
 )
 add_geode_test(
     SOURCE "test-distance-curve-brute-force.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
+add_geode_test(
+    SOURCE "test-distance-flat-triangle.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::basic
         ${PROJECT_NAME}::geometry
@@ -159,6 +171,18 @@ add_geode_test(
         ${PROJECT_NAME}::geometry
 )
 
+add_geode_test(
+    SOURCE "test-normal-flat-polygon.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
+add_geode_test(
+    SOURCE "test-normal-flat-triangle.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+        ${PROJECT_NAME}::geometry
+)
 add_geode_test(
     SOURCE "test-normal-frame-transform.cpp"
     DEPENDENCIES

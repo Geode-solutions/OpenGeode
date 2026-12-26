@@ -23,6 +23,7 @@
 
 #include <geode/geometry/basic_objects/polygon.hpp>
 
+#include <limits>
 #include <optional>
 
 #include <mapbox/earcut.hpp>
@@ -260,6 +261,55 @@ namespace
                 return triangle_normal->dot( normal ) > 0;
             } );
     }
+
+    // The rounding of the cross products, proportional to the squared length,
+    // tilts the plane by more than GLOBAL_EPSILON at the end of the polygon
+    bool does_rounding_move_plane( double double_area2, double max_length2 )
+    {
+        const auto rounding =
+            std::numeric_limits< double >::epsilon() * max_length2;
+        return rounding * rounding * max_length2
+               > geode::GLOBAL_EPSILON * geode::GLOBAL_EPSILON * double_area2;
+    }
+
+    // Twice the vector area of a long flat polygon. The vectors from the first
+    // vertex to the others are nearly parallel: the rounding of their cross
+    // products, proportional to the squared length, would tilt the normal along
+    // the polygon. Each vector is split into its part along the length and the
+    // remaining one, which is small: the former only contributes orthogonally
+    // to the length.
+    template < typename PointType >
+    geode::Vector3D flat_polygon_double_area(
+        const geode::GenericPolygon< PointType, 3 >& polygon )
+    {
+        const auto& vertices = polygon.vertices();
+        const geode::Point3D& origin = vertices[0];
+        geode::Vector3D length_direction;
+        for( const geode::Point3D& vertex : vertices )
+        {
+            const geode::Vector3D from_origin{ origin, vertex };
+            if( from_origin.length2() > length_direction.length2() )
+            {
+                length_direction = from_origin;
+            }
+        }
+        length_direction = length_direction.normalize();
+        geode::Vector3D across_sum;
+        geode::Vector3D along_sum;
+        double previous_abscissa{ 0 };
+        geode::Vector3D previous;
+        for( const geode::Point3D& vertex : vertices )
+        {
+            const geode::Vector3D from_origin{ origin, vertex };
+            const auto abscissa = from_origin.dot( length_direction );
+            const auto current = from_origin - length_direction * abscissa;
+            across_sum += current * previous_abscissa - previous * abscissa;
+            along_sum += previous.cross( current );
+            previous_abscissa = abscissa;
+            previous = current;
+        }
+        return length_direction.cross( across_sum ) + along_sum;
+    }
 } // namespace
 
 namespace geode
@@ -323,9 +373,14 @@ namespace geode
             normal += previous.cross( current );
             previous = current;
         }
+        auto length2 = normal.length2();
+        if( does_rounding_move_plane( length2, max_length2 ) )
+        {
+            normal = flat_polygon_double_area( *this );
+            length2 = normal.length2();
+        }
         // |normal| is twice the area: compare the corresponding height
         // against GLOBAL_EPSILON
-        const auto length2 = normal.length2();
         if( length2 <= GLOBAL_EPSILON * GLOBAL_EPSILON * max_length2 )
         {
             return std::nullopt;
