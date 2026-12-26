@@ -36,6 +36,12 @@ add_geode_test(
     ESSENTIAL
 )
 add_geode_test(
+    SOURCE "test-bitsery-contexts.cpp"
+    DEPENDENCIES
+        ${PROJECT_NAME}::basic
+    ESSENTIAL
+)
+add_geode_test(
     SOURCE "test-cached-value.cpp"
     DEPENDENCIES
         ${PROJECT_NAME}::basic
