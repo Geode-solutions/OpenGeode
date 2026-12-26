@@ -21,6 +21,9 @@
  *
  */
 
+#include <async++.h>
+
+#include <geode/basic/cached_value.hpp>
 #include <geode/basic/logger.hpp>
 
 #include <geode/geometry/aabb.hpp>
@@ -36,6 +39,8 @@
 #include <absl/container/flat_hash_set.h>
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <random>
 
 template < geode::index_t dimension >
@@ -94,6 +99,163 @@ void test_build_aabb()
     geode::OpenGeodeGeometryException::test(
         aabb.nb_bboxes() == box_vector.size(),
         "Build AABB - Wrong number of boxes in the tree" );
+}
+
+template < geode::index_t dimension >
+std::vector< geode::BoundingBox< dimension > > create_random_boxes(
+    geode::index_t nb_boxes, std::mt19937& generator )
+{
+    // Integer centers: many boxes have the same center along an axis
+    std::uniform_int_distribution< int > center_distribution{ 0, 500 };
+    std::uniform_real_distribution< double > size_distribution{ 0.1, 5 };
+    std::vector< geode::BoundingBox< dimension > > boxes;
+    boxes.reserve( nb_boxes );
+    for( const auto unused : geode::Range{ nb_boxes } )
+    {
+        geode_unused( unused );
+        geode::Point< dimension > center;
+        for( const auto axis : geode::LRange{ dimension } )
+        {
+            center.set_value( axis, center_distribution( generator ) );
+        }
+        boxes.push_back(
+            create_bounding_box( center, size_distribution( generator ) ) );
+    }
+    return boxes;
+}
+
+// Nodes and elements of a tree, in depth-first order
+template < geode::index_t dimension >
+struct TreeContent
+{
+    std::vector< geode::BoundingBox< dimension > > nodes;
+    std::vector< geode::index_t > elements;
+};
+
+template < geode::index_t dimension >
+TreeContent< dimension > tree_content(
+    const geode::AABBTree< dimension >& tree )
+{
+    TreeContent< dimension > content;
+    const auto store_node = [&content](
+                                const geode::BoundingBox< dimension >& box ) {
+        content.nodes.push_back( box );
+        return true;
+    };
+    auto store_element = [&content]( geode::index_t element ) {
+        content.elements.push_back( element );
+        return false;
+    };
+    tree.compute_generic_element_bbox_intersections(
+        store_node, store_element );
+    return content;
+}
+
+template < geode::index_t dimension >
+geode::BoundingBox< dimension > add_expected_subtree(
+    absl::Span< const geode::BoundingBox< dimension > > boxes,
+    geode::index_t element_begin,
+    geode::index_t element_end,
+    TreeContent< dimension >& content )
+{
+    const auto node = content.nodes.size();
+    content.nodes.emplace_back();
+    auto& elements = content.elements;
+    if( element_begin + 1 == element_end )
+    {
+        content.nodes[node] = boxes[elements[element_begin]];
+        return content.nodes[node];
+    }
+    geode::BoundingBox< dimension > centers_box;
+    for( const auto position : geode::Range{ element_begin, element_end } )
+    {
+        centers_box.add_point( boxes[elements[position]].center() );
+    }
+    const auto axis = std::get< 0 >( centers_box.largest_length() );
+    const auto element_middle =
+        element_begin + ( element_end - element_begin ) / 2;
+    std::nth_element( elements.begin() + element_begin,
+        elements.begin() + element_middle, elements.begin() + element_end,
+        [&boxes, axis]( geode::index_t element1, geode::index_t element2 ) {
+            return boxes[element1].center().value( axis )
+                   < boxes[element2].center().value( axis );
+        } );
+    auto box =
+        add_expected_subtree( boxes, element_begin, element_middle, content );
+    box.add_box(
+        add_expected_subtree( boxes, element_middle, element_end, content ) );
+    content.nodes[node] = box;
+    return box;
+}
+
+template < geode::index_t dimension >
+void test_build_same_tree_as_sequential()
+{
+    geode::Logger::info(
+        "TEST", " Same AABB as a sequential build ", dimension, "D" );
+    std::mt19937 generator{ 42 };
+    constexpr std::array< geode::index_t, 8 > NB_BOXES{ 1, 2, 3, 100, 1000,
+        10000, 50001, 200000 };
+    for( const auto nb_boxes : NB_BOXES )
+    {
+        const auto boxes =
+            create_random_boxes< dimension >( nb_boxes, generator );
+        const auto content =
+            tree_content( geode::AABBTree< dimension >{ boxes } );
+        TreeContent< dimension > expected;
+        expected.elements.resize( nb_boxes );
+        absl::c_iota( expected.elements, geode::index_t{ 0 } );
+        add_expected_subtree< dimension >( boxes, 0, nb_boxes, expected );
+        geode::OpenGeodeGeometryException::test(
+            content.elements == expected.elements,
+            "Same AABB as a sequential build - Wrong element order with ",
+            nb_boxes, " boxes" );
+        geode::OpenGeodeGeometryException::test(
+            content.nodes.size() == expected.nodes.size(),
+            "Same AABB as a sequential build - Wrong number of nodes with ",
+            nb_boxes, " boxes" );
+        for( const auto node : geode::Indices{ expected.nodes } )
+        {
+            geode::OpenGeodeGeometryException::test(
+                content.nodes[node].min() == expected.nodes[node].min()
+                    && content.nodes[node].max() == expected.nodes[node].max(),
+                "Same AABB as a sequential build - Wrong box of node ", node,
+                " with ", nb_boxes, " boxes" );
+        }
+    }
+}
+
+geode::AABBTree3D build_tree( const std::vector< geode::BoundingBox3D >& boxes )
+{
+    return geode::AABBTree3D{ boxes };
+}
+
+// CachedValue holds a mutex while it builds the tree: a thread that waits for
+// a part of the tree must not run another query, which needs the same mutex
+void test_build_in_concurrent_queries()
+{
+    geode::Logger::info( "TEST", " Build AABB in concurrent queries" );
+    std::mt19937 generator{ 42 };
+    const auto boxes = create_random_boxes< 3 >( 50000, generator );
+    constexpr geode::index_t NB_TREES{ 100 };
+    constexpr geode::index_t NB_QUERIES{ 1000 };
+    for( const auto tree : geode::Range{ NB_TREES } )
+    {
+        const geode::CachedValue< geode::AABBTree3D > cached_tree;
+        std::atomic< geode::index_t > nb_found{ 0 };
+        async::parallel_for( async::irange( geode::index_t{ 0 }, NB_QUERIES ),
+            [&cached_tree, &boxes, &nb_found]( geode::index_t query ) {
+                const auto found =
+                    cached_tree( build_tree, boxes )
+                        .containing_boxes( boxes[query].center() );
+                if( absl::c_linear_search( found, query ) )
+                {
+                    nb_found++;
+                }
+            } );
+        geode::OpenGeodeGeometryException::test( nb_found == NB_QUERIES,
+            "Build AABB in concurrent queries - Wrong boxes with tree ", tree );
+    }
 }
 
 template < geode::index_t dimension >
@@ -711,6 +873,7 @@ template < geode::index_t dimension >
 void do_test()
 {
     test_build_aabb< dimension >();
+    test_build_same_tree_as_sequential< dimension >();
     test_nearest_neighbor_search< dimension >();
     test_intersections_with_query_box< dimension >();
     test_intersections_with_ray_trace< dimension >();
@@ -727,6 +890,7 @@ void test()
     test_thin_strips();
     test_closest_element_box_evaluations();
     test_small_other_big_intersections();
+    test_build_in_concurrent_queries();
 }
 
 OPENGEODE_TEST( "aabb" )

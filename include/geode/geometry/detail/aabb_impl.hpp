@@ -30,12 +30,16 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <future>
 #include <iterator>
+#include <memory>
 #include <utility>
 #include <vector>
 
 #include <absl/algorithm/container.h>
+#include <absl/cleanup/cleanup.h>
 #include <absl/container/fixed_array.h>
 
 #include <async++.h>
@@ -81,6 +85,9 @@ namespace geode
         static constexpr index_t MIN_PARALLEL_CHUNKS{ 16 };
         // 2^SUBTREE_DEPTH subtrees of the other tree at most
         static constexpr index_t SUBTREE_DEPTH{ 6 };
+        // Smaller subtrees are built by a single thread: waking up another
+        // one takes longer than building half of them
+        static constexpr index_t MIN_PARALLEL_BUILD_SIZE{ 8192 };
 
         struct Iterator
         {
@@ -96,6 +103,36 @@ namespace geode
             // Index of the right child in tree_. Meaningless for leaves,
             // whose left child slot (node_index + 1) does not exist.
             index_t right_child{ NO_ID };
+        };
+
+        // Function run once, by the first thread that asks for it
+        class SharedTask
+        {
+            OPENGEODE_DISABLE_COPY_AND_MOVE( SharedTask );
+
+        public:
+            template < typename Function >
+            explicit SharedTask( const Function& function )
+                : function_{ function }
+            {
+            }
+
+            [[nodiscard]] std::future< void > result()
+            {
+                return function_.get_future();
+            }
+
+            void run_once()
+            {
+                if( !started_.exchange( true ) )
+                {
+                    function_();
+                }
+            }
+
+        private:
+            std::packaged_task< void() > function_;
+            std::atomic< bool > started_{ false };
         };
 
     public:
@@ -114,9 +151,8 @@ namespace geode
                 {
                     centers.emplace_back( bbox.center() );
                 }
-                index_t next_free_index{ 0 };
                 initialize_tree_recursive(
-                    bboxes, centers, next_free_index, 0, bboxes.size() );
+                    bboxes, centers, ROOT_INDEX, 0, bboxes.size() );
             }
         }
 
@@ -156,23 +192,47 @@ namespace geode
             return element_order_[index];
         }
 
-        index_t initialize_tree_recursive(
+        // A tree can be built while holding a mutex that the other tasks need
+        // (see CachedValue). async::parallel_invoke would deadlock: it waits
+        // for a task that no thread is free to start, or runs one of the other
+        // tasks while waiting. Here, the calling thread runs function2 itself
+        // if no thread has started it, and otherwise only waits for its end.
+        template < typename Function1, typename Function2 >
+        static void invoke_in_parallel(
+            const Function1& function1, const Function2& function2 )
+        {
+            const auto task2 = std::make_shared< SharedTask >( function2 );
+            auto result2 = task2->result();
+            async::spawn( [task2] {
+                task2->run_once();
+            } );
+            {
+                // Even if function1 throws: function2 uses the caller data
+                const absl::Cleanup finish_task2 = [&task2, &result2] {
+                    task2->run_once();
+                    result2.wait();
+                };
+                function1();
+            }
+            result2.get();
+        }
+
+        void initialize_tree_recursive(
             absl::Span< const BoundingBox< dimension > > bboxes,
             absl::Span< const Point< dimension > > centers,
-            index_t& next_free_index,
+            index_t node_index,
             index_t element_begin,
             index_t element_end )
         {
             OpenGeodeGeometryException::check_assertion(
                 element_begin != element_end,
                 "Begin and End indices should be different" );
-            const auto node_index = next_free_index++;
             OpenGeodeGeometryException::check_assertion(
                 node_index < tree_.size(), "Node index out of tree" );
             if( is_leaf( element_begin, element_end ) )
             {
                 tree_[node_index].box = bboxes[element_order_[element_begin]];
-                return node_index;
+                return;
             }
             // Split along the axis where the element centers are the most
             // spread: the element extents may all overlap along an axis
@@ -192,15 +252,35 @@ namespace geode
                     return centers[index1].value( axis )
                            < centers[index2].value( axis );
                 } );
-            const auto left_index = initialize_tree_recursive( bboxes, centers,
-                next_free_index, element_begin, element_middle );
-            const auto right_index = initialize_tree_recursive(
-                bboxes, centers, next_free_index, element_middle, element_end );
+            const auto left_index = node_index + 1;
+            // The left subtree has 2 * nb_left_elements - 1 nodes
+            const auto right_index =
+                node_index + 2 * ( element_middle - element_begin );
+            if( element_end - element_begin < MIN_PARALLEL_BUILD_SIZE )
+            {
+                initialize_tree_recursive( bboxes, centers, left_index,
+                    element_begin, element_middle );
+                initialize_tree_recursive(
+                    bboxes, centers, right_index, element_middle, element_end );
+            }
+            else
+            {
+                invoke_in_parallel(
+                    [this, &bboxes, &centers, left_index, element_begin,
+                        element_middle] {
+                        initialize_tree_recursive( bboxes, centers, left_index,
+                            element_begin, element_middle );
+                    },
+                    [this, &bboxes, &centers, right_index, element_middle,
+                        element_end] {
+                        initialize_tree_recursive( bboxes, centers, right_index,
+                            element_middle, element_end );
+                    } );
+            }
             tree_[node_index].right_child = right_index;
             // before box_union
             tree_[node_index].box.add_box( node( left_index ) );
             tree_[node_index].box.add_box( node( right_index ) );
-            return node_index;
         }
 
         template < typename ACTION >
