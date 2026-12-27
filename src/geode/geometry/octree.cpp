@@ -27,7 +27,6 @@
 #include <cmath>
 #include <limits>
 
-#include <absl/container/flat_hash_map.h>
 #include <absl/container/inlined_vector.h>
 
 #include <bitsery/brief_syntax/array.h>
@@ -43,8 +42,8 @@ namespace
     template < geode::index_t dimension >
     constexpr geode::local_index_t lattice_bits()
     {
-        // 64-bit locational code = 1 sentinel bit + dimension * bits:
-        // 21 bits in 3D (64 bits), 31 bits in 2D (63 bits, 32 would need 65).
+        // Lattice coordinates fit in index_t. The limit of 21 bits in 3D sets
+        // the maximum depth, and so the length of the finest cells.
         return dimension == 3 ? 21 : 31;
     }
 } // namespace
@@ -194,12 +193,12 @@ namespace geode
                     return std::nullopt;
                 }
             }
-            const auto it = lookup_.find( key( level, anchor ) );
-            if( it == lookup_.end() )
+            const auto enclosing = enclosing_cell( level, anchor );
+            if( nodes_[enclosing].level != level )
             {
                 return std::nullopt;
             }
-            return it->second;
+            return enclosing;
         }
 
         std::vector< index_t > leaves() const
@@ -376,8 +375,6 @@ namespace geode
                         child.anchor[d] += half_size;
                     }
                 }
-                lookup_.emplace(
-                    key( child.level, child.anchor ), first_child + c );
                 nodes_.push_back( std::move( child ) );
             }
             nodes_[leaf].first_child = first_child;
@@ -500,7 +497,7 @@ namespace geode
                         if constexpr( std::is_same_v< Archive, Deserializer > )
                         {
                             impl.initialize_depth();
-                            impl.build_lookup();
+                            impl.check_levels();
                         }
                         OpenGeodeGeometryException::check_exception(
                             impl.cell_attribute_manager_.nb_elements()
@@ -526,7 +523,6 @@ namespace geode
                 nullptr, OpenGeodeException::TYPE::data,
                 "[Octree] Bounding box is too elongated: ", max_nb_roots,
                 " root cells along an axis leave no refinement level" );
-            root_bits_ = root_bits;
             max_depth_ = static_cast< local_index_t >( bits - root_bits );
             // Scaling by a power of two is exact: computed once, not for each
             // coordinate.
@@ -552,45 +548,18 @@ namespace geode
                 }
                 nodes_.push_back( std::move( root_node ) );
             }
-            build_lookup();
             cell_attribute_manager_.resize( nb_cells() );
         }
 
-        void build_lookup()
+        void check_levels() const
         {
-            lookup_.clear();
-            lookup_.reserve( nodes_.size() );
             for( const auto cell : Range{ nb_cells() } )
             {
-                const auto& cell_node = nodes_[cell];
                 OpenGeodeGeometryException::check_exception(
-                    cell_node.level <= max_depth_, nullptr,
+                    nodes_[cell].level <= max_depth_, nullptr,
                     OpenGeodeException::TYPE::data, "[Octree] Cell ", cell,
                     " has an invalid level: file may be corrupted" );
-                lookup_.emplace(
-                    key( cell_node.level, cell_node.anchor ), cell );
             }
-        }
-
-        /*!
-         * Locational code: a sentinel bit followed by the bit-interleaved
-         * cell coordinates at its level (root_bits + level bits per axis).
-         */
-        uint64_t key( local_index_t level,
-            const std::array< index_t, dimension >& anchor ) const
-        {
-            const auto shift = max_depth_ - level;
-            const auto nb_bits = root_bits_ + level;
-            uint64_t code{ 1 };
-            for( auto bit = nb_bits; bit-- > 0; )
-            {
-                for( const auto d : LRange{ dimension } )
-                {
-                    code = ( code << 1 )
-                           | ( ( anchor[d] >> ( shift + bit ) ) & 1u );
-                }
-            }
-            return code;
         }
 
         using Offset = std::array< int, dimension >;
@@ -664,28 +633,31 @@ namespace geode
          * cell of the given level and anchor (inside the domain). If it is
          * coarser than the given level, it is a leaf.
          */
-        index_t enclosing_cell(
-            local_index_t level, std::array< index_t, dimension > anchor ) const
+        index_t enclosing_cell( local_index_t level,
+            const std::array< index_t, dimension >& anchor ) const
         {
-            for( auto current_level = level + 1; current_level-- > 0; )
+            index_t cell{ 0 };
+            index_t stride{ 1 };
+            for( const auto d : LRange{ dimension } )
             {
-                const auto mask = ~(
-                    cell_size( static_cast< local_index_t >( current_level ) )
-                    - 1 );
+                cell += ( anchor[d] >> max_depth_ ) * stride;
+                stride *= nb_root_cells_[d];
+            }
+            while( nodes_[cell].level < level
+                   && nodes_[cell].first_child != NO_ID )
+            {
+                const auto half_size = cell_size( nodes_[cell].level ) / 2;
+                index_t local_child{ 0 };
                 for( const auto d : LRange{ dimension } )
                 {
-                    anchor[d] &= mask;
+                    if( ( anchor[d] & half_size ) != 0 )
+                    {
+                        local_child |= index_t{ 1 } << d;
+                    }
                 }
-                const auto it = lookup_.find( key(
-                    static_cast< local_index_t >( current_level ), anchor ) );
-                if( it != lookup_.end() )
-                {
-                    return it->second;
-                }
+                cell = nodes_[cell].first_child + local_child;
             }
-            throw OpenGeodeGeometryException{ nullptr,
-                OpenGeodeException::TYPE::data,
-                "[Octree] No root cell contains the given anchor" };
+            return cell;
         }
 
         index_t root_index( local_index_t axis, double value ) const
@@ -714,10 +686,8 @@ namespace geode
         std::array< double, dimension > root_cell_length_{};
         std::array< double, dimension > lattice_step_{};
         std::array< index_t, dimension > nb_root_cells_{};
-        local_index_t root_bits_{ 0 };
         local_index_t max_depth_{ 0 };
         std::vector< Node > nodes_;
-        absl::flat_hash_map< uint64_t, index_t > lookup_;
         mutable AttributeManager cell_attribute_manager_;
     };
 
