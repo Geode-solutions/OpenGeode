@@ -285,6 +285,10 @@ namespace geode
     double GenericTriangle< PointType, dimension >::minimum_height() const
     {
         const auto max_length_edge_id = longest_edge_index();
+        if( max_length_edge_id == NO_LID )
+        {
+            return 0;
+        }
         const Point< dimension >& opposite_vertex = vertices_.at(
             max_length_edge_id == 0 ? 2 : max_length_edge_id - 1 );
         const Point< dimension >& next_vertex = vertices_.at(

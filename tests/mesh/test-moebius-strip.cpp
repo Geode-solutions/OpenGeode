@@ -25,8 +25,12 @@
 #include <geode/basic/assert.hpp>
 #include <geode/basic/logger.hpp>
 
+#include <geode/geometry/point.hpp>
+
+#include <geode/mesh/builder/surface_mesh_builder.hpp>
 #include <geode/mesh/core/surface_mesh.hpp>
 #include <geode/mesh/core/triangulated_surface.hpp>
+#include <geode/mesh/helpers/repair_polygon_orientations.hpp>
 #include <geode/mesh/io/triangulated_surface_input.hpp>
 
 void test_polygons_around_vertex()
@@ -110,10 +114,41 @@ void test_polygons_around_vertex()
         "[TEST] Wrong polygons around vertex 99" );
 }
 
+void test_orientations_cannot_be_repaired()
+{
+    const auto moebius_strip_filename =
+        absl::StrCat( geode::DATA_PATH, "moebius_strip.og_tsf3d" );
+    auto moebius_strip = geode::load_one(
+        geode::load_triangulated_surface< 3 >( moebius_strip_filename ),
+        moebius_strip_filename );
+    auto builder = geode::SurfaceMeshBuilder3D::create( *moebius_strip );
+    bool is_rejected{ false };
+    try
+    {
+        geode::repair_polygon_orientations( *moebius_strip, *builder );
+    }
+    catch( const geode::OpenGeodeException& exception )
+    {
+        is_rejected = true;
+        geode::OpenGeodeMeshException::test(
+            exception.type() == geode::OpenGeodeException::TYPE::data,
+            "[TEST] A Mobius strip should be a data error, get ",
+            exception.type_name() );
+        geode::OpenGeodeMeshException::test(
+            std::any_cast< geode::Point3D >( &exception.data() ) != nullptr,
+            "[TEST] The error should give a point of the Mobius strip" );
+        geode::OpenGeodeMeshException::test( exception.has_parent(),
+            "[TEST] The error should keep the original one as parent" );
+    }
+    geode::OpenGeodeMeshException::test( is_rejected,
+        "[TEST] The orientations of a Mobius strip cannot be repaired" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
     test_polygons_around_vertex();
+    test_orientations_cannot_be_repaired();
 }
 
 OPENGEODE_TEST( "moebius-strip" )

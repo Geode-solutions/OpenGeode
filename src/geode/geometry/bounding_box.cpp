@@ -111,14 +111,20 @@ namespace
     bool ray_quick_skip( const geode::BoundingBox< dimension >& box,
         const geode::Ray< dimension >& ray )
     {
-        const auto box_half_extent = box.diagonal() / 2.;
-        const auto ray_translated_origin = ray.origin() - box.center();
+        // Called for each visited node of a tree: coordinates are computed one
+        // by one, without intermediate points
+        const geode::Point< dimension >& origin = ray.origin();
+        const auto& direction = ray.direction();
         for( const auto i : geode::LRange{ dimension } )
         {
-            if( std::fabs( ray_translated_origin.value( i ) )
-                        - box_half_extent.value( i )
+            const auto min = box.min().value( i );
+            const auto max = box.max().value( i );
+            const auto half_extent = ( max - min ) / 2.;
+            const auto translated_origin =
+                origin.value( i ) - ( min + max ) / 2.;
+            if( std::fabs( translated_origin ) - half_extent
                     > geode::GLOBAL_EPSILON
-                && ray_translated_origin.value( i ) * ray.direction().value( i )
+                && translated_origin * direction.value( i )
                        > geode::GLOBAL_EPSILON )
             {
                 return true;

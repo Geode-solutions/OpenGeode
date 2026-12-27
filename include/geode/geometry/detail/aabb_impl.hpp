@@ -30,6 +30,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <future>
@@ -41,6 +42,7 @@
 #include <absl/algorithm/container.h>
 #include <absl/cleanup/cleanup.h>
 #include <absl/container/fixed_array.h>
+#include <absl/types/span.h>
 
 #include <async++.h>
 
@@ -358,16 +360,40 @@ namespace geode
             }
         }
 
+        // Part of a tree: the elements [element_begin, element_end)
+        struct Subtree
+        {
+            [[nodiscard]] index_t nb_elements() const
+            {
+                return element_end - element_begin;
+            }
+
+            index_t node_index;
+            index_t element_begin;
+            index_t element_end;
+        };
+
+        [[nodiscard]] Subtree root() const
+        {
+            return { ROOT_INDEX, 0, nb_bboxes() };
+        }
+
+        [[nodiscard]] std::array< Subtree, 2 > children(
+            const Subtree& subtree ) const
+        {
+            const auto it = get_recursive_iterators( subtree.node_index,
+                subtree.element_begin, subtree.element_end );
+            return { Subtree{ it.child_left, subtree.element_begin,
+                         it.element_middle },
+                Subtree{
+                    it.child_right, it.element_middle, subtree.element_end } };
+        }
+
         template < typename ACTION >
         [[nodiscard]] std::vector< std::pair< index_t, index_t > >
             self_intersect( const ACTION& action ) const
         {
-            return parallel_leaf_queries(
-                [this, &action]( index_t position,
-                    std::vector< std::pair< index_t, index_t > >& pairs ) {
-                    leaf_self_intersect_recursive( leaf_node( position ),
-                        position, ROOT_INDEX, 0, nb_bboxes(), action, pairs );
-                } );
+            return parallel_leaf_queries( *this, true, action );
         }
 
         template < typename ACTION >
@@ -385,59 +411,36 @@ namespace geode
                 // also split the queries along the other tree subtrees
                 return subtree_other_intersect( other, action );
             }
-            return parallel_leaf_queries(
-                [this, &other, &action]( index_t position,
-                    std::vector< std::pair< index_t, index_t > >& pairs ) {
-                    leaf_other_intersect_recursive( leaf_node( position ),
-                        position, other, ROOT_INDEX, 0, other.nb_bboxes(),
-                        action, pairs );
-                } );
+            return parallel_leaf_queries( other, false, action );
         }
 
-        struct Subtree
-        {
-            index_t node_index;
-            index_t element_begin;
-            index_t element_end;
-        };
-
-        void collect_subtrees( index_t node_index,
-            index_t element_begin,
-            index_t element_end,
+        void collect_subtrees( const Subtree& subtree,
             index_t depth,
             std::vector< Subtree >& subtrees ) const
         {
-            if( depth == 0 || is_leaf( element_begin, element_end ) )
+            if( depth == 0
+                || is_leaf( subtree.element_begin, subtree.element_end ) )
             {
-                subtrees.push_back(
-                    { node_index, element_begin, element_end } );
+                subtrees.push_back( subtree );
                 return;
             }
-            const auto it = get_recursive_iterators(
-                node_index, element_begin, element_end );
-            collect_subtrees( it.child_left, element_begin, it.element_middle,
-                depth - 1, subtrees );
-            collect_subtrees( it.child_right, it.element_middle, element_end,
-                depth - 1, subtrees );
+            for( const auto& child : children( subtree ) )
+            {
+                collect_subtrees( child, depth - 1, subtrees );
+            }
         }
 
-        // Same result, in the same order, as parallel_leaf_queries with
-        // leaf_other_intersect_recursive: for each leaf of this tree, the
-        // other tree subtrees are visited from left to right, which is the
-        // depth-first order of a query starting at the other tree root.
+        // Same result, in the same order, as parallel_leaf_queries: for each
+        // leaf of this tree, the other tree subtrees are visited from left to
+        // right, which is the depth-first order of a query starting at the
+        // other tree root.
         template < typename ACTION >
         [[nodiscard]] std::vector< std::pair< index_t, index_t > >
             subtree_other_intersect(
                 const Impl& other, const ACTION& action ) const
         {
             std::vector< Subtree > subtrees;
-            other.collect_subtrees(
-                ROOT_INDEX, 0, other.nb_bboxes(), SUBTREE_DEPTH, subtrees );
-            std::vector< index_t > leaf_nodes( nb_bboxes() );
-            for( const auto position : Range{ nb_bboxes() } )
-            {
-                leaf_nodes[position] = leaf_node( position );
-            }
+            other.collect_subtrees( other.root(), SUBTREE_DEPTH, subtrees );
             absl::FixedArray< std::vector< std::pair< index_t, index_t > > >
                 subtree_pairs( subtrees.size() );
             // subtree_offsets[s][p] = first pair of leaf position p
@@ -447,19 +450,26 @@ namespace geode
                 async::irange(
                     index_t{ 0 }, static_cast< index_t >( subtrees.size() ) ),
                 [&]( index_t s ) {
-                    const auto& subtree = subtrees[s];
                     auto& pairs = subtree_pairs[s];
                     auto& offsets = subtree_offsets[s];
-                    offsets.resize( nb_bboxes() + 1 );
-                    for( const auto position : Range{ nb_bboxes() } )
-                    {
-                        offsets[position] = pairs.size();
-                        leaf_other_intersect_recursive( leaf_nodes[position],
-                            position, other, subtree.node_index,
-                            subtree.element_begin, subtree.element_end, action,
-                            pairs );
-                    }
+                    offsets.resize( nb_bboxes() + 1, NO_ID );
+                    leaf_queries( root(), other, subtrees[s], false,
+                        [this, &other, &action, &pairs, &offsets](
+                            index_t position,
+                            absl::Span< const Subtree > other_leaves ) {
+                            offsets[position] = pairs.size();
+                            add_leaf_pairs(
+                                position, other, other_leaves, action, pairs );
+                        } );
                     offsets[nb_bboxes()] = pairs.size();
+                    // Leaves without any query
+                    for( const auto position : ReverseRange{ nb_bboxes() } )
+                    {
+                        if( offsets[position] == NO_ID )
+                        {
+                            offsets[position] = offsets[position + 1];
+                        }
+                    }
                 } );
             std::size_t nb_pairs{ 0 };
             for( const auto& pairs : subtree_pairs )
@@ -482,23 +492,34 @@ namespace geode
             return result;
         }
 
-        template < typename LeafQuery >
+        template < typename ACTION >
         [[nodiscard]] std::vector< std::pair< index_t, index_t > >
-            parallel_leaf_queries( const LeafQuery& leaf_query ) const
+            parallel_leaf_queries( const Impl& other,
+                bool only_next_elements,
+                const ACTION& action ) const
         {
-            const auto nb_chunks = ( nb_bboxes() + LEAF_QUERY_CHUNK_SIZE - 1 )
-                                   / LEAF_QUERY_CHUNK_SIZE;
+            // The leaves are grouped by subtrees: neighbors share their
+            // queries
+            std::vector< Subtree > chunks;
+            index_t depth{ 0 };
+            while( ( nb_bboxes() >> depth ) > LEAF_QUERY_CHUNK_SIZE )
+            {
+                depth++;
+            }
+            collect_subtrees( root(), depth, chunks );
             absl::FixedArray< std::vector< std::pair< index_t, index_t > > >
-                chunk_pairs( nb_chunks );
-            async::parallel_for( async::irange( index_t{ 0 }, nb_chunks ),
-                [this, &leaf_query, &chunk_pairs]( index_t chunk ) {
-                    const auto chunk_begin = chunk * LEAF_QUERY_CHUNK_SIZE;
-                    const auto chunk_end = std::min(
-                        chunk_begin + LEAF_QUERY_CHUNK_SIZE, nb_bboxes() );
-                    for( const auto position : Range{ chunk_begin, chunk_end } )
-                    {
-                        leaf_query( position, chunk_pairs[chunk] );
-                    }
+                chunk_pairs( chunks.size() );
+            async::parallel_for( async::irange( index_t{ 0 },
+                                     static_cast< index_t >( chunks.size() ) ),
+                [&]( index_t chunk ) {
+                    auto& pairs = chunk_pairs[chunk];
+                    leaf_queries( chunks[chunk], other, other.root(),
+                        only_next_elements,
+                        [this, &other, &action, &pairs]( index_t position,
+                            absl::Span< const Subtree > other_leaves ) {
+                            add_leaf_pairs(
+                                position, other, other_leaves, action, pairs );
+                        } );
                 } );
             std::size_t nb_pairs{ 0 };
             for( const auto& pairs : chunk_pairs )
@@ -514,99 +535,116 @@ namespace geode
             return result;
         }
 
-        [[nodiscard]] index_t leaf_node( index_t position ) const
-        {
-            index_t element_begin{ 0 };
-            index_t element_end{ nb_bboxes() };
-            index_t node_index{ ROOT_INDEX };
-            while( !is_leaf( element_begin, element_end ) )
-            {
-                const auto it = get_recursive_iterators(
-                    node_index, element_begin, element_end );
-                if( position < it.element_middle )
-                {
-                    element_end = it.element_middle;
-                    node_index = it.child_left;
-                }
-                else
-                {
-                    element_begin = it.element_middle;
-                    node_index = it.child_right;
-                }
-            }
-            return node_index;
-        }
-
         template < typename ACTION >
-        void leaf_self_intersect_recursive( index_t leaf_node_index,
-            index_t leaf_position,
-            index_t node_index,
-            index_t element_begin,
-            index_t element_end,
-            const ACTION& action,
-            std::vector< std::pair< index_t, index_t > >& pairs ) const
-        {
-            if( element_end <= leaf_position + 1 )
-            {
-                return;
-            }
-            if( !node( leaf_node_index )
-                    .epsilon_intersects( node( node_index ) ) )
-            {
-                return;
-            }
-            if( is_leaf( element_begin, element_end ) )
-            {
-                const auto element = element_order( leaf_position );
-                const auto other_element = element_order( element_begin );
-                if( action( element, other_element ) )
-                {
-                    pairs.emplace_back( element, other_element );
-                }
-                return;
-            }
-            const auto it = get_recursive_iterators(
-                node_index, element_begin, element_end );
-            leaf_self_intersect_recursive( leaf_node_index, leaf_position,
-                it.child_left, element_begin, it.element_middle, action,
-                pairs );
-            leaf_self_intersect_recursive( leaf_node_index, leaf_position,
-                it.child_right, it.element_middle, element_end, action, pairs );
-        }
-
-        template < typename ACTION >
-        void leaf_other_intersect_recursive( index_t leaf_node_index,
-            index_t leaf_position,
+        void add_leaf_pairs( index_t position,
             const Impl& other,
-            index_t node_index,
-            index_t element_begin,
-            index_t element_end,
+            absl::Span< const Subtree > other_leaves,
             const ACTION& action,
             std::vector< std::pair< index_t, index_t > >& pairs ) const
         {
-            if( !node( leaf_node_index )
-                    .epsilon_intersects( other.node( node_index ) ) )
+            const auto element = element_order( position );
+            for( const auto& other_leaf : other_leaves )
             {
-                return;
-            }
-            if( is_leaf( element_begin, element_end ) )
-            {
-                const auto element = element_order( leaf_position );
-                const auto other_element = other.element_order( element_begin );
+                const auto other_element =
+                    other.element_order( other_leaf.element_begin );
                 if( action( element, other_element ) )
                 {
                     pairs.emplace_back( element, other_element );
                 }
+            }
+        }
+
+        // Find the leaves of the other tree whose box intersects the box of
+        // each leaf of this tree: leaf_query( position, other_leaves ) is
+        // called on the leaves of queries from left to right, except the ones
+        // without any other leaf. The other leaves are also given from left to
+        // right.
+        // Both trees are traversed together: the subtrees kept for a node are
+        // the only ones tested for its children, instead of starting again
+        // from the other tree root for each leaf.
+        // If only_next_elements, the other leaves are the ones after the
+        // queried leaf (queries of a tree on itself).
+        template < typename LeafQuery >
+        void leaf_queries( const Subtree& queries,
+            const Impl& other,
+            const Subtree& other_subtree,
+            bool only_next_elements,
+            const LeafQuery& leaf_query ) const
+        {
+            std::vector< Subtree > candidates;
+            other.add_candidates( node( queries.node_index ),
+                only_next_elements ? queries.element_begin + 1 : 0,
+                queries.nb_elements(), other_subtree, candidates );
+            leaf_queries_recursive(
+                queries, other, only_next_elements, leaf_query, 0, candidates );
+        }
+
+        // The candidates of a node are its other tree subtrees with an
+        // intersecting box and no more elements than itself. They are stored
+        // in the vector after the ones of its parents.
+        template < typename LeafQuery >
+        void leaf_queries_recursive( const Subtree& queries,
+            const Impl& other,
+            bool only_next_elements,
+            const LeafQuery& leaf_query,
+            index_t candidates_begin,
+            std::vector< Subtree >& candidates ) const
+        {
+            const auto candidates_end =
+                static_cast< index_t >( candidates.size() );
+            if( candidates_begin == candidates_end )
+            {
                 return;
             }
-            const auto it = other.get_recursive_iterators(
-                node_index, element_begin, element_end );
-            leaf_other_intersect_recursive( leaf_node_index, leaf_position,
-                other, it.child_left, element_begin, it.element_middle, action,
-                pairs );
-            leaf_other_intersect_recursive( leaf_node_index, leaf_position,
-                other, it.child_right, it.element_middle, element_end, action,
-                pairs );
+            if( is_leaf( queries.element_begin, queries.element_end ) )
+            {
+                leaf_query(
+                    queries.element_begin, absl::MakeConstSpan( candidates )
+                                               .subspan( candidates_begin ) );
+                return;
+            }
+            for( const auto& child : children( queries ) )
+            {
+                for( const auto candidate :
+                    Range{ candidates_begin, candidates_end } )
+                {
+                    // Copy: the vector can be reallocated
+                    const auto subtree = candidates[candidate];
+                    other.add_candidates( node( child.node_index ),
+                        only_next_elements ? child.element_begin + 1 : 0,
+                        child.nb_elements(), subtree, candidates );
+                }
+                leaf_queries_recursive( child, other, only_next_elements,
+                    leaf_query, candidates_end, candidates );
+                candidates.erase(
+                    candidates.begin() + candidates_end, candidates.end() );
+            }
+        }
+
+        // Parts of the subtree, from left to right, which intersect the box
+        // and have at most max_nb_elements elements. The parts without any
+        // element from first_element are skipped.
+        void add_candidates( const BoundingBox< dimension >& box,
+            index_t first_element,
+            index_t max_nb_elements,
+            const Subtree& subtree,
+            std::vector< Subtree >& candidates ) const
+        {
+            if( subtree.element_end <= first_element
+                || !box.epsilon_intersects( node( subtree.node_index ) ) )
+            {
+                return;
+            }
+            if( subtree.nb_elements() <= max_nb_elements )
+            {
+                candidates.push_back( subtree );
+                return;
+            }
+            for( const auto& child : children( subtree ) )
+            {
+                add_candidates(
+                    box, first_element, max_nb_elements, child, candidates );
+            }
         }
 
         template < typename BOX_FILTER, typename ACTION >
