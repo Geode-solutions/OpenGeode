@@ -278,8 +278,24 @@ void test_2d_triangle_without_cache()
         "[Test] Normal should be updated after set_point" );
 }
 
+// All the edges have a null length: none of them is the longest one
+void test_triangle_reduced_to_a_point()
+{
+    const geode::Point3D point{ { 1, 2, 3 } };
+    const geode::Triangle3D triangle{ point, point, point };
+    geode::OpenGeodeGeometryException::test( triangle.minimum_height() == 0,
+        "Minimum height of a triangle reduced to a point should be null" );
+    geode::OpenGeodeGeometryException::test( triangle.is_degenerated(),
+        "Triangle reduced to a point should be degenerated" );
+    const geode::Point2D point2d{ { 1, 2 } };
+    const geode::Triangle2D triangle2d{ point2d, point2d, point2d };
+    geode::OpenGeodeGeometryException::test( triangle2d.minimum_height() == 0,
+        "Minimum height of a 2D triangle reduced to a point should be null" );
+}
+
 void test()
 {
+    test_triangle_reduced_to_a_point();
     test_set_point();
     test_2d_triangle_without_cache();
     const geode::Point3D a{ { 0.0, 0.0, 0.0 } };
