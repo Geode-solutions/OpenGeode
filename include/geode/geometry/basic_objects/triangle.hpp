@@ -124,7 +124,7 @@ namespace geode
         [[nodiscard]] BoundingBox< dimension > bounding_box() const;
         /*!
          * Return the index of the longest edge (edge i goes from vertex i to
-         * vertex i+1)
+         * vertex i+1), or NO_LID if the triangle is reduced to a point
          */
         [[nodiscard]] local_index_t longest_edge_index() const;
         /*!
@@ -134,7 +134,8 @@ namespace geode
         [[nodiscard]] local_index_t smallest_edge_index() const;
         /*!
          * Return the smallest height of the triangle: the distance from the
-         * vertex opposite to the longest edge to this edge
+         * vertex opposite to the longest edge to this edge, 0 if the triangle
+         * is reduced to a point
          */
         [[nodiscard]] double minimum_height() const;
         /*!

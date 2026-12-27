@@ -80,15 +80,23 @@ namespace
         return directions;
     }
 
+    /*!
+     * Cheap test done before anything else on the mesh: most of the boundaries
+     * of a component are not reached by a given ray.
+     */
+    template < geode::index_t dimension >
+    bool can_intersect( const geode::Ray< dimension >& ray,
+        const geode::AABBTree< dimension >& aabb )
+    {
+        return aabb.nb_bboxes() != 0
+               && aabb.bounding_box().epsilon_intersects( ray );
+    }
+
     std::vector< geode::RayTracing2D::EdgeDistance >
         find_intersections_with_boundaries( const geode::Ray2D& ray,
             const geode::EdgedCurve2D& curve,
             const geode::AABBTree2D& aabb )
     {
-        if( aabb.nb_bboxes() == 0 )
-        {
-            return {};
-        }
         geode::RayTracing2D ray_tracing{ curve, aabb.bounding_box(), ray };
         aabb.compute_ray_element_bbox_intersections( ray, ray_tracing );
         return ray_tracing.all_intersections();
@@ -99,10 +107,6 @@ namespace
             const geode::SurfaceMesh3D& surface,
             const geode::AABBTree3D& aabb )
     {
-        if( aabb.nb_bboxes() == 0 )
-        {
-            return {};
-        }
         geode::RayTracing3D ray_tracing{ surface, aabb.bounding_box(), ray };
         aabb.compute_ray_element_bbox_intersections( ray, ray_tracing );
         return ray_tracing.all_intersections();
@@ -155,9 +159,14 @@ namespace geode
                 bool could_determine{ true };
                 for( const auto& line : section_.boundaries( surface ) )
                 {
+                    const auto& aabb = line_aabb( line );
+                    if( !can_intersect( ray, aabb ) )
+                    {
+                        continue;
+                    }
                     const auto result =
                         count_real_intersections_with_boundaries(
-                            ray, line.mesh(), line_aabb( line ) );
+                            ray, line.mesh(), aabb );
                     if( !result )
                     {
                         could_determine = false;
@@ -256,7 +265,7 @@ namespace geode
             BoundarySurfaceIntersections result;
             for( const auto& surface : brep_.boundaries( block ) )
             {
-                const auto& aabb = surface_aabb( surface );
+                const auto& aabb = surface_aabb( surface.id() );
                 auto& intersections = result[surface.id()];
                 if( aabb.nb_bboxes() == 0 )
                 {
@@ -279,11 +288,17 @@ namespace geode
                 const Ray3D ray{ direction, point };
                 index_t nb_intersections{ 0 };
                 bool could_determine{ true };
-                for( const auto& surface : brep_.boundaries( block ) )
+                for( const auto& surface :
+                    brep_.Relationships::boundaries( block.id() ) )
                 {
+                    const auto& aabb = surface_aabb( surface.id );
+                    if( !can_intersect( ray, aabb ) )
+                    {
+                        continue;
+                    }
                     const auto result =
                         count_real_intersections_with_boundaries(
-                            ray, surface.mesh(), surface_aabb( surface ) );
+                            ray, brep_.surface( surface.id ).mesh(), aabb );
                     if( !result )
                     {
                         could_determine = false;
@@ -326,19 +341,21 @@ namespace geode
         {
             for( const auto& surface : brep_.boundaries( block ) )
             {
-                surface_aabb( surface );
+                surface_aabb( surface.id() );
             }
         }
 
     private:
-        const AABBTree3D& surface_aabb( const Surface3D& surface )
+        const AABBTree3D& surface_aabb( const uuid& surface_id )
         {
-            if( aabb_trees_.contains( surface.id() ) )
+            const auto it = aabb_trees_.find( surface_id );
+            if( it != aabb_trees_.end() )
             {
-                return aabb_trees_.at( surface.id() );
+                return it->second;
             }
             return aabb_trees_
-                .emplace( surface.id(), create_aabb_tree( surface.mesh() ) )
+                .emplace( surface_id,
+                    create_aabb_tree( brep_.surface( surface_id ).mesh() ) )
                 .first->second;
         }
 

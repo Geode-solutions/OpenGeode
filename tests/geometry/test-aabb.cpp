@@ -691,6 +691,108 @@ void test_closest_element_box_with_nan_hint()
         "Closest element box with NaN hint - Distance should be finite" );
 }
 
+template < geode::index_t dimension >
+std::vector< geode::BoundingBox< dimension > > random_boxes(
+    std::mt19937& generator, geode::index_t nb_boxes, double max_size )
+{
+    std::uniform_real_distribution< double > position{ 0, 10 };
+    std::uniform_real_distribution< double > size{ 0, max_size };
+    std::vector< geode::BoundingBox< dimension > > boxes( nb_boxes );
+    for( auto& box : boxes )
+    {
+        geode::Point< dimension > min;
+        geode::Point< dimension > max;
+        for( const auto i : geode::LRange{ dimension } )
+        {
+            min.set_value( i, position( generator ) );
+            max.set_value( i, min.value( i ) + size( generator ) );
+        }
+        box.add_point( min );
+        box.add_point( max );
+    }
+    return boxes;
+}
+
+struct CollectElements
+{
+    bool operator()( geode::index_t element )
+    {
+        elements.push_back( element );
+        return false;
+    }
+
+    std::vector< geode::index_t > elements;
+};
+
+// One query per element, in the order of the tree elements
+template < geode::index_t dimension >
+std::vector< std::pair< geode::index_t, geode::index_t > > one_by_one_queries(
+    const geode::AABBTree< dimension >& tree,
+    absl::Span< const geode::BoundingBox< dimension > > boxes,
+    const geode::AABBTree< dimension >& other,
+    bool only_next_elements )
+{
+    CollectElements tree_elements;
+    tree.compute_generic_element_bbox_intersections(
+        []( const auto& /*box*/ ) {
+            return true;
+        },
+        tree_elements );
+    std::vector< geode::index_t > positions( boxes.size() );
+    for( const auto position : geode::Indices{ tree_elements.elements } )
+    {
+        positions[tree_elements.elements[position]] = position;
+    }
+    std::vector< std::pair< geode::index_t, geode::index_t > > result;
+    for( const auto element : tree_elements.elements )
+    {
+        CollectElements others;
+        other.compute_bbox_element_bbox_intersections( boxes[element], others );
+        for( const auto other_element : others.elements )
+        {
+            if( !only_next_elements
+                || positions[other_element] > positions[element] )
+            {
+                result.emplace_back( element, other_element );
+            }
+        }
+    }
+    return result;
+}
+
+template < geode::index_t dimension >
+void test_intersections_order()
+{
+    geode::Logger::info( "TEST", "Intersections as one query per element AABB ",
+        dimension, "D" );
+    std::mt19937 generator{ 42 };
+    const auto action = []( geode::index_t, geode::index_t ) {
+        return true;
+    };
+    // From one box to more than the size of the parallel queries
+    for( const auto nb_boxes : { 1, 2, 3, 20, 130, 5000 } )
+    {
+        const auto boxes =
+            random_boxes< dimension >( generator, nb_boxes, 0.5 );
+        const geode::AABBTree< dimension > tree{ boxes };
+        geode::OpenGeodeGeometryException::test(
+            tree.compute_self_element_bbox_intersections( action )
+                == one_by_one_queries< dimension >( tree, boxes, tree, true ),
+            "Self intersections of ", nb_boxes, " boxes - Wrong pairs" );
+        for( const auto nb_others : { 1, 7, 300, 4000 } )
+        {
+            const geode::AABBTree< dimension > other{ random_boxes< dimension >(
+                generator, nb_others, 0.5 ) };
+            geode::OpenGeodeGeometryException::test(
+                tree.compute_other_element_bbox_intersections( other, action )
+                    == one_by_one_queries< dimension >(
+                        tree, boxes, other, false ),
+                "Intersections of ", nb_boxes, " boxes with ", nb_others,
+                " others - Wrong pairs" );
+        }
+    }
+}
+
 void test_small_other_big_intersections()
 {
     geode::Logger::info(
@@ -879,6 +981,7 @@ void do_test()
     test_intersections_with_ray_trace< dimension >();
     test_self_intersections< dimension >();
     test_other_intersections< dimension >();
+    test_intersections_order< dimension >();
 }
 
 void test()

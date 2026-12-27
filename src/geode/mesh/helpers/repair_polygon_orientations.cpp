@@ -67,12 +67,12 @@ namespace
                 }
                 return get_bad_oriented_polygons();
             }
-            catch( geode::OpenGeodeException& e )
+            catch( const geode::OpenGeodeException& exception )
             {
-                throw geode::OpenGeodeMeshException( nullptr,
-                    geode::OpenGeodeException::TYPE::internal, "Surface ",
+                geode::throw_lippincott< geode::OpenGeodeMeshException >(
+                    exception.type(), "Surface ",
                     mesh_.name().value_or( mesh_.id().string() ), ": ",
-                    e.what() );
+                    exception.what() );
             }
         }
 
