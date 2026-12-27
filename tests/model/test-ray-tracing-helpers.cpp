@@ -21,8 +21,10 @@
  *
  */
 
+#include <array>
 #include <string_view>
 
+#include <absl/algorithm/container.h>
 #include <absl/strings/match.h>
 
 #include <geode/basic/assert.hpp>
@@ -213,9 +215,64 @@ void test_surface_without_polygon()
         "Point should be outside a surface without polygon" );
 }
 
+/*!
+ * Points in, on and around the 40x40x40 box: the rays of most of them miss
+ * several boundary Surfaces
+ */
+void test_points_around_block()
+{
+    const auto brep_filename =
+        absl::StrCat( geode::DATA_PATH, "box_brep.og_brep" );
+    const auto brep =
+        geode::load_one( geode::load_brep( brep_filename ), brep_filename );
+    const auto& block = *brep.blocks().begin();
+    geode::BRepRayTracing brep_ray_tracing{ brep };
+    const std::array< double, 7 > coordinates{ -15., 0., 7., 20., 33., 40.,
+        55. };
+    const auto position = []( double value ) {
+        if( value == 0. || value == 40. )
+        {
+            return geode::RayTracingResult::POSITION::on_border;
+        }
+        return value > 0. && value < 40.
+                   ? geode::RayTracingResult::POSITION::inside
+                   : geode::RayTracingResult::POSITION::outside;
+    };
+    for( const auto x : coordinates )
+    {
+        for( const auto y : coordinates )
+        {
+            for( const auto z : coordinates )
+            {
+                const std::array< geode::RayTracingResult::POSITION, 3 >
+                    positions{ position( x ), position( y ), position( z ) };
+                auto expected = geode::RayTracingResult::POSITION::inside;
+                if( absl::c_linear_search( positions,
+                        geode::RayTracingResult::POSITION::outside ) )
+                {
+                    expected = geode::RayTracingResult::POSITION::outside;
+                }
+                else if( absl::c_linear_search( positions,
+                             geode::RayTracingResult::POSITION::on_border ) )
+                {
+                    expected = geode::RayTracingResult::POSITION::on_border;
+                }
+                const geode::Point3D point{ { x, y, z } };
+                geode::OpenGeodeModelException::test(
+                    brep_ray_tracing.is_point_inside_block( point, block )
+                            .position
+                        == expected,
+                    "Wrong position of point [", point.string(),
+                    "] relatively to the block" );
+            }
+        }
+    }
+}
+
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
+    test_points_around_block();
     test_surface_without_polygon();
     test_empty_components_log_level();
 
