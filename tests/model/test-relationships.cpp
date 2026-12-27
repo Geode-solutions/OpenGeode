@@ -394,6 +394,34 @@ void test_remove_components( absl::Span< const geode::uuid > uuids )
         "[remove relation] Wrong number of components with relations" );
 }
 
+// The id given to the new relation is the one stored in the relationships,
+// which moves when the storage grows to register the new component
+void test_add_relation_from_stored_id()
+{
+    geode::Relationships relationships;
+    geode::RelationshipsBuilder builder{ relationships };
+    const geode::uuid embedding;
+    const geode::uuid internal;
+    builder.add_internal_relation(
+        component_id( internal ), component_id( embedding ) );
+    constexpr geode::index_t nb_components{ 100 };
+    for( const auto unused : geode::Range{ nb_components } )
+    {
+        geode_unused( unused );
+        const geode::uuid new_internal;
+        const auto embeddings = relationships.embeddings( internal );
+        builder.add_internal_relation(
+            component_id( new_internal ), *embeddings.begin() );
+        geode::OpenGeodeModelException::test(
+            relationships.is_internal( new_internal, embedding ),
+            "[Test] New component should be internal to the embedding" );
+    }
+    geode::OpenGeodeModelException::test(
+        relationships.nb_internals( embedding ) == nb_components + 1,
+        "[Test] Wrong number of internals: ",
+        relationships.nb_internals( embedding ) );
+}
+
 void test()
 {
     geode::OpenGeodeModelLibrary::initialize();
@@ -420,6 +448,7 @@ void test()
     test_io( absl::StrCat( geode::DATA_PATH, "relationships_v12" ), uuids );
     test_io( ".", uuids );
     test_remove_components( uuids );
+    test_add_relation_from_stored_id();
 }
 
 OPENGEODE_TEST( "relationships" )
