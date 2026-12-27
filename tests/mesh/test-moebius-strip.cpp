@@ -137,6 +137,8 @@ void test_orientations_cannot_be_repaired()
         geode::OpenGeodeMeshException::test(
             std::any_cast< geode::Point3D >( &exception.data() ) != nullptr,
             "[TEST] The error should give a point of the Mobius strip" );
+        geode::OpenGeodeMeshException::test( exception.has_parent(),
+            "[TEST] The error should keep the original one as parent" );
     }
     geode::OpenGeodeMeshException::test( is_rejected,
         "[TEST] The orientations of a Mobius strip cannot be repaired" );

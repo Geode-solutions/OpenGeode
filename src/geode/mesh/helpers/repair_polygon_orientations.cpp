@@ -69,7 +69,7 @@ namespace
             }
             catch( const geode::OpenGeodeException& exception )
             {
-                throw geode::OpenGeodeMeshException( exception.data(),
+                geode::throw_lippincott< geode::OpenGeodeMeshException >(
                     exception.type(), "Surface ",
                     mesh_.name().value_or( mesh_.id().string() ), ": ",
                     exception.what() );
