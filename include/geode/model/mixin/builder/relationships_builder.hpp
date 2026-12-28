@@ -23,6 +23,10 @@
 
 #pragma once
 
+#include <utility>
+
+#include <absl/types/span.h>
+
 #include <geode/model/common.hpp>
 #include <geode/model/mixin/core/relationships.hpp>
 

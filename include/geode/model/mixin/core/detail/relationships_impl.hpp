@@ -25,6 +25,7 @@
 
 // bitsery polymorphism utilities throw std::runtime_error without including it
 #include <stdexcept>
+#include <utility>
 
 #include <absl/types/span.h>
 

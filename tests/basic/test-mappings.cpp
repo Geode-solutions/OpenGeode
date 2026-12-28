@@ -88,6 +88,10 @@ void test_generic_mappings()
         generic.size_in() == 3, "Size in of generic should be 3" );
     geode::OpenGeodeBasicException::test(
         generic.size_out() == 2, "Size out of generic should still be 2" );
+    generic.map( 7, 42.1 );
+    geode::OpenGeodeBasicException::test(
+        generic.in2out( 7 ).size() == 1 && generic.out2in( 42.1 ).size() == 2,
+        "Mapping twice the same pair should do nothing" );
     geode::OpenGeodeBasicException::test( generic.has_mapping_input( 7 ),
         "7 should be a key for generic inputs" );
     geode::OpenGeodeBasicException::test( generic.has_mapping_input( 1 ),

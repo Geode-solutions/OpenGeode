@@ -24,6 +24,7 @@
 #pragma once
 
 #include <optional>
+#include <utility>
 
 #include <absl/types/span.h>
 
