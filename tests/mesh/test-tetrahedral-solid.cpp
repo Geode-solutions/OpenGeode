@@ -25,8 +25,11 @@
 #include <array>
 #include <atomic>
 #include <memory>
+#include <stack>
 #include <thread>
 #include <vector>
+
+#include <absl/container/flat_hash_set.h>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
@@ -882,6 +885,267 @@ void test_polyhedra_around_non_manifold_vertex()
         "not change" );
 }
 
+struct ReferencePolyhedraAroundVertex
+{
+    geode::PolyhedraAroundVertex polyhedra;
+    bool vertex_is_on_border{ false };
+};
+
+// Plain depth-first walk, which defines the expected order of the polyhedra
+ReferencePolyhedraAroundVertex reference_polyhedra_around_vertex(
+    const geode::SolidMesh3D& solid,
+    const geode::PolyhedronVertex& first_polyhedron )
+{
+    const auto vertex_id = solid.polyhedron_vertex( first_polyhedron );
+    ReferencePolyhedraAroundVertex result;
+    absl::flat_hash_set< geode::index_t > visited;
+    std::stack< geode::PolyhedronVertex > to_visit;
+    to_visit.push( first_polyhedron );
+    visited.insert( first_polyhedron.polyhedron_id );
+    while( !to_visit.empty() )
+    {
+        const auto current = to_visit.top();
+        to_visit.pop();
+        result.polyhedra.push_back( current );
+        for( const auto& facet : solid.polyhedron_vertex_facets( current ) )
+        {
+            const auto adjacent = solid.polyhedron_adjacent( facet );
+            if( !adjacent )
+            {
+                result.vertex_is_on_border = true;
+                continue;
+            }
+            if( !visited.insert( adjacent.value() ).second )
+            {
+                continue;
+            }
+            if( const auto vertex =
+                    solid.vertex_in_polyhedron( adjacent.value(), vertex_id ) )
+            {
+                to_visit.emplace( adjacent.value(), vertex.value() );
+            }
+        }
+    }
+    return result;
+}
+
+void check_polyhedra_around_vertices(
+    const geode::TetrahedralSolid3D& solid, std::string_view name )
+{
+    for( const auto v : geode::Range{ solid.nb_vertices() } )
+    {
+        const auto first_polyhedron = solid.polyhedron_around_vertex( v );
+        if( !first_polyhedron )
+        {
+            geode::OpenGeodeMeshException::test(
+                solid.polyhedra_around_vertex( v ).empty(), "[", name,
+                "] Isolated vertex ", v, " should have no polyhedra around" );
+            continue;
+        }
+        const auto reference = reference_polyhedra_around_vertex(
+            solid, first_polyhedron.value() );
+        geode::OpenGeodeMeshException::test(
+            solid.polyhedra_around_vertex( v ) == reference.polyhedra, "[",
+            name, "] Wrong polyhedra, or wrong order, around vertex ", v );
+        geode::OpenGeodeMeshException::test(
+            solid.is_vertex_on_border( v ) == reference.vertex_is_on_border,
+            "[", name, "] Wrong border flag for vertex ", v );
+    }
+}
+
+std::unique_ptr< geode::TetrahedralSolid3D > create_tetrahedra_grid(
+    geode::index_t nb_cubes )
+{
+    const auto nb_points = nb_cubes + 1;
+    auto solid = create_solid_with_points( nb_points * nb_points * nb_points );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    const std::array< geode::index_t, 3 > steps{ 1, nb_points,
+        nb_points * nb_points };
+    for( const auto k : geode::Range{ nb_cubes } )
+    {
+        for( const auto j : geode::Range{ nb_cubes } )
+        {
+            for( const auto i : geode::Range{ nb_cubes } )
+            {
+                const auto origin = i + j * steps[1] + k * steps[2];
+                // One tetrahedron per path along the cube edges from the
+                // origin to the opposite corner
+                std::array< geode::index_t, 3 > axes{ 0, 1, 2 };
+                do
+                {
+                    const auto v1 = origin + steps[axes[0]];
+                    const auto v2 = v1 + steps[axes[1]];
+                    const auto v3 = v2 + steps[axes[2]];
+                    builder->create_tetrahedron( { origin, v1, v2, v3 } );
+                } while( absl::c_next_permutation( axes ) );
+            }
+        }
+    }
+    builder->compute_polyhedron_adjacencies();
+    return solid;
+}
+
+void unset_some_adjacencies(
+    geode::TetrahedralSolid3D& solid, bool on_both_sides )
+{
+    auto builder = geode::TetrahedralSolidBuilder3D::create( solid );
+    for( geode::index_t p = 0; p < solid.nb_polyhedra(); p += 7 )
+    {
+        const geode::PolyhedronFacet facet{ p,
+            static_cast< geode::local_index_t >( p % 4 ) };
+        const auto adjacent = solid.polyhedron_adjacent_facet( facet );
+        if( !adjacent )
+        {
+            continue;
+        }
+        builder->unset_polyhedron_adjacent( facet );
+        if( on_both_sides )
+        {
+            builder->unset_polyhedron_adjacent( adjacent.value() );
+        }
+    }
+}
+
+void test_polyhedra_around_grid_vertices()
+{
+    constexpr geode::index_t NB_CUBES{ 4 };
+    // Center of the grid
+    constexpr geode::index_t INTERIOR_VERTEX{ 62 };
+    auto solid = create_tetrahedra_grid( NB_CUBES );
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( INTERIOR_VERTEX ).size() == 24
+            && !solid->is_vertex_on_border( INTERIOR_VERTEX ),
+        "[grid] Wrong polyhedra around an interior vertex" );
+    check_polyhedra_around_vertices( *solid, "grid" );
+
+    unset_some_adjacencies( *solid, true );
+    check_polyhedra_around_vertices( *solid, "grid with unset adjacencies" );
+
+    auto one_sided = create_tetrahedra_grid( NB_CUBES );
+    unset_some_adjacencies( *one_sided, false );
+    check_polyhedra_around_vertices(
+        *one_sided, "grid with one-sided adjacencies" );
+
+    auto holed = create_tetrahedra_grid( NB_CUBES );
+    check_polyhedra_around_vertices( *holed, "grid before deletion" );
+    std::vector< bool > to_delete( holed->nb_polyhedra(), false );
+    for( geode::index_t p = 0; p < holed->nb_polyhedra(); p += 11 )
+    {
+        to_delete[p] = true;
+    }
+    geode::TetrahedralSolidBuilder3D::create( *holed )->delete_polyhedra(
+        to_delete );
+    check_polyhedra_around_vertices( *holed, "grid with deleted polyhedra" );
+}
+
+void test_polyhedra_around_axis_vertices()
+{
+    constexpr geode::index_t NB_TETRAHEDRA{ 200 };
+    auto solid = create_solid_with_points( NB_TETRAHEDRA + 2 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    for( const auto t : geode::Range{ NB_TETRAHEDRA } )
+    {
+        builder->create_tetrahedron(
+            { 0, 1, t + 2, ( t + 1 ) % NB_TETRAHEDRA + 2 } );
+    }
+    builder->compute_polyhedron_adjacencies();
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( 0 ).size() == NB_TETRAHEDRA,
+        "[ring] All the tetrahedra should be around the axis vertices" );
+    check_polyhedra_around_vertices( *solid, "ring" );
+}
+
+void test_polyhedra_around_central_vertex()
+{
+    // Vertex 0 joined to a closed surface: a grid with periodic borders, each
+    // cell being cut in 2 triangles. Each tetrahedron has 3 neighbors around
+    // vertex 0.
+    constexpr geode::index_t NB_CELLS{ 12 };
+    constexpr geode::index_t NB_TETRAHEDRA{ 2 * NB_CELLS * NB_CELLS };
+    auto solid = create_solid_with_points( NB_CELLS * NB_CELLS + 1 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    const auto surface_vertex = []( geode::index_t i, geode::index_t j ) {
+        return 1 + i % NB_CELLS + ( j % NB_CELLS ) * NB_CELLS;
+    };
+    for( const auto j : geode::Range{ NB_CELLS } )
+    {
+        for( const auto i : geode::Range{ NB_CELLS } )
+        {
+            const auto v0 = surface_vertex( i, j );
+            const auto v1 = surface_vertex( i + 1, j );
+            const auto v2 = surface_vertex( i + 1, j + 1 );
+            const auto v3 = surface_vertex( i, j + 1 );
+            builder->create_tetrahedron( { 0, v0, v1, v2 } );
+            builder->create_tetrahedron( { 0, v0, v2, v3 } );
+        }
+    }
+    builder->compute_polyhedron_adjacencies();
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( 0 ).size() == NB_TETRAHEDRA
+            && !solid->is_vertex_on_border( 0 ),
+        "[central vertex] All the tetrahedra should be around vertex 0" );
+    check_polyhedra_around_vertices( *solid, "central vertex" );
+}
+
+void test_polyhedra_around_shared_vertex()
+{
+    auto solid = create_solid_with_points( 7 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_tetrahedron( { 0, 1, 2, 3 } );
+    builder->create_tetrahedron( { 4, 0, 5, 6 } );
+    builder->compute_polyhedron_adjacencies();
+    check_polyhedra_around_vertices( *solid, "shared vertex" );
+    for( const auto& first :
+        { geode::PolyhedronVertex{ 0, 0 }, geode::PolyhedronVertex{ 1, 1 } } )
+    {
+        const auto reference =
+            reference_polyhedra_around_vertex( *solid, first );
+        geode::OpenGeodeMeshException::test(
+            solid->polyhedra_around_vertex( first ) == reference.polyhedra,
+            "[shared vertex] Wrong polyhedra from tetrahedron ",
+            first.polyhedron_id );
+    }
+}
+
+void test_polyhedra_around_repeated_vertex()
+{
+    auto solid = create_solid_with_points( 4 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_tetrahedron( { 1, 2, 3, 1 } );
+    builder->create_tetrahedron( { 1, 2, 3, 0 } );
+    builder->compute_polyhedron_adjacencies();
+    check_polyhedra_around_vertices( *solid, "repeated vertex" );
+}
+
+void test_polyhedra_around_vertex_unusual_adjacencies()
+{
+    auto solid = create_solid_with_points( 9 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_tetrahedron( { 0, 1, 2, 3 } );
+    builder->create_tetrahedron( { 0, 1, 2, 4 } );
+    builder->create_tetrahedron( { 5, 6, 7, 8 } );
+    // Tetrahedra 0 and 1 are adjacent through two facets
+    for( const auto f : geode::LRange{ 2, 4 } )
+    {
+        builder->set_polyhedron_adjacent( { 0, f }, 1 );
+        builder->set_polyhedron_adjacent( { 1, f }, 0 );
+    }
+    check_polyhedra_around_vertices( *solid, "two common facets" );
+    // Tetrahedron 2 has no vertex in common with tetrahedron 0
+    builder->set_polyhedron_adjacent( { 0, 1 }, 2 );
+    check_polyhedra_around_vertices( *solid, "adjacent without the vertex" );
+}
+
+void test_polyhedra_around_vertex_order()
+{
+    test_polyhedra_around_grid_vertices();
+    test_polyhedra_around_axis_vertices();
+    test_polyhedra_around_central_vertex();
+    test_polyhedra_around_shared_vertex();
+    test_polyhedra_around_repeated_vertex();
+    test_polyhedra_around_vertex_unusual_adjacencies();
+}
+
 void test_concurrent_polyhedra_around_vertex()
 {
     constexpr geode::index_t nb_tetrahedra{ 1000 };
@@ -1180,6 +1444,7 @@ void test()
     test_create_invalid_polyhedron();
     test_degenerated_tetrahedron_with_repeated_vertex();
     test_polyhedra_around_non_manifold_vertex();
+    test_polyhedra_around_vertex_order();
     test_concurrent_polyhedra_around_vertex();
     test_concurrent_enable_edges();
     test_concurrent_enable_facets();
