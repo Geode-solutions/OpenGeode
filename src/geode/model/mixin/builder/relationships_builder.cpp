@@ -73,6 +73,13 @@ namespace geode
             Relationships::RelationshipsBuilderKey{} );
     }
 
+    void RelationshipsBuilder::remove_relations(
+        absl::Span< const std::pair< uuid, uuid > > components )
+    {
+        relationships_.remove_relations(
+            components, Relationships::RelationshipsBuilderKey{} );
+    }
+
     void RelationshipsBuilder::copy_relationships(
         const ModelCopyMapping& mapping, const Relationships& relationships )
     {

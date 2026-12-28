@@ -86,6 +86,12 @@ namespace geode
             void remove_relation(
                 const uuid& component_id1, const uuid& component_id2 );
 
+            /*!
+             * Remove the relations between several pairs of components at once
+             */
+            void remove_relations(
+                absl::Span< const std::pair< uuid, uuid > > components );
+
             [[nodiscard]] AttributeManager& component_attribute_manager() const;
 
             [[nodiscard]] AttributeManager& relation_attribute_manager() const;
