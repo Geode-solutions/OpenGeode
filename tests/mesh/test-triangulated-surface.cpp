@@ -24,8 +24,14 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <memory>
+#include <string_view>
 #include <thread>
+#include <tuple>
 #include <vector>
+
+#include <absl/algorithm/container.h>
+#include <absl/types/span.h>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
@@ -935,6 +941,260 @@ void test_concurrent_enable_edges()
     }
 }
 
+std::unique_ptr< geode::TriangulatedSurface3D > create_triangles(
+    geode::index_t nb_vertices,
+    absl::Span< const std::array< geode::index_t, 3 > > triangles )
+{
+    auto surface = geode::TriangulatedSurface3D::create(
+        geode::OpenGeodeTriangulatedSurface3D::impl_name_static() );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    builder->create_vertices( nb_vertices );
+    for( const auto& triangle : triangles )
+    {
+        builder->create_triangle( triangle );
+    }
+    builder->compute_polygon_adjacencies();
+    return surface;
+}
+
+geode::PolygonsAroundVertex sorted_polygons( geode::PolygonsAroundVertex fan )
+{
+    absl::c_sort( fan, []( const auto& lhs, const auto& rhs ) {
+        return std::tie( lhs.polygon_id, lhs.vertex_id )
+               < std::tie( rhs.polygon_id, rhs.vertex_id );
+    } );
+    return fan;
+}
+
+// Query the fans of all the polygons, and compare them to those of a clone,
+// which has nothing in cache
+void check_all_polygons_around_vertices(
+    const geode::TriangulatedSurface3D& surface, std::string_view name )
+{
+    const auto reference = surface.clone();
+    for( const auto v : geode::Range{ surface.nb_vertices() } )
+    {
+        geode::OpenGeodeMeshException::test(
+            sorted_polygons( surface.polygons_around_vertex( v ) )
+                == sorted_polygons( reference->polygons_around_vertex( v ) ),
+            "[", name, "] Wrong polygons around vertex ", v );
+        geode::OpenGeodeMeshException::test(
+            surface.is_vertex_on_border( v )
+                == reference->is_vertex_on_border( v ),
+            "[", name, "] Wrong border flag for vertex ", v );
+    }
+    for( const auto p : geode::Range{ surface.nb_polygons() } )
+    {
+        for( const auto v : geode::LRange{ 3 } )
+        {
+            const geode::PolygonVertex vertex{ p, v };
+            geode::OpenGeodeMeshException::test(
+                sorted_polygons( surface.polygons_around_vertex( vertex ) )
+                    == sorted_polygons(
+                        reference->polygons_around_vertex( vertex ) ),
+                "[", name, "] Wrong polygons around ", vertex.string() );
+        }
+    }
+}
+
+void test_polygons_around_non_manifold_vertex()
+{
+    const auto surface =
+        create_triangles( 5, { { { 0, 1, 2 } }, { { 0, 3, 4 } } } );
+    const auto& canonical = surface->polygons_around_vertex( 0 );
+    const geode::PolygonsAroundVertex canonical_answer{ { 1, 0 } };
+    geode::OpenGeodeMeshException::test(
+        canonical == canonical_answer, "Wrong polygons around vertex 0" );
+    const auto& other = surface->polygons_around_vertex( { 0, 0 } );
+    const geode::PolygonsAroundVertex other_answer{ { 0, 0 } };
+    geode::OpenGeodeMeshException::test( other == other_answer,
+        "Wrong polygons around vertex 0 from triangle 0" );
+    geode::OpenGeodeMeshException::test( canonical == canonical_answer,
+        "Previously returned polygons around vertex 0 should not change" );
+    geode::OpenGeodeMeshException::test(
+        surface->polygons_around_vertex( 0 ) == canonical_answer,
+        "Wrong polygons around vertex 0 (second query)" );
+    geode::OpenGeodeMeshException::test( other == other_answer,
+        "Previously returned polygons around vertex 0 from triangle 0 should "
+        "not change" );
+}
+
+void test_polygons_around_vertex_after_creation()
+{
+    const auto surface = create_triangles( 4, { { { 0, 1, 2 } } } );
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    check_all_polygons_around_vertices( *surface, "before creation" );
+    builder->create_triangle( { 0, 2, 3 } );
+    const geode::PolygonsAroundVertex new_answer{ { 1, 0 } };
+    geode::OpenGeodeMeshException::test(
+        surface->polygons_around_vertex( 0 ) == new_answer,
+        "[creation] The new triangle should be around vertex 0" );
+    check_all_polygons_around_vertices( *surface, "creation" );
+    builder->compute_polygon_adjacencies();
+    geode::OpenGeodeMeshException::test(
+        surface->polygons_around_vertex( 0 ).size() == 2,
+        "[creation] Both triangles should be around vertex 0" );
+    check_all_polygons_around_vertices( *surface, "creation and adjacencies" );
+}
+
+// Two closed fans of triangles sharing vertex 0
+std::unique_ptr< geode::TriangulatedSurface3D > create_two_fans()
+{
+    std::vector< std::array< geode::index_t, 3 > > triangles;
+    for( const auto fan : geode::Range{ 2 } )
+    {
+        for( const auto t : geode::Range{ 6 } )
+        {
+            const auto first = 1 + 6 * fan;
+            triangles.push_back( { 0, first + t, first + ( t + 1 ) % 6 } );
+        }
+    }
+    return create_triangles( 13, triangles );
+}
+
+void test_polygons_around_vertex_after_vertex_changes()
+{
+    const auto surface = create_two_fans();
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    const auto isolated = builder->create_vertex();
+    check_all_polygons_around_vertices( *surface, "two fans" );
+    std::vector< geode::index_t > permutation( surface->nb_vertices() );
+    absl::c_iota( permutation, 0 );
+    std::swap( permutation.front(), permutation.back() );
+    builder->permute_vertices( permutation );
+    check_all_polygons_around_vertices( *surface, "permuted vertices" );
+    for( const auto& edge :
+        { geode::PolygonEdge{ 0, 0 }, geode::PolygonEdge{ 5, 2 } } )
+    {
+        builder->unset_polygon_adjacent( edge );
+    }
+    builder->permute_vertices( permutation );
+    check_all_polygons_around_vertices( *surface, "vertices permuted back" );
+    builder->permute_vertices( permutation );
+    builder->delete_isolated_vertices();
+    geode::OpenGeodeMeshException::test( surface->nb_vertices() == isolated,
+        "[vertex changes] Wrong number of vertices" );
+    check_all_polygons_around_vertices( *surface, "deleted vertex" );
+}
+
+void test_polygons_around_vertex_after_polygon_changes()
+{
+    const auto surface = create_two_fans();
+    auto builder = geode::TriangulatedSurfaceBuilder3D::create( *surface );
+    check_all_polygons_around_vertices( *surface, "two fans" );
+    // The new index of the polygon linked to vertex 0 is also an old index of
+    // its fan
+    std::vector< bool > to_delete( surface->nb_polygons(), false );
+    to_delete[0] = true;
+    to_delete[11] = true;
+    builder->delete_polygons( to_delete );
+    const auto around = surface->polygons_around_vertex( 0 );
+    geode::OpenGeodeMeshException::test(
+        around.size() == 5
+            && absl::c_all_of( around,
+                []( const auto& polygon ) {
+                    return polygon.polygon_id >= 5 && polygon.polygon_id < 10;
+                } ),
+        "[polygon changes] Wrong polygons around vertex 0" );
+    check_all_polygons_around_vertices( *surface, "deleted polygons" );
+    std::vector< geode::index_t > permutation( surface->nb_polygons() );
+    absl::c_iota( permutation, 0 );
+    std::swap( permutation[1], permutation[8] );
+    std::swap( permutation[3], permutation[9] );
+    builder->permute_polygons( permutation );
+    check_all_polygons_around_vertices( *surface, "permuted polygons" );
+}
+
+void test_concurrent_polygons_around_vertex()
+{
+    // A strip, with another triangle on each vertex: all the strip vertices
+    // are non-manifold
+    constexpr geode::index_t NB_VERTICES{ 500 };
+    std::vector< std::array< geode::index_t, 3 > > triangles;
+    for( const auto v : geode::Range{ NB_VERTICES - 2 } )
+    {
+        triangles.push_back( { v, v + 1, v + 2 } );
+    }
+    for( const auto v : geode::Range{ NB_VERTICES } )
+    {
+        const auto other = NB_VERTICES + 2 * v;
+        triangles.push_back( { v, other, other + 1 } );
+    }
+    const auto reference = create_triangles( 3 * NB_VERTICES, triangles );
+    static constexpr geode::index_t NB_ROUNDS{ 10 };
+    static constexpr geode::index_t NB_THREADS{ 4 };
+    std::atomic< bool > success{ true };
+    for( const auto round : geode::Range{ NB_ROUNDS } )
+    {
+        geode_unused( round );
+        const auto surface = reference->clone();
+        std::atomic< geode::index_t > nb_ready{ 0 };
+        std::vector< std::thread > threads;
+        for( const auto thread_id : geode::Range{ NB_THREADS } )
+        {
+            geode_unused( thread_id );
+            threads.emplace_back( [&surface, &nb_ready, &success] {
+                nb_ready++;
+                while( nb_ready < NB_THREADS )
+                {
+                    std::this_thread::yield();
+                }
+                std::vector< const geode::PolygonsAroundVertex* > strip_fans;
+                std::vector< const geode::PolygonsAroundVertex* > others;
+                const auto check = [&]( geode::index_t v ) {
+                    const auto first = v < 2 ? 0 : v - 2;
+                    const auto last = std::min( v + 1, NB_VERTICES - 2 );
+                    const auto& strip = *strip_fans[v];
+                    if( strip.size() != last - first
+                        || !absl::c_all_of(
+                            strip, [v, first, last]( const auto& polygon ) {
+                                return polygon.polygon_id >= first
+                                       && polygon.polygon_id < last
+                                       && polygon.polygon_id + polygon.vertex_id
+                                              == v;
+                            } ) )
+                    {
+                        success = false;
+                    }
+                    const auto& other = *others[v];
+                    if( other.size() != 1
+                        || other[0]
+                               != geode::PolygonVertex{
+                                   NB_VERTICES - 2 + v, 0 } )
+                    {
+                        success = false;
+                    }
+                };
+                for( const auto v : geode::Range{ NB_VERTICES } )
+                {
+                    others.push_back( &surface->polygons_around_vertex( v ) );
+                    const auto first = v < 2 ? 0 : v - 2;
+                    const geode::PolygonVertex strip_vertex{ first,
+                        static_cast< geode::local_index_t >( v - first ) };
+                    strip_fans.push_back(
+                        &surface->polygons_around_vertex( strip_vertex ) );
+                    check( v );
+                    if( !surface->is_vertex_on_border( v ) )
+                    {
+                        success = false;
+                    }
+                }
+                // The fans already returned should not have changed
+                for( const auto v : geode::Range{ NB_VERTICES } )
+                {
+                    check( v );
+                }
+            } );
+        }
+        for( auto& thread : threads )
+        {
+            thread.join();
+        }
+    }
+    geode::OpenGeodeMeshException::test(
+        success.load(), "Wrong concurrent polygons around vertex computation" );
+}
+
 void test()
 {
     geode::OpenGeodeMeshLibrary::initialize();
@@ -969,6 +1229,11 @@ void test()
     test_replace_vertices_chained_mapping();
     test_polygon_vertex_edge_hash();
     test_reserve_with_edges();
+    test_polygons_around_non_manifold_vertex();
+    test_polygons_around_vertex_after_creation();
+    test_polygons_around_vertex_after_vertex_changes();
+    test_polygons_around_vertex_after_polygon_changes();
+    test_concurrent_polygons_around_vertex();
     test_concurrent_enable_edges();
 }
 

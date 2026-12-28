@@ -552,10 +552,13 @@ namespace geode
         // vertex caches) has already been deleted/permuted: links are
         // PolyhedronVertex and remain valid, isolated vertices stay isolated.
         check_no_polyhedron_to_delete( solid_mesh_, old2new );
-        for( const auto p : Range{ solid_mesh_.nb_polyhedra() } )
+        // Each vertex is linked to its last polyhedron, once: every link has a
+        // cost when the polyhedra around the vertex are in cache.
+        std::vector< bool > is_linked( old2new.size(), false );
+        for( const auto p : ReverseRange{ solid_mesh_.nb_polyhedra() } )
         {
             for( const auto v :
-                LRange{ solid_mesh_.nb_polyhedron_vertices( p ) } )
+                LReverseRange{ solid_mesh_.nb_polyhedron_vertices( p ) } )
             {
                 const PolyhedronVertex id{ p, v };
                 const auto old_vertex = solid_mesh_.polyhedron_vertex( id );
@@ -568,7 +571,15 @@ namespace geode
                 {
                     continue;
                 }
-                update_polyhedron_vertex( id, new_vertex );
+                if( is_linked[new_vertex] )
+                {
+                    do_set_polyhedron_vertex( id, new_vertex );
+                }
+                else
+                {
+                    update_polyhedron_vertex( id, new_vertex );
+                    is_linked[new_vertex] = true;
+                }
             }
         }
     }

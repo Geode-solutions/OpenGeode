@@ -28,6 +28,7 @@
 #include <memory>
 #include <stack>
 
+#include <absl/container/flat_hash_map.h>
 #include <absl/container/flat_hash_set.h>
 #include <absl/synchronization/mutex.h>
 
@@ -373,7 +374,17 @@ namespace geode
 
         void reset_polygons_around_vertex( index_t vertex_id )
         {
-            polygons_around_vertex_[vertex_id].reset();
+            const auto& cached = polygons_around_vertex_[vertex_id];
+            // Vertices are often reset several times in a row: testing the flag
+            // is cheaper than writing it
+            if( cached.computed() )
+            {
+                cached.reset();
+            }
+            if( !other_polygons_around_vertex_.empty() )
+            {
+                other_polygons_around_vertex_.erase( vertex_id );
+            }
         }
 
         const PolygonsAroundVertex& polygons_around_vertex(
@@ -398,7 +409,19 @@ namespace geode
         void associate_polygon_vertex_to_vertex(
             const PolygonVertex& polygon_vertex, const index_t vertex_id )
         {
-            polygon_around_vertex_[vertex_id] = polygon_vertex;
+            auto& canonical = polygon_around_vertex_[vertex_id];
+            // The outdated fan is reset here and not by the queries, which may
+            // be concurrent. Looking for the new canonical polygon in the fan
+            // costs more than it saves: the polygons around the vertex usually
+            // change at the same time.
+            const auto is_fan_outdated =
+                has_computed_fans_ && canonical != polygon_vertex
+                && polygons_around_vertex_[vertex_id].computed();
+            canonical = polygon_vertex;
+            if( is_fan_outdated )
+            {
+                reset_polygons_around_vertex( vertex_id );
+            }
         }
 
         bool are_edges_enabled() const
@@ -475,12 +498,14 @@ namespace geode
         {
             delete_vector_elements( to_delete, polygon_around_vertex_ );
             delete_vector_elements( to_delete, polygons_around_vertex_ );
+            other_polygons_around_vertex_.clear();
         }
 
         void permute_vertex_storage( absl::Span< const index_t > permutation )
         {
             permute( polygon_around_vertex_, permutation );
             permute( polygons_around_vertex_, permutation );
+            other_polygons_around_vertex_.clear();
         }
 
         void remove_legacy_attributes( AttributeManager& manager )
@@ -567,6 +592,15 @@ namespace geode
             edges_enabled_ = edges_ != nullptr;
         }
 
+        /*!
+         * Polygons around the vertex, in the fan of the given polygon or in the
+         * canonical fan if not given. Only the canonical fan, computed from
+         * polygon_around_vertex, is stored in the per-vertex cache, so that
+         * queries from another fan of a non-manifold vertex do not overwrite
+         * it.
+         * It is never reset here: a concurrent query may already have returned
+         * it.
+         */
         const internal::PolygonsAroundVertexImpl&
             updated_polygons_around_vertex(
                 const SurfaceMesh< dimension >& mesh,
@@ -574,22 +608,66 @@ namespace geode
                 const std::optional< PolygonVertex >& first_polygon ) const
         {
             const auto& cached = polygons_around_vertex_[vertex_id];
-            if( cached.computed() && first_polygon
-                && absl::c_contains(
-                    cached.value().polygons, first_polygon.value() ) )
+            if( !cached.computed() )
             {
-                return cached.value();
+                if( !has_computed_fans_ )
+                {
+                    has_computed_fans_ = true;
+                }
+                const auto canonical = polygon_around_vertex( vertex_id );
+                cached( compute_polygons_around_vertex, mesh, vertex_id,
+                    canonical );
             }
-            cached.reset();
-            cached( compute_polygons_around_vertex, mesh, vertex_id,
-                first_polygon );
-            return cached.value();
+            const auto& canonical_fan = cached.value();
+            if( !first_polygon
+                || absl::c_contains(
+                    canonical_fan.polygons, first_polygon.value() ) )
+            {
+                return canonical_fan;
+            }
+            return other_polygons_around_vertex(
+                mesh, vertex_id, first_polygon.value() );
+        }
+
+        /*!
+         * Polygons around a non-manifold vertex, computed from a polygon
+         * which is not in the canonical fan. Results are kept (with stable
+         * addresses) until the vertex is modified. This is a cold path,
+         * guarded by its own mutex.
+         */
+        const internal::PolygonsAroundVertexImpl& other_polygons_around_vertex(
+            const SurfaceMesh< dimension >& mesh,
+            const index_t vertex_id,
+            const PolygonVertex& first_polygon ) const
+        {
+            absl::MutexLock lock{ other_polygons_around_vertex_mutex_ };
+            auto& fans = other_polygons_around_vertex_[vertex_id];
+            for( const auto& fan : fans )
+            {
+                if( absl::c_contains( fan->polygons, first_polygon ) )
+                {
+                    return *fan;
+                }
+            }
+            fans.emplace_back(
+                std::make_unique< internal::PolygonsAroundVertexImpl >(
+                    compute_polygons_around_vertex< dimension >(
+                        mesh, vertex_id, first_polygon ) ) );
+            return *fans.back();
         }
 
     private:
         mutable AttributeManager polygon_attribute_manager_;
         std::vector< PolygonVertex > polygon_around_vertex_;
         mutable std::vector< CachedPolygons > polygons_around_vertex_;
+        // True once a fan has been computed: building a mesh nobody queried
+        // does not have to look for fans to invalidate
+        mutable std::atomic< bool > has_computed_fans_{ false };
+        mutable absl::flat_hash_map< index_t,
+            std::vector<
+                std::unique_ptr< internal::PolygonsAroundVertexImpl > > >
+            other_polygons_around_vertex_;
+        mutable absl::Mutex other_polygons_around_vertex_mutex_;
         mutable absl::Mutex enable_edges_mutex_;
         mutable std::unique_ptr< SurfaceEdges< dimension > > edges_;
         mutable std::atomic< bool > edges_enabled_{ false };
@@ -1001,8 +1079,7 @@ namespace geode
             index_t vertex_id ) const
     {
         check_vertex_id( *this, vertex_id );
-        return impl_->polygons_around_vertex(
-            *this, vertex_id, get_polygon_around_vertex( vertex_id ) );
+        return impl_->polygons_around_vertex( *this, vertex_id, std::nullopt );
     }
 
     template < index_t dimension >
@@ -1021,8 +1098,7 @@ namespace geode
         index_t vertex_id ) const
     {
         check_vertex_id( *this, vertex_id );
-        return impl_->is_vertex_on_border(
-            *this, vertex_id, get_polygon_around_vertex( vertex_id ) );
+        return impl_->is_vertex_on_border( *this, vertex_id, std::nullopt );
     }
 
     template < index_t dimension >

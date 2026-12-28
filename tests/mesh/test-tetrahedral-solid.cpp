@@ -26,10 +26,14 @@
 #include <atomic>
 #include <memory>
 #include <stack>
+#include <string_view>
 #include <thread>
+#include <tuple>
 #include <vector>
 
+#include <absl/algorithm/container.h>
 #include <absl/container/flat_hash_set.h>
+#include <absl/types/span.h>
 
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/logger.hpp>
@@ -1146,38 +1150,318 @@ void test_polyhedra_around_vertex_order()
     test_polyhedra_around_vertex_unusual_adjacencies();
 }
 
-void test_concurrent_polyhedra_around_vertex()
+geode::PolyhedraAroundVertex sorted_polyhedra(
+    geode::PolyhedraAroundVertex fan )
 {
-    constexpr geode::index_t nb_tetrahedra{ 1000 };
-    auto solid = create_solid_with_points( nb_tetrahedra + 3 );
-    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
-    for( const auto t : geode::Range{ nb_tetrahedra } )
+    absl::c_sort( fan, []( const auto& lhs, const auto& rhs ) {
+        return std::tie( lhs.polyhedron_id, lhs.vertex_id )
+               < std::tie( rhs.polyhedron_id, rhs.vertex_id );
+    } );
+    return fan;
+}
+
+// Query the fans of all the polyhedra, in any order
+void check_all_polyhedra_around_vertices(
+    const geode::TetrahedralSolid3D& solid, std::string_view name )
+{
+    for( const auto v : geode::Range{ solid.nb_vertices() } )
     {
-        builder->create_tetrahedron( { t, t + 1, t + 2, t + 3 } );
+        const auto first_polyhedron = solid.polyhedron_around_vertex( v );
+        if( !first_polyhedron )
+        {
+            geode::OpenGeodeMeshException::test(
+                solid.polyhedra_around_vertex( v ).empty(), "[", name,
+                "] Isolated vertex ", v, " should have no polyhedra around" );
+            continue;
+        }
+        const auto reference = reference_polyhedra_around_vertex(
+            solid, first_polyhedron.value() );
+        geode::OpenGeodeMeshException::test(
+            sorted_polyhedra( solid.polyhedra_around_vertex( v ) )
+                == sorted_polyhedra( reference.polyhedra ),
+            "[", name, "] Wrong polyhedra around vertex ", v );
+        geode::OpenGeodeMeshException::test(
+            solid.is_vertex_on_border( v ) == reference.vertex_is_on_border,
+            "[", name, "] Wrong border flag for vertex ", v );
+    }
+    for( const auto p : geode::Range{ solid.nb_polyhedra() } )
+    {
+        for( const auto v : geode::LRange{ 4 } )
+        {
+            const geode::PolyhedronVertex vertex{ p, v };
+            geode::OpenGeodeMeshException::test(
+                sorted_polyhedra( solid.polyhedra_around_vertex( vertex ) )
+                    == sorted_polyhedra(
+                        reference_polyhedra_around_vertex( solid, vertex )
+                            .polyhedra ),
+                "[", name, "] Wrong polyhedra around ", vertex.string() );
+        }
+    }
+}
+
+void test_polyhedra_around_vertex_after_creation()
+{
+    auto solid = create_solid_with_points( 5 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_tetrahedron( { 0, 1, 2, 3 } );
+    check_all_polyhedra_around_vertices( *solid, "before creation" );
+    builder->create_tetrahedron( { 0, 1, 2, 4 } );
+    const geode::PolyhedraAroundVertex new_answer{ { 1, 0 } };
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( 0 ) == new_answer,
+        "[creation] The new tetrahedron should be around vertex 0" );
+    check_all_polyhedra_around_vertices( *solid, "creation" );
+    builder->set_polyhedron_adjacent( { 0, 3 }, 1 );
+    builder->set_polyhedron_adjacent( { 1, 3 }, 0 );
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( 0 ).size() == 2,
+        "[creation] Both tetrahedra should be around vertex 0" );
+    check_all_polyhedra_around_vertices( *solid, "creation and adjacencies" );
+}
+
+// Two rings of tetrahedra, around the edges (0, 1) and (0, 2)
+std::unique_ptr< geode::TetrahedralSolid3D > create_two_rings()
+{
+    auto solid = create_solid_with_points( 15 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    for( const auto ring : geode::Range{ 2 } )
+    {
+        for( const auto t : geode::Range{ 6 } )
+        {
+            const auto first = 3 + 6 * ring;
+            builder->create_tetrahedron(
+                { 0, 1 + ring, first + t, first + ( t + 1 ) % 6 } );
+        }
     }
     builder->compute_polyhedron_adjacencies();
-    std::vector< std::thread > threads;
-    std::atomic< bool > success{ true };
-    for( const auto thread_id : geode::Range{ 4 } )
+    return solid;
+}
+
+void test_polyhedra_around_vertex_after_vertex_changes()
+{
+    auto solid = create_two_rings();
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    const auto isolated =
+        builder->create_point( geode::Point3D{ { 9., 9., 9. } } );
+    check_all_polyhedra_around_vertices( *solid, "two rings" );
+    std::vector< geode::index_t > permutation( solid->nb_vertices() );
+    absl::c_iota( permutation, 0 );
+    std::swap( permutation.front(), permutation.back() );
+    builder->permute_vertices( permutation );
+    check_all_polyhedra_around_vertices( *solid, "permuted vertices" );
+    for( const auto p : { 0, 3 } )
     {
-        threads.emplace_back( [&solid, &success, thread_id] {
-            for( const auto v : geode::Range{ solid->nb_vertices() } )
+        for( const auto f : geode::LRange{ 2, 4 } )
+        {
+            const geode::PolyhedronFacet facet{
+                static_cast< geode::index_t >( p ), f
+            };
+            const auto adjacent = solid->polyhedron_adjacent_facet( facet );
+            builder->unset_polyhedron_adjacent( facet );
+            builder->unset_polyhedron_adjacent( adjacent.value() );
+        }
+    }
+    builder->permute_vertices( permutation );
+    check_all_polyhedra_around_vertices( *solid, "vertices permuted back" );
+    builder->permute_vertices( permutation );
+    builder->delete_isolated_vertices();
+    geode::OpenGeodeMeshException::test( solid->nb_vertices() == isolated,
+        "[vertex changes] Wrong number of vertices" );
+    check_all_polyhedra_around_vertices( *solid, "deleted vertex" );
+}
+
+void check_order_after_vertex_change( const geode::TetrahedralSolid3D& solid,
+    absl::Span< const geode::index_t > old2new,
+    absl::Span< const geode::PolyhedraAroundVertex > old_fans,
+    std::string_view name )
+{
+    std::vector< geode::PolyhedronVertex > last( solid.nb_vertices() );
+    for( const auto p : geode::Range{ solid.nb_polyhedra() } )
+    {
+        for( const auto v : geode::LRange{ 4 } )
+        {
+            last[solid.polyhedron_vertex( { p, v } )] = { p, v };
+        }
+    }
+    for( const auto v : geode::Indices{ old2new } )
+    {
+        const auto new_v = old2new[v];
+        if( new_v == geode::NO_ID || new_v == v
+            || solid.is_vertex_isolated( new_v ) )
+        {
+            continue;
+        }
+        geode::OpenGeodeMeshException::test(
+            solid.polyhedron_around_vertex( new_v ) == last[new_v], "[", name,
+            "] Vertex ", new_v, " should be linked to its last polyhedron" );
+        const auto& expected =
+            old_fans.empty()
+                ? reference_polyhedra_around_vertex( solid, last[new_v] )
+                      .polyhedra
+                : old_fans[v];
+        geode::OpenGeodeMeshException::test(
+            solid.polyhedra_around_vertex( new_v ) == expected, "[", name,
+            "] Wrong order of the polyhedra around vertex ", new_v );
+    }
+}
+
+void test_polyhedra_order_after_vertex_changes()
+{
+    for( const auto is_queried : { true, false } )
+    {
+        auto solid = create_tetrahedra_grid( 3 );
+        auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+        builder->create_point( geode::Point3D{ { 9., 9., 9. } } );
+        const auto query_fans = [&solid, is_queried] {
+            std::vector< geode::PolyhedraAroundVertex > fans;
+            if( is_queried )
             {
-                const auto vertex =
-                    thread_id % 2 == 0 ? v : solid->nb_vertices() - 1 - v;
-                const auto expected = std::min< geode::index_t >(
-                    { vertex + 1, 4, solid->nb_vertices() - vertex } );
-                if( solid->polyhedra_around_vertex( vertex ).size()
-                    != expected )
+                for( const auto v : geode::Range{ solid->nb_vertices() } )
                 {
-                    success = false;
+                    fans.push_back( solid->polyhedra_around_vertex( v ) );
                 }
             }
-        } );
+            return fans;
+        };
+        std::vector< geode::index_t > permutation( solid->nb_vertices() );
+        absl::c_iota( permutation, 0 );
+        absl::c_reverse( permutation );
+        auto fans = query_fans();
+        auto old2new = builder->permute_vertices( permutation );
+        check_order_after_vertex_change(
+            *solid, old2new, fans, "permuted vertices" );
+        if( !is_queried )
+        {
+            // Same permuted mesh, without any fan in cache
+            solid = solid->clone();
+            builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+        }
+        // The isolated vertex is now the first one
+        fans = query_fans();
+        old2new = builder->delete_isolated_vertices();
+        check_order_after_vertex_change(
+            *solid, old2new, fans, "deleted vertex" );
     }
-    for( auto& thread : threads )
+}
+
+void test_polyhedra_around_vertex_after_polyhedron_changes()
+{
+    auto solid = create_two_rings();
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    check_all_polyhedra_around_vertices( *solid, "two rings" );
+    // The new index of the polyhedron linked to vertex 0 is also an old index
+    // of its fan
+    std::vector< bool > to_delete( solid->nb_polyhedra(), false );
+    to_delete[0] = true;
+    to_delete[11] = true;
+    builder->delete_polyhedra( to_delete );
+    const auto around = solid->polyhedra_around_vertex( 0 );
+    geode::OpenGeodeMeshException::test(
+        around.size() == 5
+            && absl::c_all_of( around,
+                []( const auto& polyhedron ) {
+                    return polyhedron.polyhedron_id >= 5
+                           && polyhedron.polyhedron_id < 10;
+                } ),
+        "[polyhedron changes] Wrong polyhedra around vertex 0" );
+    check_all_polyhedra_around_vertices( *solid, "deleted polyhedra" );
+    std::vector< geode::index_t > permutation( solid->nb_polyhedra() );
+    absl::c_iota( permutation, 0 );
+    std::swap( permutation[1], permutation[8] );
+    std::swap( permutation[3], permutation[9] );
+    builder->permute_polyhedra( permutation );
+    check_all_polyhedra_around_vertices( *solid, "permuted polyhedra" );
+}
+
+void test_concurrent_polyhedra_around_vertex()
+{
+    // The window of a race on a first query is a few ns: passing this test does
+    // not prove that there is none
+    // A strip, with another tetrahedron on each vertex: all the strip
+    // vertices are non-manifold
+    constexpr geode::index_t NB_VERTICES{ 500 };
+    auto reference = create_solid_with_points( 4 * NB_VERTICES );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *reference );
+    for( const auto v : geode::Range{ NB_VERTICES - 3 } )
     {
-        thread.join();
+        builder->create_tetrahedron( { v, v + 1, v + 2, v + 3 } );
+    }
+    for( const auto v : geode::Range{ NB_VERTICES } )
+    {
+        const auto other = NB_VERTICES + 3 * v;
+        builder->create_tetrahedron( { v, other, other + 1, other + 2 } );
+    }
+    builder->compute_polyhedron_adjacencies();
+    static constexpr geode::index_t NB_ROUNDS{ 10 };
+    static constexpr geode::index_t NB_THREADS{ 4 };
+    std::atomic< bool > success{ true };
+    for( const auto round : geode::Range{ NB_ROUNDS } )
+    {
+        geode_unused( round );
+        const auto solid = reference->clone();
+        std::atomic< geode::index_t > nb_ready{ 0 };
+        std::vector< std::thread > threads;
+        for( const auto thread_id : geode::Range{ NB_THREADS } )
+        {
+            geode_unused( thread_id );
+            threads.emplace_back( [&solid, &nb_ready, &success] {
+                nb_ready++;
+                while( nb_ready < NB_THREADS )
+                {
+                    std::this_thread::yield();
+                }
+                std::vector< const geode::PolyhedraAroundVertex* > strip_fans;
+                std::vector< const geode::PolyhedraAroundVertex* > others;
+                const auto check = [&]( geode::index_t v ) {
+                    const auto first = v < 3 ? 0 : v - 3;
+                    const auto last = std::min( v + 1, NB_VERTICES - 3 );
+                    const auto& strip = *strip_fans[v];
+                    if( strip.size() != last - first
+                        || !absl::c_all_of(
+                            strip, [v, first, last]( const auto& polyhedron ) {
+                                return polyhedron.polyhedron_id >= first
+                                       && polyhedron.polyhedron_id < last
+                                       && polyhedron.polyhedron_id
+                                                  + polyhedron.vertex_id
+                                              == v;
+                            } ) )
+                    {
+                        success = false;
+                    }
+                    const auto& other = *others[v];
+                    if( other.size() != 1
+                        || other[0]
+                               != geode::PolyhedronVertex{
+                                   NB_VERTICES - 3 + v, 0 } )
+                    {
+                        success = false;
+                    }
+                };
+                for( const auto v : geode::Range{ NB_VERTICES } )
+                {
+                    others.push_back( &solid->polyhedra_around_vertex( v ) );
+                    const auto first = v < 3 ? 0 : v - 3;
+                    const geode::PolyhedronVertex strip_vertex{ first,
+                        static_cast< geode::local_index_t >( v - first ) };
+                    strip_fans.push_back(
+                        &solid->polyhedra_around_vertex( strip_vertex ) );
+                    check( v );
+                    if( !solid->is_vertex_on_border( v ) )
+                    {
+                        success = false;
+                    }
+                }
+                // The fans already returned should not have changed
+                for( const auto v : geode::Range{ NB_VERTICES } )
+                {
+                    check( v );
+                }
+            } );
+        }
+        for( auto& thread : threads )
+        {
+            thread.join();
+        }
     }
     geode::OpenGeodeMeshException::test( success.load(),
         "Wrong concurrent polyhedra around vertex computation" );
@@ -1445,6 +1729,10 @@ void test()
     test_degenerated_tetrahedron_with_repeated_vertex();
     test_polyhedra_around_non_manifold_vertex();
     test_polyhedra_around_vertex_order();
+    test_polyhedra_around_vertex_after_creation();
+    test_polyhedra_around_vertex_after_vertex_changes();
+    test_polyhedra_order_after_vertex_changes();
+    test_polyhedra_around_vertex_after_polyhedron_changes();
     test_concurrent_polyhedra_around_vertex();
     test_concurrent_enable_edges();
     test_concurrent_enable_facets();
