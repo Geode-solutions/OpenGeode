@@ -1282,6 +1282,7 @@
 #define GEODE_DOC_detail__RelationshipsImpl "This class stores all the relations between a set of components. Each relationship links two components."
 #define GEODE_DOC_detail__RelationshipsImpl__edges_around_component "Return the graph edges around the given component (empty if the component has no relation)"
 #define GEODE_DOC_detail__RelationshipsImpl__remove_components "Remove several components and all their relations at once"
+#define GEODE_DOC_detail__RelationshipsImpl__remove_relations "Remove the relations between several pairs of components at once"
 #define GEODE_DOC_detail__ScopedLoggerLevel "Set the Logger level for the lifetime of this object and restore the previous level on destruction, even if an exception is thrown. The Logger level is global: scopes running concurrently in several threads may restore each other's level."
 #define GEODE_DOC_detail__TemporaryFile "A file holding the given bytes, in a new directory of the temporary directory of the system. Both are removed on destruction."
 #define GEODE_DOC_detail__TemporaryFile__TemporaryFile "Args:\n    name: Name of the file (without directory).\n\nRaises:\n    OpenGeodeError: if there is no temporary directory, or if the directory or the file cannot be created (internal error)"
