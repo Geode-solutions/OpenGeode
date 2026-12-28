@@ -143,9 +143,16 @@ namespace geode
         index_t RelationshipsImpl::do_add_relation_edge(
             const ComponentID& from, const ComponentID& to )
         {
+            // "to" may refer to a stored id, which moves when "from" is
+            // registered: search it first
+            auto to_vertex = vertex_id( to.id );
+            const auto from_vertex = find_or_create_vertex_id( from );
+            if( !to_vertex )
+            {
+                to_vertex = find_or_create_vertex_id( to );
+            }
             return GraphBuilder::create( *graph_ )->create_edge(
-                find_or_create_vertex_id( from ),
-                find_or_create_vertex_id( to ) );
+                from_vertex, to_vertex.value() );
         }
 
         void RelationshipsImpl::remove_relation(
