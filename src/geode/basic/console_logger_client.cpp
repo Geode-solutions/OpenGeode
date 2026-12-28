@@ -23,6 +23,8 @@
 
 #include <geode/basic/console_logger_client.hpp>
 
+#include <mutex>
+
 // clang-format off
 #include <spdlog/spdlog.h>
 
@@ -32,14 +34,42 @@
 #include <geode/basic/logger.hpp>
 #include <geode/basic/pimpl_impl.hpp>
 
+namespace
+{
+#ifdef _WIN32
+    /*
+     * The spdlog sink stores the stdout handle at construction. If the program
+     * closes or redirects stdout afterwards, Windows can give the same handle
+     * value to another file, and the logs would be written in this file.
+     * This sink asks for the current stdout handle before each message.
+     */
+    class ConsoleSink : public spdlog::sinks::wincolor_stdout_sink_st
+    {
+    public:
+        void log( const spdlog::details::log_msg &message ) override
+        {
+            // The base class does not lock, its mutex is a null mutex
+            const std::lock_guard< std::mutex > lock{
+                spdlog::details::console_mutex::mutex()
+            };
+            out_handle_ = ::GetStdHandle( STD_OUTPUT_HANDLE );
+            set_color_mode_impl( spdlog::color_mode::automatic );
+            spdlog::sinks::wincolor_stdout_sink_st::log( message );
+        }
+    };
+#else
+    using ConsoleSink = spdlog::sinks::stdout_color_sink_mt;
+#endif
+} // namespace
+
 namespace geode
 {
     class ConsoleLoggerClient::Impl
     {
     public:
         Impl()
-            : logger_impl_( std::make_shared< spdlog::logger >( "console",
-                  std::make_shared< spdlog::sinks::stdout_color_sink_mt >() ) )
+            : logger_impl_( std::make_shared< spdlog::logger >(
+                  "console", std::make_shared< ConsoleSink >() ) )
         {
             logger_impl_->set_level( spdlog::level::level_enum::trace );
         }
