@@ -209,14 +209,12 @@ namespace geode
             OpenGeodeModelException::check_exception( file.is_open(), nullptr,
                 OpenGeodeException::TYPE::internal,
                 "[PhysicalProperties::save] Cannot open file: ", filename );
-            TContext context{};
-            BitseryExtensions::register_serialize_pcontext(
-                std::get< 0 >( context ) );
-            Serializer archive{ context, file };
+            SerializeContext context;
+            Serializer archive{ context.context(), file };
             archive.object( *this );
             archive.adapter().flush();
             OpenGeodeModelException::check_exception(
-                file.good() && std::get< 1 >( context ).isValid(), nullptr,
+                file.good() && context.is_valid(), nullptr,
                 OpenGeodeException::TYPE::internal,
                 "[PhysicalProperties::save] Error while writing file: ",
                 filename );

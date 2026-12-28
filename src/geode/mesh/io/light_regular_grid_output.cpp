@@ -48,10 +48,8 @@ namespace geode
             OpenGeodeException::TYPE::data,
             "[LightRegularGridOutput] Failed to open file: ",
             this->filename() );
-        TContext context{};
-        BitseryExtensions::register_serialize_pcontext(
-            std::get< 0 >( context ) );
-        Serializer archive{ context, file };
+        SerializeContext context;
+        Serializer archive{ context.context(), file };
         archive.object( grid );
         archive.adapter().flush();
         file.flush();
@@ -59,8 +57,7 @@ namespace geode
             OpenGeodeException::TYPE::data,
             "[LightRegularGridOutput] Failed to write file: ",
             this->filename() );
-        OpenGeodeMeshException::check_exception(
-            std::get< 1 >( context ).isValid(), nullptr,
+        OpenGeodeMeshException::check_exception( context.is_valid(), nullptr,
             OpenGeodeException::TYPE::internal,
             "[Bitsery::write] Error while writing file: ", this->filename() );
         return { to_string( this->filename() ) };

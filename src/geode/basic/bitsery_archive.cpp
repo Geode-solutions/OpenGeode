@@ -23,7 +23,13 @@
 
 #include <geode/basic/bitsery_archive.hpp>
 
+#include <vector>
+
+#include <absl/base/thread_annotations.h>
+#include <absl/synchronization/mutex.h>
 #include <absl/types/span.h>
+
+#include <geode/basic/pimpl_impl.hpp>
 
 namespace
 {
@@ -61,6 +67,112 @@ namespace
     }
 } // namespace
 
+namespace geode::detail
+{
+    /*!
+     * PContexts no longer used by an archive. The archives only read them:
+     * they can be used again, once completed with the functions registered in
+     * the meantime (library initialized after their creation).
+     */
+    class RegisteredContexts
+    {
+        using RegisterFunction = geode::BitseryExtensions::RegisterFunction;
+
+    public:
+        struct RegisteredContext
+        {
+            geode::PContext context{};
+            std::size_t nb_functions{ 0 };
+        };
+
+        [[nodiscard]] RegisteredContext take(
+            absl::Span< const RegisterFunction > functions )
+        {
+            auto registered = take_available_context();
+            for( ; registered.nb_functions < functions.size();
+                registered.nb_functions++ )
+            {
+                functions[registered.nb_functions]( registered.context );
+            }
+            return registered;
+        }
+
+        void give_back( RegisteredContext &&registered )
+        {
+            const absl::MutexLock lock{ mutex_ };
+            contexts_.emplace_back( std::move( registered ) );
+        }
+
+    private:
+        [[nodiscard]] RegisteredContext take_available_context()
+        {
+            const absl::MutexLock lock{ mutex_ };
+            if( contexts_.empty() )
+            {
+                return {};
+            }
+            auto registered = std::move( contexts_.back() );
+            contexts_.pop_back();
+            return registered;
+        }
+
+    private:
+        absl::Mutex mutex_;
+        std::vector< RegisteredContext > contexts_ ABSL_GUARDED_BY( mutex_ );
+    };
+
+    class ArchiveContext
+    {
+    public:
+        ArchiveContext( RegisteredContexts &contexts,
+            absl::Span< const geode::BitseryExtensions::RegisterFunction >
+                functions )
+            : contexts_( contexts )
+        {
+            auto registered = contexts_.take( functions );
+            std::get< 0 >( context_ ) = std::move( registered.context );
+            nb_functions_ = registered.nb_functions;
+        }
+
+        ~ArchiveContext()
+        {
+            contexts_.give_back(
+                { std::move( std::get< 0 >( context_ ) ), nb_functions_ } );
+        }
+
+        [[nodiscard]] geode::TContext &context()
+        {
+            return context_;
+        }
+
+        [[nodiscard]] bool is_valid() const
+        {
+            return std::get< 1 >( context_ ).isValid();
+        }
+
+    private:
+        RegisteredContexts &contexts_;
+        geode::TContext context_{};
+        std::size_t nb_functions_{ 0 };
+    };
+
+} // namespace geode::detail
+
+namespace
+{
+    geode::detail::RegisteredContexts &serialize_contexts()
+    {
+        static geode::detail::RegisteredContexts contexts;
+        return contexts;
+    }
+
+    geode::detail::RegisteredContexts &deserialize_contexts()
+    {
+        static geode::detail::RegisteredContexts contexts;
+        return contexts;
+    }
+} // namespace
+
 namespace geode
 {
     void BitseryExtensions::register_functions(
@@ -84,5 +196,53 @@ namespace geode
         {
             function( context );
         }
+    }
+
+    class SerializeContext::Impl : public detail::ArchiveContext
+    {
+    public:
+        Impl()
+            : detail::ArchiveContext{ serialize_contexts(),
+                  storage().serializers() }
+        {
+        }
+    };
+
+    SerializeContext::SerializeContext() = default;
+
+    SerializeContext::~SerializeContext() = default;
+
+    TContext &SerializeContext::context()
+    {
+        return impl_->context();
+    }
+
+    bool SerializeContext::is_valid() const
+    {
+        return impl_->is_valid();
+    }
+
+    class DeserializeContext::Impl : public detail::ArchiveContext
+    {
+    public:
+        Impl()
+            : detail::ArchiveContext{ deserialize_contexts(),
+                  storage().deserializers() }
+        {
+        }
+    };
+
+    DeserializeContext::DeserializeContext() = default;
+
+    DeserializeContext::~DeserializeContext() = default;
+
+    TContext &DeserializeContext::context()
+    {
+        return impl_->context();
+    }
+
+    bool DeserializeContext::is_valid() const
+    {
+        return impl_->is_valid();
     }
 } // namespace geode

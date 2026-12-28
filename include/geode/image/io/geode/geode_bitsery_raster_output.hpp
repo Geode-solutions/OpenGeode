@@ -52,15 +52,13 @@ namespace geode
                 OpenGeodeException::TYPE::data,
                 "[RasterImageOutput] Failed to open file: ",
                 to_string( this->filename() ) );
-            TContext context{};
-            BitseryExtensions::register_serialize_pcontext(
-                std::get< 0 >( context ) );
-            Serializer archive{ context, file };
+            SerializeContext context;
+            Serializer archive{ context.context(), file };
             archive.object( mesh );
             archive.adapter().flush();
             file.close();
             OpenGeodeImageException::check_exception(
-                !file.fail() && std::get< 1 >( context ).isValid(), nullptr,
+                !file.fail() && context.is_valid(), nullptr,
                 OpenGeodeException::TYPE::data,
                 "[Bitsery::write] Error while writing file: ",
                 this->filename() );

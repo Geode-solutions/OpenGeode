@@ -42,6 +42,7 @@
 #include <geode/basic/attribute_manager.hpp>
 #include <geode/basic/common.hpp>
 #include <geode/basic/growable.hpp>
+#include <geode/basic/pimpl.hpp>
 #include <geode/basic/range.hpp>
 
 namespace bitsery
@@ -118,6 +119,54 @@ namespace geode
         static void register_deserialize_pcontext( PContext &context );
     };
 
+    /*!
+     * Contexts to serialize one archive, holding the types registered by every
+     * library (see BitseryExtensions).
+     * Registering all the types takes longer than writing a small file: a
+     * context gives its registered types to a next one when it is destroyed.
+     * It can be used from several threads, one context per archive.
+     */
+    class opengeode_basic_api SerializeContext
+    {
+        OPENGEODE_DISABLE_COPY_AND_MOVE( SerializeContext );
+
+    public:
+        SerializeContext();
+        ~SerializeContext();
+
+        [[nodiscard]] TContext &context();
+
+        /*!
+         * Return true if every serialized pointer was linked
+         */
+        [[nodiscard]] bool is_valid() const;
+
+    private:
+        IMPLEMENTATION_MEMBER( impl_ );
+    };
+
+    /*!
+     * Contexts to deserialize one archive, as SerializeContext
+     */
+    class opengeode_basic_api DeserializeContext
+    {
+        OPENGEODE_DISABLE_COPY_AND_MOVE( DeserializeContext );
+
+    public:
+        DeserializeContext();
+        ~DeserializeContext();
+
+        [[nodiscard]] TContext &context();
+
+        /*!
+         * Return true if every deserialized pointer was linked
+         */
+        [[nodiscard]] bool is_valid() const;
+
+    private:
+        IMPLEMENTATION_MEMBER( impl_ );
+    };
+
     namespace detail
     {
         /*!
@@ -129,15 +178,13 @@ namespace geode
         template < typename Object >
         [[nodiscard]] bool deserialize_bytes( ByteSpan bytes, Object &object )
         {
-            TContext context{};
-            BitseryExtensions::register_deserialize_pcontext(
-                std::get< 0 >( context ) );
-            Deserializer archive{ context, bytes.data(), bytes.size() };
+            DeserializeContext context;
+            Deserializer archive{ context.context(), bytes.data(),
+                bytes.size() };
             archive.object( object );
             const auto &adapter = archive.adapter();
             return adapter.error() == bitsery::ReaderError::NoError
-                   && adapter.isCompletedSuccessfully()
-                   && std::get< 1 >( context ).isValid();
+                   && adapter.isCompletedSuccessfully() && context.is_valid();
         }
     } // namespace detail
 } // namespace geode

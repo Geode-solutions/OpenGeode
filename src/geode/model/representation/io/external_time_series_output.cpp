@@ -44,15 +44,12 @@ namespace
         geode::OpenGeodeModelException::check_exception( !file.fail(), nullptr,
             geode::OpenGeodeException::TYPE::data,
             "[save_external_time_series] Failed to open file: ", filename );
-        geode::TContext context{};
-        geode::BitseryExtensions::register_serialize_pcontext(
-            std::get< 0 >( context ) );
-        geode::Serializer archive{ context, file };
+        geode::SerializeContext context;
+        geode::Serializer archive{ context.context(), file };
         archive.object( time_series );
         archive.adapter().flush();
-        geode::OpenGeodeModelException::check_exception(
-            std::get< 1 >( context ).isValid(), nullptr,
-            geode::OpenGeodeException::TYPE::internal,
+        geode::OpenGeodeModelException::check_exception( context.is_valid(),
+            nullptr, geode::OpenGeodeException::TYPE::internal,
             "[save_external_time_series] Error while writing file: ",
             filename );
     }
