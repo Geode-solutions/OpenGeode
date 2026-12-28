@@ -1064,7 +1064,7 @@ void test_polyhedra_around_central_vertex()
     // Vertex 0 joined to a closed surface: a grid with periodic borders, each
     // cell being cut in 2 triangles. Each tetrahedron has 3 neighbors around
     // vertex 0.
-    constexpr geode::index_t NB_CELLS{ 12 };
+    static constexpr geode::index_t NB_CELLS{ 12 };
     constexpr geode::index_t NB_TETRAHEDRA{ 2 * NB_CELLS * NB_CELLS };
     auto solid = create_solid_with_points( NB_CELLS * NB_CELLS + 1 );
     auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
