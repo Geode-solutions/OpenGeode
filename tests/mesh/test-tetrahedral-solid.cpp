@@ -1379,7 +1379,7 @@ void test_concurrent_polyhedra_around_vertex()
     // not prove that there is none
     // A strip, with another tetrahedron on each vertex: all the strip
     // vertices are non-manifold
-    constexpr geode::index_t NB_VERTICES{ 500 };
+    static constexpr geode::index_t NB_VERTICES{ 500 };
     auto reference = create_solid_with_points( 4 * NB_VERTICES );
     auto builder = geode::TetrahedralSolidBuilder3D::create( *reference );
     for( const auto v : geode::Range{ NB_VERTICES - 3 } )

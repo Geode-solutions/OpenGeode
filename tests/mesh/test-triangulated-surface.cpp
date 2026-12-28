@@ -1109,7 +1109,7 @@ void test_concurrent_polygons_around_vertex()
 {
     // A strip, with another triangle on each vertex: all the strip vertices
     // are non-manifold
-    constexpr geode::index_t NB_VERTICES{ 500 };
+    static constexpr geode::index_t NB_VERTICES{ 500 };
     std::vector< std::array< geode::index_t, 3 > > triangles;
     for( const auto v : geode::Range{ NB_VERTICES - 2 } )
     {
