@@ -459,8 +459,7 @@ namespace geode
          * @pre This function needs that polygon adjacencies are computed
          * @warning The returned reference points into an internal cache. It is
          * invalidated by any modification of the mesh (e.g. vertex creation
-         * may reallocate the cache, builder operations reset it) and its
-         * content may be recomputed by a later query on the same vertex.
+         * may reallocate the cache, builder operations reset it).
          * Copy the result if it must outlive such operations.
          */
         [[nodiscard]] const PolygonsAroundVertex& polygons_around_vertex(
@@ -473,8 +472,7 @@ namespace geode
          * @pre This function needs that polygon adjacencies are computed
          * @warning The returned reference points into an internal cache. It is
          * invalidated by any modification of the mesh (e.g. vertex creation
-         * may reallocate the cache, builder operations reset it) and its
-         * content may be recomputed by a later query on the same vertex.
+         * may reallocate the cache, builder operations reset it).
          * Copy the result if it must outlive such operations.
          */
         [[nodiscard]] const PolygonsAroundVertex& polygons_around_vertex(
