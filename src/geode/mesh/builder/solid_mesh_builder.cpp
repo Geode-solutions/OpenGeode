@@ -835,6 +835,9 @@ namespace geode
             {
                 continue;
             }
+            // Both facets have the same vertices
+            solid_mesh_.reset_polyhedra_around_vertices( vertices.vertices(),
+                typename SolidMesh< dimension >::SolidMeshKey{} );
             do_set_polyhedron_adjacent(
                 polyhedron_facets[0], polyhedron_facets[1].polyhedron_id );
             do_set_polyhedron_adjacent(

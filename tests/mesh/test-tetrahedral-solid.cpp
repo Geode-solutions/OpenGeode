@@ -1373,6 +1373,90 @@ void test_polyhedra_around_vertex_after_polyhedron_changes()
     check_all_polyhedra_around_vertices( *solid, "permuted polyhedra" );
 }
 
+void test_polyhedra_around_vertex_after_adjacencies()
+{
+    // Two tetrahedra sharing the facet { 1, 2, 3 }
+    const auto create_solid = [] {
+        auto solid = create_solid_with_points( 5 );
+        auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+        builder->create_tetrahedron( { 0, 1, 2, 3 } );
+        builder->create_tetrahedron( { 4, 1, 3, 2 } );
+        return solid;
+    };
+    const auto check = []( const geode::TetrahedralSolid3D& solid,
+                           std::string_view name ) {
+        for( const auto v : geode::Range{ 1, 4 } )
+        {
+            geode::OpenGeodeMeshException::test(
+                solid.polyhedra_around_vertex( v ).size() == 2, "[", name,
+                "] Vertex ", v, " should be surrounded by 2 polyhedra" );
+            const auto other_vertex = solid.vertex_in_polyhedron( 0, v );
+            geode::OpenGeodeMeshException::test(
+                solid.polyhedra_around_vertex( { 0, other_vertex.value() } )
+                        .size()
+                    == 2,
+                "[", name, "] Vertex ", v,
+                " should be surrounded by 2 polyhedra from polyhedron 0" );
+        }
+        check_polyhedra_around_vertices( solid, name );
+    };
+    const auto query = []( const geode::TetrahedralSolid3D& solid ) {
+        for( const auto v : geode::Range{ 1, 4 } )
+        {
+            for( const auto p : geode::Range{ 2 } )
+            {
+                const auto vertex = solid.vertex_in_polyhedron( p, v );
+                geode::OpenGeodeMeshException::test(
+                    solid.polyhedra_around_vertex( { p, vertex.value() } )
+                            .size()
+                        == 1,
+                    "Vertex ", v,
+                    " should be surrounded by 1 polyhedron before computing "
+                    "the adjacencies" );
+            }
+        }
+    };
+
+    const auto all = create_solid();
+    query( *all );
+    geode::TetrahedralSolidBuilder3D::create( *all )
+        ->compute_polyhedron_adjacencies();
+    check( *all, "all adjacencies" );
+
+    const auto subset = create_solid();
+    query( *subset );
+    const std::array< geode::index_t, 2 > polyhedra{ 0, 1 };
+    geode::TetrahedralSolidBuilder3D::create( *subset )
+        ->compute_polyhedron_adjacencies( polyhedra );
+    check( *subset, "given adjacencies" );
+}
+
+void test_polyhedra_around_non_manifold_vertex_after_adjacencies()
+{
+    // Tetrahedra 0 and 1 share a facet, tetrahedron 2 only shares vertex 0
+    const auto solid = create_solid_with_points( 8 );
+    auto builder = geode::TetrahedralSolidBuilder3D::create( *solid );
+    builder->create_tetrahedron( { 0, 1, 2, 3 } );
+    builder->create_tetrahedron( { 0, 2, 1, 4 } );
+    builder->create_tetrahedron( { 0, 5, 6, 7 } );
+    const geode::PolyhedraAroundVertex canonical_answer{ { 2, 0 } };
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( 0 ) == canonical_answer,
+        "Wrong polyhedra around vertex 0" );
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( { 0, 0 } ).size() == 1,
+        "Vertex 0 should be surrounded by 1 polyhedron from polyhedron 0 "
+        "before computing the adjacencies" );
+    builder->compute_polyhedron_adjacencies();
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( 0 ) == canonical_answer,
+        "Wrong polyhedra around vertex 0 after computing the adjacencies" );
+    geode::OpenGeodeMeshException::test(
+        solid->polyhedra_around_vertex( { 0, 0 } ).size() == 2,
+        "Vertex 0 should be surrounded by 2 polyhedra from polyhedron 0 "
+        "after computing the adjacencies" );
+}
+
 void test_concurrent_polyhedra_around_vertex()
 {
     // The window of a race on a first query is a few ns: passing this test does
@@ -1733,6 +1817,8 @@ void test()
     test_polyhedra_around_vertex_after_vertex_changes();
     test_polyhedra_order_after_vertex_changes();
     test_polyhedra_around_vertex_after_polyhedron_changes();
+    test_polyhedra_around_non_manifold_vertex_after_adjacencies();
+    test_polyhedra_around_vertex_after_adjacencies();
     test_concurrent_polyhedra_around_vertex();
     test_concurrent_enable_edges();
     test_concurrent_enable_facets();

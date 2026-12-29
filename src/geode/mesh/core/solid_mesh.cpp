@@ -736,6 +736,19 @@ namespace geode
             }
         }
 
+        void reset_polyhedra_around_vertices(
+            absl::Span< const index_t > vertices )
+        {
+            if( !has_computed_fans_ )
+            {
+                return;
+            }
+            for( const auto vertex : vertices )
+            {
+                reset_polyhedra_around_vertex( vertex );
+            }
+        }
+
         const PolyhedraAroundVertex& polyhedra_around_vertex(
             const SolidMesh< dimension >& mesh,
             index_t vertex_id,
@@ -1745,6 +1758,13 @@ namespace geode
         index_t vertex_id, SolidMeshKey /*key*/ )
     {
         impl_->reset_polyhedra_around_vertex( vertex_id );
+    }
+
+    template < index_t dimension >
+    void SolidMesh< dimension >::reset_polyhedra_around_vertices(
+        absl::Span< const index_t > vertices, SolidMeshKey /*key*/ )
+    {
+        impl_->reset_polyhedra_around_vertices( vertices );
     }
 
     template < index_t dimension >

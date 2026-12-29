@@ -765,6 +765,9 @@ namespace geode
         void reset_polyhedra_around_vertex(
             index_t vertex_id, SolidMeshKey /*key*/ );
 
+        void reset_polyhedra_around_vertices(
+            absl::Span< const index_t > vertices, SolidMeshKey /*key*/ );
+
         void resize_vertex_storage( index_t nb_vertices, SolidMeshKey /*key*/ );
 
         void delete_vertex_storage(
