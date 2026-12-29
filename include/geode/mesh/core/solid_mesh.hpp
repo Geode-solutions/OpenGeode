@@ -579,6 +579,10 @@ namespace geode
          * polyhedron adjacencies must be computed
          * @param[in] vertex_id Index of the vertex.
          * @pre This function needs that polyhedron adjacencies are computed
+         * @warning The returned reference points into an internal cache. It is
+         * invalidated by any modification of the mesh (e.g. builder operations
+         * reset it).
+         * Copy the result if it must outlive such operations.
          */
         [[nodiscard]] const PolyhedraAroundVertex& polyhedra_around_vertex(
             index_t vertex_id ) const;
@@ -588,6 +592,10 @@ namespace geode
          * polyhedron vertex; the polyhedron adjacencies must be computed
          * @param[in] polyhedron_vertex Local index of vertex in polyhedron.
          * @pre This function needs that polyhedron adjacencies are computed
+         * @warning The returned reference points into an internal cache. It is
+         * invalidated by any modification of the mesh (e.g. builder operations
+         * reset it).
+         * Copy the result if it must outlive such operations.
          */
         [[nodiscard]] const PolyhedraAroundVertex& polyhedra_around_vertex(
             const PolyhedronVertex& polyhedron_vertex ) const;
@@ -756,6 +764,9 @@ namespace geode
 
         void reset_polyhedra_around_vertex(
             index_t vertex_id, SolidMeshKey /*key*/ );
+
+        void reset_polyhedra_around_vertices(
+            absl::Span< const index_t > vertices, SolidMeshKey /*key*/ );
 
         void resize_vertex_storage( index_t nb_vertices, SolidMeshKey /*key*/ );
 

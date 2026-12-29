@@ -478,9 +478,19 @@ namespace geode
                     return *value;
                 }
 
+                const Cached* find_computed() const
+                {
+                    const auto* value =
+                        value_.load( std::memory_order_acquire );
+                    return value != nullptr && value->computed() ? value
+                                                                 : nullptr;
+                }
+
                 void reset()
                 {
-                    if( auto* value = value_.load( std::memory_order_acquire ) )
+                    // Vertices are often reset several times in a row: testing
+                    // the flag is cheaper than writing it
+                    if( const auto* value = find_computed() )
                     {
                         value->reset();
                     }
@@ -499,6 +509,14 @@ namespace geode
             const Cached& operator[]( geode::index_t vertex_id ) const
             {
                 return slots_[vertex_id].get();
+            }
+
+            /*!
+             * Return nullptr if the value is not computed. Never allocates.
+             */
+            const Cached* find_computed( geode::index_t vertex_id ) const
+            {
+                return slots_[vertex_id].find_computed();
             }
 
             void reset( geode::index_t vertex_id )
@@ -718,6 +736,19 @@ namespace geode
             }
         }
 
+        void reset_polyhedra_around_vertices(
+            absl::Span< const index_t > vertices )
+        {
+            if( !has_computed_fans_ )
+            {
+                return;
+            }
+            for( const auto vertex : vertices )
+            {
+                reset_polyhedra_around_vertex( vertex );
+            }
+        }
+
         const PolyhedraAroundVertex& polyhedra_around_vertex(
             const SolidMesh< dimension >& mesh,
             index_t vertex_id,
@@ -744,7 +775,18 @@ namespace geode
         void associate_polyhedron_vertex_to_vertex(
             const PolyhedronVertex& polyhedron_vertex, const index_t vertex_id )
         {
-            polyhedron_around_vertex_[vertex_id] = polyhedron_vertex;
+            auto& canonical = polyhedron_around_vertex_[vertex_id];
+            // A computed fan always contains its canonical polyhedron: nothing
+            // to check if it does not change
+            const auto is_fan_to_check =
+                has_computed_fans_ && canonical != polyhedron_vertex
+                && polyhedra_around_vertex_.find_computed( vertex_id )
+                       != nullptr;
+            canonical = polyhedron_vertex;
+            if( is_fan_to_check )
+            {
+                reset_outdated_polyhedra_around_vertex( vertex_id );
+            }
         }
 
         AttributeManager& polyhedron_attribute_manager() const
@@ -908,25 +950,25 @@ namespace geode
          * (polyhedron_around_vertex). Only this fan is stored in the
          * per-vertex cache, so that queries from another fan of a
          * non-manifold vertex do not overwrite it.
+         * It is never reset here: a concurrent query may already have returned
+         * it.
          */
         const internal::PolyhedraAroundVertexImpl&
             updated_polyhedra_around_vertex( const SolidMesh< dimension >& mesh,
                 const index_t vertex_id ) const
         {
-            const auto first_polyhedron = polyhedron_around_vertex( vertex_id );
             const auto& cached = polyhedra_around_vertex_[vertex_id];
-            if( cached.computed()
-                && ( first_polyhedron
-                         ? absl::c_contains( cached.value().polyhedra,
-                               first_polyhedron.value() )
-                         : cached.value().polyhedra.empty() ) )
+            if( cached.computed() )
             {
                 return cached.value();
             }
-            cached.reset();
-            cached( compute_polyhedra_around_vertex, mesh, vertex_id,
+            if( !has_computed_fans_ )
+            {
+                has_computed_fans_ = true;
+            }
+            const auto first_polyhedron = polyhedron_around_vertex( vertex_id );
+            return cached( compute_polyhedra_around_vertex, mesh, vertex_id,
                 first_polyhedron );
-            return cached.value();
         }
 
         /*!
@@ -959,6 +1001,25 @@ namespace geode
         Impl() = default;
 
     private:
+        /*!
+         * Reset the fans of the vertex if its canonical polyhedron is no longer
+         * in the computed fan. Done when the vertex is modified and not by the
+         * queries, which may be concurrent.
+         * Merging it into associate_polyhedron_vertex_to_vertex slows down the
+         * creation of polyhedra.
+         */
+        void reset_outdated_polyhedra_around_vertex( index_t vertex_id )
+        {
+            const auto* cached =
+                polyhedra_around_vertex_.find_computed( vertex_id );
+            if( cached != nullptr
+                && !absl::c_contains( cached->value().polyhedra,
+                    polyhedron_around_vertex_[vertex_id] ) )
+            {
+                reset_polyhedra_around_vertex( vertex_id );
+            }
+        }
+
         template < typename Archive >
         void deserialize_legacy_polyhedron_around_vertex( Archive& archive )
         {
@@ -1046,6 +1107,9 @@ namespace geode
         mutable AttributeManager polyhedron_attribute_manager_;
         std::vector< PolyhedronVertex > polyhedron_around_vertex_;
         internal::LazyPolyhedraAroundVertexCache polyhedra_around_vertex_;
+        // True once a fan has been computed: building a mesh nobody queried
+        // does not have to look for fans to invalidate
+        mutable std::atomic< bool > has_computed_fans_{ false };
         mutable absl::flat_hash_map< index_t,
             std::vector< std::unique_ptr< PolyhedraAroundVertex > > >
             other_polyhedra_around_vertex_;
@@ -1405,8 +1469,7 @@ namespace geode
             index_t vertex_id ) const
     {
         check_vertex_id( *this, vertex_id );
-        return impl_->polyhedra_around_vertex(
-            *this, vertex_id, polyhedron_around_vertex( vertex_id ) );
+        return impl_->polyhedra_around_vertex( *this, vertex_id, std::nullopt );
     }
 
     template < geode::index_t dimension >
@@ -1695,6 +1758,13 @@ namespace geode
         index_t vertex_id, SolidMeshKey /*key*/ )
     {
         impl_->reset_polyhedra_around_vertex( vertex_id );
+    }
+
+    template < index_t dimension >
+    void SolidMesh< dimension >::reset_polyhedra_around_vertices(
+        absl::Span< const index_t > vertices, SolidMeshKey /*key*/ )
+    {
+        impl_->reset_polyhedra_around_vertices( vertices );
     }
 
     template < index_t dimension >
