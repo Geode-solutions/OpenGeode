@@ -24,6 +24,7 @@
 #pragma once
 
 #include <optional>
+#include <utility>
 
 #include <absl/types/span.h>
 
@@ -532,6 +533,13 @@ namespace geode
          */
         void remove_relation( const uuid& component_id1,
             const uuid& component_id2,
+            RelationshipsBuilderKey /*key*/ );
+
+        /*!
+         * Remove the relationships between several pairs of components
+         */
+        void remove_relations(
+            absl::Span< const std::pair< uuid, uuid > > components,
             RelationshipsBuilderKey /*key*/ );
 
         void copy_relationships( const ModelCopyMapping& mapping,

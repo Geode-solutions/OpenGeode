@@ -258,6 +258,43 @@ void test_build_in_concurrent_queries()
     }
 }
 
+// A thread that waits for the end of a query must not run another task
+void test_intersections_in_concurrent_tasks()
+{
+    geode::Logger::info( "TEST", " Intersections in concurrent tasks" );
+    std::mt19937 generator{ 42 };
+    const auto boxes = create_random_boxes< 3 >( 5000, generator );
+    const geode::AABBTree3D tree{ boxes };
+    const auto query = [&tree] {
+        return tree.compute_self_element_bbox_intersections(
+            []( geode::index_t first, geode::index_t second ) {
+                return first % 2 == second % 2;
+            } );
+    };
+    const auto expected_pairs = query();
+    static thread_local bool is_in_task{ false };
+    std::atomic< geode::index_t > nb_nested_tasks{ 0 };
+    std::atomic< geode::index_t > nb_wrong_results{ 0 };
+    async::parallel_for( async::irange( 0, 200 ), [&]( int /*unused*/ ) {
+        if( is_in_task )
+        {
+            nb_nested_tasks++;
+            return;
+        }
+        is_in_task = true;
+        if( query() != expected_pairs )
+        {
+            nb_wrong_results++;
+        }
+        is_in_task = false;
+    } );
+    geode::OpenGeodeGeometryException::test( nb_nested_tasks == 0,
+        "Intersections in concurrent tasks - ", nb_nested_tasks.load(),
+        " tasks run while waiting for a query" );
+    geode::OpenGeodeGeometryException::test( nb_wrong_results == 0,
+        "Intersections in concurrent tasks - Wrong pairs" );
+}
+
 template < geode::index_t dimension >
 class BoxAABBEvalDistance
 {
@@ -994,6 +1031,7 @@ void test()
     test_closest_element_box_evaluations();
     test_small_other_big_intersections();
     test_build_in_concurrent_queries();
+    test_intersections_in_concurrent_tasks();
 }
 
 OPENGEODE_TEST( "aabb" )

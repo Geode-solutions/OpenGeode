@@ -21,6 +21,7 @@
  *
  */
 
+#include <utility>
 #include <vector>
 
 #include <absl/algorithm/container.h>
@@ -394,6 +395,49 @@ void test_remove_components( absl::Span< const geode::uuid > uuids )
         "[remove relation] Wrong number of components with relations" );
 }
 
+void test_remove_relations( absl::Span< const geode::uuid > uuids )
+{
+    geode::Relationships one_by_one;
+    geode::Relationships batch;
+    for( auto* relations : { &one_by_one, &batch } )
+    {
+        add_boundary_relations( *relations, uuids );
+        add_internal_relations( *relations, uuids );
+        add_items_in_collections( *relations, uuids );
+        create_relation_values( *relations );
+    }
+    const auto values_before = relation_values( one_by_one, uuids );
+    // Any order, a pair given twice and components without relation
+    const std::vector< std::pair< geode::uuid, geode::uuid > > pairs{
+        { uuids[1], uuids[0] }, { uuids[0], uuids[3] }, { uuids[4], uuids[5] },
+        { uuids[0], uuids[1] }, { uuids[0], geode::uuid{} }
+    };
+    geode::RelationshipsBuilder one_by_one_builder{ one_by_one };
+    for( const auto& [first, second] : pairs )
+    {
+        one_by_one_builder.remove_relation( first, second );
+    }
+    geode::RelationshipsBuilder batch_builder{ batch };
+    batch_builder.remove_relations( pairs );
+    batch_builder.remove_relations( {} );
+    // Each relation is listed from its two components
+    const auto values = relation_values( batch, uuids );
+    geode::OpenGeodeModelException::test(
+        values.size() + 6 == values_before.size(),
+        "[remove relations] Wrong number of relations: ", values.size(),
+        " instead of ", values_before.size() - 6 );
+    geode::OpenGeodeModelException::test(
+        values == relation_values( one_by_one, uuids ),
+        "[remove relations] Relations should be the ones kept when they are "
+        "removed one by one" );
+    geode::OpenGeodeModelException::test(
+        !batch.is_boundary( uuids[1], uuids[0] )
+            && !batch.is_boundary( uuids[3], uuids[0] )
+            && !batch.is_item( uuids[5], uuids[4] )
+            && batch.is_boundary( uuids[5], uuids[0] ),
+        "[remove relations] Wrong relations removed" );
+}
+
 // The id given to the new relation is the one stored in the relationships,
 // which moves when the storage grows to register the new component
 void test_add_relation_from_stored_id()
@@ -448,6 +492,7 @@ void test()
     test_io( absl::StrCat( geode::DATA_PATH, "relationships_v12" ), uuids );
     test_io( ".", uuids );
     test_remove_components( uuids );
+    test_remove_relations( uuids );
     test_add_relation_from_stored_id();
 }
 

@@ -23,6 +23,10 @@
 
 #pragma once
 
+#include <utility>
+
+#include <absl/types/span.h>
+
 #include <geode/model/common.hpp>
 #include <geode/model/mixin/core/relationships.hpp>
 
@@ -92,6 +96,15 @@ namespace geode
          */
         void remove_relation(
             const uuid& component_id1, const uuid& component_id2 );
+
+        /*!
+         * Remove the relation between the two components of each pair,
+         * whatever its type and their order; pairs of components which are not
+         * related are ignored. Faster than removing the relations one by one
+         * @param[in] components Pairs of unique indices of related components
+         */
+        void remove_relations(
+            absl::Span< const std::pair< uuid, uuid > > components );
 
         void copy_relationships( const ModelCopyMapping& mapping,
             const Relationships& relationships );

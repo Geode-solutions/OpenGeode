@@ -446,6 +446,13 @@ namespace geode
         impl_->remove_relation( component_id1, component_id2 );
     }
 
+    void Relationships::remove_relations(
+        absl::Span< const std::pair< uuid, uuid > > components,
+        RelationshipsBuilderKey /*unused*/ )
+    {
+        impl_->remove_relations( components );
+    }
+
     bool Relationships::is_boundary(
         const uuid& boundary, const uuid& incidence ) const
     {

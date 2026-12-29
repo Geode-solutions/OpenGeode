@@ -202,15 +202,17 @@ namespace geode
 
         void map( T1 in, T2 out )
         {
-            if( this->has_mapping_input( in ) )
+            auto& outs = this->in2out_mapping()[in];
+            auto& ins = this->out2in_mapping()[out];
+            const auto already_mapped = outs.size() < ins.size()
+                                            ? absl::c_contains( outs, out )
+                                            : absl::c_contains( ins, in );
+            if( already_mapped )
             {
-                if( absl::c_contains( this->in2out( in ), out ) )
-                {
-                    return;
-                }
+                return;
             }
-            this->in2out_mapping()[in].push_back( out );
-            this->out2in_mapping()[out].push_back( in );
+            outs.push_back( out );
+            ins.push_back( in );
         }
 
         void unmap( T1 in, T2 out )

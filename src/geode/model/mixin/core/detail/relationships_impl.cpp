@@ -158,11 +158,26 @@ namespace geode
         void RelationshipsImpl::remove_relation(
             const uuid& component_id1, const uuid& component_id2 )
         {
-            if( const auto component_id =
-                    relation_edge_index( component_id1, component_id2 ) )
+            const std::pair components{ component_id1, component_id2 };
+            remove_relations( { &components, 1 } );
+        }
+
+        void RelationshipsImpl::remove_relations(
+            absl::Span< const std::pair< uuid, uuid > > components )
+        {
+            std::vector< bool > to_delete( graph_->nb_edges(), false );
+            bool has_relation{ false };
+            for( const auto& [component_id1, component_id2] : components )
             {
-                std::vector< bool > to_delete( graph_->nb_edges(), false );
-                to_delete[component_id.value()] = true;
+                if( const auto relation =
+                        relation_edge_index( component_id1, component_id2 ) )
+                {
+                    to_delete[relation.value()] = true;
+                    has_relation = true;
+                }
+            }
+            if( has_relation )
+            {
                 GraphBuilder::create( *graph_ )->delete_edges( to_delete );
             }
         }

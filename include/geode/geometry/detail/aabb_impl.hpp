@@ -219,6 +219,49 @@ namespace geode
             result2.get();
         }
 
+        // async::parallel_for makes the waiting thread run any other task: a
+        // query done inside a task would end after unrelated and maybe much
+        // longer ones. Here, the calling thread only runs its own indices.
+        template < typename Function >
+        static void for_each_in_parallel( index_t nb, const Function& function )
+        {
+            std::atomic< index_t > next{ 0 };
+            const auto run = [nb, &next, &function] {
+                for( auto index = next++; index < nb; index = next++ )
+                {
+                    function( index );
+                }
+            };
+            const auto nb_tasks = std::min(
+                nb, static_cast< index_t >( async::hardware_concurrency() ) );
+            std::vector< std::shared_ptr< SharedTask > > tasks;
+            std::vector< std::future< void > > results;
+            const absl::Cleanup finish_tasks = [&tasks, &results] {
+                for( const auto task : Indices{ tasks } )
+                {
+                    tasks[task]->run_once();
+                    if( results[task].valid() )
+                    {
+                        results[task].wait();
+                    }
+                }
+            };
+            for( index_t task = 1; task < nb_tasks; task++ )
+            {
+                tasks.push_back( std::make_shared< SharedTask >( run ) );
+                results.push_back( tasks.back()->result() );
+                async::spawn( [helper = tasks.back()] {
+                    helper->run_once();
+                } );
+            }
+            run();
+            for( const auto task : Indices{ tasks } )
+            {
+                tasks[task]->run_once();
+                results[task].get();
+            }
+        }
+
         void initialize_tree_recursive(
             absl::Span< const BoundingBox< dimension > > bboxes,
             absl::Span< const Point< dimension > > centers,
@@ -446,10 +489,8 @@ namespace geode
             // subtree_offsets[s][p] = first pair of leaf position p
             absl::FixedArray< std::vector< index_t > > subtree_offsets(
                 subtrees.size() );
-            async::parallel_for(
-                async::irange(
-                    index_t{ 0 }, static_cast< index_t >( subtrees.size() ) ),
-                [&]( index_t s ) {
+            for_each_in_parallel(
+                static_cast< index_t >( subtrees.size() ), [&]( index_t s ) {
                     auto& pairs = subtree_pairs[s];
                     auto& offsets = subtree_offsets[s];
                     offsets.resize( nb_bboxes() + 1, NO_ID );
@@ -509,9 +550,8 @@ namespace geode
             collect_subtrees( root(), depth, chunks );
             absl::FixedArray< std::vector< std::pair< index_t, index_t > > >
                 chunk_pairs( chunks.size() );
-            async::parallel_for( async::irange( index_t{ 0 },
-                                     static_cast< index_t >( chunks.size() ) ),
-                [&]( index_t chunk ) {
+            for_each_in_parallel(
+                static_cast< index_t >( chunks.size() ), [&]( index_t chunk ) {
                     auto& pairs = chunk_pairs[chunk];
                     leaf_queries( chunks[chunk], other, other.root(),
                         only_next_elements,
